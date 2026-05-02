@@ -1,9 +1,62 @@
-# BE/AGENTS.md — Backend Instructions
+# AGENTS.md — Pokemon TCG Project Instructions
 
-## Backend Root
+## Project Overview
+This repository contains a university project for building a digital version of Pokemon TCG.
+
+The backend is located in:
+
+`BE/`
+
+Backend stack:
+- Java 21
+- Spring Boot 3.x
+- Maven
+- PostgreSQL
+- Spring Data JPA
+- Spring Validation
+- Spring WebSocket with STOMP
+- Springdoc OpenAPI / Swagger
+- JUnit 5
+- Mockito
+- JaCoCo
+- Spy
+
+The frontend will be implemented separately and must not be created or modified unless explicitly requested.
+
+---
+
+## Main Rule
+Everything must be written in English:
+- Code
+- Files
+- Packages
+- Classes
+- Interfaces
+- Methods
+- Variables
+- Constants
+- Comments
+- TODOs
+- Database names
+- Documentation
+- Test names
+
+Do not write code or comments in Spanish.
+
+---
+
+## Backend Location
 All backend work must happen inside:
 
 `BE/`
+
+Do not create duplicate backend folders.
+Do not move the backend outside `BE/`.
+
+## Base Package
+All Java code must remain under:
+
+`BE/src/main/java/ar/edu/utn/frc/tup/piii`
 
 ## Build and Test Commands
 Use these commands from inside `BE/`:
