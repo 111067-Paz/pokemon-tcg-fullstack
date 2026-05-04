@@ -78,7 +78,7 @@ http://localhost:8080/swagger-ui/index.html
 ## Backend Package
 All Java code must stay under:
 
-`com.tup.pokemontcg`
+`ar.edu.utn.frc.tup.piii`
 
 ## Module Responsibilities
 ### card
