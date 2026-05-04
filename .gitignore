@@ -33,3 +33,7 @@ build/
 .vscode/
 
 .idea/
+
+### modelo ###
+
+BE/docs/pokemon-tcg-modelo.md
