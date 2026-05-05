@@ -83,6 +83,23 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!--    PostgreSQL Data Base dependency    -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--    Flyway Data Base Migrations    -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
         <!--    Model Mapper dependency    -->
         <dependency>
             <groupId>org.modelmapper</groupId>
