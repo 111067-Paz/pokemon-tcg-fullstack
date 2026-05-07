@@ -14,7 +14,15 @@ public class StatusEffectManager {
 
     public void processPreAttackStatus(AttackContext context) {
         PokemonInPlay attacker = context.getActiveAttacker();
-        
+
+        if (attacker.getConditions().contains(SpecialCondition.ASLEEP) || 
+            attacker.getConditions().contains(SpecialCondition.PARALYZED)) {
+            // Cannot attack if asleep or paralyzed
+            context.setAttackFailed(true);
+            context.setTurnEnded(true);
+            return;
+        }
+
         if (attacker.getConditions().contains(SpecialCondition.CONFUSED)) {
             boolean isHeads = coinFlipper.flipCoin();
             if (!isHeads) {
@@ -26,4 +34,3 @@ public class StatusEffectManager {
         }
     }
 }
-

@@ -11,7 +11,11 @@ public class AttackChainBuilder {
 
     private final EnergyValidationHandler energyValidationHandler;
     private final ConfusionCheckHandler confusionCheckHandler;
+    private final SelectionHandler selectionHandler;
+    private final PreAttackHandler preAttackHandler;
+    private final ModifierHandler modifierHandler;
     private final DamageCalculationHandler damageCalculationHandler;
+    private final PostDamageHandler postDamageHandler;
     private final KnockoutCheckHandler knockoutCheckHandler;
     private final VictoryCheckHandler victoryCheckHandler;
     private final EndTurnHandler endTurnHandler;
@@ -22,14 +26,14 @@ public class AttackChainBuilder {
     public void init() {
         // Construct the chain in the exact order required by the contract
         this.root = energyValidationHandler;
-        
+
         energyValidationHandler.setNextHandler(confusionCheckHandler);
-        
-        // Stubs for target validation and pre/post attack hooks would go around here 
-        // as per contract exact order, but for our working MVP:
-        
-        confusionCheckHandler.setNextHandler(damageCalculationHandler);
-        damageCalculationHandler.setNextHandler(knockoutCheckHandler);
+        confusionCheckHandler.setNextHandler(selectionHandler);
+        selectionHandler.setNextHandler(preAttackHandler);
+        preAttackHandler.setNextHandler(modifierHandler);
+        modifierHandler.setNextHandler(damageCalculationHandler);
+        damageCalculationHandler.setNextHandler(postDamageHandler);
+        postDamageHandler.setNextHandler(knockoutCheckHandler);
         knockoutCheckHandler.setNextHandler(victoryCheckHandler);
         victoryCheckHandler.setNextHandler(endTurnHandler);
     }
@@ -38,4 +42,3 @@ public class AttackChainBuilder {
         return this.root;
     }
 }
-
