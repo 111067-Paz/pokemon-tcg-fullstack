@@ -11,6 +11,11 @@ import java.util.List;
 
 /**
  * Spring Data repository for {@link MatchEntity}.
+ * 
+ * <p>This repository provides data access operations for MatchEntity objects including
+ * basic CRUD operations and custom queries for match management.</p>
+ * 
+ * <p>TODO: Update query logic when User/Deck entities are implemented to handle proper relationships</p>
  */
 @Repository
 public interface MatchRepository extends JpaRepository<MatchEntity, Long> {
