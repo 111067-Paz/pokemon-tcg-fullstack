@@ -70,12 +70,12 @@ class PokemonTcgResponseTest {
             .type("Poké-Body")
             .build();
 
-    PokemonTcgCardResponse.WeaknessResponse weakness = PokemonTcgCardResponse.WeaknessResponse.builder()
+    PokemonTcgCardResponse.EffectResponse weakness = PokemonTcgCardResponse.EffectResponse.builder()
             .type("Fire")
             .value("×2")
             .build();
 
-    PokemonTcgCardResponse.ResistanceResponse resistance = PokemonTcgCardResponse.ResistanceResponse.builder()
+    PokemonTcgCardResponse.EffectResponse resistance = PokemonTcgCardResponse.EffectResponse.builder()
             .type("Water")
             .value("-20")
             .build();
@@ -125,6 +125,62 @@ class PokemonTcgResponseTest {
     assertEquals("Water", card.getResistances().get(0).getType());
     assertEquals("small.png", card.getImages().getSmall());
     assertEquals("XY1", card.getSet().getName());
+  }
+
+  @Test
+  @DisplayName("PokemonTcgCardResponse: nested DTO setters/getters work")
+  void pokemonTcgCardResponse_nestedDtoSettersGetters() {
+    // GIVEN
+    PokemonTcgCardResponse.AttackResponse attack = new PokemonTcgCardResponse.AttackResponse();
+    PokemonTcgCardResponse.AbilityResponse ability = new PokemonTcgCardResponse.AbilityResponse();
+    PokemonTcgCardResponse.EffectResponse weakness = new PokemonTcgCardResponse.EffectResponse();
+    PokemonTcgCardResponse.EffectResponse resistance = new PokemonTcgCardResponse.EffectResponse();
+    PokemonTcgCardResponse.ImageResponse images = new PokemonTcgCardResponse.ImageResponse();
+    PokemonTcgCardResponse.SetResponse set = new PokemonTcgCardResponse.SetResponse();
+
+    // WHEN
+    attack.setName("Thunderbolt");
+    attack.setCost(List.of("Lightning"));
+    attack.setDamage("100");
+    attack.setText("Deal 100 damage");
+
+    ability.setName("Static");
+    ability.setText("Prevents attacks");
+    ability.setType("Poké-Body");
+
+    weakness.setType("Fire");
+    weakness.setValue("×2");
+
+    resistance.setType("Water");
+    resistance.setValue("-20");
+
+    images.setSmall("small.png");
+    images.setLarge("large.png");
+
+    set.setId("xy1");
+    set.setName("XY1");
+
+    // THEN
+    assertEquals("Thunderbolt", attack.getName());
+    assertEquals(List.of("Lightning"), attack.getCost());
+    assertEquals("100", attack.getDamage());
+    assertEquals("Deal 100 damage", attack.getText());
+
+    assertEquals("Static", ability.getName());
+    assertEquals("Prevents attacks", ability.getText());
+    assertEquals("Poké-Body", ability.getType());
+
+    assertEquals("Fire", weakness.getType());
+    assertEquals("×2", weakness.getValue());
+
+    assertEquals("Water", resistance.getType());
+    assertEquals("-20", resistance.getValue());
+
+    assertEquals("small.png", images.getSmall());
+    assertEquals("large.png", images.getLarge());
+
+    assertEquals("xy1", set.getId());
+    assertEquals("XY1", set.getName());
   }
 
   @Test

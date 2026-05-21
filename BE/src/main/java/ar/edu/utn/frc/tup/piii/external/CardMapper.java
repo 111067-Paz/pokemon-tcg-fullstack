@@ -84,14 +84,14 @@ public class CardMapper {
 
         // Parse weakness
         if (response.getWeaknesses() != null && !response.getWeaknesses().isEmpty()) {
-            PokemonTcgCardResponse.WeaknessResponse weakness = response.getWeaknesses().get(0);
+            PokemonTcgCardResponse.EffectResponse weakness = response.getWeaknesses().get(0);
             pokemonCard.setWeakness(weakness.getType());
             pokemonCard.setWeaknessMult(2); // XY ruleset always uses 2x
         }
 
         // Parse resistance
         if (response.getResistances() != null && !response.getResistances().isEmpty()) {
-            PokemonTcgCardResponse.ResistanceResponse resistance = response.getResistances().get(0);
+            PokemonTcgCardResponse.EffectResponse resistance = response.getResistances().get(0);
             pokemonCard.setResistance(resistance.getType());
             pokemonCard.setResistanceValue(-20); // XY ruleset always uses -20
         }
@@ -267,18 +267,19 @@ public class CardMapper {
     private EnergyType parseEnergyType(PokemonTcgCardResponse response) {
         String name = response.getName().toUpperCase();
 
-        if (name.contains("FIRE")) return EnergyType.FIRE;
-        if (name.contains("WATER")) return EnergyType.WATER;
-        if (name.contains("GRASS")) return EnergyType.GRASS;
-        if (name.contains("LIGHTNING")) return EnergyType.LIGHTNING;
-        if (name.contains("PSYCHIC")) return EnergyType.PSYCHIC;
-        if (name.contains("FIGHTING")) return EnergyType.FIGHTING;
-        if (name.contains("DARKNESS")) return EnergyType.DARKNESS;
-        if (name.contains("METAL")) return EnergyType.METAL;
-        if (name.contains("FAIRY")) return EnergyType.FAIRY;
-        if (name.contains("DRAGON")) return EnergyType.DRAGON;
-
-        return EnergyType.COLORLESS;
+        return switch (name) {
+            case String s when s.contains("FIRE") -> EnergyType.FIRE;
+            case String s when s.contains("WATER") -> EnergyType.WATER;
+            case String s when s.contains("GRASS") -> EnergyType.GRASS;
+            case String s when s.contains("LIGHTNING") -> EnergyType.LIGHTNING;
+            case String s when s.contains("PSYCHIC") -> EnergyType.PSYCHIC;
+            case String s when s.contains("FIGHTING") -> EnergyType.FIGHTING;
+            case String s when s.contains("DARKNESS") -> EnergyType.DARKNESS;
+            case String s when s.contains("METAL") -> EnergyType.METAL;
+            case String s when s.contains("FAIRY") -> EnergyType.FAIRY;
+            case String s when s.contains("DRAGON") -> EnergyType.DRAGON;
+            default -> EnergyType.COLORLESS;
+        };
     }
 
     /**
@@ -292,21 +293,20 @@ public class CardMapper {
             return null;
         }
 
-        String upperCode = code.toUpperCase();
-
-        if ("R".equals(upperCode)) return EnergyType.FIRE;
-        if ("W".equals(upperCode)) return EnergyType.WATER;
-        if ("G".equals(upperCode)) return EnergyType.GRASS;
-        if ("L".equals(upperCode)) return EnergyType.LIGHTNING;
-        if ("P".equals(upperCode)) return EnergyType.PSYCHIC;
-        if ("F".equals(upperCode)) return EnergyType.FIGHTING;
-        if ("D".equals(upperCode)) return EnergyType.DARKNESS;
-        if ("M".equals(upperCode)) return EnergyType.METAL;
-        if ("Y".equals(upperCode)) return EnergyType.FAIRY;
-        if ("N".equals(upperCode)) return EnergyType.DRAGON;
-        if ("C".equals(upperCode)) return EnergyType.COLORLESS;
-
-        return null;
+        return switch (code.toUpperCase()) {
+            case "R" -> EnergyType.FIRE;
+            case "W" -> EnergyType.WATER;
+            case "G" -> EnergyType.GRASS;
+            case "L" -> EnergyType.LIGHTNING;
+            case "P" -> EnergyType.PSYCHIC;
+            case "F" -> EnergyType.FIGHTING;
+            case "D" -> EnergyType.DARKNESS;
+            case "M" -> EnergyType.METAL;
+            case "Y" -> EnergyType.FAIRY;
+            case "N" -> EnergyType.DRAGON;
+            case "C" -> EnergyType.COLORLESS;
+            default -> throw new IllegalArgumentException("Unknown energy code: " + code);
+        };
     }
 
     /**

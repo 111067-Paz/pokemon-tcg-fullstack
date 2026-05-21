@@ -10,26 +10,36 @@ import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.services.impl.CardCacheServiceImpl;
 import ar.edu.utn.frc.tup.piii.services.filter.CardQueryHandler;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardSearchRequest;
+import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @ExtendWith(MockitoExtension.class)
 class CardCacheServiceTest {
+
+  private static final UUID CARD_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
 
   @Mock
   private CardRepository cardRepository;
@@ -46,19 +56,18 @@ class CardCacheServiceTest {
   @Mock
   private CardQueryHandler cardQueryHandler;
 
+  @Spy
+  private List<CardQueryHandler> handlers = new ArrayList<>();
+
+  @InjectMocks
   private CardCacheServiceImpl cardCacheService;
 
   @BeforeEach
-  void setup() {
-    // initialize mocks if needed (Mockito with JUnit 5 and MockitoExtension handles this)
-    cardCacheService = new CardCacheServiceImpl(
-        cardRepository,
-        pokemonTcgApiClient,
-        cardMapper,
-        cardDtoMapper,
-        Arrays.asList(cardQueryHandler)
-    );
+  void setUp() {
+    handlers.clear();
+    handlers.add(cardQueryHandler);
   }
+
 
   @Test
   @DisplayName("loadCardsFromApi: saves new cards when not in DB")
@@ -141,5 +150,38 @@ class CardCacheServiceTest {
     // THEN
     verify(cardRepository).findAll();
     verify(cardDtoMapper).toDTOList(any());
+  }
+
+  @Test
+  @DisplayName("findById: returns mapped DTO when card exists")
+  void findById_returnsDto_whenCardExists() {
+    // GIVEN
+    PokemonCard card = new PokemonCard();
+    card.setId(CARD_ID);
+    CardDTO dto = new CardDTO();
+    dto.setId(CARD_ID);
+    when(cardRepository.findById(CARD_ID)).thenReturn(Optional.of(card));
+    when(cardDtoMapper.toDTO(card)).thenReturn(dto);
+
+    // WHEN
+    CardDTO result = cardCacheService.findById(CARD_ID);
+
+    // THEN
+    assertEquals(CARD_ID, result.getId());
+    verify(cardRepository).findById(CARD_ID);
+    verify(cardDtoMapper).toDTO(card);
+  }
+
+  @Test
+  @DisplayName("findById: throws GameNotFoundException when card missing")
+  void findById_throwsGameNotFoundException_whenMissing() {
+    // GIVEN
+    when(cardRepository.findById(CARD_ID)).thenReturn(Optional.empty());
+
+    // WHEN & THEN
+    assertThrows(ar.edu.utn.frc.tup.piii.exceptions.GameNotFoundException.class, () ->
+        cardCacheService.findById(CARD_ID)
+    );
+    verify(cardRepository).findById(CARD_ID);
   }
 }

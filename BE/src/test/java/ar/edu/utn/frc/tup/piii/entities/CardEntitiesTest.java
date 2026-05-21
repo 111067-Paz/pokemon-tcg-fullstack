@@ -70,6 +70,23 @@ class CardEntitiesTest {
   }
 
   @Test
+  @DisplayName("EnergyCard: equals and hashCode are consistent")
+  void energyCard_equalsAndHashCode() {
+    // GIVEN
+    EnergyCard energy1 = new EnergyCard(EnergyType.LIGHTNING, true);
+    EnergyCard energy2 = new EnergyCard(EnergyType.LIGHTNING, true);
+    energy1.setApiId("e-1");
+    energy2.setApiId("e-1");
+
+    // WHEN
+    boolean equals = energy1.equals(energy2);
+
+    // THEN
+    assertTrue(equals);
+    assertEquals(energy1.hashCode(), energy2.hashCode());
+  }
+
+  @Test
   @DisplayName("TrainerCard: getters and setters map fields")
   void trainerCard_gettersSetters() {
     // GIVEN
@@ -101,6 +118,23 @@ class CardEntitiesTest {
     assertEquals(List.of("Item"), trainerCard.getSubtypes());
     assertEquals(TrainerSubtype.ITEM, trainerCard.getTrainerSubtype());
     assertEquals("Heal 20 damage", trainerCard.getEffectText());
+  }
+
+  @Test
+  @DisplayName("TrainerCard: equals and hashCode are consistent")
+  void trainerCard_equalsAndHashCode() {
+    // GIVEN
+    TrainerCard trainer1 = new TrainerCard(TrainerSubtype.ITEM, "Heal 20 damage");
+    TrainerCard trainer2 = new TrainerCard(TrainerSubtype.ITEM, "Heal 20 damage");
+    trainer1.setApiId("t-1");
+    trainer2.setApiId("t-1");
+
+    // WHEN
+    boolean equals = trainer1.equals(trainer2);
+
+    // THEN
+    assertTrue(equals);
+    assertEquals(trainer1.hashCode(), trainer2.hashCode());
   }
 
   @Test

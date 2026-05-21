@@ -61,12 +61,12 @@ public class PokemonTcgCardResponse {
     /**
      * List of weaknesses.
      */
-    private List<WeaknessResponse> weaknesses;
+    private List<EffectResponse> weaknesses;
 
     /**
      * List of resistances.
      */
-    private List<ResistanceResponse> resistances;
+    private List<EffectResponse> resistances;
 
     /**
      * Retreat cost.
@@ -139,41 +139,21 @@ public class PokemonTcgCardResponse {
     }
 
     /**
-     * Weakness response nested DTO.
+     * Weakness/Resistance response nested DTO.
      */
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class WeaknessResponse {
+    public static class EffectResponse {
         /**
-         * Weakness type.
+         * Attribute type.
          */
         private String type;
 
         /**
-         * Weakness multiplier.
-         */
-        private String value;
-    }
-
-    /**
-     * Resistance response nested DTO.
-     */
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class ResistanceResponse {
-        /**
-         * Resistance type.
-         */
-        private String type;
-
-        /**
-         * Resistance value.
+         * Attribute value.
          */
         private String value;
     }

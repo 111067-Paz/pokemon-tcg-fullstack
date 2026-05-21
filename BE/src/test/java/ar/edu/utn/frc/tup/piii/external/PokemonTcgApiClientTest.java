@@ -3,6 +3,7 @@ package ar.edu.utn.frc.tup.piii.external;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.client.RestTemplate;
@@ -19,11 +20,13 @@ class PokemonTcgApiClientTest {
   @Mock
   private RestTemplate restTemplate;
 
+  @InjectMocks
+  private PokemonTcgApiClient client;
+
   @Test
   @DisplayName("getCardsBySet returns empty list when response is null")
   void getCardsBySet_responseNull_returnsEmpty() {
     // GIVEN
-    PokemonTcgApiClient client = new PokemonTcgApiClient(restTemplate);
     when(restTemplate.getForObject(anyString(), eq(PokemonTcgApiResponse.class))).thenReturn(null);
 
     // WHEN
@@ -39,7 +42,6 @@ class PokemonTcgApiClientTest {
   @DisplayName("getCardsBySet returns empty list when data is null")
   void getCardsBySet_dataNull_returnsEmpty() {
     // GIVEN
-    PokemonTcgApiClient client = new PokemonTcgApiClient(restTemplate);
     PokemonTcgApiResponse response = PokemonTcgApiResponse.builder().data(null).build();
     when(restTemplate.getForObject(anyString(), eq(PokemonTcgApiResponse.class))).thenReturn(response);
 
@@ -56,7 +58,6 @@ class PokemonTcgApiClientTest {
   @DisplayName("getCardsBySet returns empty list when data is empty")
   void getCardsBySet_dataEmpty_returnsEmpty() {
     // GIVEN
-    PokemonTcgApiClient client = new PokemonTcgApiClient(restTemplate);
     PokemonTcgApiResponse response = PokemonTcgApiResponse.builder().data(List.of()).build();
     when(restTemplate.getForObject(anyString(), eq(PokemonTcgApiResponse.class))).thenReturn(response);
 
@@ -73,7 +74,6 @@ class PokemonTcgApiClientTest {
   @DisplayName("getCardsBySet paginates until totalCount reached")
   void getCardsBySet_paginatesUntilTotalCountReached() {
     // GIVEN
-    PokemonTcgApiClient client = new PokemonTcgApiClient(restTemplate);
     PokemonTcgCardResponse card1 = PokemonTcgCardResponse.builder().id("c-1").build();
     PokemonTcgCardResponse card2 = PokemonTcgCardResponse.builder().id("c-2").build();
 
@@ -107,7 +107,6 @@ class PokemonTcgApiClientTest {
   @DisplayName("getCardsBySet returns empty list when RestTemplate throws exception")
   void getCardsBySet_restTemplateThrows_returnsEmpty() {
     // GIVEN
-    PokemonTcgApiClient client = new PokemonTcgApiClient(restTemplate);
     when(restTemplate.getForObject(anyString(), eq(PokemonTcgApiResponse.class)))
             .thenThrow(new RuntimeException("Network error"));
 
@@ -119,4 +118,28 @@ class PokemonTcgApiClientTest {
     assertTrue(result.isEmpty());
     verify(restTemplate, times(1)).getForObject(anyString(), eq(PokemonTcgApiResponse.class));
   }
+
+  @Test
+  @DisplayName("getCardsBySet stops paginating when pageSize or totalCount is null")
+  void getCardsBySet_nullPageSizeOrTotalCount_stopsPaginating() {
+    // GIVEN
+    PokemonTcgCardResponse card = PokemonTcgCardResponse.builder().id("c-1").build();
+    PokemonTcgApiResponse response = PokemonTcgApiResponse.builder()
+            .data(List.of(card))
+            .pageSize(null)
+            .totalCount(null)
+            .build();
+
+    when(restTemplate.getForObject(anyString(), eq(PokemonTcgApiResponse.class))).thenReturn(response);
+
+    // WHEN
+    List<PokemonTcgCardResponse> result = client.getCardsBySet("xy1");
+
+    // THEN
+    assertNotNull(result);
+    assertEquals(1, result.size());
+    assertEquals("c-1", result.get(0).getId());
+    verify(restTemplate, times(1)).getForObject(anyString(), eq(PokemonTcgApiResponse.class));
+  }
 }
+
