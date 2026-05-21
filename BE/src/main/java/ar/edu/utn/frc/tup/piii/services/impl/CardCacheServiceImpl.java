@@ -13,6 +13,8 @@ import ar.edu.utn.frc.tup.piii.services.CardCacheService;
 import ar.edu.utn.frc.tup.piii.services.filter.CardQueryHandler;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -58,6 +60,7 @@ public class CardCacheServiceImpl implements CardCacheService {
      * @param setCode the set code to import (e.g., "xy1")
      */
     @Override
+    @CacheEvict(value = {"cards", "cardsList"}, allEntries = true)
     public void loadCardsFromApi(String setCode) {
         List<PokemonTcgCardResponse> responses = pokemonTcgApiClient.getCardsBySet(setCode);
         int imported = 0;
@@ -80,6 +83,7 @@ public class CardCacheServiceImpl implements CardCacheService {
      * @return list of CardDTOs
      */
     @Override
+    @Cacheable(value = "cardsList", key = "#request != null ? #request : 'all'")
     public List<CardDTO> findAll(CardSearchRequest request) {
         List<Card> cards = resolveCards(request);
         return cardDtoMapper.toDTOList(cards);
@@ -105,6 +109,7 @@ public class CardCacheServiceImpl implements CardCacheService {
      * @throws GameNotFoundException if card not found
      */
     @Override
+    @Cacheable(value = "cards", key = "#id")
     public CardDTO findById(UUID id) {
         return cardRepository.findById(id)
             .map(cardDtoMapper::toDTO)
