@@ -6,7 +6,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Client for Pokemon TCG API v2.
@@ -29,7 +28,21 @@ public class PokemonTcgApiClient {
     /**
      * RestTemplate for making HTTP requests.
      */
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+
+    /**
+     * Default constructor for Spring Boot dependency injection.
+     */
+    public PokemonTcgApiClient() {
+        this(new RestTemplate());
+    }
+
+    /**
+     * package-private constructor for unit testing with mocked RestTemplate.
+     */
+    PokemonTcgApiClient(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     /**
      * Fetch all cards from a specific set from Pokemon TCG API.

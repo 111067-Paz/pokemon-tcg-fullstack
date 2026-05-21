@@ -3,10 +3,7 @@ package ar.edu.utn.frc.tup.piii.external;
 import ar.edu.utn.frc.tup.piii.entities.PokemonCard;
 import ar.edu.utn.frc.tup.piii.entities.EnergyCard;
 import ar.edu.utn.frc.tup.piii.entities.TrainerCard;
-import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
-import ar.edu.utn.frc.tup.piii.enums.EnergyType;
-import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
-import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;

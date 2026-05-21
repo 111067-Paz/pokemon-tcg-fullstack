@@ -20,7 +20,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CardCacheServiceTest {
@@ -64,10 +67,6 @@ class CardCacheServiceTest {
     PokemonTcgCardResponse response = Mockito.mock(PokemonTcgCardResponse.class);
     when(pokemonTcgApiClient.getCardsBySet("xy1")).thenReturn(List.of(response));
     when(response.getId()).thenReturn("card-01");
-    PokemonCard mapped = new PokemonCard();
-    mapped.setApiId("card-01");
-    lenient().when(cardRepository.existsByApiId(any()))
-            .thenReturn(true);
     when(cardRepository.existsByApiId("card-01")).thenReturn(true);
 
     cardCacheService.loadCardsFromApi("xy1");
