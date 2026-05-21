@@ -112,6 +112,68 @@ class MatchServiceTest {
     }
 
     @Test
+    void joinMatch_MatchAlreadyFull_ThrowsException() {
+        // Given
+        MatchEntity fullMatch = new MatchEntity();
+        fullMatch.setId(1L);
+        fullMatch.setStatus(MatchStatus.WAITING);
+        fullMatch.setPlayer1Id(10L);
+        fullMatch.setPlayer2Id(20L); // Already has player 2
+        fullMatch.setDeck1Id(1L);
+        fullMatch.setDeck2Id(2L);
+        
+        List<MatchEntity> availableMatches = List.of(fullMatch);
+        when(matchRepository.findAvailableMatches()).thenReturn(availableMatches);
+
+        // When & Then
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
+            matchService.joinMatch(joinMatchRequest);
+        });
+
+        assertEquals("Match is already full", exception.getMessage());
+        verify(matchRepository, times(1)).findAvailableMatches();
+        verify(matchRepository, never()).save(any(MatchEntity.class));
+    }
+
+    @Test
+    void joinMatch_BothPlayersSet_ChangesStatusToSetup() {
+        // Given
+        MatchEntity matchWithPlayer1 = new MatchEntity();
+        matchWithPlayer1.setId(1L);
+        matchWithPlayer1.setStatus(MatchStatus.WAITING);
+        matchWithPlayer1.setPlayer1Id(10L); // Player 1 already set
+        matchWithPlayer1.setPlayer2Id(null); // Player 2 will be added
+        matchWithPlayer1.setDeck1Id(1L);
+        matchWithPlayer1.setDeck2Id(null);
+        
+        MatchEntity updatedMatch = new MatchEntity();
+        updatedMatch.setId(1L);
+        updatedMatch.setStatus(MatchStatus.SETUP); // Status changed to SETUP
+        updatedMatch.setPlayer1Id(10L);
+        updatedMatch.setPlayer2Id(20L); // Player 2 now set
+        updatedMatch.setDeck1Id(1L);
+        updatedMatch.setDeck2Id(2L);
+        
+        List<MatchEntity> availableMatches = List.of(matchWithPlayer1);
+        when(matchRepository.findAvailableMatches()).thenReturn(availableMatches);
+        when(matchRepository.save(any(MatchEntity.class))).thenReturn(updatedMatch);
+        when(matchMapper.toDTO(updatedMatch)).thenReturn(new MatchDTO(
+            1L, MatchStatus.SETUP, 10L, 20L, 1L, 2L, null, null
+        ));
+
+        // When
+        MatchDTO result = matchService.joinMatch(joinMatchRequest);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(MatchStatus.SETUP, result.status()); // Should be SETUP now
+        
+        verify(matchRepository, times(1)).findAvailableMatches();
+        verify(matchRepository, times(1)).save(any(MatchEntity.class));
+        verify(matchMapper, times(1)).toDTO(updatedMatch);
+    }
+
+    @Test
     void getMatch_Success() {
         // Given
         when(matchRepository.findById(1L)).thenReturn(Optional.of(matchEntity));
