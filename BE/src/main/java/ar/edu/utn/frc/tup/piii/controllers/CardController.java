@@ -70,8 +70,8 @@ public class CardController {
      * @return ResponseEntity with list of CardDTOs
      */
     @GetMapping
-    @Operation(summary = "Search cards", 
-               description = "Retrieves cards from local cache with optional filtering")
+    @Operation(summary = "Get all or search cards", 
+               description = "Retrieves all cards from local cache, with optional filtering by name, set code, or supertype")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", 
                     description = "Successfully retrieved cards",

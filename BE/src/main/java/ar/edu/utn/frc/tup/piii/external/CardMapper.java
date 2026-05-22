@@ -294,17 +294,17 @@ public class CardMapper {
         }
 
         return switch (code.toUpperCase()) {
-            case "R" -> EnergyType.FIRE;
-            case "W" -> EnergyType.WATER;
-            case "G" -> EnergyType.GRASS;
-            case "L" -> EnergyType.LIGHTNING;
-            case "P" -> EnergyType.PSYCHIC;
-            case "F" -> EnergyType.FIGHTING;
-            case "D" -> EnergyType.DARKNESS;
-            case "M" -> EnergyType.METAL;
-            case "Y" -> EnergyType.FAIRY;
-            case "N" -> EnergyType.DRAGON;
-            case "C" -> EnergyType.COLORLESS;
+            case "R", "FIRE" -> EnergyType.FIRE;
+            case "W", "WATER" -> EnergyType.WATER;
+            case "G", "GRASS" -> EnergyType.GRASS;
+            case "L", "LIGHTNING" -> EnergyType.LIGHTNING;
+            case "P", "PSYCHIC" -> EnergyType.PSYCHIC;
+            case "F", "FIGHTING" -> EnergyType.FIGHTING;
+            case "D", "DARKNESS" -> EnergyType.DARKNESS;
+            case "M", "METAL" -> EnergyType.METAL;
+            case "Y", "FAIRY" -> EnergyType.FAIRY;
+            case "N", "DRAGON" -> EnergyType.DRAGON;
+            case "C", "COLORLESS" -> EnergyType.COLORLESS;
             default -> throw new IllegalArgumentException("Unknown energy code: " + code);
         };
     }
