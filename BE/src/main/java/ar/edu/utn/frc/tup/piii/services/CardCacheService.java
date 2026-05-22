@@ -12,6 +12,13 @@ import java.util.UUID;
 public interface CardCacheService {
 
     /**
+     * Check if the card cache database is empty.
+     *
+     * @return true if there are no cards in the database, false otherwise
+     */
+    boolean isCacheEmpty();
+
+    /**
      * Load cards from Pokemon TCG API for a specific set.
      *
      * @param setCode the set code to import (e.g., "xy1")

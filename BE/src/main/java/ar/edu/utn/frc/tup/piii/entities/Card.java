@@ -90,14 +90,5 @@ public abstract class Card {
     @ElementCollection
     @CollectionTable(name = "card_subtypes", joinColumns = @JoinColumn(name = "card_id"))
     @Column(name = "subtype")
-    private List<String> subtypes;
-
-    /**
-     * Ensure subtypes list is initialized.
-     */
-    public void initializeSubtypes() {
-        if (this.subtypes == null) {
-            this.subtypes = new ArrayList<>();
-        }
-    }
+    private List<String> subtypes = new ArrayList<>();
 }

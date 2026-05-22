@@ -105,9 +105,19 @@ public class CardDTO {
     private String weakness;
 
     /**
+     * Weakness multiplier (typically 2 in XY ruleset).
+     */
+    private Integer weaknessMult;
+
+    /**
      * Resistance value (typically -20 in XY ruleset).
      */
     private String resistance;
+
+    /**
+     * Resistance value numeric (typically -20 in XY ruleset).
+     */
+    private Integer resistanceValue;
 
     /**
      * List of attacks this Pokemon has.

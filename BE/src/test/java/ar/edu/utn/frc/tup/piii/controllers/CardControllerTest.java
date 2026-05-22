@@ -45,31 +45,22 @@ class CardControllerTest {
   @DisplayName("GET /api/cards returns 200 with a sample CardDTO list")
   void getCards_returns200_withCardList() throws Exception {
     // GIVEN
-    CardDTO dto = new CardDTO(
-        CARD_ID,
-        "c-1",
-        "Sample Card",
-        CardSupertype.POKEMON,
-        List.of("Basic"),
-        null,
-        null,
-        "xy1",
-        "XY1",
-        60,
-        PokemonStage.BASIC,
-        null,
-        false,
-        false,
-        0,
-        null,
-        null,
-        List.of(),
-        List.of(),
-        null,
-        false,
-        null,
-        null
-    );
+    CardDTO dto = CardDTO.builder()
+        .id(CARD_ID)
+        .apiId("c-1")
+        .name("Sample Card")
+        .supertype(CardSupertype.POKEMON)
+        .subtypes(List.of("Basic"))
+        .setCode("xy1")
+        .setName("XY1")
+        .hp(60)
+        .stage(PokemonStage.BASIC)
+        .isEx(false)
+        .isMega(false)
+        .retreatCost(0)
+        .attacks(List.of())
+        .abilities(List.of())
+        .build();
 
     when(cardCacheService.findAll(any())).thenReturn(List.of(dto));
 
@@ -113,31 +104,22 @@ class CardControllerTest {
   @DisplayName("GET /api/cards/{id} returns 200 with card DTO")
   void getCard_returns200_withCard() throws Exception {
     // GIVEN
-    CardDTO dto = new CardDTO(
-        CARD_ID,
-        "c-1",
-        "Sample Card",
-        CardSupertype.POKEMON,
-        List.of("Basic"),
-        null,
-        null,
-        "xy1",
-        "XY1",
-        60,
-        PokemonStage.BASIC,
-        null,
-        false,
-        false,
-        0,
-        null,
-        null,
-        List.of(),
-        List.of(),
-        null,
-        false,
-        null,
-        null
-    );
+    CardDTO dto = CardDTO.builder()
+        .id(CARD_ID)
+        .apiId("c-1")
+        .name("Sample Card")
+        .supertype(CardSupertype.POKEMON)
+        .subtypes(List.of("Basic"))
+        .setCode("xy1")
+        .setName("XY1")
+        .hp(60)
+        .stage(PokemonStage.BASIC)
+        .isEx(false)
+        .isMega(false)
+        .retreatCost(0)
+        .attacks(List.of())
+        .abilities(List.of())
+        .build();
     when(cardCacheService.findById(CARD_ID)).thenReturn(dto);
 
     // WHEN

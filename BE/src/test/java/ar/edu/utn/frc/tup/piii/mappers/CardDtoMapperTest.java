@@ -68,6 +68,10 @@ class CardDtoMapperTest {
     assertEquals("Pikachu", dto.getName());
     assertEquals(CardSupertype.POKEMON, dto.getSupertype());
     assertEquals(60, dto.getHp());
+    assertEquals("Fire", dto.getWeakness());
+    assertEquals(2, dto.getWeaknessMult());
+    assertEquals("Water", dto.getResistance());
+    assertEquals(-20, dto.getResistanceValue());
     assertEquals(1, dto.getAttacks().size());
     assertEquals(1, dto.getAbilities().size());
   }
@@ -273,5 +277,9 @@ class CardDtoMapperTest {
     assertEquals("Pikachu", dto.getName());
     assertEquals(CardSupertype.POKEMON, dto.getSupertype());
     assertEquals(60, dto.getHp());
+    assertEquals("Fire", dto.getWeakness());
+    assertEquals(2, dto.getWeaknessMult());
+    assertEquals("Water", dto.getResistance());
+    assertEquals(-20, dto.getResistanceValue());
   }
 }

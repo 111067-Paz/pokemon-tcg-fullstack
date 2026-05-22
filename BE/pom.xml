@@ -13,7 +13,7 @@
     <artifactId>tpi-pokemon</artifactId>
     <version>0.0.1-SNAPSHOT</version> <!-- Change the artifact version every time you release a new version-->
     <name>POKEMON</name> <!-- TODO: Change the project name -->
-    <description>Juegos de Cartes de POKEMON</description> <!-- TODO: Change the project description -->
+    <description>Pokémon TCG Card Game Backend</description> <!-- TODO: Change the project description -->
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>21</java.version>

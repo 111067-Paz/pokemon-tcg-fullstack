@@ -56,6 +56,9 @@ class CardCacheServiceTest {
   @Mock
   private CardQueryHandler cardQueryHandler;
 
+  @Mock
+  private CardQueryHandler secondCardQueryHandler;
+
   @Spy
   private List<CardQueryHandler> handlers = new ArrayList<>();
 
@@ -157,6 +160,21 @@ class CardCacheServiceTest {
   }
 
   @Test
+  @DisplayName("findAll: returns all cards from repository when request is null")
+  void findAll_returnsAllCards_whenRequestIsNull() {
+    // GIVEN
+    when(cardRepository.findAll()).thenReturn(Collections.emptyList());
+    when(cardDtoMapper.toDTOList(any())).thenReturn(Collections.emptyList());
+
+    // WHEN
+    cardCacheService.findAll(null);
+
+    // THEN
+    verify(cardRepository).findAll();
+    verify(cardDtoMapper).toDTOList(any());
+  }
+
+  @Test
   @DisplayName("findById: returns mapped DTO when card exists")
   void findById_returnsDto_whenCardExists() {
     // GIVEN
@@ -187,5 +205,37 @@ class CardCacheServiceTest {
         cardCacheService.findById(CARD_ID)
     );
     verify(cardRepository).findById(CARD_ID);
+  }
+
+  @Test
+  @DisplayName("findAll: intersects results from multiple handlers when they can handle the request")
+  void findAll_intersectsResults_whenMultipleHandlersMatch() {
+    // GIVEN
+    handlers.add(secondCardQueryHandler);
+    CardSearchRequest request = CardSearchRequest.builder().setCode("xy1").name("Pikachu").build();
+
+    PokemonCard card1 = new PokemonCard();
+    card1.setId(UUID.randomUUID());
+    card1.setName("Pikachu");
+
+    PokemonCard card2 = new PokemonCard();
+    card2.setId(UUID.randomUUID());
+    card2.setName("Raichu");
+
+    when(cardQueryHandler.canHandle(request)).thenReturn(true);
+    when(cardQueryHandler.execute(request)).thenReturn(List.of(card1, card2));
+
+    when(secondCardQueryHandler.canHandle(request)).thenReturn(true);
+    when(secondCardQueryHandler.execute(request)).thenReturn(List.of(card1));
+
+    when(cardDtoMapper.toDTOList(List.of(card1))).thenReturn(Collections.emptyList());
+
+    // WHEN
+    cardCacheService.findAll(request);
+
+    // THEN
+    verify(cardQueryHandler).execute(request);
+    verify(secondCardQueryHandler).execute(request);
+    verify(cardDtoMapper).toDTOList(List.of(card1));
   }
 }

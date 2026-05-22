@@ -2,6 +2,7 @@ package ar.edu.utn.frc.tup.piii.repositories;
 
 import ar.edu.utn.frc.tup.piii.entities.Card;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -47,6 +48,15 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
      * @return list of cards of the supertype
      */
     List<Card> findBySupertype(CardSupertype supertype);
+
+    /**
+     * Find all energy cards of a specific energy type.
+     *
+     * @param energyType the energy type to search for
+     * @return list of energy cards matching the energy type
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT c FROM EnergyCard c WHERE c.energyType = :energyType")
+    List<Card> findByEnergyType(EnergyType energyType);
 
     /**
      * Check if a card with given API ID exists.

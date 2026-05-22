@@ -1,6 +1,5 @@
-package ar.edu.utn.frc.tup.piii.external;
+package ar.edu.utn.frc.tup.piii.configs;
 
-import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.services.CardCacheService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,11 +22,6 @@ public class ApplicationStartupRunner implements ApplicationRunner {
     private final CardCacheService cardCacheService;
 
     /**
-     * Card repository for database access.
-     */
-    private final CardRepository cardRepository;
-
-    /**
      * Default set to import on startup.
      */
     private static final String DEFAULT_SET = "xy1";
@@ -35,7 +29,7 @@ public class ApplicationStartupRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         try {
-            if (cardRepository.count() == 0) {
+            if (cardCacheService.isCacheEmpty()) {
                 log.info("Cards table is empty. Importing set {}...", DEFAULT_SET);
                 cardCacheService.loadCardsFromApi(DEFAULT_SET);
                 log.info("Import complete.");

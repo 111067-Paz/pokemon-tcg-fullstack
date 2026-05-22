@@ -1,6 +1,5 @@
-package ar.edu.utn.frc.tup.piii.external;
+package ar.edu.utn.frc.tup.piii.configs;
 
-import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.services.CardCacheService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,39 +18,36 @@ class ApplicationStartupRunnerTest {
   private CardCacheService cardCacheService;
 
   @Mock
-  private CardRepository cardRepository;
-
-  @Mock
   private ApplicationArguments applicationArguments;
 
   @InjectMocks
   private ApplicationStartupRunner startupRunner;
 
   @Test
-  @DisplayName("run: imports default set when repository is empty")
+  @DisplayName("run: imports default set when cache is empty")
   void run_repositoryEmpty_importsDefaultSet() {
     // GIVEN
-    when(cardRepository.count()).thenReturn(0L);
+    when(cardCacheService.isCacheEmpty()).thenReturn(true);
 
     // WHEN
     startupRunner.run(applicationArguments);
 
     // THEN
-    verify(cardRepository, times(1)).count();
+    verify(cardCacheService, times(1)).isCacheEmpty();
     verify(cardCacheService, times(1)).loadCardsFromApi("xy1");
   }
 
   @Test
-  @DisplayName("run: skips import when repository is not empty")
+  @DisplayName("run: skips import when cache is not empty")
   void run_repositoryNotEmpty_skipsImport() {
     // GIVEN
-    when(cardRepository.count()).thenReturn(10L);
+    when(cardCacheService.isCacheEmpty()).thenReturn(false);
 
     // WHEN
     startupRunner.run(applicationArguments);
 
     // THEN
-    verify(cardRepository, times(1)).count();
+    verify(cardCacheService, times(1)).isCacheEmpty();
     verify(cardCacheService, never()).loadCardsFromApi(anyString());
   }
 
@@ -59,13 +55,13 @@ class ApplicationStartupRunnerTest {
   @DisplayName("run: handles exception without propagating")
   void run_exceptionHandled_noThrow() {
     // GIVEN
-    when(cardRepository.count()).thenThrow(new RuntimeException("DB error"));
+    when(cardCacheService.isCacheEmpty()).thenThrow(new RuntimeException("DB error"));
 
     // WHEN
     startupRunner.run(applicationArguments);
 
     // THEN
-    verify(cardRepository, times(1)).count();
+    verify(cardCacheService, times(1)).isCacheEmpty();
     verify(cardCacheService, never()).loadCardsFromApi(anyString());
   }
 }

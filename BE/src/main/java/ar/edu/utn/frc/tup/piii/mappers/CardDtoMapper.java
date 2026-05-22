@@ -51,7 +51,9 @@ public class CardDtoMapper {
             .isMega(pokemon.getIsMega())
             .retreatCost(pokemon.getRetreatCost())
             .weakness(pokemon.getWeakness())
+            .weaknessMult(pokemon.getWeaknessMult())
             .resistance(pokemon.getResistance())
+            .resistanceValue(pokemon.getResistanceValue())
             .attacks(mapList(pokemon.getAttacks(), this::toAttackDTO))
             .abilities(mapList(pokemon.getAbilities(), this::toAbilityDTO))
             .build();

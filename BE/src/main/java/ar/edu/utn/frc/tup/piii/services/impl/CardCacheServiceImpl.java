@@ -18,6 +18,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -55,6 +56,16 @@ public class CardCacheServiceImpl implements CardCacheService {
      * Card query handlers for search strategy.
      */
     private final List<CardQueryHandler> handlers;
+
+    /**
+     * Check if the card cache database is empty.
+     *
+     * @return true if there are no cards in the database, false otherwise
+     */
+    @Override
+    public boolean isCacheEmpty() {
+        return cardRepository.count() == 0;
+    }
 
     /**
      * Load cards from Pokemon TCG API for a specific set.
@@ -105,11 +116,23 @@ public class CardCacheServiceImpl implements CardCacheService {
             return cardRepository.findAll();
         }
 
-        return handlers.stream()
+        List<List<Card>> results = handlers.stream()
             .filter(handler -> handler.canHandle(request))
-            .findFirst()
             .map(handler -> handler.execute(request))
-            .orElseGet(cardRepository::findAll);
+            .collect(Collectors.toList());
+
+        if (results.isEmpty()) {
+            return cardRepository.findAll();
+        }
+
+        List<Card> intersection = new ArrayList<>(results.get(0));
+        for (int i = 1; i < results.size(); i++) {
+            Set<UUID> nextIds = results.get(i).stream()
+                .map(Card::getId)
+                .collect(Collectors.toSet());
+            intersection.removeIf(card -> !nextIds.contains(card.getId()));
+        }
+        return intersection;
     }
 
     /**
