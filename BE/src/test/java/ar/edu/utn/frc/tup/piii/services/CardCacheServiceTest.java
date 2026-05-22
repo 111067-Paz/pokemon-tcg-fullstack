@@ -70,23 +70,24 @@ class CardCacheServiceTest {
 
 
   @Test
-  @DisplayName("loadCardsFromApi: saves new cards when not in DB")
+  @DisplayName("loadCardsFromApi: saves new cards in batch when not in DB")
   void loadCardsFromApi_savesNewCards_whenNotInDb() {
     // GIVEN
     PokemonTcgCardResponse response = Mockito.mock(PokemonTcgCardResponse.class);
     when(pokemonTcgApiClient.getCardsBySet("xy1")).thenReturn(List.of(response));
     when(response.getId()).thenReturn("card-01");
+    when(cardRepository.findBySetCode("xy1")).thenReturn(Collections.emptyList());
     PokemonCard mapped = new PokemonCard();
     mapped.setApiId("card-01");
     when(cardMapper.toEntity(response)).thenReturn(mapped);
-    when(cardRepository.existsByApiId("card-01")).thenReturn(false);
-    when(cardRepository.save(any(Card.class))).thenReturn(mapped);
+    when(cardRepository.saveAll(any())).thenReturn(List.of(mapped));
 
     // WHEN
     cardCacheService.loadCardsFromApi("xy1");
 
     // THEN
-    verify(cardRepository).save(any(Card.class));
+    verify(cardRepository).saveAll(any());
+    verify(cardRepository, never()).save(any(Card.class));
   }
 
   @Test
@@ -96,26 +97,29 @@ class CardCacheServiceTest {
     PokemonTcgCardResponse response = Mockito.mock(PokemonTcgCardResponse.class);
     when(pokemonTcgApiClient.getCardsBySet("xy1")).thenReturn(List.of(response));
     when(response.getId()).thenReturn("card-01");
-    when(cardRepository.existsByApiId("card-01")).thenReturn(true);
+    PokemonCard existing = new PokemonCard();
+    existing.setApiId("card-01");
+    when(cardRepository.findBySetCode("xy1")).thenReturn(List.of(existing));
 
     // WHEN
     cardCacheService.loadCardsFromApi("xy1");
 
     // THEN
-    verify(cardRepository, times(0)).save(any(Card.class));
+    verify(cardRepository, never()).saveAll(any());
   }
 
   @Test
-  @DisplayName("loadCardsFromApi_handlesEmptyResponse_gracefully")
+  @DisplayName("loadCardsFromApi: handles empty API response gracefully")
   void loadCardsFromApi_handlesEmptyResponse_gracefully() {
     // GIVEN
     when(pokemonTcgApiClient.getCardsBySet("xy1")).thenReturn(List.of());
+    when(cardRepository.findBySetCode("xy1")).thenReturn(Collections.emptyList());
 
     // WHEN
     cardCacheService.loadCardsFromApi("xy1");
 
     // THEN
-    verify(cardRepository, never()).save(any(Card.class));
+    verify(cardRepository, never()).saveAll(any());
   }
 
   @Test

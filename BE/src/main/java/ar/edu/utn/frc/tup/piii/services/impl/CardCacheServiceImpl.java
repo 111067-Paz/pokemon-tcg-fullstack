@@ -16,9 +16,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Implementation of card cache service operations.
@@ -56,24 +59,32 @@ public class CardCacheServiceImpl implements CardCacheService {
     /**
      * Load cards from Pokemon TCG API for a specific set.
      * Skips cards that already exist in the database.
+     * Uses batch queries to avoid N+1 performance issues.
      *
      * @param setCode the set code to import (e.g., "xy1")
      */
     @Override
+    @Transactional
     @CacheEvict(value = {"cards", "cardsList"}, allEntries = true)
     public void loadCardsFromApi(String setCode) {
         List<PokemonTcgCardResponse> responses = pokemonTcgApiClient.getCardsBySet(setCode);
-        int imported = 0;
 
-        for (PokemonTcgCardResponse response : responses) {
-            if (!cardRepository.existsByApiId(response.getId())) {
-                Card entity = cardMapper.toEntity(response);
-                cardRepository.save(entity);
-                imported++;
-            }
+        // Batch: fetch all existing API IDs in a single query
+        Set<String> existingApiIds = cardRepository.findBySetCode(setCode)
+            .stream()
+            .map(Card::getApiId)
+            .collect(Collectors.toSet());
+
+        List<Card> newCards = responses.stream()
+            .filter(response -> !existingApiIds.contains(response.getId()))
+            .map(cardMapper::toEntity)
+            .collect(Collectors.toList());
+
+        if (!newCards.isEmpty()) {
+            cardRepository.saveAll(newCards);
         }
 
-        log.info("Imported {} new cards for set {}", imported, setCode);
+        log.info("Imported {} new cards for set {}", newCards.size(), setCode);
     }
 
     /**
