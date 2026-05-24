@@ -29,12 +29,18 @@ public class Deck {
             foreignKey = @ForeignKey(name = "fk_decks_owner"))
     private User owner;
 
+    // ┌─────────────────────────────────────────────────────────────┐
+    // │ List<DeckCard> es correcto para persistencia en BD.         │
+    // │ El Deque para el mazo en juego vive en Member 5 (tomi)      │
+    // │ — PlayerState usa ArrayDeque expandiendo esta lista.        │
+    // └─────────────────────────────────────────────────────────────┘
     // Cartas del mazo
+
     @OneToMany(mappedBy = "deck", cascade = CascadeType.ALL,
             orphanRemoval = true, fetch = FetchType.LAZY)
     private List<DeckCard> cards = new ArrayList<>();
 
-    // Flag que Member 3 actualizará al validar
+    // Member 3 (clari — DeckValidatorService) actualiza este flag
     @Column(name = "is_valid", nullable = false)
     private boolean isValid = false;
 

@@ -12,18 +12,19 @@ import java.util.List;
  * Contrato del servicio de mazos — Member 2 (lucho).
  *
  * ┌─────────────────────────────────────────────────────────────────┐
- * │  NOTA PARA OTROS MEMBERS                                        │
+ * │  INTEGRACIÓN OTROS MEMBERS                                      │
  * │                                                                 │
  * │  Member 3 (clari — DeckValidator):                             │
- * │    - getEntityById(deckId) para obtener el mazo con cartas.    │
- * │    - markAsValid(deckId, true/false) al terminar validación.   │
+ * │    - getEntityById(deckId) → mazo con cartas para validar.     │
+ * │    - markAsValid(deckId, true/false) → marcar resultado.        │
  * │                                                                 │
  * │  Member 4 (lucas — Match):                                     │
- * │    - getEntityById(deckId) para resolver el mazo al crear      │
- * │      una partida.                                               │
+ * │    - getEntityById(deckId) → mazo al crear la partida.         │
+ * │    - findValidDecksByOwner(ownerId) → mazos disponibles.        │
  * │                                                                 │
  * │  Member 5 (tomi — GameSetup):                                  │
- * │    - getEntityById(deckId) para expandir las cartas en memoria.│
+ * │    - getEntityById(deckId) → expande List<DeckCard> en          │
+ * │      60 objetos individuales para el ArrayDeque en juego.      │
  * └─────────────────────────────────────────────────────────────────┘
  */
 public interface DeckService {
@@ -46,15 +47,12 @@ public interface DeckService {
 
     void delete(Long deckId, Long ownerId);
 
-    /**
-     * Marca el mazo como válido/inválido.
-     * Llamado por: Member 3 (clari — DeckValidatorService).
-     */
+    /** Llamado por Member 3 (clari) al terminar la validación del mazo. */
     void markAsValid(Long deckId, boolean valid);
 
     /**
-     * Retorna la entidad JPA completa con cartas cargadas (JOIN FETCH).
-     * Usado por: Member 3, Member 4 y Member 5.
+     * Retorna entidad JPA con cartas cargadas (JOIN FETCH — sin N+1).
+     * Usado por Member 3, Member 4 y Member 5.
      */
     Deck getEntityById(Long deckId);
 }

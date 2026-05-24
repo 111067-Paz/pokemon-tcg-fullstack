@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 // ── DeckResponse ───────────────────────────────────────────────────
+/** Mazo completo con todas sus cartas. */
 public record DeckResponse(
         Long id,
         String name,

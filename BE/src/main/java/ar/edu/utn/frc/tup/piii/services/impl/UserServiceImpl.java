@@ -38,6 +38,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserDTO create(CreateUserRequest request) {
+        // Password hasheada con BCrypt antes de persistir — NUNCA en texto plano
         User user = new User(
                 request.username(),
                 request.email(),
@@ -50,16 +51,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO findById(Long id) {
-        return userMapper.toDTO(
-                userRepository.findById(id)
-                        .orElseThrow(() -> new UserNotFoundException(id))
-        );
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+        if (!user.isActive()) throw new UserNotFoundException(id);
+        return userMapper.toDTO(user);
     }
 
     @Override
     public UserDTO findByUsername(String username) {
         return userMapper.toDTO(
-                userRepository.findByUsername(username)
+                userRepository.findByUsernameAndIsActiveTrue(username)
                         .orElseThrow(() -> new UserNotFoundException(username))
         );
     }
@@ -67,14 +68,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDTO findByEmail(String email) {
         return userMapper.toDTO(
-                userRepository.findByEmail(email)
+                userRepository.findByEmailAndIsActiveTrue(email)
                         .orElseThrow(() -> new UserNotFoundException(email))
         );
     }
 
     @Override
     public List<UserDTO> findAll() {
-        return userRepository.findAll()
+        return userRepository.findAllByIsActiveTrue()
                 .stream()
                 .map(userMapper::toDTO)
                 .toList();

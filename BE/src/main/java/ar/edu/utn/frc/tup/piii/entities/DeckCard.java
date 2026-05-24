@@ -22,12 +22,12 @@ public class DeckCard {
             foreignKey = @ForeignKey(name = "fk_deck_cards_deck"))
     private Deck deck;
 
-    /*
-     * Almacenamos el ID de la carta tal como viene de pokemontcg.io (ej: "xy1-1").
-     * Cuando Member 1 (luciano paz — Card Catalog) implemente la entidad Card y su caché, podrá agregar
-     * un @ManyToOne Card aquí o resolverlo mediante CardRepository.
-     * Usando el apiId como FK lógica mantenemos el desacoplamiento hasta entonces.
-     */
+    // ┌─────────────────────────────────────────────────────────────┐
+    // │ Almacena el ID de pokemontcg.io (ej: "xy1-1").              │
+    // │ Cuando Member 1 (luciano paz) implemente la entidad Card,   │
+    // │ puede agregar @ManyToOne Card card aquí sin modificar nada  │
+    // │ del resto de este módulo.                                    │
+    // └─────────────────────────────────────────────────────────────┘
     @Column(name = "card_api_id", nullable = false, length = 50)
     private String cardApiId;
 
@@ -49,13 +49,6 @@ public class DeckCard {
         this.cardName  = cardName;
         this.quantity  = quantity;
     }
-
-    // ── Helper ───────────────────────────────────────────────
-
-    public void incrementQuantity(int amount) {
-        this.quantity += amount;
-    }
-
     // ── Getters & Setters ────────────────────────────────────
 
     public Long getId()                      { return id; }

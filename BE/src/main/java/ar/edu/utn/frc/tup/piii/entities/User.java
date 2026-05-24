@@ -40,7 +40,8 @@ public class User {
     private LocalDateTime updatedAt;
 
     // Relación inversa — los mazos del jugador
-    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL,
+            orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Deck> decks = new ArrayList<>();
 
     // ── Constructors ─────────────────────────────────────────

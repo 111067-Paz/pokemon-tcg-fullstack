@@ -8,17 +8,20 @@ import ar.edu.utn.frc.tup.piii.entities.User;
 import java.util.List;
 
 /**
- * Contrato del servicio de usuarios — Member 2 (lucho).
+ * Contrato del servicio de jugadores — Member 2 (lucho).
  *
  * ┌─────────────────────────────────────────────────────────────────┐
- * │  NOTA PARA OTROS MEMBERS                                        │
+ * │  INTEGRACIÓN OTROS MEMBERS                                      │
  * │                                                                 │
- * │  Member 4 (lucas — Match): inyectá esta interfaz,              │
- * │  usá getEntityById(Long id) para resolver el User.             │
+ * │  Member 4 (lucas — Match):                                     │
+ * │    Inyectá UserService. Usá getEntityById(Long id) para         │
+ * │    resolver el User al crear o unirse a una partida.            │
  * │                                                                 │
- * │  Member 6 (charli — JWT): inyectá esta interfaz,               │
- * │  usá getEntityByEmail(email) para verificar credenciales.      │
- * │  El PasswordEncoder está en configs/PasswordConfig.java         │
+ * │  Member 6 (charli — JWT/login):                                │
+ * │    Inyectá UserService. Usá getEntityByEmail(email) para        │
+ * │    obtener la entidad con passwordHash y verificá con:          │
+ * │    passwordEncoder.matches(rawPassword, user.getPasswordHash()) │
+ * │    El PasswordEncoder bean está en configs/PasswordConfig.java  │
  * └─────────────────────────────────────────────────────────────────┘
  */
 public interface UserService {
@@ -35,23 +38,22 @@ public interface UserService {
 
     UserDTO update(Long id, UpdateUserRequest request);
 
+    /** Soft delete: desactiva sin borrar datos ni mazos. */
     void deactivate(Long id);
 
+    /** Hard delete: borra en cascada con sus mazos (ON DELETE CASCADE). */
     void delete(Long id);
 
     boolean existsByEmail(String email);
 
     boolean existsByUsername(String username);
 
-    /**
-     * Retorna la entidad JPA — solo para uso interno entre services.
-     * Usado por: Member 4 (Match), Member 3 (DeckValidator).
-     */
+    /** Solo para uso interno entre services — no exponer en controllers. */
     User getEntityById(Long id);
 
     /**
-     * Retorna la entidad con passwordHash.
-     * Usado por: Member 6 (charli) para verificar login con BCrypt.
+     * Retorna entidad con passwordHash — para verificar login.
+     * Usado por Member 6 (charli) al implementar JWT.
      */
     User getEntityByEmail(String email);
 }

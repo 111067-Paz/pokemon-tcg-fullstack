@@ -28,7 +28,7 @@ import java.util.Objects;
 @Transactional(readOnly = true)
 public class DeckServiceImpl implements DeckService {
 
-    private final DeckRepository deckRepository;
+    private final DeckRepository    deckRepository;
     private final DeckCardRepository deckCardRepository;
     private final DeckMapper deckMapper;
     private final UserService        userService;
@@ -71,16 +71,12 @@ public class DeckServiceImpl implements DeckService {
 
     @Override
     public DeckResponse findById(Long deckId) {
-        return deckMapper.toResponse(
-                deckRepository.findByIdWithCards(deckId)
-                        .orElseThrow(() -> new DeckNotFoundException(deckId))
-        );
+        return deckMapper.toResponse(getDeckOrThrow(deckId));
     }
 
     @Override
     public DeckResponse findByIdForOwner(Long deckId, Long ownerId) {
-        Deck deck = deckRepository.findByIdWithCards(deckId)
-                .orElseThrow(() -> new DeckNotFoundException(deckId));
+        Deck deck = getDeckOrThrow(deckId);
         verifyOwnership(deck, ownerId);
         return deckMapper.toResponse(deck);
     }
@@ -108,8 +104,7 @@ public class DeckServiceImpl implements DeckService {
     @Override
     @Transactional
     public DeckResponse update(Long deckId, Long ownerId, DeckRequest request) {
-        Deck deck = deckRepository.findByIdWithCards(deckId)
-                .orElseThrow(() -> new DeckNotFoundException(deckId));
+        Deck deck = getDeckOrThrow(deckId);
         verifyOwnership(deck, ownerId);
 
         if (request.name() != null && !request.name().isBlank()) {
@@ -118,23 +113,17 @@ public class DeckServiceImpl implements DeckService {
         if (request.description() != null) {
             deck.setDescription(request.description());
         }
-
         if (request.cards() != null) {
             deckCardRepository.deleteAllByDeck(deck);
             deck.getCards().clear();
-
             for (DeckCardRequest cardReq : request.cards()) {
-                DeckCard dc = new DeckCard(
-                        deck,
-                        cardReq.cardApiId(),
-                        cardReq.cardName(),
-                        cardReq.quantity()
-                );
+                DeckCard dc = new DeckCard(deck, cardReq.cardApiId(),
+                        cardReq.cardName(), cardReq.quantity());
                 deck.getCards().add(deckCardRepository.save(dc));
             }
+            // Al cambiar cartas requiere re-validación — Member 3 la ejecuta
             deck.setValid(false);
         }
-
         return deckMapper.toResponse(deckRepository.save(deck));
     }
 
@@ -143,16 +132,17 @@ public class DeckServiceImpl implements DeckService {
     @Override
     @Transactional
     public DeckResponse addCard(Long deckId, Long ownerId, AddCardRequest request) {
-        Deck deck = deckRepository.findByIdWithCards(deckId)
-                .orElseThrow(() -> new DeckNotFoundException(deckId));
+        Deck deck = getDeckOrThrow(deckId);
         verifyOwnership(deck, ownerId);
 
         deckCardRepository.findByDeckAndCardApiId(deck, request.cardApiId())
                 .ifPresentOrElse(
                         existing -> existing.setQuantity(existing.getQuantity() + request.quantity()),
-                        () -> deck.getCards().add(deckCardRepository.save(
-                                new DeckCard(deck, request.cardApiId(), request.cardName(), request.quantity())
-                        ))
+                        () -> deck.getCards().add(
+                                deckCardRepository.save(new DeckCard(
+                                        deck, request.cardApiId(), request.cardName(), request.quantity()
+                                ))
+                        )
                 );
 
         deck.setValid(false);
@@ -162,8 +152,7 @@ public class DeckServiceImpl implements DeckService {
     @Override
     @Transactional
     public DeckResponse removeCard(Long deckId, Long ownerId, String cardApiId) {
-        Deck deck = deckRepository.findByIdWithCards(deckId)
-                .orElseThrow(() -> new DeckNotFoundException(deckId));
+        Deck deck = getDeckOrThrow(deckId);
         verifyOwnership(deck, ownerId);
 
         DeckCard deckCard = deckCardRepository.findByDeckAndCardApiId(deck, cardApiId)
@@ -205,6 +194,11 @@ public class DeckServiceImpl implements DeckService {
     }
 
     // ── PRIVATE ──────────────────────────────────────────────────────
+
+    private Deck getDeckOrThrow(Long deckId) {
+        return deckRepository.findByIdWithCards(deckId)
+                .orElseThrow(() -> new DeckNotFoundException(deckId));
+    }
 
     private void verifyOwnership(Deck deck, Long ownerId) {
         // Objects.equals maneja null de forma segura
