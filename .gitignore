@@ -4,6 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+
 ### STS ###
 .apt_generated
 .classpath
@@ -33,10 +34,4 @@ build/
 .vscode/
 
 .idea/
-
-### modelo ###
-
-BE/docs/pokemon-tcg-modelo.md
-
-### Responsabilidades ###
-BE/docs/resumen_responsabilidades.html
+.atl/

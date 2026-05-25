@@ -1,0 +1,38 @@
+package ar.edu.utn.frc.tup.piii.dtos.card;
+
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * DTO for card search requests with optional filters.
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class CardSearchRequest {
+
+    /**
+     * Set code to filter by.
+     */
+    private String setCode;
+
+    /**
+     * Card name to filter by (case-insensitive).
+     */
+    private String name;
+
+    /**
+     * Supertype to filter by.
+     */
+    private CardSupertype supertype;
+
+    /**
+     * Energy type to filter by (for Energy cards).
+     */
+    private EnergyType energyType;
+}

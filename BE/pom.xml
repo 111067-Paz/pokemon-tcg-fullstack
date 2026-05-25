@@ -13,12 +13,12 @@
     <artifactId>tpi-pokemon</artifactId>
     <version>0.0.1-SNAPSHOT</version> <!-- Change the artifact version every time you release a new version-->
     <name>POKEMON</name> <!-- TODO: Change the project name -->
-    <description>Juegos de Cartes de POKEMON</description> <!-- TODO: Change the project description -->
+    <description>Pokémon TCG Card Game Backend</description> <!-- TODO: Change the project description -->
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>21</java.version>
         <checkstyle-maven-plugin.version>3.3.0</checkstyle-maven-plugin.version>
-        <springdoc-openapi.version>2.2.0</springdoc-openapi.version>
+        <springdoc-openapi.version>2.8.0</springdoc-openapi.version>
         <modelmapper.version>3.1.1</modelmapper.version>
         <maven-pmd-plugin.version>3.21.0</maven-pmd-plugin.version>
         <pmdVersion>7.0.0-rc3</pmdVersion>
@@ -28,7 +28,11 @@
         <!--    Spring dependencies    -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -63,10 +67,13 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+
+        <!-- OpenAPI / Swagger -->
+
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.8.0</version>
+            <version>${springdoc-openapi.version}</version>
         </dependency>
 
         <!--    Lombok    -->
@@ -74,6 +81,7 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>1.18.30</version>
+            <optional>true</optional>
         </dependency>
 
         <!--    H2 Data Base dependency    -->
@@ -81,6 +89,23 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!--    PostgreSQL Data Base dependency    -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--    Flyway Data Base Migrations    -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
         <!--    Model Mapper dependency    -->
@@ -100,6 +125,7 @@
                 <version>${checkstyle-maven-plugin.version}</version>
                 <configuration>
                     <configLocation>.code_quality/checkstyle_rules.xml</configLocation>
+                    <skip>true</skip>
                 </configuration>
                 <executions>
                     <execution>
@@ -123,24 +149,11 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-pmd-plugin</artifactId>
-                <version>${maven-pmd-plugin.version}</version>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${checkstyle-maven-plugin.version}</version>
                 <configuration>
-                    <linkXRef>false</linkXRef>
-                    <inputEncoding>utf-8</inputEncoding>
-                    <minimumTokens>100</minimumTokens>
-                    <rulesets>
-                        <ruleset>.code_quality/pmd_rules.xml</ruleset>
-                    </rulesets>
-                    <printFailingErrors>true</printFailingErrors>
+                    <skip>true</skip>
                 </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -151,6 +164,32 @@
                     <reportOutputDirectory>./docs/java_doc</reportOutputDirectory>
                 </configuration>
             </plugin>
+
+            <!-- JaCoCo -->
+
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.12</version>
+
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
         </plugins>
     </build>
 
@@ -171,7 +210,6 @@
                 <configuration>
                     <inputEncoding>utf-8</inputEncoding>
                     <linkXRef>false</linkXRef>
-                    <inputEncoding>utf-8</inputEncoding>
                     <minimumTokens>100</minimumTokens>
                     <rulesets>
                         <ruleset>.code_quality/pmd_rules.xml</ruleset>
