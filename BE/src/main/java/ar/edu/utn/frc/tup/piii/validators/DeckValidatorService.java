@@ -157,7 +157,7 @@ public class DeckValidatorService {
     }
 
     private boolean isBasicEnergy(Card card) {
-        return card instanceof EnergyCard energyCard && energyCard.isBasic();
+        return card instanceof EnergyCard energyCard && energyCard.getIsBasic();
     }
 
     private String cardName(Card card) {

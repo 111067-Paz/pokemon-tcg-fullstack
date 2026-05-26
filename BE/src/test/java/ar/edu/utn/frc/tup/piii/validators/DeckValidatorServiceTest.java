@@ -176,7 +176,7 @@ class DeckValidatorServiceTest {
         card.setApiId(UUID.randomUUID().toString());
         card.setName("Basic Energy");
         card.setSupertype(CardSupertype.ENERGY);
-        card.setBasic(true);
+        card.setIsBasic(true);
         return card;
     }
 
