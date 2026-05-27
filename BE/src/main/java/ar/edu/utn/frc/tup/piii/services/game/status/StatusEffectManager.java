@@ -12,6 +12,52 @@ import org.springframework.stereotype.Component;
 public class StatusEffectManager {
     private final CoinFlipper coinFlipper;
 
+    public void applyCondition(PokemonInPlay pokemon, SpecialCondition condition) {
+        if (condition == SpecialCondition.ASLEEP || condition == SpecialCondition.CONFUSED || condition == SpecialCondition.PARALYZED) {
+            pokemon.getConditions().remove(SpecialCondition.ASLEEP);
+            pokemon.getConditions().remove(SpecialCondition.CONFUSED);
+            pokemon.getConditions().remove(SpecialCondition.PARALYZED);
+        }
+        pokemon.getConditions().add(condition);
+    }
+
+    public void clearAllConditions(PokemonInPlay pokemon) {
+        pokemon.getConditions().clear();
+    }
+
+    public void processBetweenTurns(PokemonInPlay pokemon) {
+        if (pokemon == null || pokemon.getConditions().isEmpty()) {
+            return;
+        }
+
+        // 1. POISONED
+        if (pokemon.getConditions().contains(SpecialCondition.POISONED)) {
+            pokemon.takeDamage(1);
+        }
+
+        // 2. BURNED
+        if (pokemon.getConditions().contains(SpecialCondition.BURNED)) {
+            pokemon.takeDamage(2);
+            if (coinFlipper.flipCoin()) {
+                pokemon.getConditions().remove(SpecialCondition.BURNED);
+            }
+        }
+
+        // 3. ASLEEP
+        if (pokemon.getConditions().contains(SpecialCondition.ASLEEP)) {
+            if (coinFlipper.flipCoin()) {
+                pokemon.getConditions().remove(SpecialCondition.ASLEEP);
+            }
+        }
+
+        // 4. PARALYZED
+        // Paralyzed is cleared at the end of the player's turn. 
+        // Assuming between-turns is called for the active player passing the turn.
+        if (pokemon.getConditions().contains(SpecialCondition.PARALYZED)) {
+            pokemon.getConditions().remove(SpecialCondition.PARALYZED);
+        }
+    }
+
     public void processPreAttackStatus(AttackContext context) {
         PokemonInPlay attacker = context.getActiveAttacker();
 

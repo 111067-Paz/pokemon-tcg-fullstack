@@ -84,5 +84,53 @@ class StatusEffectManagerTest {
         assertTrue(attackContext.isTurnEnded());
         assertEquals(3, attacker.getDamageCounters()); // 3 damage counters = 30 dmg
     }
-}
 
+    @Test
+    void processBetweenTurns_shouldApplyPoisonDamage() {
+        attacker.applyCondition(SpecialCondition.POISONED);
+        statusEffectManager.processBetweenTurns(attacker);
+        assertEquals(1, attacker.getDamageCounters());
+        assertTrue(attacker.getConditions().contains(SpecialCondition.POISONED));
+    }
+
+    @Test
+    void processBetweenTurns_shouldApplyBurnDamageAndPersistIfTails() {
+        attacker.applyCondition(SpecialCondition.BURNED);
+        when(coinFlipper.flipCoin()).thenReturn(false); // Tails for burn
+        statusEffectManager.processBetweenTurns(attacker);
+        assertEquals(2, attacker.getDamageCounters());
+        assertTrue(attacker.getConditions().contains(SpecialCondition.BURNED));
+    }
+
+    @Test
+    void processBetweenTurns_shouldApplyBurnDamageAndClearIfHeads() {
+        attacker.applyCondition(SpecialCondition.BURNED);
+        when(coinFlipper.flipCoin()).thenReturn(true); // Heads for burn
+        statusEffectManager.processBetweenTurns(attacker);
+        assertEquals(2, attacker.getDamageCounters());
+        assertFalse(attacker.getConditions().contains(SpecialCondition.BURNED));
+    }
+
+    @Test
+    void processBetweenTurns_shouldKeepAsleepIfTails() {
+        attacker.applyCondition(SpecialCondition.ASLEEP);
+        when(coinFlipper.flipCoin()).thenReturn(false);
+        statusEffectManager.processBetweenTurns(attacker);
+        assertTrue(attacker.getConditions().contains(SpecialCondition.ASLEEP));
+    }
+
+    @Test
+    void processBetweenTurns_shouldWakeUpIfHeads() {
+        attacker.applyCondition(SpecialCondition.ASLEEP);
+        when(coinFlipper.flipCoin()).thenReturn(true);
+        statusEffectManager.processBetweenTurns(attacker);
+        assertFalse(attacker.getConditions().contains(SpecialCondition.ASLEEP));
+    }
+
+    @Test
+    void processBetweenTurns_shouldClearParalyzed() {
+        attacker.applyCondition(SpecialCondition.PARALYZED);
+        statusEffectManager.processBetweenTurns(attacker);
+        assertFalse(attacker.getConditions().contains(SpecialCondition.PARALYZED));
+    }
+}

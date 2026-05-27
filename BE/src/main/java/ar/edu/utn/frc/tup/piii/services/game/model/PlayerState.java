@@ -12,12 +12,14 @@ public class PlayerState {
     private Long userId;
     // Keeping it simple for the combat MVP
     private int prizeCards;
+    private int deckCount; // Added for deck-out check
     private PokemonInPlay activePokemon;
     private List<PokemonInPlay> bench;
 
     public PlayerState(Long userId, int prizeCardsCount) {
         this.userId = userId;
         this.prizeCards = prizeCardsCount;
+        this.deckCount = 60; // default value, will be updated by deck service
         this.bench = new ArrayList<>();
     }
 
@@ -29,4 +31,3 @@ public class PlayerState {
         return activePokemon != null || !bench.isEmpty();
     }
 }
-

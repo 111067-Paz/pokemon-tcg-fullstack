@@ -40,9 +40,7 @@ class VictoryConditionCheckerTest {
         assertTrue(result.isEmpty());
     }
 
-    /*
     @Test
-    @Disabled
     void check_shouldReturnPrizeWinForPlayer1() {
         player1.setPrizeCards(0); // P1 took all prizes
         
@@ -50,11 +48,10 @@ class VictoryConditionCheckerTest {
 
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().getWinnerId());
-        assertEquals(VictoryType.PRIZES, result.get().getType());
+        assertEquals(VictoryType.PRIZES, result.get().getVictoryType());
     }
 
     @Test
-    @Disabled
     void check_shouldReturnKnockoutWinForPlayer1WhenPlayer2HasNoPokemon() {
         player2.setActivePokemon(null); // Player 2 has empty bench/active slot
         player2.getBench().clear();
@@ -63,15 +60,23 @@ class VictoryConditionCheckerTest {
 
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().getWinnerId());
-        assertEquals(VictoryType.KNOCKOUT_NO_BENCH, result.get().getType());
+        assertEquals(VictoryType.KNOCKOUT_NO_BENCH, result.get().getVictoryType());
     }
 
     @Test
-    @Disabled
+    void check_shouldReturnDeckOutWinForPlayer1WhenPlayer2HasNoCardsInDeck() {
+        player2.setDeckCount(0); // Player 2 has no cards in deck
+
+        Optional<VictoryResult> result = victoryConditionChecker.check(gameState);
+
+        assertTrue(result.isPresent());
+        assertEquals(1L, result.get().getWinnerId());
+        assertEquals(VictoryType.DECK_OUT, result.get().getVictoryType());
+    }
+
+    @Test
     void check_shouldReturnSuddenDeathWhenBothPlayersWinSimultaneously() {
         player1.setPrizeCards(0); // P1 wins via prizes
-        player2.setActivePokemon(null); // P2 wins because P1 has no pokemon? Wait.
-        
         // For P2 to win by prizes, P2 also took all prizes:
         player2.setPrizeCards(0);
 
@@ -79,8 +84,6 @@ class VictoryConditionCheckerTest {
 
         assertTrue(result.isPresent());
         assertNull(result.get().getWinnerId());
-        assertEquals(VictoryType.SUDDEN_DEATH, result.get().getType());
+        assertEquals(VictoryType.SUDDEN_DEATH, result.get().getVictoryType());
     }
-    */
 }
-
