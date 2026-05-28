@@ -3,6 +3,7 @@ package ar.edu.utn.frc.tup.piii.repositories;
 import ar.edu.utn.frc.tup.piii.entities.Card;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
+import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -57,6 +58,15 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
      */
     @org.springframework.data.jpa.repository.Query("SELECT c FROM EnergyCard c WHERE c.energyType = :energyType")
     List<Card> findByEnergyType(EnergyType energyType);
+
+    /**
+     * Find all pokemon cards of a specific evolution stage.
+     *
+     * @param stage the evolution stage to search for
+     * @return list of pokemon cards matching the stage
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT c FROM PokemonCard c WHERE c.stage = :stage")
+    List<Card> findByStage(PokemonStage stage);
 
     /**
      * Check if a card with given API ID exists.
