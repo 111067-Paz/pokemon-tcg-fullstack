@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon TCG - Responsabilidades Frontend (Angular v21)</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #a855f7;
+            --dark: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at top right, #111827 0%, #030712 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 45px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: var(--shadow);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            margin: 25px auto 0;
+            border-radius: 2px;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c7d2fe 0%, #e9d5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.25em;
+            margin-top: 10px;
+            font-weight: 400;
+        }
+
+        .alert-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--primary-light);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 45px;
+        }
+
+        .alert-box p {
+            color: #cbd5e1;
+            font-size: 1.05em;
+        }
+
+        .section-title {
+            color: #f1f5f9;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+            letter-spacing: -0.01em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(129, 140, 248, 0.3);
+            box-shadow: 0 20px 35px -15px rgba(99, 102, 241, 0.3);
+            background: rgba(22, 28, 45, 0.95);
+        }
+
+        .card-header {
+            margin-bottom: 20px;
+        }
+
+        .card-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            font-size: 0.75em;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            font-size: 1.4em;
+            color: #f8fafc;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 span {
+            color: var(--primary-light);
+        }
+
+        .card-person {
+            font-size: 0.85em;
+            color: #818cf8;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.15);
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .card-body p {
+            color: #94a3b8;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .deliverables {
+            background: rgba(11, 15, 25, 0.5);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 3px solid var(--secondary);
+        }
+
+        .deliverables h4 {
+            color: #cbd5e1;
+            font-size: 0.85em;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+
+        .deliverable-item {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.8em;
+            color: #a7f3d0;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            line-height: 1.4;
+        }
+
+        .deliverable-item::before {
+            content: '▫';
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .be-alignment {
+            font-size: 0.88em;
+            color: #94a3b8;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 15px;
+            margin-top: auto;
+        }
+
+        .be-alignment strong {
+            color: #cbd5e1;
+        }
+
+        .architecture-panel {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.06) 0%, rgba(168, 85, 247, 0.06) 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 45px;
+        }
+
+        .architecture-panel h3 {
+            color: #f1f5f9;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+        }
+
+        .architecture-panel p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+            font-size: 1em;
+        }
+
+        .code-block {
+            background: #030712;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.88em;
+            color: #38bdf8;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        .code-keyword {
+            color: #f43f5e;
+        }
+
+        .code-type {
+            color: #fb923c;
+        }
+
+        .code-comment {
+            color: #64748b;
+        }
+
+        .integration-section {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .integration-section h3 {
+            color: #f1f5f9;
+            font-size: 1.6em;
+            margin-bottom: 25px;
+        }
+
+        .flow-list {
+            list-style: none;
+            counter-reset: flow-counter;
+        }
+
+        .flow-item {
+            position: relative;
+            padding-left: 45px;
+            margin-bottom: 25px;
+            color: #cbd5e1;
+        }
+
+        .flow-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .flow-item::before {
+            content: counter(flow-counter);
+            counter-increment: flow-counter;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85em;
+        }
+
+        .flow-item strong {
+            color: #f8fafc;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.05em;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: #64748b;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 2.2em;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Fira+Code&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container" id="fe-container-01">
+        <header>
+            <h1>Pokémon TCG — Frontend Architecture</h1>
+            <p class="subtitle">División Modulada de Responsabilidades en Angular v21 (6 Miembros)</p>
+            <p class="subtitle" style="font-size: 1em; color: #818cf8; margin-top: 5px;">Standalone Components · Signals · Signal Forms · Tailwind CSS v4 · WebSockets (STOMP)</p>
+        </header>
+
+        <!-- Alerta de contingencia -->
+        <div class="alert-box" id="contingency-alert-01">
+            <p><strong>⚠️ Nota de Reestructuración:</strong> Tras la baja del Miembro 6 (Charli), se ha realizado una **redistribución modular simétrica y equitativa** de sus responsabilidades del frontend entre los <strong>6 integrantes restantes</strong>. El núcleo del envío de acciones pasa a Lucas (Miembro 4) junto al WebSocket Core; la visualización del estado y flags del turno pasa a Tomi (Miembro 5) junto al tablero; y los menús contextuales de evolución/retirada pasan a Damián (Miembro 7) junto al motor de combate. Esto asegura un desarrollo sin interrupciones ni dependencias cruzadas.</p>
+        </div>
+
+        <!-- Sección de principios arquitectónicos -->
+        <div class="architecture-panel" id="arch-panel-01">
+            <h3>🏗️ Directrices de Arquitectura Reactiva (Angular v21)</h3>
+            <p>Para asegurar un rendimiento excepcional y máxima testeabilidad, aplicamos estrictamente principios de vanguardia reactiva:</p>
+            
+            <div class="code-block" id="code-block-01">
+<span class="code-comment">// 🟢 1. RECURSOS REACTIVOS: Carga asíncrona de datos auto-disparada por señales</span>
+<span class="code-keyword">readonly</span> cardSearch = resource({
+  request: () => <span class="code-keyword">this</span>.filters(), <span class="code-comment">// Señal de filtros de búsqueda</span>
+  loader: ({ request }) => <span class="code-keyword">this</span>.http.get&lt;<span class="code-type">Card[]</span>&gt;(<span class="code-keyword">this</span>.apiUrl, { params: request })
+});
+
+<span class="code-comment">// 🔵 2. SMART VS. DUMB COMPONENTS: Separación rigurosa de lógica y presentación</span>
+<span class="code-comment">// Smart Component (Page): inject() de servicios, obtiene señales y pasa datos.</span>
+<span class="code-comment">// Dumb Component (Presentational): NO inyecta servicios; usa inputs reactivos y emite outputs.</span>
+<span class="code-keyword">readonly</span> activeCard = input.required&lt;<span class="code-type">CardDTO</span>&gt;(); <span class="code-comment">// Input basado en Signals</span>
+<span class="code-keyword">readonly</span> actionTriggered = output&lt;<span class="code-type">string</span>&gt;();      <span class="code-comment">// Salida basada en Output nativo</span></div>
+        </div>
+
+        <h3 class="section-title">👥 Reparto Simétrico del Frontend (6 Integrantes)</h3>
+
+        <!-- Grid de Miembros -->
+        <div class="grid" id="members-grid-01">
+            
+            <!-- MIEMBRO 1 -->
+            <div class="card" id="card-m1">
+                <div class="card-header">
+                    <div class="card-badge">Miembro 1</div>
+                    <h2>Pokedex & Card Catalog</h2>
+                    <span class="card-person">luciano paz</span>
+                </div>
+                <div class="card-body">
+                    <p>Desarrolla el visor principal de la Pokedex y el catálogo completo de cartas con búsquedas en tiempo real.</p>
+                    <div class="deliverables">
+                        <h4>📂 Entregables Clave</h4>
+                        <div class="deliverable-item">src/app/features/pokedex/</div>
+                        <div class="deliverable-item">card.service.ts usando <code>resource()</code> de Angular v21</div>
+                        <div class="deliverable-item">Formulario de búsqueda usando <strong>Signal Forms</strong></div>
+                        <div class="deliverable-item">Componentes <code>card-list</code> (grilla) y <code>card-detail</code> (modal)</div>
+                    </div>
+                </div>
+                <div class="be-alignment">
+                    <strong>Alineación BE:</strong> Importador de sets, cache de cartas y API de filtrado combinable.
+                </div>
+            </div>
+
+            <!-- MIEMBRO 2 -->
+            <div class="card" id="card-m2">
+                <div class="card-header">
+                    <div class="card-badge">Miembro 2</div>
+                    <h2>Auth & Deck CRUD</h2>
+                    <span class="card-person">lucho</span>
+                </div>
+                <div class="card-body">
+                    <p>Gestiona la sesión del jugador y las páginas base para la administración, listado e interfaz base del constructor de mazos.</p>
+                    <div class="deliverables">
+                        <h4>📂 Entregables Clave</h4>
+                        <div class="deliverable-item">src/app/features/auth/ (Login rápido simulado)</div>
+                        <div class="deliverable-item">deck-list (Listar, crear y eliminar mazos del jugador)</div>
+                        <div class="deliverable-item">builder (Pantalla del Deck Builder integrando pokedex)</div>
+                        <div class="deliverable-item">Sincronización del estado del mazo con <code>linkedSignal()</code></div>
+                    </div>
+                </div>
+                <div class="be-alignment">
+                    <strong>Alineación BE:</strong> Tablas y CRUD de <code>User</code>, <code>Deck</code> y <code>DeckCard</code> en base de datos.
+                </div>
+            </div>
+
+            <!-- MIEMBRO 3 -->
+            <div class="card" id="card-m3">
+                <div class="card-header">
+                    <div class="card-badge">Miembro 3</div>
+                    <h2>Live Deck Validator UI</h2>
+                    <span class="card-person">clari</span>
+                </div>
+                <div class="card-body">
+                    <p>Implementa la interfaz visual que valida el mazo en tiempo real mientras el usuario agrega o quita cartas.</p>
+                    <div class="deliverables">
+                        <h4>📂 Entregables Clave</h4>
+                        <div class="deliverable-item">src/app/features/deck-builder/components/validation-widget/</div>
+                        <div class="deliverable-item">Indicador dinámico computed de cartas en el mazo (0/60)</div>
+                        <div class="deliverable-item">Alertas visuales semánticas (max 4 copias, básico obligatorio, Ace Spec)</div>
+                        <div class="deliverable-item">Bloqueo de botón "Guardar" según el estado de validación</div>
+                    </div>
+                </div>
+                <div class="be-alignment">
+                    <strong>Alineación BE:</strong> Endpoints y lógica de negocio del servicio <code>DeckValidatorService</code>.
+                </div>
+            </div>
+
+            <!-- MIEMBRO 4 -->
+            <div class="card" id="card-m4">
+                <div class="card-header">
+                    <div class="card-badge">Miembro 4</div>
+                    <h2>Lobby, WebSockets & Action Dispatcher</h2>
+                    <span class="card-person">lucas</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Carga Heredada (ex-Miembro 6):</strong> Además del lobby de partidas, centraliza la conexión de red y la infraestructura para enviar las acciones polimórficas del jugador mediante WebSockets.</p>
+                    <div class="deliverables">
+                        <h4>📂 Entregables Clave</h4>
+                        <div class="deliverable-item">src/app/core/services/websocket.service.ts (STOMP/SockJS)</div>
+                        <div class="deliverable-item">Exposición de la señal reactiva global de estado: <code>gameState</code></div>
+                        <div class="deliverable-item">action.service.ts (envío de DTOs polimórficos de acción sobre WebSocket)</div>
+                        <div class="deliverable-item">lobby (Página para crear, unirse a partidas y reconexión)</div>
+                    </div>
+                </div>
+                <div class="be-alignment">
+                    <strong>Alineación BE:</strong> Base de datos de Match, persistencia de snapshots y WebSocket controller.
+                </div>
+            </div>
+
+            <!-- MIEMBRO 5 -->
+            <div class="card" id="card-m5">
+                <div class="card-header">
+                    <div class="card-badge">Miembro 5</div>
+                    <h2>Board Setup & Turn Phase Visualizer</h2>
+                    <span class="card-person">tomi</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Carga Heredada (ex-Miembro 6):</strong> Además de estructurar el tablero y la fase de setup, se encarga de renderizar dinámicamente la barra de control del turno, fases e indicadores de acción.</p>
+                    <div class="deliverables">
+                        <h4>📂 Entregables Clave</h4>
+                        <div class="deliverable-item">src/app/features/game/components/setup/ (Mulligan y Coin-Flip)</div>
+                        <div class="deliverable-item">board (Estructura visual: mano, activo, banca, premios, mazo)</div>
+                        <div class="deliverable-item">action-bar (Indicador dinámico de fase activa y barra de control)</div>
+                        <div class="deliverable-item">Habilitación de botones de acción en base a las <code>TurnFlags</code></div>
+                    </div>
+                </div>
+                <div class="be-alignment">
+                    <strong>Alineación BE:</strong> Inicialización de la partida en memoria, setup de premios y fases de juego.
+                </div>
+            </div>
+
+            <!-- MIEMBRO 7 -->
+            <div class="card" id="card-m7">
+                <div class="card-header">
+                    <div class="card-badge">Miembro 7</div>
+                    <h2>Combat Engine, Special Conditions & Card Menus</h2>
+                    <span class="card-person">damian</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Carga Heredada (ex-Miembro 6):</strong> Además de renderizar el combate, daño y logs, asume el desarrollo de los menús contextuales interactivos en las cartas en juego (evolución y retirada).</p>
+                    <div class="deliverables">
+                        <h4>📂 Entregables Clave</h4>
+                        <div class="deliverable-item">src/app/features/game/components/combat/ (Daño y debilidades)</div>
+                        <div class="deliverable-item">Log Visualizer en tiempo real alimentado del <code>GameLog</code></div>
+                        <div class="deliverable-item">Overlays visuales de estados alterados (ASLEEP, CONFUSED, etc.)</div>
+                        <div class="deliverable-item">Menús contextuales en las cartas Pokémon para <strong>Evolucionar / Retirar</strong></div>
+                    </div>
+                </div>
+                <div class="be-alignment">
+                    <strong>Alineación BE:</strong> Cadena de 10 pasos de ataque, calculadora de daño y Victory Conditions.
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Flujo de integración -->
+        <div class="integration-section" id="fe-integration-flow-01">
+            <h3>🚦 Plan de Integración y Flujo del Frontend</h3>
+            <div class="flow-list">
+                
+                <div class="flow-item">
+                    <strong>Fase 1: Autenticación, Catálogo y Creación de Mazos (Miembros 1 y 2)</strong>
+                    Se establecen los cimientos. Luciano Paz crea la Pokedex y los servicios de lectura de cartas. Lucho crea el formulario de login básico y el panel inicial para construir mazos.
+                </div>
+
+                <div class="flow-item">
+                    <strong>Fase 2: Validaciones y Conexión de Partidas (Miembros 3 y 4)</strong>
+                    Clari integra el widget de validación visual en el constructor de mazos de Lucho. Al mismo tiempo, Lucas levanta la conexión WebSocket centralizada para recibir el estado del juego y habilita la pantalla del lobby para crear partidas con esos mazos.
+                </div>
+
+                <div class="flow-item">
+                    <strong>Fase 3: Mesa de Juego y Cinemáticas Iniciales (Miembro 5)</strong>
+                    Tomi toma el estado inicial provisto por Lucas y maquetea toda la mesa de juego, programando la animación del sorteo con moneda y el modal interactivo de mulligan.
+                </div>
+
+                <div class="flow-item">
+                    <strong>Fase 4: Interactividad de Combate, Menús y Acciones (Miembros 4, 5 y 7)</strong>
+                    Con el tablero listo, Lucas implementa el despachador para enviar acciones de juego. Tomi vincula las banderas de turno para habilitar/deshabilitar los botones. Damián conecta los clics contextuales para evolucionar o retirar, dibuja los estados alterados y el panel lateral de logs históricos.
+                </div>
+
+            </div>
+        </div>
+
+        <footer>
+            <p>Pokémon TCG Frontend — Planificación Modular de la Arquitectura en Angular v21</p>
+            <p>Programación III — UTN FRC | Standalone, Signals & Signal Forms</p>
+        </footer>
+    </div>
+</body>
+</html>
