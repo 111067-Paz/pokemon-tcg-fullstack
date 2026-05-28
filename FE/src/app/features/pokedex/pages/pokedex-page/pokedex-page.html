@@ -1,8 +1,70 @@
-<main class="pokedex-page">
-  <h1>Feature de ejemplo</h1>
-  <p>
-    La carpeta <code>features/pokedex</code> fue creada exclusivamente como referencia de
-    estructura feature-driven. Debe eliminarse y reemplazarse por las features reales del
-    proyecto.
-  </p>
+<main class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+
+  <!-- Encabezado Semántico -->
+  <header class="border-b border-white/8 pb-6 mb-4 flex flex-col gap-2">
+    <h1 class="font-outfit font-black text-4xl tracking-tight text-slate-100 bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
+      Pokémon TCG — Pokedex XY1
+    </h1>
+    <p class="text-sm text-slate-400 font-sans">
+      Catálogo completo de cartas y sets interactivos con filtros semánticos en tiempo real.
+    </p>
+  </header>
+
+  <!-- Filtros Reactivos -->
+  <app-card-filters (filtersChanged)="onFiltersChanged($event)"></app-card-filters>
+
+  <!-- Cuerpo de Contenido principal -->
+  <section aria-label="Resultado del catálogo" class="flex-1 min-h-0">
+
+    @if (cardsResource.isLoading()) {
+      <!-- Estado de Carga (Spinner premium con neón) -->
+      <div class="flex flex-col items-center justify-center py-20 gap-4" role="alert" aria-busy="true">
+        <div class="w-12 h-12 border-4 border-cyber-indigo/20 border-t-cyber-indigo rounded-full animate-spin shadow-indigo-glow"></div>
+        <p class="font-outfit text-sm text-slate-400 font-semibold tracking-wide animate-pulse">
+          Consultando la Pokedex...
+        </p>
+      </div>
+    } @else if (cardsResource.error()) {
+      <!-- Estado de Error -->
+      <div class="flex flex-col items-center justify-center py-16 gap-3 text-center" role="alert">
+        <span class="text-3xl" aria-hidden="true">⚠️</span>
+        <h2 class="font-outfit text-lg font-bold text-crimson-laser">Error al cargar cartas</h2>
+        <p class="text-sm text-slate-400 max-w-md font-sans">
+          No pudimos establecer comunicación con el servidor. Por favor, verifica tu conexión o recarga la página.
+        </p>
+      </div>
+    } @else {
+      <!-- Mostrar Grilla Semántica -->
+      @if (cardsResource.value(); as cards) {
+        @if (cards.length > 0) {
+          <app-card-list
+            [cards]="cards"
+            (cardSelected)="onCardSelected($event)"
+          ></app-card-list>
+        } @else {
+          <!-- Estado Vacío -->
+          <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="alert">
+            <span class="text-4xl" aria-hidden="true">🔍</span>
+            <h2 class="font-outfit text-lg font-bold text-slate-300">Ninguna carta coincide</h2>
+            <p class="text-sm text-slate-500 max-w-sm font-sans">
+              Prueba a borrar o cambiar los filtros de búsqueda por nombre o energía.
+            </p>
+          </div>
+        }
+      }
+    }
+  </section>
+
+  <!-- Modal Accesible Compartido para el Detalle de la Carta -->
+  <app-modal
+    [isOpen]="isModalOpen()"
+    [title]="selectedCard()?.name || ''"
+    (close)="onCloseModal()"
+  >
+    @if (selectedCard()) {
+      <!-- Inyección síncrona del componente Dumb de detalle -->
+      <app-card-detail [card]="selectedCard()!"></app-card-detail>
+    }
+  </app-modal>
+
 </main>

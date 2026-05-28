@@ -1,9 +1,52 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { CardService } from '../../data-access/card.service';
+import { CardFiltersComponent } from '../../components/card-filters/card-filters.component';
+import { CardListComponent } from '../../components/card-list/card-list.component';
+import { CardDetailComponent } from '../../components/card-detail/card-detail.component';
+import { ModalComponent } from '../../../../shared/components/modal/modal';
+import { Card, CardFilters } from '../../domain/card.model';
 
 @Component({
   selector: 'app-pokedex-page',
+  standalone: true,
+  imports: [
+    CardFiltersComponent,
+    CardListComponent,
+    CardDetailComponent,
+    ModalComponent
+  ],
   templateUrl: './pokedex-page.html',
   styleUrl: './pokedex-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PokedexPage {}
+export class PokedexPage {
+  private readonly cardService = inject(CardService);
+
+  // 1. Señal para almacenar los filtros activos de búsqueda
+  readonly filters = signal<CardFilters>({ name: '', type: '', stage: '' });
+
+  // 2. Señal para la carta seleccionada activamente (controla el detalle en modal)
+  readonly selectedCard = signal<Card | null>(null);
+
+  // 3. Señal computada para la visibilidad reactiva del modal
+  readonly isModalOpen = computed(() => this.selectedCard() !== null);
+
+  // 4. Recurso reactivo de Angular (Páginas 12-13 de la UTN)
+  readonly cardsResource = resource({
+    params: () => this.filters(),
+    loader: ({ params }) => firstValueFrom(this.cardService.getCards(params))
+  });
+
+  onFiltersChanged(newFilters: CardFilters): void {
+    this.filters.set(newFilters);
+  }
+
+  onCardSelected(card: Card): void {
+    this.selectedCard.set(card);
+  }
+
+  onCloseModal(): void {
+    this.selectedCard.set(null);
+  }
+}
