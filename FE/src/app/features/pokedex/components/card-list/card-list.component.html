@@ -1,0 +1,14 @@
+<!-- <ul> es la grilla semántica que agrupa la lista de cartas (list-none remueve viñetas) -->
+<ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 list-none p-0 m-0">
+  
+  @for (card of cards(); track card.id) {
+    <!-- Cada item iterado es un <li> para mantener estructura semántica estricta (UTN FRC) -->
+    <li class="w-full">
+      <app-card-item 
+        [card]="card" 
+        (viewDetails)="onViewCardDetails($event)"
+      ></app-card-item>
+    </li>
+  }
+  
+</ul>

@@ -1,0 +1,56 @@
+@if (card(); as c) {
+  <article class="aspect-[2.5/3.5] w-full rounded-xl overflow-hidden border border-white/5 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:border-cyber-indigo/40 hover:shadow-indigo-glow cursor-pointer relative bg-glass-navy flex flex-col justify-between">
+    
+    <!-- Encabezado de la Carta -->
+    <header class="p-4 flex justify-between items-start gap-2 bg-gradient-to-b from-void/40 to-transparent">
+      <div class="flex flex-col">
+        <h3 class="font-outfit font-bold text-sm text-slate-100 line-clamp-1 leading-snug">
+          {{ c.name }}
+        </h3>
+        <span class="text-[10px] text-slate-400 font-sans tracking-wider uppercase font-semibold">
+          {{ c.supertype }}
+        </span>
+      </div>
+      
+      @if (c.hp) {
+        <span class="font-mono text-xs font-bold text-neon-emerald whitespace-nowrap" [attr.aria-label]="c.hp + ' puntos de vida'">
+          {{ c.hp }} HP
+        </span>
+      }
+    </header>
+
+    <!-- Cuerpo de la Carta: Mostrar Imagen si existe -->
+    <div class="flex-1 flex items-center justify-center p-3 overflow-hidden min-h-0">
+      <img 
+        [src]="c.imageUrlSmall" 
+        [alt]="'Ilustración de la carta ' + c.name"
+        class="max-w-full max-h-full object-contain rounded-lg transition-transform duration-500 hover:scale-105"
+        loading="lazy"
+      />
+    </div>
+
+    <!-- Pie de la carta con botón accesible -->
+    <footer class="p-4 bg-gradient-to-t from-void/90 via-void/50 to-transparent flex flex-col gap-2">
+      @if (c.supertype === 'Pokémon' && c.attacks && c.attacks.length > 0) {
+        <p class="text-[11px] text-slate-400 font-sans line-clamp-1 leading-relaxed">
+          <strong>Ataque:</strong> {{ c.attacks[0].name }} ({{ c.attacks[0].damage || '0' }})
+        </p>
+      } @else if (c.rules && c.rules.length > 0) {
+        <p class="text-[11px] text-slate-400 font-sans line-clamp-1 leading-relaxed">
+          {{ c.rules[0] }}
+        </p>
+      }
+      
+      <button 
+        type="button" 
+        [attr.aria-label]="'Ver detalles completos de ' + c.name" 
+        class="w-full h-8 btn-primary text-xs font-semibold py-1.5 rounded-md cursor-pointer transition-colors"
+        (click)="onDetailsClick()"
+      >
+        Ver Detalles
+      </button>
+    </footer>
+
+  </article>
+}
+

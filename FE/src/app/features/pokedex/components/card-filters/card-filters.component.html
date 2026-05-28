@@ -1,0 +1,58 @@
+<section aria-labelledby="filter-section-title" class="bg-glass-navy/50 border border-white/8 rounded-2xl p-6 mb-8 backdrop-blur-md">
+  
+  <!-- Título de la sección oculto visualmente pero disponible para lectores de pantalla -->
+  <h2 id="filter-section-title" class="sr-only">Filtros de Búsqueda de Cartas</h2>
+
+  <!-- Formulario Reactivo vinculado a la instancia del FormGroup en TS (Página 92) -->
+  <form [formGroup]="filterForm" class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+    
+    <!-- 1. Búsqueda por Nombre -->
+    <div class="flex flex-col gap-2">
+      <label for="search-name" class="font-outfit text-sm text-slate-400 font-semibold">
+        Buscar por nombre
+      </label>
+      <input 
+        id="search-name"
+        type="text" 
+        formControlName="name" 
+        placeholder="Ej: Pikachu, Charizard..." 
+        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors"
+      />
+    </div>
+
+    <!-- 2. Filtrar por Tipo de Energía -->
+    <div class="flex flex-col gap-2">
+      <label for="search-type" class="font-outfit text-sm text-slate-400 font-semibold">
+        Tipo de Energía
+      </label>
+      <select 
+        id="search-type"
+        formControlName="type"
+        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"
+      >
+        <option value="">Cualquier Tipo</option>
+        @for (type of energyTypes; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- 3. Filtrar por Stage -->
+    <div class="flex flex-col gap-2">
+      <label for="search-stage" class="font-outfit text-sm text-slate-400 font-semibold">
+        Fase (Stage)
+      </label>
+      <select 
+        id="search-stage"
+        formControlName="stage"
+        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"
+      >
+        <option value="">Cualquier Fase</option>
+        @for (stage of stages; track stage) {
+          <option [value]="stage">{{ stage }}</option>
+        }
+      </select>
+    </div>
+
+  </form>
+</section>
