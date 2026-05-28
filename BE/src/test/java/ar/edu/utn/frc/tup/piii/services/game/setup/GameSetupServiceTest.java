@@ -11,9 +11,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -71,10 +69,7 @@ class GameSetupServiceTest {
     private List<CardDTO> createMockDeck() {
         List<CardDTO> deck = new ArrayList<>();
         for (int i = 0; i < 60; i++) {
-            deck.add(new CardDTO(
-                UUID.randomUUID(), "xy1-" + i, "Card " + i,
-                "Pokemon", Arrays.asList("Basic"), "url", "url", "xy1", "XY"
-            ));
+            deck.add(CardDummyFactory.createBasicPokemon("Card " + i));
         }
         return deck;
     }

@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Orchestrator service for the initial game setup.
@@ -78,7 +80,7 @@ public class GameSetupService {
         List<CardDTO> shuffledDeck = new ArrayList<>(deckContent);
         Collections.shuffle(shuffledDeck);
         
-        shuffledDeck.forEach(card -> playerState.getDeck().addLast(card));
+        shuffledDeck.forEach(card -> playerState.getDeck().addLast(new CardInstance(UUID.randomUUID(), card)));
         
         return playerState;
     }

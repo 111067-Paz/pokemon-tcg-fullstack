@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.setup;
 
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +28,7 @@ public class MulliganService {
             player.setMulliganCount(player.getMulliganCount() + 1);
             
             // 1. Return hand to deck
-            List<CardDTO> currentDeck = new ArrayList<>(player.getDeck());
+            List<CardInstance> currentDeck = new ArrayList<>(player.getDeck());
             currentDeck.addAll(player.getHand());
             player.getHand().clear();
 
@@ -53,14 +54,15 @@ public class MulliganService {
      * Checks if the hand contains at least one Basic Pokemon.
      * Rules: Supertype must be "Pokemon" and subtypes must contain "Basic".
      */
-    private boolean hasBasicPokemon(List<CardDTO> hand) {
+    private boolean hasBasicPokemon(List<CardInstance> hand) {
         if (hand == null || hand.isEmpty()) {
             return false;
         }
         return hand.stream().anyMatch(card -> 
-            "Pokemon".equalsIgnoreCase(card.supertype()) && 
-            card.subtypes() != null && 
-            card.subtypes().stream().anyMatch(s -> "Basic".equalsIgnoreCase(s))
+            card.getCardDefinition() != null &&
+            "Pokemon".equalsIgnoreCase(card.getCardDefinition().supertype()) && 
+            card.getCardDefinition().subtypes() != null && 
+            card.getCardDefinition().subtypes().stream().anyMatch(s -> "Basic".equalsIgnoreCase(s))
         );
     }
 }

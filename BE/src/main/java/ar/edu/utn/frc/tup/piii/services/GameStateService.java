@@ -1,6 +1,8 @@
 package ar.edu.utn.frc.tup.piii.services;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.*;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
@@ -8,6 +10,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.stream.Collectors;
 
+/**
+ * Service to map internal in-memory GameState (which uses Flyweight CardInstance)
+ * to API-facing GameStateDTO, PlayerViewDTO, and OpponentViewDTO.
+ */
 @Service
 public class GameStateService {
 
@@ -31,10 +37,10 @@ public class GameStateService {
     private PlayerViewDTO mapToPlayerView(PlayerState ps) {
         return new PlayerViewDTO(
             ps.getUserId(),
-            ps.getHand(),
+            ps.getHand().stream().map(this::mapCard).collect(Collectors.toList()),
             ps.getDeck().size(),
             ps.getPrizeCards().size(),
-            ps.getDiscardPile(),
+            ps.getDiscardPile().stream().map(this::mapCard).collect(Collectors.toList()),
             mapPokemon(ps.getActivePokemon()),
             ps.getBench().stream().map(this::mapPokemon).collect(Collectors.toList()),
             ps.getMulliganCount()
@@ -47,7 +53,7 @@ public class GameStateService {
             ps.getHand().size(), // Only size!
             ps.getDeck().size(),
             ps.getPrizeCards().size(),
-            ps.getDiscardPile(),
+            ps.getDiscardPile().stream().map(this::mapCard).collect(Collectors.toList()),
             mapPokemon(ps.getActivePokemon()),
             ps.getBench().stream().map(this::mapPokemon).collect(Collectors.toList()),
             ps.getMulliganCount()
@@ -58,13 +64,33 @@ public class GameStateService {
         if (p == null) return null;
         return new PokemonInPlayDTO(
             p.getInPlayId(),
-            p.getBaseCard(),
+            mapCard(p.getBaseCard()),
             p.getCurrentHp(),
             p.getDamageCounters(),
-            p.getAttachedEnergies(),
-            p.getAttachedTool(),
+            p.getAttachedEnergies().stream().map(this::mapCard).collect(Collectors.toList()),
+            mapCard(p.getAttachedTool()),
             p.getConditions().stream().map(Enum::name).collect(Collectors.toList()),
             p.isActive()
+        );
+    }
+
+    /**
+     * Helper to map our in-memory Flyweight CardInstance to the public CardDTO.
+     * Takes the shared intrinsic metadata and overrides the ID with the runtime extrinsic instanceId.
+     */
+    private CardDTO mapCard(CardInstance ci) {
+        if (ci == null) return null;
+        CardDTO def = ci.getCardDefinition();
+        return new CardDTO(
+            ci.getInstanceId(), // Use runtime instanceId!
+            def.apiId(),
+            def.name(),
+            def.supertype(),
+            def.subtypes(),
+            def.imageUrlSmall(),
+            def.imageUrlLarge(),
+            def.setCode(),
+            def.setName()
         );
     }
 }
