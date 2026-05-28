@@ -1,13 +1,9 @@
 package ar.edu.utn.frc.tup.piii.entities;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,17 +25,45 @@ public class Deck {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 100)
     private String name;
 
-    private boolean isValid;
+    // Descripción opcional del mazo
+    @Column(length = 500)
+    private String description;
 
-    @ManyToOne
+    // Dueño del mazo — FK a users
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_decks_owner"))
     private User owner;
 
+    // ┌─────────────────────────────────────────────────────────────┐
+    // │ List<DeckCard> es correcto para persistencia en BD.         │
+    // │ El Deque para el mazo en juego vive en Member 5 (tomi)      │
+    // │ — PlayerState usa ArrayDeque expandiendo esta lista.        │
+    // └─────────────────────────────────────────────────────────────┘
+    // Cartas del mazo
+
+    @OneToMany(mappedBy = "deck", cascade = CascadeType.ALL,
+            orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<DeckCard> cards = new ArrayList<>();
+
+    // Member 3 (clari — DeckValidatorService) actualiza este flag
+    @Column(name = "is_valid", nullable = false)
+    private boolean isValid = false;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @UpdateTimestamp
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "deck", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<DeckCard> deckCards = new ArrayList<>();
+    // ── Helper: total de cartas en el mazo ───────────────────
+
+    public int totalCards() {
+        return cards.stream().mapToInt(DeckCard::getQuantity).sum();
+    }
 }
