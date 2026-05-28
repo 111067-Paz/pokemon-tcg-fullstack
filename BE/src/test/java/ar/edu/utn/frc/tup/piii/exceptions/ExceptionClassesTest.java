@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.exception;
+package ar.edu.utn.frc.tup.piii.exceptions;
 
 import org.junit.jupiter.api.Test;
 

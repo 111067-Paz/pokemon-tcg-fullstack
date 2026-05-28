@@ -49,6 +49,13 @@ public class Deck {
             orphanRemoval = true, fetch = FetchType.LAZY)
     private List<DeckCard> cards = new ArrayList<>();
 
+    // Convenience constructor used by DeckServiceImpl when creating a new Deck
+    public Deck(String name, String description, User owner) {
+        this.name = name;
+        this.description = description;
+        this.owner = owner;
+    }
+
     // Member 3 (clari — DeckValidatorService) actualiza este flag
     @Column(name = "is_valid", nullable = false)
     private boolean isValid = false;

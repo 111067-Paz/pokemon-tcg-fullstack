@@ -16,7 +16,7 @@ public class DeckMapper {
     public DeckCardDTO toCardDTO(DeckCard dc) {
         return new DeckCardDTO(
                 dc.getId(),
-                dc.getCardApiId(),
+                dc.getCard() != null ? dc.getCard().getApiId() : dc.getCardApiId(),
                 dc.getCardName(),
                 dc.getQuantity()
         );

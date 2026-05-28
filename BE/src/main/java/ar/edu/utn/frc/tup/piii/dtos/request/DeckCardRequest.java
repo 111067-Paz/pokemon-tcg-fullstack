@@ -1,5 +1,8 @@
 package ar.edu.utn.frc.tup.piii.dtos.request;
 
+import lombok.Data;
+import lombok.Getter;
+
 // Representa una carta dentro de un DeckRequest
 public record DeckCardRequest(
         String cardApiId,   // ID de pokemontcg.io, ej: "xy1-1"

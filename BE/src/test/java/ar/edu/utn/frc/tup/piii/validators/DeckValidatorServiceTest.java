@@ -134,7 +134,7 @@ class DeckValidatorServiceTest {
     private Deck deckWithCards(List<DeckCard> cards) {
         Deck deck = new Deck();
         deck.setId(1L);
-        deck.setDeckCards(cards);
+        deck.setCards(cards);
         cards.forEach(card -> card.setDeck(deck));
         return deck;
     }

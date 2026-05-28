@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.exception;
+package ar.edu.utn.frc.tup.piii.exceptions;
 
 /**
  * Se lanza cuando se intenta operar sobre una carta que no existe en el mazo indicado.

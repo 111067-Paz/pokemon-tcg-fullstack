@@ -35,6 +35,11 @@ public class DeckCard {
     @JoinColumn(name = "card_id")
     private Card card;
 
+    // API id de la carta (por ejemplo "xy1-1") — usado para identificar cartas
+    // sin requerir siempre la relación JPA a Card.
+    @Column(name = "card_api_id", length = 80)
+    private String cardApiId;
+
     // Nombre legible de la carta — útil para respuestas sin join a Card
     @Column(name = "card_name", length = 120)
     private String cardName;
@@ -42,4 +47,12 @@ public class DeckCard {
     // Cantidad de copias de esta carta en el mazo (1–4 para no-energía básica)
     @Column(nullable = false)
     private int quantity;
+
+    // Convenience constructor usado por DeckServiceImpl al crear entradas
+    public DeckCard(Deck deck, String cardApiId, String cardName, int quantity) {
+        this.deck = deck;
+        this.cardApiId = cardApiId;
+        this.cardName = cardName;
+        this.quantity = quantity;
+    }
 }

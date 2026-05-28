@@ -48,4 +48,12 @@ public class User {
 
     /* ??????
     private String role;*/
+    // Constructor //
+    protected User() {}
+
+    public User(String username, String email, String passwordHash) {
+        this.username     = username;
+        this.email        = email;
+        this.passwordHash = passwordHash;
+    }
 }

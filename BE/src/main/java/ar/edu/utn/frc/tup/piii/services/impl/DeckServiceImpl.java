@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.impl;
-import ar.edu.utn.frc.tup.piii.exception.DeckAccessDeniedException;
+import ar.edu.utn.frc.tup.piii.entities.Card;
+import ar.edu.utn.frc.tup.piii.exceptions.DeckAccessDeniedException;
 import ar.edu.utn.frc.tup.piii.dtos.request.AddCardRequest;
 import ar.edu.utn.frc.tup.piii.dtos.request.DeckCardRequest;
 import ar.edu.utn.frc.tup.piii.dtos.request.DeckRequest;
@@ -8,9 +9,10 @@ import ar.edu.utn.frc.tup.piii.dtos.response.DeckSummaryDTO;
 import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.DeckCard;
 import ar.edu.utn.frc.tup.piii.entities.User;
-import ar.edu.utn.frc.tup.piii.exception.CardNotInDeckException;
-import ar.edu.utn.frc.tup.piii.exception.DeckNotFoundException;
+import ar.edu.utn.frc.tup.piii.exceptions.CardNotInDeckException;
+import ar.edu.utn.frc.tup.piii.exceptions.DeckNotFoundException;
 import ar.edu.utn.frc.tup.piii.mapper.DeckMapper;
+import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.repositories.DeckCardRepository;
 import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;
 import ar.edu.utn.frc.tup.piii.services.DeckService;
@@ -28,17 +30,20 @@ import java.util.Objects;
 @Transactional(readOnly = true)
 public class DeckServiceImpl implements DeckService {
 
-    private final DeckRepository    deckRepository;
-    private final DeckCardRepository deckCardRepository;
-    private final DeckMapper deckMapper;
-    private final UserService        userService;
+    private final DeckRepository      deckRepository;
+    private final DeckCardRepository  deckCardRepository;
+    private final CardRepository      cardRepository;
+    private final DeckMapper          deckMapper;
+    private final UserService         userService;
 
     public DeckServiceImpl(DeckRepository deckRepository,
                            DeckCardRepository deckCardRepository,
+                           CardRepository cardRepository,
                            DeckMapper deckMapper,
                            UserService userService) {
         this.deckRepository     = deckRepository;
         this.deckCardRepository = deckCardRepository;
+        this.cardRepository     = cardRepository;
         this.deckMapper         = deckMapper;
         this.userService        = userService;
     }
@@ -60,6 +65,7 @@ public class DeckServiceImpl implements DeckService {
                         cardReq.cardName(),
                         cardReq.quantity()
                 );
+                dc.setCard(resolveCard(cardReq.cardApiId()));
                 saved.getCards().add(deckCardRepository.save(dc));
             }
         }
@@ -119,6 +125,7 @@ public class DeckServiceImpl implements DeckService {
             for (DeckCardRequest cardReq : request.cards()) {
                 DeckCard dc = new DeckCard(deck, cardReq.cardApiId(),
                         cardReq.cardName(), cardReq.quantity());
+                dc.setCard(resolveCard(cardReq.cardApiId()));
                 deck.getCards().add(deckCardRepository.save(dc));
             }
             // Al cambiar cartas requiere re-validación — Member 3 la ejecuta
@@ -138,11 +145,13 @@ public class DeckServiceImpl implements DeckService {
         deckCardRepository.findByDeckAndCardApiId(deck, request.cardApiId())
                 .ifPresentOrElse(
                         existing -> existing.setQuantity(existing.getQuantity() + request.quantity()),
-                        () -> deck.getCards().add(
-                                deckCardRepository.save(new DeckCard(
-                                        deck, request.cardApiId(), request.cardName(), request.quantity()
-                                ))
-                        )
+                        () -> {
+                            DeckCard newDc = new DeckCard(
+                                    deck, request.cardApiId(), request.cardName(), request.quantity()
+                            );
+                            newDc.setCard(resolveCard(request.cardApiId()));
+                            deck.getCards().add(deckCardRepository.save(newDc));
+                        }
                 );
 
         deck.setValid(false);
@@ -194,6 +203,10 @@ public class DeckServiceImpl implements DeckService {
     }
 
     // ── PRIVATE ──────────────────────────────────────────────────────
+
+    private Card resolveCard(String apiId) {
+        return cardRepository.findByApiId(apiId).orElse(null);
+    }
 
     private Deck getDeckOrThrow(Long deckId) {
         return deckRepository.findByIdWithCards(deckId)

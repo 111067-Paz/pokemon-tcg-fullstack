@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.exception;
+package ar.edu.utn.frc.tup.piii.exceptions;
 
 /** Credenciales incorrectas en el login. HTTP 401. */
 public class InvalidCredentialsException extends RuntimeException {

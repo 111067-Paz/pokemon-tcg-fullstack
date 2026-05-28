@@ -44,7 +44,7 @@ public class DeckValidatorService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new DeckValidationException("Deck with id " + deckId + " was not found."));
 
-        List<DeckCard> deckCards = deck.getDeckCards() == null ? List.of() : deck.getDeckCards();
+        List<DeckCard> deckCards = deck.getCards() == null ? List.of() : deck.getCards();
         List<String> errors = new ArrayList<>();
 
         checkExactly60Cards(deckCards).ifPresent(errors::add);

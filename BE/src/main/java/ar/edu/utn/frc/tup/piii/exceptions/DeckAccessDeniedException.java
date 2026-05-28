@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.exception;
+package ar.edu.utn.frc.tup.piii.exceptions;
 
 // Se lanza cuando un jugador intenta acceder a un mazo que no le pertenece
 public class DeckAccessDeniedException extends RuntimeException {
