@@ -8,6 +8,7 @@ import ar.edu.utn.frc.tup.piii.entities.TrainerCard;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
+import ar.edu.utn.frc.tup.piii.exceptions.DeckValidationException;
 import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -119,6 +120,15 @@ class DeckValidatorServiceTest {
         DeckValidationResult result = deckValidatorService.validate(1L);
 
         assertThat(result.errors()).contains("Deck must contain at least 1 Basic Pokemon.");
+    }
+
+    @Test
+    void validate_shouldThrowDeckValidationException_whenDeckDoesNotExist() {
+        when(deckRepository.findById(999L)).thenReturn(Optional.empty());
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> deckValidatorService.validate(999L))
+                .isInstanceOf(DeckValidationException.class)
+                .hasMessage("Deck with id 999 was not found.");
     }
 
     private Deck deckWithCards(List<DeckCard> cards) {

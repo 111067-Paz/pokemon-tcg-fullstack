@@ -44,6 +44,26 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handle DeckValidationException.
+     *
+     * @param exception the DeckValidationException
+     * @return ResponseEntity with 404 status and error details
+     */
+    @ExceptionHandler(DeckValidationException.class)
+    public ResponseEntity<ErrorApi> handleDeckValidation(DeckValidationException exception) {
+        log.warn("Deck validation error: {}", exception.getMessage());
+
+        ErrorApi errorResponse = ErrorApi.builder()
+            .timestamp(LocalDateTime.now().format(FORMATTER))
+            .status(HttpStatus.NOT_FOUND.value())
+            .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+            .message(exception.getMessage())
+            .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    /**
      * Handle generic Exception.
      *
      * @param exception the Exception

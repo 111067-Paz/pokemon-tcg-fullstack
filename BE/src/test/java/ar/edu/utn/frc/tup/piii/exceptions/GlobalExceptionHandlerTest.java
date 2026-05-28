@@ -69,4 +69,23 @@ class GlobalExceptionHandlerTest {
     assertEquals("Invalid input", response.getBody().getMessage());
     assertNotNull(response.getBody().getTimestamp());
   }
+
+  @Test
+  @DisplayName("handleDeckValidation returns 404 with error payload")
+  void handleDeckValidation_returnsNotFound() {
+    // GIVEN
+    GlobalExceptionHandler handler = new GlobalExceptionHandler();
+    DeckValidationException exception = new DeckValidationException("Deck with id 1 was not found.");
+
+    // WHEN
+    ResponseEntity<ErrorApi> response = handler.handleDeckValidation(exception);
+
+    // THEN
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNotNull(response.getBody());
+    assertEquals(HttpStatus.NOT_FOUND.value(), response.getBody().getStatus());
+    assertEquals("Not Found", response.getBody().getError());
+    assertEquals("Deck with id 1 was not found.", response.getBody().getMessage());
+    assertNotNull(response.getBody().getTimestamp());
+  }
 }
