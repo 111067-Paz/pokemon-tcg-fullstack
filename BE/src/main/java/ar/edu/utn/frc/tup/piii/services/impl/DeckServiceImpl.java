@@ -59,14 +59,9 @@ public class DeckServiceImpl implements DeckService {
 
         if (request.cards() != null && !request.cards().isEmpty()) {
             for (DeckCardRequest cardReq : request.cards()) {
-                DeckCard dc = new DeckCard(
-                        saved,
-                        cardReq.cardApiId(),
-                        cardReq.cardName(),
-                        cardReq.quantity()
-                );
-                dc.setCard(resolveCard(cardReq.cardApiId()));
-                saved.getCards().add(deckCardRepository.save(dc));
+                Card card = resolveCard(cardReq.cardApiId());
+                DeckCard dc = saved.addCard(card, cardReq.quantity());
+                deckCardRepository.save(dc);
             }
         }
 
@@ -123,10 +118,9 @@ public class DeckServiceImpl implements DeckService {
             deckCardRepository.deleteAllByDeck(deck);
             deck.getCards().clear();
             for (DeckCardRequest cardReq : request.cards()) {
-                DeckCard dc = new DeckCard(deck, cardReq.cardApiId(),
-                        cardReq.cardName(), cardReq.quantity());
-                dc.setCard(resolveCard(cardReq.cardApiId()));
-                deck.getCards().add(deckCardRepository.save(dc));
+                Card card = resolveCard(cardReq.cardApiId());
+                DeckCard dc = deck.addCard(card, cardReq.quantity());
+                deckCardRepository.save(dc);
             }
             // Al cambiar cartas requiere re-validación — Member 3 la ejecuta
             deck.setValid(false);
@@ -142,15 +136,13 @@ public class DeckServiceImpl implements DeckService {
         Deck deck = getDeckOrThrow(deckId);
         verifyOwnership(deck, ownerId);
 
-        deckCardRepository.findByDeckAndCardApiId(deck, request.cardApiId())
+        deckCardRepository.findByDeckAndCard_ApiId(deck, request.cardApiId())
                 .ifPresentOrElse(
                         existing -> existing.setQuantity(existing.getQuantity() + request.quantity()),
                         () -> {
-                            DeckCard newDc = new DeckCard(
-                                    deck, request.cardApiId(), request.cardName(), request.quantity()
-                            );
-                            newDc.setCard(resolveCard(request.cardApiId()));
-                            deck.getCards().add(deckCardRepository.save(newDc));
+                            Card card = resolveCard(request.cardApiId());
+                            DeckCard newDc = deck.addCard(card, request.quantity());
+                            deckCardRepository.save(newDc);
                         }
                 );
 
@@ -164,7 +156,7 @@ public class DeckServiceImpl implements DeckService {
         Deck deck = getDeckOrThrow(deckId);
         verifyOwnership(deck, ownerId);
 
-        DeckCard deckCard = deckCardRepository.findByDeckAndCardApiId(deck, cardApiId)
+        DeckCard deckCard = deckCardRepository.findByDeckAndCard_ApiId(deck, cardApiId)
                 .orElseThrow(() -> new CardNotInDeckException(cardApiId, deckId));
 
         deck.getCards().remove(deckCard);

@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.entities;
 
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +10,8 @@ class DeckTest {
 
     private User owner;
     private Deck deck;
+    private Card card1;
+    private Card card2;
 
     @BeforeEach
     void setUp() {
@@ -16,6 +19,8 @@ class DeckTest {
         setField(owner, "id", 1L);
         deck = new Deck("Test Deck", "Description", owner);
         setField(deck, "id", 10L);
+        card1 = createCard("xy1-1", "Pikachu");
+        card2 = createCard("xy1-2", "Charmander");
     }
 
     @Test
@@ -42,8 +47,8 @@ class DeckTest {
 
     @Test
     void totalCards_shouldReturnSumOfQuantities() {
-        deck.getCards().add(new DeckCard(deck, "xy1-1", "Pikachu", 4));
-        deck.getCards().add(new DeckCard(deck, "xy1-2", "Charmander", 2));
+        deck.getCards().add(new DeckCard(deck, card1, 4));
+        deck.getCards().add(new DeckCard(deck, card2, 2));
 
         assertEquals(6, deck.totalCards());
     }
@@ -51,6 +56,22 @@ class DeckTest {
     @Test
     void totalCards_shouldReturnZeroWhenNoCards() {
         assertEquals(0, deck.totalCards());
+    }
+
+    @Test
+    void addCard_shouldAddCardToDeck() {
+        DeckCard dc = deck.addCard(card1, 4);
+        assertEquals(1, deck.getCards().size());
+        assertEquals(card1, dc.getCard());
+        assertEquals(4, dc.getQuantity());
+    }
+
+    private Card createCard(String apiId, String name) {
+        PokemonCard card = new PokemonCard();
+        card.setApiId(apiId);
+        card.setName(name);
+        card.setSupertype(CardSupertype.POKEMON);
+        return card;
     }
 
     private void setField(Object target, String fieldName, Object value) {

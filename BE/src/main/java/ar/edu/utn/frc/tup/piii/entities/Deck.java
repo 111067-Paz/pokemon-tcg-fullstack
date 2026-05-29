@@ -68,9 +68,15 @@ public class Deck {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // ── Helper: total de cartas en el mazo ───────────────────
+    // ── Helpers ─────────────────────────────────────────────
 
     public int totalCards() {
         return cards.stream().mapToInt(DeckCard::getQuantity).sum();
+    }
+
+    public DeckCard addCard(Card card, int quantity) {
+        DeckCard dc = new DeckCard(this, card, quantity);
+        this.cards.add(dc);
+        return dc;
     }
 }

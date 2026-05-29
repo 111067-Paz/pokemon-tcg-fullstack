@@ -4,8 +4,10 @@ package ar.edu.utn.frc.tup.piii.mapper;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckCardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckResponse;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckSummaryDTO;
+import ar.edu.utn.frc.tup.piii.entities.Card;
 import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.DeckCard;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -14,10 +16,32 @@ import java.util.List;
 public class DeckMapper {
 
     public DeckCardDTO toCardDTO(DeckCard dc) {
+        Card card = dc.getCard();
+        String cardApiId = dc.getCardApiId();
+        String cardName;
+        String imageUrlSmall;
+        CardSupertype supertype;
+        List<String> subtypes;
+
+        if (card != null) {
+            cardName = card.getName();
+            imageUrlSmall = card.getImageUrlSmall();
+            supertype = card.getSupertype();
+            subtypes = card.getSubtypes();
+        } else {
+            cardName = cardApiId;
+            imageUrlSmall = null;
+            supertype = null;
+            subtypes = null;
+        }
+
         return new DeckCardDTO(
                 dc.getId(),
-                dc.getCard() != null ? dc.getCard().getApiId() : dc.getCardApiId(),
-                dc.getCardName(),
+                cardApiId,
+                cardName,
+                imageUrlSmall,
+                supertype,
+                subtypes,
                 dc.getQuantity()
         );
     }

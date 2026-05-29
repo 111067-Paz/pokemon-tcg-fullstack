@@ -16,7 +16,7 @@ public interface DeckCardRepository extends JpaRepository<DeckCard, Long> {
 
     List<DeckCard> findByDeck(Deck deck);
 
-    Optional<DeckCard> findByDeckAndCardApiId(Deck deck, String cardApiId);
+    Optional<DeckCard> findByDeckAndCard_ApiId(Deck deck, String apiId);
 
     // Elimina todas las cartas de un mazo — usado en update() para reemplazar
     @Modifying
@@ -29,7 +29,7 @@ public interface DeckCardRepository extends JpaRepository<DeckCard, Long> {
 
     // Copias de una carta específica — usado por Member 3 para validar máx 4 copias
     @Query("SELECT COALESCE(SUM(dc.quantity), 0) FROM DeckCard dc " +
-            "WHERE dc.deck.id = :deckId AND dc.cardApiId = :cardApiId")
+            "WHERE dc.deck.id = :deckId AND dc.card.apiId = :apiId")
     int countCopiesByDeckIdAndCardApiId(@Param("deckId") Long deckId,
-                                        @Param("cardApiId") String cardApiId);
+                                        @Param("apiId") String apiId);
 }

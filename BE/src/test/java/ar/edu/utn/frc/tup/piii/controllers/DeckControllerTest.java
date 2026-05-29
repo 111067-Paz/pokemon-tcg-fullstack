@@ -16,13 +16,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -38,34 +34,29 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ExtendWith(MockitoExtension.class) //@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class DeckControllerTest {
 
     @Mock
     private DeckService deckService;
 
+    @Mock
+    private DeckValidatorService deckValidatorService;
+
     @InjectMocks
     private DeckController deckController;
 
-    @Mock //Tenia @Autowired
-    private WebApplicationContext webApplicationContext;
-
-    @MockitoBean
-    private DeckValidatorService deckValidatorService;
-
     private MockMvc mockMvc;
-    private MockMvc mockMvc2;
     private ObjectMapper objectMapper;
     private DeckResponse mockResponse;
     private DeckSummaryDTO mockSummary;
 
     @BeforeEach
     void setUp() {
-        mockMvc2 = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         mockMvc = MockMvcBuilders.standaloneSetup(deckController).build();
         objectMapper = new ObjectMapper();
         mockResponse = new DeckResponse(1L, "My Deck", "Description", 1L, "testuser",
-                60, true, List.of(new DeckCardDTO(1L, "xy1-1", "Pikachu", 4)),
+                60, true, List.of(new DeckCardDTO(1L, "xy1-1", "Pikachu", null, null, null, 4)),
                 LocalDateTime.now(), LocalDateTime.now());
         mockSummary = new DeckSummaryDTO(1L, "My Deck", "Description", 60, true, LocalDateTime.now());
     }
@@ -171,7 +162,7 @@ class DeckControllerTest {
     void validate_shouldReturnValidationResult() throws Exception {
         when(deckValidatorService.validate(1L)).thenReturn(new DeckValidationResult(true, List.of()));
 
-        mockMvc2.perform(get("/api/decks/1/validate").accept(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/api/decks/1/validate"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.valid").value(true))
                 .andExpect(jsonPath("$.errors").isEmpty());

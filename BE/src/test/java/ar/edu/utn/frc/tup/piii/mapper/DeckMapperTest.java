@@ -3,13 +3,13 @@ package ar.edu.utn.frc.tup.piii.mapper;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckCardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckResponse;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckSummaryDTO;
-import ar.edu.utn.frc.tup.piii.entities.Deck;
-import ar.edu.utn.frc.tup.piii.entities.DeckCard;
-import ar.edu.utn.frc.tup.piii.entities.User;
+import ar.edu.utn.frc.tup.piii.entities.*;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,6 +19,7 @@ class DeckMapperTest {
     private Deck deck;
     private DeckCard deckCard;
     private User owner;
+    private Card card;
 
     @BeforeEach
     void setUp() {
@@ -28,21 +29,14 @@ class DeckMapperTest {
         deck = new Deck("Test Deck", "Desc", owner);
         setField(deck, "id", 10L);
         deck.setValid(true);
-        deckCard = new DeckCard(deck, "xy1-1", "Pikachu", 4);
+        card = createCard("xy1-1", "Pikachu");
+        card.setImageUrlSmall("http://example.com/pikachu.png");
+        card.setSubtypes(List.of("Basic"));
+        deckCard = new DeckCard(deck, card, 4);
         setField(deckCard, "id", 100L);
         deck.getCards().add(deckCard);
         setField(deck, "createdAt", LocalDateTime.now());
         setField(deck, "updatedAt", LocalDateTime.now());
-    }
-
-    private void setField(Object target, String fieldName, Object value) {
-        try {
-            var field = target.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            field.set(target, value);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Test
@@ -52,7 +46,28 @@ class DeckMapperTest {
         assertEquals(100L, dto.id());
         assertEquals("xy1-1", dto.cardApiId());
         assertEquals("Pikachu", dto.cardName());
+        assertEquals("http://example.com/pikachu.png", dto.imageUrlSmall());
+        assertEquals(CardSupertype.POKEMON, dto.supertype());
+        assertEquals(List.of("Basic"), dto.subtypes());
         assertEquals(4, dto.quantity());
+    }
+
+    @Test
+    void toCardDTO_shouldFallbackWhenCardIsNull() {
+        DeckCard dc = new DeckCard();
+        dc.setQuantity(2);
+        setField(dc, "id", 200L);
+        setField(dc, "cardApiId", "legacy-1");
+
+        DeckCardDTO dto = deckMapper.toCardDTO(dc);
+
+        assertEquals(200L, dto.id());
+        assertEquals("legacy-1", dto.cardApiId());
+        assertEquals("legacy-1", dto.cardName());
+        assertNull(dto.imageUrlSmall());
+        assertNull(dto.supertype());
+        assertNull(dto.subtypes());
+        assertEquals(2, dto.quantity());
     }
 
     @Test
@@ -82,5 +97,23 @@ class DeckMapperTest {
         assertEquals(4, summary.totalCards());
         assertTrue(summary.isValid());
         assertNotNull(summary.createdAt());
+    }
+
+    private Card createCard(String apiId, String name) {
+        PokemonCard pkm = new PokemonCard();
+        pkm.setApiId(apiId);
+        pkm.setName(name);
+        pkm.setSupertype(CardSupertype.POKEMON);
+        return pkm;
+    }
+
+    private void setField(Object target, String fieldName, Object value) {
+        try {
+            var field = target.getClass().getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(target, value);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

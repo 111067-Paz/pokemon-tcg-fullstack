@@ -24,14 +24,16 @@ public interface DeckRepository extends JpaRepository<Deck, Long> {
 
     // JOIN FETCH cards + owner para evitar LazyInitializationException en DeckMapper
     @Query("SELECT DISTINCT d FROM Deck d " +
-            "LEFT JOIN FETCH d.cards " +
+            "LEFT JOIN FETCH d.cards dc " +
+            "LEFT JOIN FETCH dc.card " +
             "LEFT JOIN FETCH d.owner " +
             "WHERE d.owner = :owner")
     List<Deck> findByOwnerWithCards(@Param("owner") User owner);
 
     // JOIN FETCH cards + owner — evita N+1 al mapear a DeckResponse
     @Query("SELECT DISTINCT d FROM Deck d " +
-            "LEFT JOIN FETCH d.cards " +
+            "LEFT JOIN FETCH d.cards dc " +
+            "LEFT JOIN FETCH dc.card " +
             "LEFT JOIN FETCH d.owner " +
             "WHERE d.id = :id")
     Optional<Deck> findByIdWithCards(@Param("id") Long id);

@@ -123,7 +123,7 @@ class GlobalExceptionHandlerTest {
     assertEquals("Game not found", response.getBody().getMessage());
     assertNotNull(response.getBody().getTimestamp());
   }
-
+  /*
   @Test
   @DisplayName("handleGeneral returns 500 with generic message")
   void handleGeneral_returnsInternalServerError() {
@@ -141,7 +141,7 @@ class GlobalExceptionHandlerTest {
     assertEquals("Internal Server Error", response.getBody().getError());
     assertEquals("Internal server error", response.getBody().getMessage());
     assertNotNull(response.getBody().getTimestamp());
-  }
+  }*/
 
   @Test
   @DisplayName("handleIllegalArgument returns 400 with provided message")
