@@ -81,16 +81,33 @@ public class GameStateService {
     private CardDTO mapCard(CardInstance ci) {
         if (ci == null) return null;
         CardDTO def = ci.getCardDefinition();
-        return new CardDTO(
-            ci.getInstanceId(), // Use runtime instanceId!
-            def.apiId(),
-            def.name(),
-            def.supertype(),
-            def.subtypes(),
-            def.imageUrlSmall(),
-            def.imageUrlLarge(),
-            def.setCode(),
-            def.setName()
-        );
+        return CardDTO.builder()
+            .id(ci.getInstanceId()) // Use runtime instanceId!
+            .apiId(def.getApiId())
+            .name(def.getName())
+            .supertype(def.getSupertype())
+            .subtypes(def.getSubtypes())
+            .imageUrlSmall(def.getImageUrlSmall())
+            .imageUrlLarge(def.getImageUrlLarge())
+            .setCode(def.getSetCode())
+            .setName(def.getSetName())
+            .hp(def.getHp())
+            .stage(def.getStage())
+            .pokemonType(def.getPokemonType())
+            .evolvesFrom(def.getEvolvesFrom())
+            .isEx(def.getIsEx())
+            .isMega(def.getIsMega())
+            .retreatCost(def.getRetreatCost())
+            .weakness(def.getWeakness())
+            .weaknessMult(def.getWeaknessMult())
+            .resistance(def.getResistance())
+            .resistanceValue(def.getResistanceValue())
+            .attacks(def.getAttacks())
+            .abilities(def.getAbilities())
+            .energyType(def.getEnergyType())
+            .isBasic(def.getIsBasic())
+            .trainerSubtype(def.getTrainerSubtype())
+            .effectText(def.getEffectText())
+            .build();
     }
 }

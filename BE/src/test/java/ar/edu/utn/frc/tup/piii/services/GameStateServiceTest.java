@@ -76,20 +76,20 @@ class GameStateServiceTest {
         assertNotNull(dto.myView());
         assertEquals(10L, dto.myView().userId());
         assertEquals(1, dto.myView().hand().size());
-        assertEquals(ci1.getInstanceId(), dto.myView().hand().get(0).id()); // Flyweight identity check!
-        assertEquals("Pikachu", dto.myView().hand().get(0).name());
+        assertEquals(ci1.getInstanceId(), dto.myView().hand().get(0).getId()); // Flyweight identity check!
+        assertEquals("Pikachu", dto.myView().hand().get(0).getName());
         assertEquals(1, dto.myView().discardPile().size());
-        assertEquals(ciEnergy.getInstanceId(), dto.myView().discardPile().get(0).id());
+        assertEquals(ciEnergy.getInstanceId(), dto.myView().discardPile().get(0).getId());
 
         // Active Pokemon verification
         assertNotNull(dto.myView().activePokemon());
         assertEquals(activeP1.getInPlayId(), dto.myView().activePokemon().inPlayId());
-        assertEquals("Pikachu", dto.myView().activePokemon().baseCard().name());
-        assertEquals(ci1.getInstanceId(), dto.myView().activePokemon().baseCard().id());
+        assertEquals("Pikachu", dto.myView().activePokemon().baseCard().getName());
+        assertEquals(ci1.getInstanceId(), dto.myView().activePokemon().baseCard().getId());
         assertEquals(60, dto.myView().activePokemon().currentHp());
         assertEquals(0, dto.myView().activePokemon().damageCounters());
         assertEquals(1, dto.myView().activePokemon().attachedEnergies().size());
-        assertEquals(ciEnergy.getInstanceId(), dto.myView().activePokemon().attachedEnergies().get(0).id());
+        assertEquals(ciEnergy.getInstanceId(), dto.myView().activePokemon().attachedEnergies().get(0).getId());
         assertTrue(dto.myView().activePokemon().conditions().contains("POISONED"));
 
         // Player 2 View verification (opponentView)
@@ -133,8 +133,8 @@ class GameStateServiceTest {
         assertNotNull(dto);
         assertEquals(20L, dto.myView().userId());
         assertEquals(1, dto.myView().hand().size());
-        assertEquals(ci2.getInstanceId(), dto.myView().hand().get(0).id());
-        assertEquals("Charmander", dto.myView().hand().get(0).name());
+        assertEquals(ci2.getInstanceId(), dto.myView().hand().get(0).getId());
+        assertEquals("Charmander", dto.myView().hand().get(0).getName());
 
         // Opponent View verification (Player 1)
         assertEquals(10L, dto.opponentView().userId());

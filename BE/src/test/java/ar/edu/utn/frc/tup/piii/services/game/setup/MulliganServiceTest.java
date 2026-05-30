@@ -32,7 +32,7 @@ class MulliganServiceTest {
 
         assertEquals(0, player.getMulliganCount());
         assertEquals(1, player.getHand().size());
-        assertEquals("Pikachu", player.getHand().get(0).getCardDefinition().name());
+        assertEquals("Pikachu", player.getHand().get(0).getCardDefinition().getName());
     }
 
     @Test
@@ -55,7 +55,7 @@ class MulliganServiceTest {
 
         assertTrue(player.getMulliganCount() > 0);
         assertEquals(7, player.getHand().size());
-        assertTrue(player.getHand().stream().anyMatch(c -> "Pikachu".equals(c.getCardDefinition().name())));
+        assertTrue(player.getHand().stream().anyMatch(c -> "Pikachu".equals(c.getCardDefinition().getName())));
         assertEquals(1, opponent.getHand().size()); // Opponent drew 1 for the mulligan
     }
 }

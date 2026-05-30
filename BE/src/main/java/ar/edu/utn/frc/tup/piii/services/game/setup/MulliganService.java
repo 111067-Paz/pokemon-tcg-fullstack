@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.setup;
 
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import org.springframework.stereotype.Service;
@@ -60,9 +61,9 @@ public class MulliganService {
         }
         return hand.stream().anyMatch(card -> 
             card.getCardDefinition() != null &&
-            "Pokemon".equalsIgnoreCase(card.getCardDefinition().supertype()) && 
-            card.getCardDefinition().subtypes() != null && 
-            card.getCardDefinition().subtypes().stream().anyMatch(s -> "Basic".equalsIgnoreCase(s))
+            CardSupertype.POKEMON == card.getCardDefinition().getSupertype() && 
+            card.getCardDefinition().getSubtypes() != null && 
+            card.getCardDefinition().getSubtypes().stream().anyMatch(s -> "Basic".equalsIgnoreCase(s))
         );
     }
 }
