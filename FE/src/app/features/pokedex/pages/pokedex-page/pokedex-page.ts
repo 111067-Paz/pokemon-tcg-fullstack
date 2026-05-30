@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CardService } from '../../data-access/card.service';
 import { CardFiltersComponent } from '../../components/card-filters/card-filters.component';
@@ -25,6 +25,17 @@ export class PokedexPage {
 
   // 1. Señal para almacenar los filtros activos de búsqueda
   readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
+
+  constructor() {
+    // Bloquear/desbloquear el scroll del cuerpo principal reactivamente al abrir/cerrar el modal
+    effect(() => {
+      if (this.isModalOpen()) {
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = '';
+      }
+    });
+  }
 
   // 2. Señal para la carta seleccionada activamente (controla el detalle en modal)
   readonly selectedCard = signal<Card | null>(null);
