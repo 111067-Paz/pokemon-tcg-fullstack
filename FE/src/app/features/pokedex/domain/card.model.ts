@@ -1,34 +1,42 @@
 export interface Card {
   id: string;
+  apiId?: string;
   name: string;
-  supertype: 'Pokémon' | 'Trainer' | 'Energy';
+  supertype: 'POKEMON' | 'TRAINER' | 'ENERGY' | string;
   subtypes: string[];
   hp?: number;
-  types?: string[];
-  rules?: string[];
+  stage?: string;
+  pokemonType?: string;
+  energyType?: string;
+  trainerSubtype?: string;
+  isEx?: boolean;
+  isMega?: boolean;
+  retreatCost?: number;
+  weakness?: string;
+  weaknessMult?: number;
+  resistance?: string;
+  resistanceValue?: number;
+  evolvesFrom?: string | null;
   attacks?: Attack[];
-  weaknesses?: Weakness[];
-  resistances?: Resistance[];
-  retreatCost?: string[];
+  abilities?: Ability[];
+  effectText?: string;
   imageUrlSmall: string;
   imageUrlLarge: string;
 }
 
 export interface Attack {
+  id?: number;
   name: string;
-  cost: string[];
-  damage: string;
-  text: string;
+  baseDamage?: number;
+  energyCost: string[];
+  effectText?: string;
 }
 
-export interface Weakness {
-  type: string;
-  value: string;
-}
-
-export interface Resistance {
-  type: string;
-  value: string;
+export interface Ability {
+  id?: number;
+  name: string;
+  abilityType?: string;
+  effectText?: string;
 }
 
 export interface CardFilters {

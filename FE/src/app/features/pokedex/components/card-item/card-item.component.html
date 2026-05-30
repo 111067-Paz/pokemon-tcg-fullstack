@@ -31,13 +31,13 @@
 
     <!-- Pie de la carta con botón accesible -->
     <footer class="p-4 bg-gradient-to-t from-void/90 via-void/50 to-transparent flex flex-col gap-2">
-      @if (c.supertype === 'Pokémon' && c.attacks && c.attacks.length > 0) {
+      @if (c.supertype === 'POKEMON' && c.attacks && c.attacks.length > 0) {
         <p class="text-[11px] text-slate-400 font-sans line-clamp-1 leading-relaxed">
-          <strong>Ataque:</strong> {{ c.attacks[0].name }} ({{ c.attacks[0].damage || '0' }})
+          <strong>Ataque:</strong> {{ c.attacks[0].name }} ({{ c.attacks[0].baseDamage || '0' }})
         </p>
-      } @else if (c.rules && c.rules.length > 0) {
+      } @else if (c.effectText) {
         <p class="text-[11px] text-slate-400 font-sans line-clamp-1 leading-relaxed">
-          {{ c.rules[0] }}
+          {{ c.effectText }}
         </p>
       }
       

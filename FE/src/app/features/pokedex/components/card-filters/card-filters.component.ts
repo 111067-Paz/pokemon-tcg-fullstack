@@ -40,8 +40,8 @@ export class CardFiltersComponent implements OnInit {
   ];
 
   // Lista de Stages soportados
-  //  readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2', 'EX', 'Mega']; con megas y ex Opcional
-  readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2'];
+  readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2', 'EX', 'Mega']; //con megas y ex Opcional
+  //readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2'];
 
   ngOnInit(): void {
     // Escucha reactiva con debounce para evitar saturar de peticiones HTTP al servidor
