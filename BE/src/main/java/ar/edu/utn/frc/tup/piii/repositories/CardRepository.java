@@ -50,13 +50,9 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
      */
     List<Card> findBySupertype(CardSupertype supertype);
 
-    /**
-     * Find all energy cards of a specific energy type.
-     *
-     * @param energyType the energy type to search for
-     * @return list of energy cards matching the energy type
-     */
-    @org.springframework.data.jpa.repository.Query("SELECT c FROM EnergyCard c WHERE c.energyType = :energyType")
+    @org.springframework.data.jpa.repository.Query("SELECT c FROM Card c WHERE " +
+            "(TYPE(c) = EnergyCard AND TREAT(c AS EnergyCard).energyType = :energyType) OR " +
+            "(TYPE(c) = PokemonCard AND TREAT(c AS PokemonCard).pokemonType = :energyType)")
     List<Card> findByEnergyType(EnergyType energyType);
 
     /**

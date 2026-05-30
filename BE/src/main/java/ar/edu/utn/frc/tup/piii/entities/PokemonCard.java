@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.entities;
 
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -39,6 +40,13 @@ public class PokemonCard extends Card {
      */
     @Enumerated(EnumType.STRING)
     private PokemonStage stage;
+
+    /**
+     * Energy type of the Pokemon (e.g. FIRE, WATER, GRASS).
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "pokemon_type")
+    private EnergyType pokemonType;
 
     /**
      * Name of the Pokemon this card evolves from.

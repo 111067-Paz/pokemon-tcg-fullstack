@@ -80,6 +80,11 @@ public class CardDTO {
     private PokemonStage stage;
 
     /**
+     * Energy type of the Pokemon (e.g. FIRE, WATER, GRASS).
+     */
+    private EnergyType pokemonType;
+
+    /**
      * Name of the Pokemon this card evolves from.
      */
     private String evolvesFrom;

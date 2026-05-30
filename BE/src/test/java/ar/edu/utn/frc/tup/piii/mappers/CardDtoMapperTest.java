@@ -39,6 +39,7 @@ class CardDtoMapperTest {
     PokemonCard pokemon = new PokemonCard(
         60,
         PokemonStage.BASIC,
+        EnergyType.WATER,
         null,
         false,
         false,
@@ -68,6 +69,7 @@ class CardDtoMapperTest {
     assertEquals("Pikachu", dto.getName());
     assertEquals(CardSupertype.POKEMON, dto.getSupertype());
     assertEquals(60, dto.getHp());
+    assertEquals(EnergyType.WATER, dto.getPokemonType());
     assertEquals("Fire", dto.getWeakness());
     assertEquals(2, dto.getWeaknessMult());
     assertEquals("Water", dto.getResistance());
@@ -247,6 +249,7 @@ class CardDtoMapperTest {
     PokemonCard pokemon = new PokemonCard(
         60,
         PokemonStage.BASIC,
+        EnergyType.WATER,
         null,
         false,
         false,
@@ -277,6 +280,7 @@ class CardDtoMapperTest {
     assertEquals("Pikachu", dto.getName());
     assertEquals(CardSupertype.POKEMON, dto.getSupertype());
     assertEquals(60, dto.getHp());
+    assertEquals(EnergyType.WATER, dto.getPokemonType());
     assertEquals("Fire", dto.getWeakness());
     assertEquals(2, dto.getWeaknessMult());
     assertEquals("Water", dto.getResistance());
