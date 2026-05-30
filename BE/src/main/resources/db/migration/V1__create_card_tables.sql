@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS cards (
     evolves_from VARCHAR(100),
     is_ex BOOLEAN DEFAULT FALSE,
     is_mega BOOLEAN DEFAULT FALSE,
+    pokemon_type VARCHAR(20),
     retreat_cost INTEGER,
     weakness VARCHAR(20),
     weakness_mult INTEGER,

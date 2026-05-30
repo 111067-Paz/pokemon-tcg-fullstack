@@ -2,6 +2,7 @@ package ar.edu.utn.frc.tup.piii.dtos.card;
 
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
+import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -35,4 +36,9 @@ public class CardSearchRequest {
      * Energy type to filter by (for Energy cards).
      */
     private EnergyType energyType;
+
+    /**
+     * Evolution stage to filter by (for Pokemon cards).
+     */
+    private PokemonStage stage;
 }
