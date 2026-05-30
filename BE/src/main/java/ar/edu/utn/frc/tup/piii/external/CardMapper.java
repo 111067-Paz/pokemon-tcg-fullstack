@@ -72,9 +72,18 @@ public class CardMapper {
         PokemonStage stage = parseStage(response.getSubtypes(), response.getEvolvesFrom());
         pokemonCard.setStage(stage);
 
+        // Parse pokemon type
+        if (response.getTypes() != null && !response.getTypes().isEmpty()) {
+            try {
+                pokemonCard.setPokemonType(parseEnergyTypeFromCode(response.getTypes().get(0)));
+            } catch (Exception exception) {
+                log.warn("Could not parse pokemon type: {}", response.getTypes().get(0));
+            }
+        }
+
         // Parse ex and mega
-        boolean isEx = response.getSubtypes() != null && response.getSubtypes().contains("ex");
-        boolean isMega = response.getSubtypes() != null && response.getSubtypes().contains("MEGA");
+        boolean isEx = response.getSubtypes() != null && response.getSubtypes().stream().anyMatch("EX"::equalsIgnoreCase);
+        boolean isMega = response.getSubtypes() != null && response.getSubtypes().stream().anyMatch("MEGA"::equalsIgnoreCase);
         pokemonCard.setIsEx(isEx);
         pokemonCard.setIsMega(isMega);
 
@@ -173,7 +182,11 @@ public class CardMapper {
         trainerCard.setSetCode(response.getSet() != null ? response.getSet().getId() : null);
         trainerCard.setSetName(response.getSet() != null ? response.getSet().getName() : null);
         trainerCard.setTrainerSubtype(trainerSubtype);
-        trainerCard.setEffectText(null); // Extract from card text if available
+        if (response.getRules() != null && !response.getRules().isEmpty()) {
+            trainerCard.setEffectText(String.join(" ", response.getRules()));
+        } else {
+            trainerCard.setEffectText("");
+        }
         return trainerCard;
     }
 

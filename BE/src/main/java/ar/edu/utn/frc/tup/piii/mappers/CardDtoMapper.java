@@ -46,6 +46,7 @@ public class CardDtoMapper {
         return createBaseBuilder(pokemon)
             .hp(pokemon.getHp())
             .stage(pokemon.getStage())
+            .pokemonType(pokemon.getPokemonType())
             .evolvesFrom(pokemon.getEvolvesFrom())
             .isEx(pokemon.getIsEx())
             .isMega(pokemon.getIsMega())

@@ -39,6 +39,11 @@ public class PokemonTcgCardResponse {
     private List<String> subtypes;
 
     /**
+     * Pokemon energy types (e.g. Grass, Fire, Water).
+     */
+    private List<String> types;
+
+    /**
      * Health points (for Pokemon cards).
      */
     private String hp;
@@ -77,6 +82,11 @@ public class PokemonTcgCardResponse {
      * Card images.
      */
     private ImageResponse images;
+
+    /**
+     * Rules and effect text for Trainer and Special Energy cards.
+     */
+    private List<String> rules;
 
     /**
      * Set information.

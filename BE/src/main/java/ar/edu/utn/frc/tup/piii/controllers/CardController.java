@@ -4,6 +4,8 @@ import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardSearchRequest;
 import ar.edu.utn.frc.tup.piii.dtos.common.ErrorApi;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
+import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.services.CardCacheService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -69,31 +71,35 @@ public class CardController {
      * @param supertype optional supertype filter
      * @return ResponseEntity with list of CardDTOs
      */
-    @GetMapping
-    @Operation(summary = "Get all or search cards", 
-               description = "Retrieves all cards from local cache, with optional filtering by name, set code, or supertype")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", 
-                    description = "Successfully retrieved cards",
-                    content = @Content(schema = @Schema(implementation = CardDTO.class))),
-        @ApiResponse(responseCode = "500", 
-                    description = "Internal server error",
-                    content = @Content(schema = @Schema(implementation = ErrorApi.class)))
-    })
-    public ResponseEntity<List<CardDTO>> getCards(
-        @RequestParam(required = false) String setCode,
-        @RequestParam(required = false) String name,
-        @RequestParam(required = false) CardSupertype supertype) {
-
-        CardSearchRequest request = CardSearchRequest.builder()
-            .setCode(setCode)
-            .name(name)
-            .supertype(supertype)
-            .build();
-
-        List<CardDTO> cards = cardCacheService.findAll(request);
-        return ResponseEntity.ok(cards);
-    }
+     @GetMapping
+     @Operation(summary = "Get all or search cards", 
+                description = "Retrieves all cards from local cache, with optional filtering by name, set code, supertype, energy type, or stage")
+     @ApiResponses(value = {
+         @ApiResponse(responseCode = "200", 
+                     description = "Successfully retrieved cards",
+                     content = @Content(schema = @Schema(implementation = CardDTO.class))),
+         @ApiResponse(responseCode = "500", 
+                     description = "Internal server error",
+                     content = @Content(schema = @Schema(implementation = ErrorApi.class)))
+     })
+     public ResponseEntity<List<CardDTO>> getCards(
+         @RequestParam(required = false) String setCode,
+         @RequestParam(required = false) String name,
+         @RequestParam(required = false) CardSupertype supertype,
+         @RequestParam(required = false) EnergyType energyType,
+         @RequestParam(required = false) PokemonStage stage) {
+ 
+         CardSearchRequest request = CardSearchRequest.builder()
+             .setCode(setCode)
+             .name(name)
+             .supertype(supertype)
+             .energyType(energyType)
+             .stage(stage)
+             .build();
+ 
+         List<CardDTO> cards = cardCacheService.findAll(request);
+         return ResponseEntity.ok(cards);
+     }
 
     /**
      * Get a specific card by UUID.

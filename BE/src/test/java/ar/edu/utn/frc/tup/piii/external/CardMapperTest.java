@@ -262,7 +262,8 @@ class CardMapperTest {
         .id("p-1")
         .name("Charizard ex")
         .supertype("Pokémon")
-        .subtypes(List.of("Stage 2", "ex"))
+        .subtypes(List.of("Stage 2", "EX"))
+        .types(List.of("Fire"))
         .hp("180")
         .evolvesFrom("Charmeleon")
         .retreatCost(List.of("Colorless", "Colorless", "Colorless"))
@@ -294,6 +295,7 @@ class CardMapperTest {
     assertEquals("Charizard ex", pokemonCard.getName());
     assertEquals(CardSupertype.POKEMON, pokemonCard.getSupertype());
     assertEquals(PokemonStage.STAGE_2, pokemonCard.getStage());
+    assertEquals(EnergyType.FIRE, pokemonCard.getPokemonType());
     assertTrue(pokemonCard.getIsEx());
     assertFalse(pokemonCard.getIsMega());
     assertEquals(180, pokemonCard.getHp());
@@ -388,6 +390,7 @@ class CardMapperTest {
         .name("Professor Sycamore")
         .supertype("Trainer")
         .subtypes(List.of("Supporter"))
+        .rules(List.of("Discard your hand and draw 7 cards."))
         .images(new PokemonTcgCardResponse.ImageResponse("s_url", "l_url"))
         .set(new PokemonTcgCardResponse.SetResponse("xy1", "XY1"))
         .build();
@@ -398,6 +401,7 @@ class CardMapperTest {
     assertEquals("Professor Sycamore", trainerCard.getName());
     assertEquals(CardSupertype.TRAINER, trainerCard.getSupertype());
     assertEquals(TrainerSubtype.SUPPORTER, trainerCard.getTrainerSubtype());
+    assertEquals("Discard your hand and draw 7 cards.", trainerCard.getEffectText());
 
     PokemonTcgCardResponse responseNull = PokemonTcgCardResponse.builder()
         .id("t-2")
@@ -406,6 +410,7 @@ class CardMapperTest {
         .subtypes(null)
         .images(null)
         .set(null)
+        .rules(null)
         .build();
 
     TrainerCard trainerCardNull = (TrainerCard) method.invoke(mapper, responseNull);
@@ -419,6 +424,7 @@ class CardMapperTest {
     assertNull(trainerCardNull.getImageUrlLarge());
     assertNull(trainerCardNull.getSetCode());
     assertNull(trainerCardNull.getSetName());
+    assertEquals("", trainerCardNull.getEffectText());
   }
 
   @Test
