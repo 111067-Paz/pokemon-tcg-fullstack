@@ -33,6 +33,7 @@ export interface Resistance {
 
 export interface CardFilters {
   name?: string;
+  supertype?: string;
   type?: string;
   stage?: string;
 }

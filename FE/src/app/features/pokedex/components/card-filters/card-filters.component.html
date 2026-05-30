@@ -1,23 +1,40 @@
 <section aria-labelledby="filter-section-title" class="bg-glass-navy/50 border border-white/8 rounded-2xl p-6 mb-8 backdrop-blur-md">
-  
+
   <!-- Título de la sección oculto visualmente pero disponible para lectores de pantalla -->
   <h2 id="filter-section-title" class="sr-only">Filtros de Búsqueda de Cartas</h2>
 
   <!-- Formulario Reactivo vinculado a la instancia del FormGroup en TS (Página 92) -->
-  <form [formGroup]="filterForm" class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-    
+  <form [formGroup]="filterForm" class="grid grid-cols-1 sm:grid-cols-4 gap-6">
+
     <!-- 1. Búsqueda por Nombre -->
     <div class="flex flex-col gap-2">
       <label for="search-name" class="font-outfit text-sm text-slate-400 font-semibold">
         Buscar por nombre
       </label>
-      <input 
+      <input
         id="search-name"
-        type="text" 
-        formControlName="name" 
-        placeholder="Ej: Pikachu, Charizard..." 
+        type="text"
+        formControlName="name"
+        placeholder="Ej: Pikachu, Fire Energy..."
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors"
       />
+    </div>
+
+    <!-- 2. Filtrar por Supertipo (Pokémon, Trainer, Energía) -->
+    <div class="flex flex-col gap-2">
+      <label for="search-supertype" class="font-outfit text-sm text-slate-400 font-semibold">
+        Tipo de Carta
+      </label>
+      <select
+        id="search-supertype"
+        formControlName="supertype"
+        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"
+      >
+        <option value="">Cualquier Carta</option>
+        @for (s of supertypes; track s.value) {
+          <option [value]="s.value">{{ s.label }}</option>
+        }
+      </select>
     </div>
 
     <!-- 2. Filtrar por Tipo de Energía -->
@@ -25,7 +42,7 @@
       <label for="search-type" class="font-outfit text-sm text-slate-400 font-semibold">
         Tipo de Energía
       </label>
-      <select 
+      <select
         id="search-type"
         formControlName="type"
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"
@@ -42,7 +59,7 @@
       <label for="search-stage" class="font-outfit text-sm text-slate-400 font-semibold">
         Fase (Stage)
       </label>
-      <select 
+      <select
         id="search-stage"
         formControlName="stage"
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"

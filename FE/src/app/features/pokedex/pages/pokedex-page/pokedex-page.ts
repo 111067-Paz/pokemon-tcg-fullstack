@@ -24,7 +24,7 @@ export class PokedexPage {
   private readonly cardService = inject(CardService);
 
   // 1. Señal para almacenar los filtros activos de búsqueda
-  readonly filters = signal<CardFilters>({ name: '', type: '', stage: '' });
+  readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
 
   // 2. Señal para la carta seleccionada activamente (controla el detalle en modal)
   readonly selectedCard = signal<Card | null>(null);
