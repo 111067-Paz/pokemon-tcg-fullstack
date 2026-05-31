@@ -53,7 +53,7 @@ class SearchDeckStrategyTest {
 
         CardDTO letterCard = CardDTO.builder().name("Professor's Letter").build();
 
-        searchDeckStrategy.execute(state, 1L, letterCard);
+        searchDeckStrategy.execute(state, 1L, letterCard, null);
 
         assertThat(player.getHand()).hasSize(2);
         assertThat(player.getDeck()).hasSize(3);

@@ -6,6 +6,8 @@ import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 /**
  * Strategy to handle card drawing effects (e.g., Tierno).
  */
@@ -15,7 +17,7 @@ public class DrawCardsStrategy implements CardEffectStrategy {
     private static final int TIERNO_DRAW_COUNT = 3;
 
     @Override
-    public void execute(GameState state, Long playerId, CardDTO card) {
+    public void execute(GameState state, Long playerId, CardDTO card, UUID targetId) {
         PlayerState player = state.getPlayer1State().getUserId().equals(playerId) 
                 ? state.getPlayer1State() 
                 : state.getPlayer2State();

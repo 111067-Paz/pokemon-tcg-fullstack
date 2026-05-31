@@ -1,0 +1,66 @@
+package ar.edu.utn.frc.tup.piii.services.game.action.effect;
+
+import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class BenchDamageStrategyTest {
+
+    private final BenchDamageStrategy benchDamageStrategy = new BenchDamageStrategy();
+
+    @Test
+    void supports_shouldReturnTrue_forWaterShuriken() {
+        CardDTO card = CardDTO.builder().name("Water Shuriken").build();
+        assertThat(benchDamageStrategy.supports(card)).isTrue();
+    }
+
+    @Test
+    void execute_shouldDiscardWaterEnergyAndDealDamageToSelectedOpponentPokemon() {
+        GameState state = new GameState();
+        PlayerState player = new PlayerState();
+        player.setUserId(1L);
+        state.setPlayer1State(player);
+
+        PlayerState opponent = new PlayerState();
+        opponent.setUserId(2L);
+        state.setPlayer2State(opponent);
+
+        // 1. Add Water Energy to player hand
+        CardDTO waterDef = CardDTO.builder()
+                .name("Water Energy")
+                .supertype(CardSupertype.ENERGY)
+                .energyType(EnergyType.WATER)
+                .build();
+        player.getHand().add(new CardInstance(UUID.randomUUID(), waterDef));
+
+        // 2. Add opponent Pokemon in play (bench)
+        CardDTO pokemonDef = CardDTO.builder().hp(90).build();
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPokemon = new PokemonInPlay();
+        targetPokemon.setInPlayId(targetId);
+        targetPokemon.setCurrentHp(90);
+        targetPokemon.setDamageCounters(0);
+        opponent.getBench().add(targetPokemon);
+
+        CardDTO shurikenCard = CardDTO.builder().name("Water Shuriken").build();
+
+        benchDamageStrategy.execute(state, 1L, shurikenCard, targetId);
+
+        // Water Energy should be discarded
+        assertThat(player.getHand()).isEmpty();
+        assertThat(player.getDiscardPile()).hasSize(1);
+
+        // Opponent Pokemon should have received 3 damage counters (30 damage)
+        assertThat(targetPokemon.getDamageCounters()).isEqualTo(3);
+        assertThat(targetPokemon.getCurrentHp()).isEqualTo(60);
+    }
+}

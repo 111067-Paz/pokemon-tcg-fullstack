@@ -6,6 +6,8 @@ import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyRes
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 /**
  * Central dispatcher to execute card effects during gameplay actions.
  */
@@ -21,8 +23,9 @@ public class GameActionDispatcher {
      * @param state    current game state
      * @param playerId player who plays the card
      * @param card     card being played
+     * @param targetId optional UUID of the selected target Pokemon (may be null)
      */
-    public void dispatch(GameState state, Long playerId, CardDTO card) {
-        cardEffectStrategyResolver.resolve(card).execute(state, playerId, card);
+    public void dispatch(GameState state, Long playerId, CardDTO card, UUID targetId) {
+        cardEffectStrategyResolver.resolve(card).execute(state, playerId, card, targetId);
     }
 }

@@ -10,6 +10,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.UUID;
+
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,12 +32,13 @@ class GameActionDispatcherTest {
         GameState state = new GameState();
         CardDTO card = CardDTO.builder().name("Potion").build();
         Long playerId = 1L;
+        UUID targetId = UUID.randomUUID();
 
         when(cardEffectStrategyResolver.resolve(card)).thenReturn(cardEffectStrategy);
 
-        gameActionDispatcher.dispatch(state, playerId, card);
+        gameActionDispatcher.dispatch(state, playerId, card, targetId);
 
         verify(cardEffectStrategyResolver).resolve(card);
-        verify(cardEffectStrategy).execute(state, playerId, card);
+        verify(cardEffectStrategy).execute(state, playerId, card, targetId);
     }
 }

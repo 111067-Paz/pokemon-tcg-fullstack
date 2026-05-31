@@ -41,7 +41,7 @@ class DrawCardsStrategyTest {
 
         CardDTO tiernoCard = CardDTO.builder().name("Tierno").build();
 
-        drawCardsStrategy.execute(state, 1L, tiernoCard);
+        drawCardsStrategy.execute(state, 1L, tiernoCard, null);
 
         assertThat(player.getHand()).hasSize(3);
         assertThat(player.getDeck()).hasSize(2);

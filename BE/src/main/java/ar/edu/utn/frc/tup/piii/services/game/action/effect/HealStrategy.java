@@ -6,8 +6,10 @@ import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 /**
- * Strategy to handle healing effects on Pokemon (e.g., Potion).
+ * Strategy to handle healing effects on a target Pokemon (e.g., Potion).
  */
 @Component
 public class HealStrategy implements CardEffectStrategy {
@@ -15,21 +17,36 @@ public class HealStrategy implements CardEffectStrategy {
     private static final int POTION_HEAL_AMOUNT = 30;
 
     @Override
-    public void execute(GameState state, Long playerId, CardDTO card) {
+    public void execute(GameState state, Long playerId, CardDTO card, UUID targetId) {
         PlayerState player = state.getPlayer1State().getUserId().equals(playerId) 
                 ? state.getPlayer1State() 
                 : state.getPlayer2State();
 
-        PokemonInPlay activePokemon = player.getActivePokemon();
+        PokemonInPlay target = null;
+
+        // If a targetId is provided, search active and bench Pokemon
+        if (targetId != null) {
+            if (player.getActivePokemon() != null && targetId.equals(player.getActivePokemon().getInPlayId())) {
+                target = player.getActivePokemon();
+            } else {
+                target = player.getBench().stream()
+                        .filter(p -> targetId.equals(p.getInPlayId()))
+                        .findFirst()
+                        .orElse(null);
+            }
+        } else {
+            // Default fallback to active Pokemon
+            target = player.getActivePokemon();
+        }
         
-        if (activePokemon != null && activePokemon.getDamageCounters() > 0) {
-            int currentDamage = activePokemon.getDamageCounters() * 10;
+        if (target != null && target.getDamageCounters() > 0) {
+            int currentDamage = target.getDamageCounters() * 10;
             int newDamage = Math.max(0, currentDamage - POTION_HEAL_AMOUNT);
             
-            activePokemon.setDamageCounters(newDamage / 10);
+            target.setDamageCounters(newDamage / 10);
             
-            int maxHp = activePokemon.getBaseCard().getCardDefinition().getHp();
-            activePokemon.setCurrentHp(Math.min(maxHp, activePokemon.getCurrentHp() + POTION_HEAL_AMOUNT));
+            int maxHp = target.getBaseCard().getCardDefinition().getHp();
+            target.setCurrentHp(Math.min(maxHp, target.getCurrentHp() + POTION_HEAL_AMOUNT));
         }
     }
 

@@ -37,8 +37,10 @@ class HealStrategyTest {
         state.setPlayer2State(new PlayerState());
 
         CardDTO pokemonDef = CardDTO.builder().hp(60).build();
+        UUID targetId = UUID.randomUUID();
         CardInstance baseCard = new CardInstance(UUID.randomUUID(), pokemonDef);
         PokemonInPlay activePokemon = new PokemonInPlay();
+        activePokemon.setInPlayId(targetId);
         activePokemon.setBaseCard(baseCard);
         activePokemon.setCurrentHp(30);
         activePokemon.setDamageCounters(3); // 30 damage
@@ -46,7 +48,7 @@ class HealStrategyTest {
 
         CardDTO potionCard = CardDTO.builder().name("Potion").build();
 
-        healStrategy.execute(state, 1L, potionCard);
+        healStrategy.execute(state, 1L, potionCard, targetId);
 
         assertThat(activePokemon.getDamageCounters()).isEqualTo(0);
         assertThat(activePokemon.getCurrentHp()).isEqualTo(60);
