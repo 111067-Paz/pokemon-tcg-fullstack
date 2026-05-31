@@ -5,6 +5,7 @@ target/
 !**/src/test/**/target/
 BE/htmlReport
 
+
 ### STS ###
 .apt_generated
 .classpath
@@ -34,3 +35,4 @@ build/
 .vscode/
 
 .idea/
+.atl/
