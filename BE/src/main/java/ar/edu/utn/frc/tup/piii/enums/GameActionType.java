@@ -20,5 +20,6 @@ public enum GameActionType {
     KNOCKOUT,
     MULLIGAN,
     GAME_START,
+    RETREAT,
     GAME_END
 }
