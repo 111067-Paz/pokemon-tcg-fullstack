@@ -1,0 +1,35 @@
+package ar.edu.utn.frc.tup.piii.services.game.action.effect;
+
+import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import org.springframework.stereotype.Component;
+
+/**
+ * Strategy to handle card drawing effects (e.g., Tierno).
+ */
+@Component
+public class DrawCardsStrategy implements CardEffectStrategy {
+
+    private static final int TIERNO_DRAW_COUNT = 3;
+
+    @Override
+    public void execute(GameState state, Long playerId, CardDTO card) {
+        PlayerState player = state.getPlayer1State().getUserId().equals(playerId) 
+                ? state.getPlayer1State() 
+                : state.getPlayer2State();
+
+        for (int i = 0; i < TIERNO_DRAW_COUNT; i++) {
+            if (!player.getDeck().isEmpty()) {
+                CardInstance drawnCard = player.getDeck().poll();
+                player.getHand().add(drawnCard);
+            }
+        }
+    }
+
+    @Override
+    public boolean supports(CardDTO card) {
+        return card != null && "Tierno".equalsIgnoreCase(card.getName());
+    }
+}
