@@ -44,7 +44,7 @@ class GameActionTypeTest {
 
     @Test
     void testGameActionTypeValues() {
-        assertEquals(17, GameActionType.values().length);
+        assertEquals(18, GameActionType.values().length);
         assertEquals(GameActionType.DRAW_CARD, GameActionType.valueOf("DRAW_CARD"));
         assertEquals(GameActionType.PLAY_BASIC_POKEMON, GameActionType.valueOf("PLAY_BASIC_POKEMON"));
         assertEquals(GameActionType.EVOLVE_POKEMON, GameActionType.valueOf("EVOLVE_POKEMON"));
@@ -61,6 +61,7 @@ class GameActionTypeTest {
         assertEquals(GameActionType.KNOCKOUT, GameActionType.valueOf("KNOCKOUT"));
         assertEquals(GameActionType.MULLIGAN, GameActionType.valueOf("MULLIGAN"));
         assertEquals(GameActionType.GAME_START, GameActionType.valueOf("GAME_START"));
+        assertEquals(GameActionType.RETREAT, GameActionType.valueOf("RETREAT"));
         assertEquals(GameActionType.GAME_END, GameActionType.valueOf("GAME_END"));
     }
 }
