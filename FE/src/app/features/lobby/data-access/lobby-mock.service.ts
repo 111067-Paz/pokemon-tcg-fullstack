@@ -5,8 +5,8 @@ import {
   Player,
   ConnectionState,
   ConnectionStatus
-} from './lobby.models';
-import { LobbyTransport } from './lobby.transport';
+} from '../models/lobby.models';
+import { LobbyTransport } from '../models/lobby.transport';
 
 /**
  * In-memory mock implementation of LobbyTransport.
@@ -128,7 +128,7 @@ export class LobbyMockService implements LobbyTransport {
 
   async joinRoom(roomId: string, deckId: string): Promise<Room> {
     const rooms = this.roomsSignal();
-    const roomIndex = rooms.findIndex(r => r.id === roomId);
+    const roomIndex = rooms.findIndex((r: Room) => r.id === roomId);
     if (roomIndex === -1) throw new Error('Room not found');
 
     const room = rooms[roomIndex];
@@ -163,17 +163,17 @@ export class LobbyMockService implements LobbyTransport {
 
   async leaveRoom(roomId: string): Promise<void> {
     const rooms = this.roomsSignal();
-    const roomIndex = rooms.findIndex(r => r.id === roomId);
+    const roomIndex = rooms.findIndex((r: Room) => r.id === roomId);
     if (roomIndex === -1) return;
 
     const room = rooms[roomIndex];
     const currentPlayerId = this.connectionStateSignal().currentPlayerId;
 
-    const filteredPlayers = room.players.filter(p => p.id !== currentPlayerId);
+    const filteredPlayers = room.players.filter((p: Player) => p.id !== currentPlayerId);
 
     if (filteredPlayers.length === 0) {
       // Remove empty room
-      const updatedRooms = rooms.filter(r => r.id !== roomId);
+      const updatedRooms = rooms.filter((r: Room) => r.id !== roomId);
       this.roomsSignal.set(updatedRooms);
     } else {
       const updatedRoom = { ...room, players: filteredPlayers };
@@ -188,14 +188,14 @@ export class LobbyMockService implements LobbyTransport {
 
   async setReady(roomId: string, isReady: boolean): Promise<void> {
     const rooms = this.roomsSignal();
-    const roomIndex = rooms.findIndex(r => r.id === roomId);
+    const roomIndex = rooms.findIndex((r: Room) => r.id === roomId);
     if (roomIndex === -1) return;
 
     const room = rooms[roomIndex];
     const currentPlayerId = this.connectionStateSignal().currentPlayerId;
     if (!currentPlayerId) return;
 
-    const updatedPlayers = room.players.map(p =>
+    const updatedPlayers = room.players.map((p: Player) =>
       p.id === currentPlayerId ? { ...p, isReady } : p
     );
 
@@ -209,7 +209,7 @@ export class LobbyMockService implements LobbyTransport {
 
   async reconnect(roomId: string, playerId: string): Promise<Room> {
     const rooms = this.roomsSignal();
-    const room = rooms.find(r => r.id === roomId);
+    const room = rooms.find((r: Room) => r.id === roomId);
     if (!room) throw new Error('Room not found');
 
     this.connectionStateSignal.set({
