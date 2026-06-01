@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.damage;
 
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
-import ar.edu.utn.frc.tup.piii.services.game.model.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import org.springframework.stereotype.Component;
 
 @Component

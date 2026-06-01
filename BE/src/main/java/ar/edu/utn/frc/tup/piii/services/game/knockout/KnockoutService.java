@@ -1,8 +1,8 @@
 package ar.edu.utn.frc.tup.piii.services.game.knockout;
 
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PlayerState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import org.springframework.stereotype.Component;
 
 @Component

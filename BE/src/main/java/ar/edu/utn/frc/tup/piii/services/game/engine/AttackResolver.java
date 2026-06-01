@@ -4,8 +4,8 @@ import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackChainBuilder;
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackHandler;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackResult;
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.model.GameStatus;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

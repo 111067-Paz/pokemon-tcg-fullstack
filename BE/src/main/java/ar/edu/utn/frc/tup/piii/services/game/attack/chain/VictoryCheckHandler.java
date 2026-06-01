@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.attack.chain;
 
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
-import ar.edu.utn.frc.tup.piii.services.game.model.GameStatus;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
 import ar.edu.utn.frc.tup.piii.services.game.victory.VictoryConditionChecker;
 import lombok.RequiredArgsConstructor;

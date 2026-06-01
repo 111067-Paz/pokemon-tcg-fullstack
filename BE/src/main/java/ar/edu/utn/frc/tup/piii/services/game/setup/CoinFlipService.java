@@ -9,7 +9,8 @@ import java.util.Random;
  * Service responsible for simulating a coin flip.
  * Used during game setup to determine the starting player and for various card effects.
  */
-@Service
+//TODO : COIN FLIP DUPLICADO APLICADO PARA FIX TEMPORAL PARA COMPILACION
+@Service("setupCoinFlipService")
 public class CoinFlipService {
 
     private final Random random;

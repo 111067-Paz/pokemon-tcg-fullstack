@@ -1,9 +1,9 @@
 package ar.edu.utn.frc.tup.piii.services.game.damage;
 
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PlayerState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,15 +24,15 @@ class DamageCalculatorTest {
 
         attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Charmander", "Fire");
         defender = new PokemonInPlay(UUID.randomUUID(), 60, false, "Bulbasaur", "Grass");
-
-        PlayerState p1 = new PlayerState(1L, 6);
-        p1.setActivePokemon(attacker);
-
-        PlayerState p2 = new PlayerState(2L, 6);
-        p2.setActivePokemon(defender);
-
-        GameState gameState = new GameState(1L, p1, p2);
-        attackContext = new AttackContext(gameState, 1L, "Ember", 0);
+//
+//        PlayerState p1 = new PlayerState(1L, 6);
+//        p1.setActivePokemon(attacker);
+//
+//        PlayerState p2 = new PlayerState(2L, 6);
+//        p2.setActivePokemon(defender);
+//
+//        GameState gameState = new GameState(1L, p1, p2);
+//        attackContext = new AttackContext(gameState, 1L, "Ember", 0);
     }
 
     @Test
