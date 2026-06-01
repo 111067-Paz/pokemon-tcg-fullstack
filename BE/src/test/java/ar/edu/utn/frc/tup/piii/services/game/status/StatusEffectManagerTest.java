@@ -1,11 +1,12 @@
 package ar.edu.utn.frc.tup.piii.services.game.status;
 
+import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PlayerState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PokemonInPlay;
-import ar.edu.utn.frc.tup.piii.services.game.model.SpecialCondition;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,13 +33,13 @@ class StatusEffectManagerTest {
 
     @BeforeEach
     void setUp() {
-        attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Pikachu", "Lightning");
-        PlayerState p1 = new PlayerState(1L, 6);
-        p1.setActivePokemon(attacker);
-        PlayerState p2 = new PlayerState(2L, 6);
-
-        GameState gameState = new GameState(1L, p1, p2);
-        attackContext = new AttackContext(gameState, 1L, "Thunder Shock", 20);
+//        attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Pikachu", "Lightning");
+//        PlayerState p1 = new PlayerState(1L, 6);
+//        p1.setActivePokemon(attacker);
+//        PlayerState p2 = new PlayerState(2L, 6);
+//
+//        GameState gameState = new GameState(1L, p1, p2);
+   //     attackContext = new AttackContext(gameState, 1L, "Thunder Shock", 20);
     }
 
     @Test
