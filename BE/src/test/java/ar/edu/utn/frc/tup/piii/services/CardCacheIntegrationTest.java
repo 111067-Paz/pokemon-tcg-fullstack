@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Collections;
@@ -104,7 +105,7 @@ class CardCacheIntegrationTest {
     void findAll_shouldCacheAndEvict() {
         // GIVEN
         CardSearchRequest request = CardSearchRequest.builder().setCode("xy1").build();
-        when(cardRepository.findAll()).thenReturn(Collections.emptyList());
+        when(cardRepository.findAll(any(Specification.class))).thenReturn(Collections.emptyList());
         when(cardDtoMapper.toDTOList(any())).thenReturn(Collections.singletonList(new CardDTO()));
 
         // WHEN: Call 1 - should execute logic and cache
