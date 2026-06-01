@@ -14,7 +14,7 @@ import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
 import ar.edu.utn.frc.tup.piii.services.DeckService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
-import ar.edu.utn.frc.tup.piii.services.mapper.MatchMapper;
+import ar.edu.utn.frc.tup.piii.mappers.MatchMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

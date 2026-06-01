@@ -12,7 +12,7 @@ import ar.edu.utn.frc.tup.piii.exceptions.DeckAccessDeniedException;
 import ar.edu.utn.frc.tup.piii.exceptions.DeckValidationException;
 import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
 import ar.edu.utn.frc.tup.piii.services.impl.MatchServiceImpl;
-import ar.edu.utn.frc.tup.piii.services.mapper.MatchMapper;
+import ar.edu.utn.frc.tup.piii.mappers.MatchMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

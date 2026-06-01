@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.mapper;
+package ar.edu.utn.frc.tup.piii.mappers;
 
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.entities.User;

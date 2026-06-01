@@ -5,7 +5,7 @@ import ar.edu.utn.frc.tup.piii.entities.GameLogEntity;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import ar.edu.utn.frc.tup.piii.repositories.GameLogRepository;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
-import ar.edu.utn.frc.tup.piii.services.mapper.GameLogMapper;
+import ar.edu.utn.frc.tup.piii.mappers.GameLogMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -11,7 +11,7 @@ import ar.edu.utn.frc.tup.piii.entities.DeckCard;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.exceptions.CardNotInDeckException;
 import ar.edu.utn.frc.tup.piii.exceptions.DeckNotFoundException;
-import ar.edu.utn.frc.tup.piii.mapper.DeckMapper;
+import ar.edu.utn.frc.tup.piii.mappers.DeckMapper;
 import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.repositories.DeckCardRepository;
 import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;

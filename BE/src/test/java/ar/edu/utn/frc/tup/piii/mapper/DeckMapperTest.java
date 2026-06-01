@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.dtos.response.DeckResponse;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckSummaryDTO;
 import ar.edu.utn.frc.tup.piii.entities.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.mappers.DeckMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

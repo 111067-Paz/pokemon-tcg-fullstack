@@ -5,7 +5,7 @@ import ar.edu.utn.frc.tup.piii.dtos.request.UpdateUserRequest;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.exceptions.UserNotFoundException;
-import ar.edu.utn.frc.tup.piii.mapper.UserMapper;
+import ar.edu.utn.frc.tup.piii.mappers.UserMapper;
 import ar.edu.utn.frc.tup.piii.repositories.UserRepository;
 import ar.edu.utn.frc.tup.piii.services.UserService;
 import org.springframework.transaction.annotation.Transactional;
