@@ -10,11 +10,12 @@ import ar.edu.utn.frc.tup.piii.external.PokemonTcgCardResponse;
 import ar.edu.utn.frc.tup.piii.mappers.CardDtoMapper;
 import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.services.CardCacheService;
-import ar.edu.utn.frc.tup.piii.services.filter.CardQueryHandler;
+import ar.edu.utn.frc.tup.piii.specifications.CardSpecificationBuilder;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,11 +52,6 @@ public class CardCacheServiceImpl implements CardCacheService {
      * Mapper for converting entities to DTOs.
      */
     private final CardDtoMapper cardDtoMapper;
-
-    /**
-     * Card query handlers for search strategy.
-     */
-    private final List<CardQueryHandler> handlers;
 
     /**
      * Check if the card cache database is empty.
@@ -115,24 +111,8 @@ public class CardCacheServiceImpl implements CardCacheService {
         if (request == null) {
             return cardRepository.findAll();
         }
-
-        List<List<Card>> results = handlers.stream()
-            .filter(handler -> handler.canHandle(request))
-            .map(handler -> handler.execute(request))
-            .collect(Collectors.toList());
-
-        if (results.isEmpty()) {
-            return cardRepository.findAll();
-        }
-
-        List<Card> intersection = new ArrayList<>(results.get(0));
-        for (int i = 1; i < results.size(); i++) {
-            Set<UUID> nextIds = results.get(i).stream()
-                .map(Card::getId)
-                .collect(Collectors.toSet());
-            intersection.removeIf(card -> !nextIds.contains(card.getId()));
-        }
-        return intersection;
+        Specification<Card> spec = CardSpecificationBuilder.fromRequest(request);
+        return spec == null ? cardRepository.findAll() : cardRepository.findAll(spec);
     }
 
     /**
