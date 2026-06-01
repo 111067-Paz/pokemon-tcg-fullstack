@@ -2,6 +2,7 @@ package ar.edu.utn.frc.tup.piii.mapper;
 
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.entities.User;
+import ar.edu.utn.frc.tup.piii.mappers.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

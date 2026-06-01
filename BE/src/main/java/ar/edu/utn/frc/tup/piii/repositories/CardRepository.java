@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -17,7 +18,7 @@ import java.util.UUID;
  * Provides CRUD operations and custom queries for cards.
  */
 @Repository
-public interface CardRepository extends JpaRepository<Card, UUID> {
+public interface CardRepository extends JpaRepository<Card, UUID>, JpaSpecificationExecutor<Card> {
 
     /**
      * Find a card by its API ID.
@@ -64,7 +65,7 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
      */
     @Query("SELECT c FROM PokemonCard c WHERE " +
             "c.stage = :stage OR " +
-            "(:stage = ar.edu.utn.frc.tup.piii.enums.PokemonStage.EX AND c.isEx = true) OR " +
+            "(:stage = ar.edu.utn.frc.tup.piii.enums.PokemonStage.EX AND c.isEx = true AND c.isMega = false) OR " +
             "(:stage = ar.edu.utn.frc.tup.piii.enums.PokemonStage.MEGA AND c.isMega = true)")
 
     List<Card> findByStage(PokemonStage stage);

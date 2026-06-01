@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.services.mapper;
+package ar.edu.utn.frc.tup.piii.mappers;
 
 import ar.edu.utn.frc.tup.piii.dtos.LobbyMatchDTO;
 import ar.edu.utn.frc.tup.piii.dtos.MatchDTO;

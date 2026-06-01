@@ -3,6 +3,7 @@ package ar.edu.utn.frc.tup.piii.services.mapper;
 import ar.edu.utn.frc.tup.piii.dtos.GameLogEntryDTO;
 import ar.edu.utn.frc.tup.piii.entities.GameLogEntity;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
+import ar.edu.utn.frc.tup.piii.mappers.GameLogMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
