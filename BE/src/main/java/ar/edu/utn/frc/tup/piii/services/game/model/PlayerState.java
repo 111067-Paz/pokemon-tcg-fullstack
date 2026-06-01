@@ -27,6 +27,14 @@ public class PlayerState {
         this.prizeCards = Math.max(0, this.prizeCards - count);
     }
 
+    public void drawCard() {
+        if (this.deckCount > 0) {
+            this.deckCount--;
+            // TODO: Cuando el equipo de Deck/Mano termine su parte, 
+            // acá se mueve la Card del deck (List) a la hand (List).
+        }
+    }
+
     public boolean hasPokemonInPlay() {
         return activePokemon != null || !bench.isEmpty();
     }
