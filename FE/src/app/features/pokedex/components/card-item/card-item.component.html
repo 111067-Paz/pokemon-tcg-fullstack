@@ -1,6 +1,6 @@
 @if (card(); as c) {
   <article class="aspect-[2.5/3.5] w-full rounded-xl overflow-hidden border border-white/5 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:border-cyber-indigo/40 hover:shadow-indigo-glow cursor-pointer relative bg-glass-navy flex flex-col justify-between">
-    
+
     <!-- Encabezado de la Carta -->
     <header class="p-4 flex justify-between items-start gap-2 bg-gradient-to-b from-void/40 to-transparent">
       <div class="flex flex-col">
@@ -11,7 +11,7 @@
           {{ c.supertype }}
         </span>
       </div>
-      
+
       @if (c.hp) {
         <span class="font-mono text-xs font-bold text-neon-emerald whitespace-nowrap" [attr.aria-label]="c.hp + ' puntos de vida'">
           {{ c.hp }} HP
@@ -21,8 +21,8 @@
 
     <!-- Cuerpo de la Carta: Mostrar Imagen si existe -->
     <div class="flex-1 flex items-center justify-center p-3 overflow-hidden min-h-0">
-      <img 
-        [src]="c.imageUrlSmall" 
+      <img
+        [src]="c.imageUrlSmall"
         [alt]="'Ilustración de la carta ' + c.name"
         class="max-w-full max-h-full object-contain rounded-lg transition-transform duration-500 hover:scale-105"
         loading="lazy"
@@ -40,10 +40,10 @@
           {{ c.effectText }}
         </p>
       }
-      
-      <button 
-        type="button" 
-        [attr.aria-label]="'Ver detalles completos de ' + c.name" 
+
+      <button
+        type="button"
+        [attr.aria-label]="'Ver detalles completos de ' + c.name"
         class="w-full h-8 btn-primary text-xs font-semibold py-1.5 rounded-md cursor-pointer transition-colors"
         (click)="onDetailsClick()"
       >
