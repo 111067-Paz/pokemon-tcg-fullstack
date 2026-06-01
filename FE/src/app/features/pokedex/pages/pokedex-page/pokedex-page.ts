@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal, ViewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CardService } from '../../data-access/card.service';
 import { CardFiltersComponent } from '../../components/card-filters/card-filters.component';
@@ -23,8 +23,17 @@ import { Card, CardFilters } from '../../domain/card.model';
 export class PokedexPage {
   private readonly cardService = inject(CardService);
 
+  // Referencia al componente hijo de filtros para realizar el reset reactivo
+  @ViewChild(CardFiltersComponent) cardFiltersComponent?: CardFiltersComponent;
+
   // 1. Señal para almacenar los filtros activos de búsqueda
   readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
+
+  // Señal computada reactiva para determinar si hay algún filtro de búsqueda activo
+  readonly hasActiveFilters = computed(() => {
+    const f = this.filters();
+    return !!(f.name || f.supertype || f.type || f.stage);
+  });
 
   constructor() {
     // Bloquear/desbloquear el scroll del cuerpo principal reactivamente al abrir/cerrar el modal
@@ -59,5 +68,9 @@ export class PokedexPage {
 
   onCloseModal(): void {
     this.selectedCard.set(null);
+  }
+
+  resetAllFilters(): void {
+    this.cardFiltersComponent?.resetFilters();
   }
 }

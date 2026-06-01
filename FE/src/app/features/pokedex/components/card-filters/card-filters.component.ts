@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnInit, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -17,6 +17,11 @@ export class CardFiltersComponent implements OnInit {
 
   // Output basado en Signals
   readonly filtersChanged = output<CardFilters>();
+
+  // Señales reactivas para controlar la apertura de los Custom Dropdowns
+  readonly isSupertypeDropdownOpen = signal<boolean>(false);
+  readonly isEnergyDropdownOpen = signal<boolean>(false);
+  readonly isStageDropdownOpen = signal<boolean>(false);
 
   // Definición de Formulario Reactivo (Páginas 88-92 de la UTN)
   readonly filterForm = new FormGroup({
@@ -40,8 +45,7 @@ export class CardFiltersComponent implements OnInit {
   ];
 
   // Lista de Stages soportados
-  readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2', 'EX', 'Mega']; //con megas y ex Opcional
-  //readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2'];
+  readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2', 'EX', 'Mega'];
 
   ngOnInit(): void {
     // Escucha reactiva con debounce para evitar saturar de peticiones HTTP al servidor
@@ -56,5 +60,55 @@ export class CardFiltersComponent implements OnInit {
 
   resetFilters(): void {
     this.filterForm.reset();
+    this.closeAllDropdowns();
+  }
+
+  toggleSupertypeDropdown(): void {
+    const nextState = !this.isSupertypeDropdownOpen();
+    this.closeAllDropdowns();
+    this.isSupertypeDropdownOpen.set(nextState);
+  }
+
+  toggleEnergyDropdown(): void {
+    const nextState = !this.isEnergyDropdownOpen();
+    this.closeAllDropdowns();
+    this.isEnergyDropdownOpen.set(nextState);
+  }
+
+  toggleStageDropdown(): void {
+    const nextState = !this.isStageDropdownOpen();
+    this.closeAllDropdowns();
+    this.isStageDropdownOpen.set(nextState);
+  }
+
+  closeAllDropdowns(): void {
+    this.isSupertypeDropdownOpen.set(false);
+    this.isEnergyDropdownOpen.set(false);
+    this.isStageDropdownOpen.set(false);
+  }
+
+  selectSupertype(supertype: string): void {
+    this.filterForm.patchValue({ supertype });
+    this.isSupertypeDropdownOpen.set(false);
+  }
+
+  selectEnergy(type: string): void {
+    this.filterForm.patchValue({ type });
+    this.isEnergyDropdownOpen.set(false);
+  }
+
+  selectStage(stage: string): void {
+    this.filterForm.patchValue({ stage });
+    this.isStageDropdownOpen.set(false);
+  }
+
+  // Cierra los menús flotantes si el usuario hace clic en cualquier otra parte del documento
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    // Si el clic no fue dentro del contenedor del dropdown respectivo, cerrarlo
+    if (!target.closest('.custom-select-container')) {
+      this.closeAllDropdowns();
+    }
   }
 }

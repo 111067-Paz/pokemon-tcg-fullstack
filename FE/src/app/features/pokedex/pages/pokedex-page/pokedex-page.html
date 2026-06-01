@@ -13,8 +13,8 @@
   <!-- Filtros Reactivos -->
   <app-card-filters (filtersChanged)="onFiltersChanged($event)"></app-card-filters>
 
-  <!-- Cuerpo de Contenido principal -->
-  <section aria-label="Resultado del catálogo" class="flex-1 min-h-0">
+  <!-- Cuerpo de Contenido principal (Establece contexto de apilamiento bajo z-10 para no interferir con el dropdown z-40) -->
+  <section aria-label="Resultado del catálogo" class="relative z-10 flex-1 min-h-0">
 
     @if (cardsResource.isLoading()) {
       <!-- Estado de Carga (Spinner premium con neón) -->
@@ -36,6 +36,29 @@
     } @else {
       <!-- Mostrar Grilla Semántica -->
       @if (cardsResource.value(); as cards) {
+
+        <!-- Contador de resultados y botón reactivo de Limpiar Filtros con micro-animaciones premium -->
+        <div class="flex items-center justify-between mb-5 px-2 font-sans animate-fade-in">
+          <p class="text-xs text-slate-400 font-medium">
+            @if (hasActiveFilters()) {
+              Mostrando <span class="text-cyber-indigo font-bold text-sm">{{ cards.length }}</span> {{ cards.length === 1 ? 'carta que coincide' : 'cartas que coinciden' }} con tus filtros
+            } @else {
+              Catálogo completo: <span class="text-slate-300 font-bold text-sm">{{ cards.length }}</span> cartas disponibles
+            }
+          </p>
+          
+          @if (hasActiveFilters()) {
+            <button
+              type="button"
+              (click)="resetAllFilters()"
+              class="text-xs text-crimson-laser hover:text-red-400 font-semibold cursor-pointer transition-all duration-200 flex items-center gap-1.5 active:scale-95 hover:brightness-110"
+              aria-label="Limpiar todos los filtros activos"
+            >
+              <span class="text-sm" aria-hidden="true">↺</span> Limpiar Filtros
+            </button>
+          }
+        </div>
+
         @if (cards.length > 0) {
           <app-card-list
             [cards]="cards"

@@ -20,55 +20,212 @@
       />
     </div>
 
-    <!-- 2. Filtrar por Supertipo (Pokémon, Trainer, Energía) -->
-    <div class="flex flex-col gap-2">
-      <label for="search-supertype" class="font-outfit text-sm text-slate-400 font-semibold">
+    <!-- 2. Filtrar por Supertipo (Pokémon, Trainer, Energía) (Custom Dropdown) -->
+    <div class="flex flex-col gap-2 relative custom-select-container font-sans">
+      <span class="font-outfit text-sm text-slate-400 font-semibold">
         Tipo de Carta
-      </label>
-      <select
-        id="search-supertype"
-        formControlName="supertype"
-        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"
+      </span>
+      
+      <!-- Botón simulador de Select -->
+      <button
+        type="button"
+        (click)="toggleSupertypeDropdown()"
+        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-all cursor-pointer flex items-center justify-between hover:border-white/20 active:scale-[0.99]"
       >
-        <option value="">Cualquier Carta</option>
-        @for (s of supertypes; track s.value) {
-          <option [value]="s.value">{{ s.label }}</option>
-        }
-      </select>
+        <span class="flex items-center gap-2.5">
+          @if (filterForm.get('supertype')?.value; as selectedSupertype) {
+            <span class="font-semibold text-slate-200">
+              {{ selectedSupertype === 'POKEMON' ? 'Pokémon' : selectedSupertype === 'TRAINER' ? 'Entrenador (Trainer)' : 'Energía (Energy)' }}
+            </span>
+          } @else {
+            <span class="text-slate-400">Cualquier Carta</span>
+          }
+        </span>
+        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isSupertypeDropdownOpen()">▼</span>
+      </button>
+
+      <!-- Lista flotante con Scroll y Fondo Sólido de alta prioridad (z-50) -->
+      @if (isSupertypeDropdownOpen()) {
+        <!-- Capa de fondo oscura (Scrim) para aislar visualmente el selector -->
+        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleSupertypeDropdown()"></div>
+        
+        <ul class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in">
+          <li>
+            <button
+              type="button"
+              (click)="selectSupertype('')"
+              class="w-full h-9 px-3 rounded-lg font-sans text-xs text-left cursor-pointer flex items-center gap-2 transition-colors"
+              [class.bg-white/5]="!filterForm.get('supertype')?.value"
+              [class.text-slate-200]="!filterForm.get('supertype')?.value"
+              [class.font-semibold]="!filterForm.get('supertype')?.value"
+              [class.text-slate-400]="filterForm.get('supertype')?.value"
+              [class.hover:bg-white/10]="!filterForm.get('supertype')?.value"
+              [class.hover:bg-white/5]="filterForm.get('supertype')?.value"
+            >
+              Cualquier Carta
+            </button>
+          </li>
+          @for (s of supertypes; track s.value) {
+            <li>
+              <button
+                type="button"
+                (click)="selectSupertype(s.value)"
+                class="w-full h-9 px-3 rounded-lg text-slate-200 font-sans text-xs text-left cursor-pointer flex items-center justify-between transition-colors"
+                [class.bg-cyber-indigo/10]="filterForm.get('supertype')?.value === s.value"
+                [class.text-white]="filterForm.get('supertype')?.value === s.value"
+                [class.hover:bg-cyber-indigo/20]="filterForm.get('supertype')?.value === s.value"
+                [class.hover:bg-white/5]="filterForm.get('supertype')?.value !== s.value"
+              >
+                <span [class.font-semibold]="filterForm.get('supertype')?.value === s.value" [class.font-medium]="filterForm.get('supertype')?.value !== s.value">
+                  {{ s.label }}
+                </span>
+                @if (filterForm.get('supertype')?.value === s.value) {
+                  <span class="text-neon-emerald font-bold text-xs" aria-hidden="true">✓</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
     </div>
 
-    <!-- 2. Filtrar por Tipo de Energía -->
-    <div class="flex flex-col gap-2">
-      <label for="search-type" class="font-outfit text-sm text-slate-400 font-semibold">
+    <!-- 3. Filtrar por Tipo de Energía (Custom Dropdown Glassmorphic) -->
+    <div class="flex flex-col gap-2 relative custom-select-container font-sans">
+      <span class="font-outfit text-sm text-slate-400 font-semibold">
         Tipo de Energía
-      </label>
-      <select
-        id="search-type"
-        formControlName="type"
-        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"
+      </span>
+      
+      <!-- Botón simulador de Select (HTML Semántico: Botón contiene solo elementos inline como span) -->
+      <button
+        type="button"
+        (click)="toggleEnergyDropdown()"
+        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-all cursor-pointer flex items-center justify-between hover:border-white/20 active:scale-[0.99]"
       >
-        <option value="">Cualquier Tipo</option>
-        @for (type of energyTypes; track type) {
-          <option [value]="type">{{ type }}</option>
-        }
-      </select>
+        <span class="flex items-center gap-2.5">
+          @if (filterForm.get('type')?.value; as selectedType) {
+            <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + selectedType.toLowerCase()"></span>
+            <span class="font-semibold text-slate-200">{{ selectedType }}</span>
+          } @else {
+            <span class="text-slate-400">Cualquier Tipo</span>
+          }
+        </span>
+        <!-- Flecha hacia abajo -->
+        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isEnergyDropdownOpen()">▼</span>
+      </button>
+
+      <!-- Lista flotante con Scroll y Fondo Sólido de alta prioridad (z-50) -->
+      @if (isEnergyDropdownOpen()) {
+        <!-- Capa de fondo oscura (Backdrop) con mayor opacidad y desenfoque para resaltar el selector y aislar las cartas -->
+        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleEnergyDropdown()"></div>
+        
+        <ul class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in">
+          <li>
+            <button
+              type="button"
+              (click)="selectEnergy('')"
+              class="w-full h-9 px-3 rounded-lg font-sans text-xs text-left cursor-pointer flex items-center gap-2 transition-colors"
+              [class.bg-white/5]="!filterForm.get('type')?.value"
+              [class.text-slate-200]="!filterForm.get('type')?.value"
+              [class.font-semibold]="!filterForm.get('type')?.value"
+              [class.text-slate-400]="filterForm.get('type')?.value"
+              [class.hover:bg-white/10]="!filterForm.get('type')?.value"
+              [class.hover:bg-white/5]="filterForm.get('type')?.value"
+            >
+              Cualquier Tipo
+            </button>
+          </li>
+          @for (type of energyTypes; track type) {
+            <li>
+              <button
+                type="button"
+                (click)="selectEnergy(type)"
+                class="w-full h-9 px-3 rounded-lg text-slate-200 font-sans text-xs text-left cursor-pointer flex items-center justify-between transition-colors"
+                [class.bg-cyber-indigo/10]="filterForm.get('type')?.value === type"
+                [class.text-white]="filterForm.get('type')?.value === type"
+                [class.hover:bg-cyber-indigo/20]="filterForm.get('type')?.value === type"
+                [class.hover:bg-white/5]="filterForm.get('type')?.value !== type"
+              >
+                <span class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + type.toLowerCase()"></span>
+                  <span [class.font-semibold]="filterForm.get('type')?.value === type" [class.font-medium]="filterForm.get('type')?.value !== type">
+                    {{ type }}
+                  </span>
+                </span>
+                @if (filterForm.get('type')?.value === type) {
+                  <span class="text-neon-emerald font-bold text-xs" aria-hidden="true">✓</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
     </div>
 
-    <!-- 3. Filtrar por Stage -->
-    <div class="flex flex-col gap-2">
-      <label for="search-stage" class="font-outfit text-sm text-slate-400 font-semibold">
+    <!-- 4. Filtrar por Stage (Custom Dropdown) -->
+    <div class="flex flex-col gap-2 relative custom-select-container font-sans">
+      <span class="font-outfit text-sm text-slate-400 font-semibold">
         Fase (Stage)
-      </label>
-      <select
-        id="search-stage"
-        formControlName="stage"
-        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors appearance-none cursor-pointer"
+      </span>
+      
+      <!-- Botón simulador de Select -->
+      <button
+        type="button"
+        (click)="toggleStageDropdown()"
+        class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-all cursor-pointer flex items-center justify-between hover:border-white/20 active:scale-[0.99]"
       >
-        <option value="">Cualquier Fase</option>
-        @for (stage of stages; track stage) {
-          <option [value]="stage">{{ stage }}</option>
-        }
-      </select>
+        <span class="flex items-center gap-2.5">
+          @if (filterForm.get('stage')?.value; as selectedStage) {
+            <span class="font-semibold text-slate-200">{{ selectedStage }}</span>
+          } @else {
+            <span class="text-slate-400">Cualquier Fase</span>
+          }
+        </span>
+        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isStageDropdownOpen()">▼</span>
+      </button>
+
+      <!-- Lista flotante con Scroll y Fondo Sólido de alta prioridad (z-50) -->
+      @if (isStageDropdownOpen()) {
+        <!-- Capa de fondo oscura (Scrim) para aislar visualmente el selector -->
+        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleStageDropdown()"></div>
+        
+        <ul class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in">
+          <li>
+            <button
+              type="button"
+              (click)="selectStage('')"
+              class="w-full h-9 px-3 rounded-lg font-sans text-xs text-left cursor-pointer flex items-center gap-2 transition-colors"
+              [class.bg-white/5]="!filterForm.get('stage')?.value"
+              [class.text-slate-200]="!filterForm.get('stage')?.value"
+              [class.font-semibold]="!filterForm.get('stage')?.value"
+              [class.text-slate-400]="filterForm.get('stage')?.value"
+              [class.hover:bg-white/10]="!filterForm.get('stage')?.value"
+              [class.hover:bg-white/5]="filterForm.get('stage')?.value"
+            >
+              Cualquier Fase
+            </button>
+          </li>
+          @for (stage of stages; track stage) {
+            <li>
+              <button
+                type="button"
+                (click)="selectStage(stage)"
+                class="w-full h-9 px-3 rounded-lg text-slate-200 font-sans text-xs text-left cursor-pointer flex items-center justify-between transition-colors"
+                [class.bg-cyber-indigo/10]="filterForm.get('stage')?.value === stage"
+                [class.text-white]="filterForm.get('stage')?.value === stage"
+                [class.hover:bg-cyber-indigo/20]="filterForm.get('stage')?.value === stage"
+                [class.hover:bg-white/5]="filterForm.get('stage')?.value !== stage"
+              >
+                <span [class.font-semibold]="filterForm.get('stage')?.value === stage" [class.font-medium]="filterForm.get('stage')?.value !== stage">
+                  {{ stage }}
+                </span>
+                @if (filterForm.get('stage')?.value === stage) {
+                  <span class="text-neon-emerald font-bold text-xs" aria-hidden="true">✓</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
     </div>
 
   </form>

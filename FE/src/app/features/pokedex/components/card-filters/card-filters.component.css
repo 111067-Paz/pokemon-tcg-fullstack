@@ -1,3 +1,10 @@
+/* Establece el contexto de apilamiento (Stacking Context) en el Host del componente */
+:host {
+  display: block;
+  position: relative;
+  z-index: 40; /* Incrementado para superar la grilla z-10 de abajo, pero inferior al modal z-50 */
+}
+
 /* Estilos visuales del select en neón dark mode */
 select {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
@@ -10,4 +17,82 @@ select {
 select option {
   background-color: var(--bg-void);
   color: var(--text-primary);
+}
+
+/* Pequeños círculos de energía para el custom dropdown */
+.energy-dot-small {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--btn-color);
+  background-color: var(--btn-color);
+  display: inline-block;
+}
+
+/* Mapeo de colores elementales oficiales */
+.energy-dot-small.fire { --btn-color: #ef4444; }
+.energy-dot-small.water { --btn-color: #3b82f6; }
+.energy-dot-small.grass { --btn-color: #22c55e; }
+.energy-dot-small.lightning { --btn-color: #eab308; }
+.energy-dot-small.psychic { --btn-color: #a855f7; }
+.energy-dot-small.darkness { --btn-color: #475569; }
+.energy-dot-small.metal { --btn-color: #94a3b8; }
+.energy-dot-small.dragon { --btn-color: #b45309; }
+.energy-dot-small.fairy { --btn-color: #f472b6; }
+.energy-dot-small.fighting { --btn-color: #d97706; }
+.energy-dot-small.colorless { --btn-color: #64748b; }
+
+/* Lista flotante con Scroll (Custom Dropdown) */
+ul.absolute {
+  background-color: #0b0f19 !important; /* 100% Sólido para evitar que el texto de las cartas de abajo se traslote */
+  border: 1px solid rgba(99, 102, 241, 0.3) !important; /* Borde con tinte Cyber Indigo */
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(99, 102, 241, 0.15) !important; /* Sombra profunda + Resplandor Indigo sutil */
+}
+
+/* Personalización de la barra de desplazamiento (Scrollbar) para evitar problemas de scroll nativo */
+ul.absolute::-webkit-scrollbar {
+  width: 6px;
+}
+
+ul.absolute::-webkit-scrollbar-track {
+  background: rgba(22, 28, 45, 0.3);
+  border-radius: 8px;
+}
+
+ul.absolute::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.5); /* Cyber Indigo con opacidad media */
+  border-radius: 8px;
+}
+
+ul.absolute::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.8);
+}
+
+/* Micro-animación suave al abrir el desplegable */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+/* Ocultar texto accesible (WAI-ARIA standard) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

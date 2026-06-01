@@ -1,8 +1,11 @@
 @if (card(); as c) {
   <article class="aspect-[2.5/3.5] w-full rounded-xl overflow-hidden border border-white/5 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:border-cyber-indigo/40 hover:shadow-indigo-glow cursor-pointer relative bg-glass-navy flex flex-col justify-between">
     
+    <!-- Capa de brillo holográfico 3D (Reflejo dinámico) -->
+    <div class="pointer-events-none absolute inset-0 z-20 mix-blend-color-dodge rounded-xl transition-opacity duration-200" [style.background]="shineStyle()"></div>
+    
     <!-- Encabezado de la Carta -->
-    <header class="p-4 flex justify-between items-start gap-2 bg-gradient-to-b from-void/40 to-transparent">
+    <header class="py-2.5 px-3.5 flex justify-between items-start gap-2 bg-gradient-to-b from-void/40 to-transparent">
       <div class="flex flex-col">
         <h3 class="font-outfit font-bold text-sm text-slate-100 line-clamp-1 leading-snug">
           {{ c.name }}
@@ -20,7 +23,7 @@
     </header>
 
     <!-- Cuerpo de la Carta: Mostrar Imagen si existe -->
-    <div class="flex-1 flex items-center justify-center p-3 overflow-hidden min-h-0">
+    <div class="flex-1 flex items-center justify-center p-1.5 overflow-hidden min-h-0">
       <img 
         [src]="c.imageUrlSmall" 
         [alt]="'Ilustración de la carta ' + c.name"
@@ -30,7 +33,7 @@
     </div>
 
     <!-- Pie de la carta con botón accesible -->
-    <footer class="p-4 bg-gradient-to-t from-void/90 via-void/50 to-transparent flex flex-col gap-2">
+    <footer class="py-2.5 px-3.5 bg-gradient-to-t from-void/90 via-void/50 to-transparent flex flex-col gap-2">
       @if (c.supertype === 'POKEMON' && c.attacks && c.attacks.length > 0) {
         <p class="text-[11px] text-slate-400 font-sans line-clamp-1 leading-relaxed">
           <strong>Ataque:</strong> {{ c.attacks[0].name }} ({{ c.attacks[0].baseDamage || '0' }})
