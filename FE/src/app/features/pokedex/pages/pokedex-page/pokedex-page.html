@@ -17,12 +17,34 @@
   <section aria-label="Resultado del catálogo" class="relative z-10 flex-1 min-h-0">
 
     @if (cardsResource.isLoading()) {
-      <!-- Estado de Carga (Spinner premium con neón) -->
-      <div class="flex flex-col items-center justify-center py-20 gap-4" role="alert" aria-busy="true">
-        <div class="w-12 h-12 border-4 border-cyber-indigo/20 border-t-cyber-indigo rounded-full animate-spin shadow-indigo-glow"></div>
-        <p class="font-outfit text-sm text-slate-400 font-semibold tracking-wide animate-pulse">
-          Consultando la Pokedex...
-        </p>
+      <!-- Grilla Esqueleto (Skeleton Shimmer Loader) de Altísima Calidad y Premium UI/UX -->
+      <div class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-busy="true">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+          <div class="aspect-[2.5/3.5] w-full rounded-xl border border-white/5 bg-glass-navy relative overflow-hidden flex flex-col justify-between p-3.5 gap-3 shadow-lg">
+            <!-- Shimmer effect overlay (brillo reflectante que cruza la carta) -->
+            <div class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer z-20"></div>
+            
+            <!-- Cabecera Esqueleto -->
+            <div class="flex justify-between items-center w-full">
+              <div class="flex flex-col gap-1.5 w-2/3">
+                <div class="h-4 bg-white/10 rounded w-full"></div>
+                <div class="h-2.5 bg-white/5 rounded w-1/2"></div>
+              </div>
+              <div class="h-4 bg-white/10 rounded w-1/5"></div>
+            </div>
+            
+            <!-- Centro de la Carta (Ilustración fantasma) -->
+            <div class="flex-1 bg-white/5 rounded-lg flex items-center justify-center p-4">
+              <div class="w-full h-full bg-white/5 rounded-md"></div>
+            </div>
+            
+            <!-- Pie Esqueleto con botón simulado -->
+            <div class="flex flex-col gap-2.5 w-full mt-2">
+              <div class="h-3 bg-white/5 rounded w-3/4"></div>
+              <div class="h-8 bg-white/10 rounded-md w-full"></div>
+            </div>
+          </div>
+        }
       </div>
     } @else if (cardsResource.error()) {
       <!-- Estado de Error -->

@@ -156,11 +156,11 @@
     }
 
     <!-- Reglas / Descripción de la carta (Si es Entrenador o Energía Especial) -->
-    @if (card().supertype !== 'POKEMON' && card().effectText) {
+    @if (card().supertype !== 'POKEMON' && displayEffectText()) {
       <div class="flex flex-col gap-3">
         <h4 class="font-outfit text-sm text-slate-100 font-bold uppercase tracking-wider">Efecto de la Carta</h4>
         <div class="p-4 bg-void/30 border border-white/5 rounded-xl">
-          <p class="text-xs text-slate-400 font-sans leading-relaxed">{{ card().effectText }}</p>
+          <p class="text-xs text-slate-400 font-sans leading-relaxed">{{ displayEffectText() }}</p>
         </div>
       </div>
     }

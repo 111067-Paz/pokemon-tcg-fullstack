@@ -5,6 +5,10 @@
 
 .modal-backdrop section {
   animation: scaleIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  border-color: rgba(99, 102, 241, 0.25) !important; /* Tono Cyber Indigo sutil */
+  box-shadow: 0 0 30px rgba(99, 102, 241, 0.2), 
+              0 20px 25px -5px rgba(0, 0, 0, 0.5), 
+              inset 0 1px 1px rgba(255, 255, 255, 0.08) !important; /* Brillo interno de cristal */
 }
 
 @keyframes fadeIn {
