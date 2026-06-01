@@ -44,8 +44,8 @@ export class CardFiltersComponent implements OnInit {
   // Lista de Supertipos soportados
   readonly supertypes = [
     { label: 'Pokémon', value: 'POKEMON' },
-    { label: 'Entrenador (Trainer)', value: 'TRAINER' },
-    { label: 'Energía (Energy)', value: 'ENERGY' }
+    { label: 'Trainer', value: 'TRAINER' },
+    { label: 'Energy', value: 'ENERGY' }
   ];
 
   // Lista de energías soportada por el set XY1

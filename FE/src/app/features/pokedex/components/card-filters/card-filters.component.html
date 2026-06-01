@@ -1,7 +1,7 @@
 <section aria-labelledby="filter-section-title" class="bg-glass-navy/50 border border-white/8 rounded-2xl p-6 mb-8 backdrop-blur-md">
 
   <!-- Título de la sección oculto visualmente pero disponible para lectores de pantalla -->
-  <h2 id="filter-section-title" class="sr-only">Filtros de Búsqueda de Cartas</h2>
+  <h2 id="filter-section-title" class="sr-only">Card Search Filters</h2>
 
   <!-- Formulario Reactivo vinculado a la instancia del FormGroup en TS (Página 92) -->
   <form [formGroup]="filterForm" class="grid grid-cols-1 sm:grid-cols-4 gap-6">
@@ -9,13 +9,13 @@
     <!-- 1. Búsqueda por Nombre -->
     <div class="flex flex-col gap-2">
       <label for="search-name" class="font-outfit text-sm text-slate-400 font-semibold">
-        Buscar por nombre
+        Search by name
       </label>
       <input
         id="search-name"
         type="text"
         formControlName="name"
-        placeholder="Ej: Pikachu, Fire Energy..."
+        placeholder="e.g. Pikachu, Fire Energy..."
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors"
       />
     </div>
@@ -23,7 +23,7 @@
     <!-- 2. Filtrar por Supertipo (Pokémon, Trainer, Energía) (Custom Dropdown Accesible) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-supertype" class="font-outfit text-sm text-slate-400 font-semibold">
-        Tipo de Carta
+        Card Type
       </label>
       
       <!-- Botón trigger con ARIA completo (WAI-ARIA Listbox Pattern) -->
@@ -38,10 +38,10 @@
         <span class="flex items-center gap-2.5">
           @if (filterForm.get('supertype')?.value; as selectedSupertype) {
             <span class="font-semibold text-slate-200">
-              {{ selectedSupertype === 'POKEMON' ? 'Pokémon' : selectedSupertype === 'TRAINER' ? 'Entrenador (Trainer)' : 'Energía (Energy)' }}
+              {{ selectedSupertype === 'POKEMON' ? 'Pokémon' : selectedSupertype === 'TRAINER' ? 'Trainer' : 'Energy' }}
             </span>
           } @else {
-            <span class="text-slate-400">Cualquier Carta</span>
+            <span class="text-slate-400">Any Card</span>
           }
         </span>
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isSupertypeDropdownOpen()" aria-hidden="true">▼</span>
@@ -73,7 +73,7 @@
               [class.hover:bg-white/10]="!filterForm.get('supertype')?.value"
               [class.hover:bg-white/5]="filterForm.get('supertype')?.value"
             >
-              Cualquier Carta
+              Any Card
             </button>
           </li>
           @for (s of supertypes; track s.value) {
@@ -106,7 +106,7 @@
     <!-- 3. Filtrar por Tipo de Energía (Custom Dropdown Glassmorphic Accesible) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-energy" class="font-outfit text-sm text-slate-400 font-semibold">
-        Tipo de Energía
+        Energy Type
       </label>
       
       <!-- Botón trigger con ARIA completo -->
@@ -123,7 +123,7 @@
             <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + selectedType.toLowerCase()" aria-hidden="true"></span>
             <span class="font-semibold text-slate-200">{{ selectedType }}</span>
           } @else {
-            <span class="text-slate-400">Cualquier Tipo</span>
+            <span class="text-slate-400">Any Type</span>
           }
         </span>
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isEnergyDropdownOpen()" aria-hidden="true">▼</span>
@@ -155,7 +155,7 @@
               [class.hover:bg-white/10]="!filterForm.get('type')?.value"
               [class.hover:bg-white/5]="filterForm.get('type')?.value"
             >
-              Cualquier Tipo
+              Any Type
             </button>
           </li>
           @for (type of energyTypes; track type) {
@@ -191,7 +191,7 @@
     <!-- 4. Filtrar por Stage (Custom Dropdown Accesible) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-stage" class="font-outfit text-sm text-slate-400 font-semibold">
-        Fase (Stage)
+        Stage
       </label>
       
       <!-- Botón trigger con ARIA completo -->
@@ -207,7 +207,7 @@
           @if (filterForm.get('stage')?.value; as selectedStage) {
             <span class="font-semibold text-slate-200">{{ selectedStage }}</span>
           } @else {
-            <span class="text-slate-400">Cualquier Fase</span>
+            <span class="text-slate-400">Any Stage</span>
           }
         </span>
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isStageDropdownOpen()" aria-hidden="true">▼</span>
@@ -239,7 +239,7 @@
               [class.hover:bg-white/10]="!filterForm.get('stage')?.value"
               [class.hover:bg-white/5]="filterForm.get('stage')?.value"
             >
-              Cualquier Fase
+              Any Stage
             </button>
           </li>
           @for (stage of stages; track stage) {

@@ -4,7 +4,7 @@
   <figure class="w-full md:w-1/2 flex flex-col items-center justify-center bg-void/30 p-4 rounded-xl border border-white/5 max-w-[260px] mx-auto md:mx-0 gap-2">
     <img 
       [src]="card().imageUrlLarge" 
-      [alt]="'Ilustración detallada de ' + card().name"
+      [alt]="'Detailed illustration of ' + card().name"
       class="w-full h-auto object-contain rounded-lg shadow-xl"
     />
     @if (card().apiId) {
@@ -15,7 +15,7 @@
   </figure>
 
   <!-- 2. Estadísticas y Detalles Semánticos -->
-  <section class="flex-1 w-full flex flex-col gap-6" aria-label="Estadísticas de la carta">
+  <section class="flex-1 w-full flex flex-col gap-6" aria-label="Card stats">
     
     <!-- Encabezado de detalles -->
     <header class="flex justify-between items-baseline border-b border-white/8 pb-4">
@@ -34,18 +34,18 @@
           }
         </h3>
         <span class="text-xs text-slate-400 font-sans tracking-wide uppercase font-semibold">
-          {{ card().supertype === 'POKEMON' ? 'Pokémon' : card().supertype === 'TRAINER' ? 'Entrenador' : 'Energía' }} 
+          {{ card().supertype === 'POKEMON' ? 'Pokémon' : card().supertype === 'TRAINER' ? 'Trainer' : 'Energy' }} 
           @if (card().subtypes && card().subtypes.length > 0) {
             - {{ card().subtypes.join(', ') }}
           }
           @if (card().stage) {
-            - Fase: {{ card().stage }}
+            - Stage: {{ card().stage }}
           }
         </span>
       </div>
       
       @if (card().hp) {
-        <span class="font-mono text-xl font-bold text-neon-emerald" [attr.aria-label]="card().hp + ' puntos de vida'">
+        <span class="font-mono text-xl font-bold text-neon-emerald" [attr.aria-label]="card().hp + ' hit points'">
           {{ card().hp }} HP
         </span>
       }
@@ -56,7 +56,7 @@
       <!-- Tipo Elemental (Pokémon y Energía) -->
       @if (card().pokemonType || card().energyType) {
         <div class="flex items-center gap-3">
-          <dt class="font-outfit text-sm text-slate-400 font-semibold">Tipo Elemental:</dt>
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">Elemental Type:</dt>
           <dd class="m-0 px-3 py-1 bg-void/50 border border-white/8 rounded-md text-xs font-sans text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-1.5">
             <!-- Círculo coloreado decorativo -->
             <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full" [class]="
@@ -79,7 +79,7 @@
       <!-- Subtipo de Trainer (Item, Supporter, Stadium) — DATA GAP FIX -->
       @if (card().supertype === 'TRAINER' && card().trainerSubtype) {
         <div class="flex items-center gap-3">
-          <dt class="font-outfit text-sm text-slate-400 font-semibold">Tipo de Entrenador:</dt>
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">Trainer Type:</dt>
           <dd class="m-0 px-3 py-1 bg-violet-500/10 border border-violet-500/20 rounded-md text-xs font-sans text-violet-300 font-semibold uppercase tracking-wider">
             {{ card().trainerSubtype }}
           </dd>
@@ -89,7 +89,7 @@
       <!-- Origen de evolución -->
       @if (card().evolvesFrom) {
         <div class="flex items-center gap-3">
-          <dt class="font-outfit text-sm text-slate-400 font-semibold">Evoluciona de:</dt>
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">Evolves from:</dt>
           <dd class="m-0 px-2 py-0.5 bg-void/40 border border-white/5 rounded text-xs text-slate-200 font-sans font-semibold italic">
             {{ card().evolvesFrom }}
           </dd>
@@ -100,7 +100,7 @@
     <!-- Ataques e Habilidades (Si es Pokémon) -->
     @if (card().supertype === 'POKEMON' && ((card().attacks && card().attacks!.length > 0) || (card().abilities && card().abilities!.length > 0))) {
       <div class="flex flex-col gap-4">
-        <h4 class="font-outfit text-sm text-slate-100 font-bold uppercase tracking-wider">Ataques y Habilidades</h4>
+        <h4 class="font-outfit text-sm text-slate-100 font-bold uppercase tracking-wider">Attacks & Abilities</h4>
         
         <ul class="flex flex-col gap-4 list-none p-0 m-0">
           <!-- 1. Habilidades (Renderizado Premium con marco verde) -->
@@ -110,7 +110,7 @@
                 <header class="flex justify-between items-center gap-4">
                   <div class="flex items-center gap-2.5">
                     <span class="px-2 py-0.5 bg-emerald-500/20 text-neon-emerald border border-emerald-500/30 rounded text-[9px] font-sans font-black tracking-widest uppercase">
-                      {{ ability.abilityType || 'Habilidad' }}
+                      {{ ability.abilityType || 'Ability' }}
                     </span>
                     <strong class="font-outfit text-sm text-slate-100 font-semibold">{{ ability.name }}</strong>
                   </div>
@@ -132,7 +132,7 @@
                 <header class="flex justify-between items-center gap-4">
                   <div class="flex items-center gap-3">
                     <!-- Coste de energía del ataque -->
-                    <div class="flex gap-1" aria-label="Coste de energía">
+                    <div class="flex gap-1" aria-label="Energy cost">
                       @for (costEnergy of attack.energyCost; track $index) {
                         <span 
                           class="w-5 h-5 bg-void border border-white/10 rounded-full text-[10px] font-mono font-black flex items-center justify-center text-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.4)]" 
@@ -159,7 +159,7 @@
                   </div>
                   
                   @if (attack.baseDamage) {
-                    <span class="font-mono text-sm font-black text-slate-100" [attr.aria-label]="'Daño: ' + attack.baseDamage">
+                    <span class="font-mono text-sm font-black text-slate-100" [attr.aria-label]="'Damage: ' + attack.baseDamage">
                       {{ attack.baseDamage }}
                     </span>
                   }
@@ -180,7 +180,7 @@
     <!-- Reglas / Descripción de la carta (Si es Entrenador o Energía Especial) -->
     @if (card().supertype !== 'POKEMON' && displayEffectText()) {
       <div class="flex flex-col gap-3">
-        <h4 class="font-outfit text-sm text-slate-100 font-bold uppercase tracking-wider">Efecto de la Carta</h4>
+        <h4 class="font-outfit text-sm text-slate-100 font-bold uppercase tracking-wider">Card Effect</h4>
         <div class="p-4 bg-void/30 border border-white/5 rounded-xl">
           <p class="text-xs text-slate-400 font-sans leading-relaxed">{{ displayEffectText() }}</p>
         </div>
@@ -189,12 +189,12 @@
 
     <!-- Debilidad, Resistencia & Coste de Retirada en Tabla Accesible -->
     @if (card().supertype === 'POKEMON') {
-      <table class="w-full text-left text-xs border-collapse font-sans mt-2" aria-label="Debilidades, resistencias y coste de retirada">
+      <table class="w-full text-left text-xs border-collapse font-sans mt-2" aria-label="Weaknesses, resistances and retreat cost">
         <thead>
           <tr class="border-b border-white/8 text-slate-400 font-semibold">
-            <th class="py-2" scope="col">Debilidad</th>
-            <th class="py-2" scope="col">Resistencia</th>
-            <th class="py-2" scope="col">Retirada</th>
+            <th class="py-2" scope="col">Weakness</th>
+            <th class="py-2" scope="col">Resistance</th>
+            <th class="py-2" scope="col">Retreat</th>
           </tr>
         </thead>
         <tbody class="text-slate-100 font-medium">
@@ -217,7 +217,7 @@
                   }
                 </span>
               } @else {
-                <span class="text-slate-500">Ninguna</span>
+                <span class="text-slate-500">None</span>
               }
             </td>
             
@@ -237,14 +237,14 @@
                   }
                 </span>
               } @else {
-                <span class="text-slate-500">Ninguna</span>
+                <span class="text-slate-500">None</span>
               }
             </td>
 
             <!-- Coste de Retirada (Bucle dinámico en base al número) -->
             <td class="py-3">
               @if (card().retreatCost && card().retreatCost! > 0) {
-                <div class="flex gap-1" [attr.aria-label]="card().retreatCost + ' energía Colorless de retirada'">
+                <div class="flex gap-1" [attr.aria-label]="card().retreatCost + ' Colorless retreat energy'">
                   <!-- Bucle inteligente usando el constructor de arrays en base al número de coste -->
                   @for (i of [].constructor(card().retreatCost); track $index) {
                     <span class="w-4 h-4 bg-void border border-white/10 rounded-full text-[9px] font-mono font-bold flex items-center justify-center text-slate-400 shadow-[0_1px_1px_rgba(0,0,0,0.2)]" aria-hidden="true">
