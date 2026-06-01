@@ -19,6 +19,7 @@ import { Card } from '../../domain/card.model';
 export class CardItemComponent {
   // Inputs basados en Signals (Pautas Modernas Angular v21)
   readonly card = input.required<Card>();
+  readonly layout = input<'pokedex' | 'compact'>('pokedex');
 
   // Outputs basados en Signals
   readonly viewDetails = output<Card>();
