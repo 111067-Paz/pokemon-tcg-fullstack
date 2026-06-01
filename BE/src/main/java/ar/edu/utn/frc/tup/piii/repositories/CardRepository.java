@@ -64,7 +64,7 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
      */
     @Query("SELECT c FROM PokemonCard c WHERE " +
             "c.stage = :stage OR " +
-            "(:stage = ar.edu.utn.frc.tup.piii.enums.PokemonStage.EX AND c.isEx = true) OR " +
+            "(:stage = ar.edu.utn.frc.tup.piii.enums.PokemonStage.EX AND c.isEx = true AND c.isMega = false) OR " +
             "(:stage = ar.edu.utn.frc.tup.piii.enums.PokemonStage.MEGA AND c.isMega = true)")
 
     List<Card> findByStage(PokemonStage stage);
