@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>FE</title>
+  <title>Pokédex — Pokémon TCG XY1</title>
+  <meta name="description" content="Catálogo interactivo de cartas Pokémon TCG del set XY1 con filtros reactivos, detalles completos y diseño premium.">
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
@@ -11,6 +12,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
+  <!-- Skip link para navegación por teclado (WCAG 2.4.1) -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-cyber-indigo focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold">
+    Saltar al contenido principal
+  </a>
   <app-root></app-root>
+  <noscript>
+    <p>Esta aplicación requiere JavaScript habilitado para funcionar correctamente.</p>
+  </noscript>
 </body>
 </html>

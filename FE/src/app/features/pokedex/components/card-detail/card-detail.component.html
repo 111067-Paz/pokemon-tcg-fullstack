@@ -1,12 +1,17 @@
 <article class="flex flex-col md:flex-row gap-8 items-start">
   
   <!-- 1. Imagen de la Carta en detalle -->
-  <figure class="w-full md:w-1/2 flex items-center justify-center bg-void/30 p-4 rounded-xl border border-white/5 max-w-[260px] mx-auto md:mx-0">
+  <figure class="w-full md:w-1/2 flex flex-col items-center justify-center bg-void/30 p-4 rounded-xl border border-white/5 max-w-[260px] mx-auto md:mx-0 gap-2">
     <img 
       [src]="card().imageUrlLarge" 
       [alt]="'Ilustración detallada de ' + card().name"
       class="w-full h-auto object-contain rounded-lg shadow-xl"
     />
+    @if (card().apiId) {
+      <figcaption class="text-[10px] text-slate-500 font-mono tracking-wider">
+        #{{ card().apiId }}
+      </figcaption>
+    }
   </figure>
 
   <!-- 2. Estadísticas y Detalles Semánticos -->
@@ -46,38 +51,51 @@
       }
     </header>
 
-    <!-- Atributos Básicos (Tipo de energía para Pokémon y tipo de Energía para EnergyCards) -->
-    @if (card().pokemonType || card().energyType) {
-      <div class="flex items-center gap-3">
-        <strong class="font-outfit text-sm text-slate-400">Tipo Elemental:</strong>
-        <span class="px-3 py-1 bg-void/50 border border-white/8 rounded-md text-xs font-sans text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-1.5">
-          <!-- Círculo coloreado en base al elemento para un toque visual premium -->
-          <span class="w-2.5 h-2.5 rounded-full" [class]="
-            card().pokemonType === 'FIRE' || card().energyType === 'FIRE' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' :
-            card().pokemonType === 'WATER' || card().energyType === 'WATER' ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]' :
-            card().pokemonType === 'GRASS' || card().energyType === 'GRASS' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]' :
-            card().pokemonType === 'LIGHTNING' || card().energyType === 'LIGHTNING' ? 'bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.5)]' :
-            card().pokemonType === 'PSYCHIC' || card().energyType === 'PSYCHIC' ? 'bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]' :
-            card().pokemonType === 'DARKNESS' || card().energyType === 'DARKNESS' ? 'bg-slate-800 border border-slate-700 shadow-[0_0_8px_rgba(30,41,59,0.5)]' :
-            card().pokemonType === 'METAL' || card().energyType === 'METAL' ? 'bg-zinc-400 shadow-[0_0_8px_rgba(161,161,170,0.5)]' :
-            card().pokemonType === 'DRAGON' || card().energyType === 'DRAGON' ? 'bg-amber-600 shadow-[0_0_8px_rgba(217,119,6,0.5)]' :
-            card().pokemonType === 'FAIRY' || card().energyType === 'FAIRY' ? 'bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.5)]' :
-            'bg-slate-400 shadow-[0_0_8px_rgba(148,163,184,0.5)]'
-          "></span>
-          {{ card().pokemonType || card().energyType }}
-        </span>
-      </div>
-    }
+    <!-- Atributos como Definition List semántica -->
+    <dl class="flex flex-col gap-3">
+      <!-- Tipo Elemental (Pokémon y Energía) -->
+      @if (card().pokemonType || card().energyType) {
+        <div class="flex items-center gap-3">
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">Tipo Elemental:</dt>
+          <dd class="m-0 px-3 py-1 bg-void/50 border border-white/8 rounded-md text-xs font-sans text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-1.5">
+            <!-- Círculo coloreado decorativo -->
+            <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full" [class]="
+              card().pokemonType === 'FIRE' || card().energyType === 'FIRE' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' :
+              card().pokemonType === 'WATER' || card().energyType === 'WATER' ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]' :
+              card().pokemonType === 'GRASS' || card().energyType === 'GRASS' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]' :
+              card().pokemonType === 'LIGHTNING' || card().energyType === 'LIGHTNING' ? 'bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.5)]' :
+              card().pokemonType === 'PSYCHIC' || card().energyType === 'PSYCHIC' ? 'bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]' :
+              card().pokemonType === 'DARKNESS' || card().energyType === 'DARKNESS' ? 'bg-slate-800 border border-slate-700 shadow-[0_0_8px_rgba(30,41,59,0.5)]' :
+              card().pokemonType === 'METAL' || card().energyType === 'METAL' ? 'bg-zinc-400 shadow-[0_0_8px_rgba(161,161,170,0.5)]' :
+              card().pokemonType === 'DRAGON' || card().energyType === 'DRAGON' ? 'bg-amber-600 shadow-[0_0_8px_rgba(217,119,6,0.5)]' :
+              card().pokemonType === 'FAIRY' || card().energyType === 'FAIRY' ? 'bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.5)]' :
+              'bg-slate-400 shadow-[0_0_8px_rgba(148,163,184,0.5)]'
+            "></span>
+            {{ card().pokemonType || card().energyType }}
+          </dd>
+        </div>
+      }
 
-    <!-- Origen de evolución -->
-    @if (card().evolvesFrom) {
-      <div class="flex items-center gap-3 text-xs font-sans text-slate-400">
-        <strong class="font-outfit text-sm text-slate-400">Evoluciona de:</strong>
-        <span class="px-2 py-0.5 bg-void/40 border border-white/5 rounded text-slate-200 font-semibold italic">
-          {{ card().evolvesFrom }}
-        </span>
-      </div>
-    }
+      <!-- Subtipo de Trainer (Item, Supporter, Stadium) — DATA GAP FIX -->
+      @if (card().supertype === 'TRAINER' && card().trainerSubtype) {
+        <div class="flex items-center gap-3">
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">Tipo de Entrenador:</dt>
+          <dd class="m-0 px-3 py-1 bg-violet-500/10 border border-violet-500/20 rounded-md text-xs font-sans text-violet-300 font-semibold uppercase tracking-wider">
+            {{ card().trainerSubtype }}
+          </dd>
+        </div>
+      }
+
+      <!-- Origen de evolución -->
+      @if (card().evolvesFrom) {
+        <div class="flex items-center gap-3">
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">Evoluciona de:</dt>
+          <dd class="m-0 px-2 py-0.5 bg-void/40 border border-white/5 rounded text-xs text-slate-200 font-sans font-semibold italic">
+            {{ card().evolvesFrom }}
+          </dd>
+        </div>
+      }
+    </dl>
 
     <!-- Ataques e Habilidades (Si es Pokémon) -->
     @if (card().supertype === 'POKEMON' && ((card().attacks && card().attacks!.length > 0) || (card().abilities && card().abilities!.length > 0))) {
@@ -92,7 +110,7 @@
                 <header class="flex justify-between items-center gap-4">
                   <div class="flex items-center gap-2.5">
                     <span class="px-2 py-0.5 bg-emerald-500/20 text-neon-emerald border border-emerald-500/30 rounded text-[9px] font-sans font-black tracking-widest uppercase">
-                      Habilidad
+                      {{ ability.abilityType || 'Habilidad' }}
                     </span>
                     <strong class="font-outfit text-sm text-slate-100 font-semibold">{{ ability.name }}</strong>
                   </div>
@@ -116,14 +134,18 @@
                     <!-- Coste de energía del ataque -->
                     <div class="flex gap-1" aria-label="Coste de energía">
                       @for (costEnergy of attack.energyCost; track $index) {
-                        <span class="w-5 h-5 bg-void border border-white/10 rounded-full text-[10px] font-mono font-black flex items-center justify-center text-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.4)]" [class]="
-                          costEnergy === 'FIRE' ? 'text-red-400 border-red-500/30' :
-                          costEnergy === 'WATER' ? 'text-blue-400 border-blue-500/30' :
-                          costEnergy === 'GRASS' ? 'text-green-400 border-green-500/30' :
-                          costEnergy === 'LIGHTNING' ? 'text-yellow-400 border-yellow-500/30' :
-                          costEnergy === 'PSYCHIC' ? 'text-purple-400 border-purple-500/30' :
-                          'text-slate-400 border-slate-500/30'
-                        " [title]="costEnergy">
+                        <span 
+                          class="w-5 h-5 bg-void border border-white/10 rounded-full text-[10px] font-mono font-black flex items-center justify-center text-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.4)]" 
+                          [class]="
+                            costEnergy === 'FIRE' ? 'text-red-400 border-red-500/30' :
+                            costEnergy === 'WATER' ? 'text-blue-400 border-blue-500/30' :
+                            costEnergy === 'GRASS' ? 'text-green-400 border-green-500/30' :
+                            costEnergy === 'LIGHTNING' ? 'text-yellow-400 border-yellow-500/30' :
+                            costEnergy === 'PSYCHIC' ? 'text-purple-400 border-purple-500/30' :
+                            'text-slate-400 border-slate-500/30'
+                          " 
+                          [attr.aria-label]="costEnergy"
+                        >
                           {{ 
                             costEnergy === 'COLORLESS' ? 'C' : 
                             costEnergy === 'FIRE' ? 'R' : 
@@ -137,7 +159,7 @@
                   </div>
                   
                   @if (attack.baseDamage) {
-                    <span class="font-mono text-sm font-black text-slate-100" aria-label="Daño de ataque">
+                    <span class="font-mono text-sm font-black text-slate-100" [attr.aria-label]="'Daño: ' + attack.baseDamage">
                       {{ attack.baseDamage }}
                     </span>
                   }
@@ -170,9 +192,9 @@
       <table class="w-full text-left text-xs border-collapse font-sans mt-2" aria-label="Debilidades, resistencias y coste de retirada">
         <thead>
           <tr class="border-b border-white/8 text-slate-400 font-semibold">
-            <th class="py-2">Debilidad</th>
-            <th class="py-2">Resistencia</th>
-            <th class="py-2">Retirada</th>
+            <th class="py-2" scope="col">Debilidad</th>
+            <th class="py-2" scope="col">Resistencia</th>
+            <th class="py-2" scope="col">Retirada</th>
           </tr>
         </thead>
         <tbody class="text-slate-100 font-medium">
@@ -181,7 +203,7 @@
             <td class="py-3">
               @if (card().weakness) {
                 <span class="flex items-center gap-1.5 font-semibold">
-                  <span class="w-2 h-2 rounded-full" [class]="
+                  <span aria-hidden="true" class="w-2 h-2 rounded-full" [class]="
                     card().weakness === 'Fire' ? 'bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.4)]' :
                     card().weakness === 'Water' ? 'bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.4)]' :
                     card().weakness === 'Grass' ? 'bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.4)]' :
@@ -203,7 +225,7 @@
             <td class="py-3">
               @if (card().resistance) {
                 <span class="flex items-center gap-1.5 font-semibold text-sky-400">
-                  <span class="w-2 h-2 rounded-full" [class]="
+                  <span aria-hidden="true" class="w-2 h-2 rounded-full" [class]="
                     card().resistance === 'Darkness' ? 'bg-slate-800' :
                     card().resistance === 'Fighting' ? 'bg-amber-600 shadow-[0_0_6px_rgba(217,119,6,0.4)]' :
                     card().resistance === 'Metal' ? 'bg-zinc-400 shadow-[0_0_6px_rgba(161,161,170,0.4)]' :
@@ -222,10 +244,10 @@
             <!-- Coste de Retirada (Bucle dinámico en base al número) -->
             <td class="py-3">
               @if (card().retreatCost && card().retreatCost! > 0) {
-                <div class="flex gap-1" aria-label="Energía requerida para retirar">
+                <div class="flex gap-1" [attr.aria-label]="card().retreatCost + ' energía Colorless de retirada'">
                   <!-- Bucle inteligente usando el constructor de arrays en base al número de coste -->
                   @for (i of [].constructor(card().retreatCost); track $index) {
-                    <span class="w-4 h-4 bg-void border border-white/10 rounded-full text-[9px] font-mono font-bold flex items-center justify-center text-slate-400 shadow-[0_1px_1px_rgba(0,0,0,0.2)]" title="Colorless">
+                    <span class="w-4 h-4 bg-void border border-white/10 rounded-full text-[9px] font-mono font-bold flex items-center justify-center text-slate-400 shadow-[0_1px_1px_rgba(0,0,0,0.2)]" aria-hidden="true">
                       C
                     </span>
                   }

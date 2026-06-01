@@ -20,16 +20,19 @@
       />
     </div>
 
-    <!-- 2. Filtrar por Supertipo (Pokémon, Trainer, Energía) (Custom Dropdown) -->
+    <!-- 2. Filtrar por Supertipo (Pokémon, Trainer, Energía) (Custom Dropdown Accesible) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
-      <span class="font-outfit text-sm text-slate-400 font-semibold">
+      <label id="label-supertype" class="font-outfit text-sm text-slate-400 font-semibold">
         Tipo de Carta
-      </span>
+      </label>
       
-      <!-- Botón simulador de Select -->
+      <!-- Botón trigger con ARIA completo (WAI-ARIA Listbox Pattern) -->
       <button
         type="button"
         (click)="toggleSupertypeDropdown()"
+        [attr.aria-expanded]="isSupertypeDropdownOpen()"
+        aria-haspopup="listbox"
+        aria-labelledby="label-supertype"
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-all cursor-pointer flex items-center justify-between hover:border-white/20 active:scale-[0.99]"
       >
         <span class="flex items-center gap-2.5">
@@ -41,18 +44,26 @@
             <span class="text-slate-400">Cualquier Carta</span>
           }
         </span>
-        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isSupertypeDropdownOpen()">▼</span>
+        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isSupertypeDropdownOpen()" aria-hidden="true">▼</span>
       </button>
 
-      <!-- Lista flotante con Scroll y Fondo Sólido de alta prioridad (z-50) -->
+      <!-- Lista flotante accesible con rol listbox -->
       @if (isSupertypeDropdownOpen()) {
         <!-- Capa de fondo oscura (Scrim) para aislar visualmente el selector -->
-        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleSupertypeDropdown()"></div>
+        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleSupertypeDropdown()" aria-hidden="true"></div>
         
-        <ul class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in">
+        <ul 
+          role="listbox" 
+          aria-labelledby="label-supertype"
+          (keydown)="onSupertypeKeydown($event)"
+          class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in"
+        >
           <li>
             <button
+              #supertypeOption
               type="button"
+              role="option"
+              [attr.aria-selected]="!filterForm.get('supertype')?.value"
               (click)="selectSupertype('')"
               class="w-full h-9 px-3 rounded-lg font-sans text-xs text-left cursor-pointer flex items-center gap-2 transition-colors"
               [class.bg-white/5]="!filterForm.get('supertype')?.value"
@@ -68,7 +79,10 @@
           @for (s of supertypes; track s.value) {
             <li>
               <button
+                #supertypeOption
                 type="button"
+                role="option"
+                [attr.aria-selected]="filterForm.get('supertype')?.value === s.value"
                 (click)="selectSupertype(s.value)"
                 class="w-full h-9 px-3 rounded-lg text-slate-200 font-sans text-xs text-left cursor-pointer flex items-center justify-between transition-colors"
                 [class.bg-cyber-indigo/10]="filterForm.get('supertype')?.value === s.value"
@@ -89,39 +103,49 @@
       }
     </div>
 
-    <!-- 3. Filtrar por Tipo de Energía (Custom Dropdown Glassmorphic) -->
+    <!-- 3. Filtrar por Tipo de Energía (Custom Dropdown Glassmorphic Accesible) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
-      <span class="font-outfit text-sm text-slate-400 font-semibold">
+      <label id="label-energy" class="font-outfit text-sm text-slate-400 font-semibold">
         Tipo de Energía
-      </span>
+      </label>
       
-      <!-- Botón simulador de Select (HTML Semántico: Botón contiene solo elementos inline como span) -->
+      <!-- Botón trigger con ARIA completo -->
       <button
         type="button"
         (click)="toggleEnergyDropdown()"
+        [attr.aria-expanded]="isEnergyDropdownOpen()"
+        aria-haspopup="listbox"
+        aria-labelledby="label-energy"
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-all cursor-pointer flex items-center justify-between hover:border-white/20 active:scale-[0.99]"
       >
         <span class="flex items-center gap-2.5">
           @if (filterForm.get('type')?.value; as selectedType) {
-            <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + selectedType.toLowerCase()"></span>
+            <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + selectedType.toLowerCase()" aria-hidden="true"></span>
             <span class="font-semibold text-slate-200">{{ selectedType }}</span>
           } @else {
             <span class="text-slate-400">Cualquier Tipo</span>
           }
         </span>
-        <!-- Flecha hacia abajo -->
-        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isEnergyDropdownOpen()">▼</span>
+        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isEnergyDropdownOpen()" aria-hidden="true">▼</span>
       </button>
 
-      <!-- Lista flotante con Scroll y Fondo Sólido de alta prioridad (z-50) -->
+      <!-- Lista flotante accesible con rol listbox -->
       @if (isEnergyDropdownOpen()) {
-        <!-- Capa de fondo oscura (Backdrop) con mayor opacidad y desenfoque para resaltar el selector y aislar las cartas -->
-        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleEnergyDropdown()"></div>
+        <!-- Capa de fondo oscura (Backdrop) -->
+        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleEnergyDropdown()" aria-hidden="true"></div>
         
-        <ul class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in">
+        <ul 
+          role="listbox" 
+          aria-labelledby="label-energy"
+          (keydown)="onEnergyKeydown($event)"
+          class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in"
+        >
           <li>
             <button
+              #energyOption
               type="button"
+              role="option"
+              [attr.aria-selected]="!filterForm.get('type')?.value"
               (click)="selectEnergy('')"
               class="w-full h-9 px-3 rounded-lg font-sans text-xs text-left cursor-pointer flex items-center gap-2 transition-colors"
               [class.bg-white/5]="!filterForm.get('type')?.value"
@@ -137,7 +161,10 @@
           @for (type of energyTypes; track type) {
             <li>
               <button
+                #energyOption
                 type="button"
+                role="option"
+                [attr.aria-selected]="filterForm.get('type')?.value === type"
                 (click)="selectEnergy(type)"
                 class="w-full h-9 px-3 rounded-lg text-slate-200 font-sans text-xs text-left cursor-pointer flex items-center justify-between transition-colors"
                 [class.bg-cyber-indigo/10]="filterForm.get('type')?.value === type"
@@ -146,7 +173,7 @@
                 [class.hover:bg-white/5]="filterForm.get('type')?.value !== type"
               >
                 <span class="flex items-center gap-2.5">
-                  <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + type.toLowerCase()"></span>
+                  <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + type.toLowerCase()" aria-hidden="true"></span>
                   <span [class.font-semibold]="filterForm.get('type')?.value === type" [class.font-medium]="filterForm.get('type')?.value !== type">
                     {{ type }}
                   </span>
@@ -161,16 +188,19 @@
       }
     </div>
 
-    <!-- 4. Filtrar por Stage (Custom Dropdown) -->
+    <!-- 4. Filtrar por Stage (Custom Dropdown Accesible) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
-      <span class="font-outfit text-sm text-slate-400 font-semibold">
+      <label id="label-stage" class="font-outfit text-sm text-slate-400 font-semibold">
         Fase (Stage)
-      </span>
+      </label>
       
-      <!-- Botón simulador de Select -->
+      <!-- Botón trigger con ARIA completo -->
       <button
         type="button"
         (click)="toggleStageDropdown()"
+        [attr.aria-expanded]="isStageDropdownOpen()"
+        aria-haspopup="listbox"
+        aria-labelledby="label-stage"
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-all cursor-pointer flex items-center justify-between hover:border-white/20 active:scale-[0.99]"
       >
         <span class="flex items-center gap-2.5">
@@ -180,18 +210,26 @@
             <span class="text-slate-400">Cualquier Fase</span>
           }
         </span>
-        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isStageDropdownOpen()">▼</span>
+        <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isStageDropdownOpen()" aria-hidden="true">▼</span>
       </button>
 
-      <!-- Lista flotante con Scroll y Fondo Sólido de alta prioridad (z-50) -->
+      <!-- Lista flotante accesible con rol listbox -->
       @if (isStageDropdownOpen()) {
-        <!-- Capa de fondo oscura (Scrim) para aislar visualmente el selector -->
-        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleStageDropdown()"></div>
+        <!-- Capa de fondo oscura (Scrim) -->
+        <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleStageDropdown()" aria-hidden="true"></div>
         
-        <ul class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in">
+        <ul 
+          role="listbox" 
+          aria-labelledby="label-stage"
+          (keydown)="onStageKeydown($event)"
+          class="absolute top-[calc(100%+6px)] left-0 w-full bg-[#0b0f19] border border-white/15 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto list-none p-1 m-0 animate-fade-in"
+        >
           <li>
             <button
+              #stageOption
               type="button"
+              role="option"
+              [attr.aria-selected]="!filterForm.get('stage')?.value"
               (click)="selectStage('')"
               class="w-full h-9 px-3 rounded-lg font-sans text-xs text-left cursor-pointer flex items-center gap-2 transition-colors"
               [class.bg-white/5]="!filterForm.get('stage')?.value"
@@ -207,7 +245,10 @@
           @for (stage of stages; track stage) {
             <li>
               <button
+                #stageOption
                 type="button"
+                role="option"
+                [attr.aria-selected]="filterForm.get('stage')?.value === stage"
                 (click)="selectStage(stage)"
                 class="w-full h-9 px-3 rounded-lg text-slate-200 font-sans text-xs text-left cursor-pointer flex items-center justify-between transition-colors"
                 [class.bg-cyber-indigo/10]="filterForm.get('stage')?.value === stage"

@@ -11,9 +11,13 @@ import { Card } from '../../domain/card.model';
     '[style.transform]': 'transformStyle()',
     '[style.transition]': 'transitionStyle()',
     '[style.transform-style]': '"preserve-3d"',
+    'role': 'button',
+    'tabindex': '0',
     '(mousemove)': 'onMouseMove($event)',
     '(mouseleave)': 'onMouseLeave()',
-    '(mouseenter)': 'onMouseEnter()'
+    '(mouseenter)': 'onMouseEnter()',
+    '(keydown.enter)': 'onDetailsClick()',
+    '(keydown.space)': 'onKeyboardActivate($event)'
   }
 })
 export class CardItemComponent {
@@ -30,6 +34,11 @@ export class CardItemComponent {
   readonly shineStyle = signal<string>('transparent');
 
   onDetailsClick(): void {
+    this.viewDetails.emit(this.card());
+  }
+
+  onKeyboardActivate(event: Event): void {
+    event.preventDefault(); // Evitar scroll de la página con Space
     this.viewDetails.emit(this.card());
   }
 

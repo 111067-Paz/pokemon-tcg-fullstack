@@ -1,4 +1,4 @@
-<main class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+<main id="main-content" class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
 
   <!-- Encabezado Semántico -->
   <header class="border-b border-white/8 pb-6 mb-4 flex flex-col gap-2">
@@ -18,7 +18,8 @@
 
     @if (cardsResource.isLoading()) {
       <!-- Grilla Esqueleto (Skeleton Shimmer Loader) de Altísima Calidad y Premium UI/UX -->
-      <div class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-busy="true">
+      <div class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-busy="true" role="status">
+        <p class="sr-only">Cargando cartas del catálogo…</p>
         @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
           <div class="aspect-[2.5/3.5] w-full rounded-xl border border-white/5 bg-glass-navy relative overflow-hidden flex flex-col justify-between p-3.5 gap-3 shadow-lg">
             <!-- Shimmer effect overlay (brillo reflectante que cruza la carta) -->
@@ -60,7 +61,7 @@
       @if (cardsResource.value(); as cards) {
 
         <!-- Contador de resultados y botón reactivo de Limpiar Filtros con micro-animaciones premium -->
-        <div class="flex items-center justify-between mb-5 px-2 font-sans animate-fade-in">
+        <div class="flex items-center justify-between mb-5 px-2 font-sans animate-fade-in" aria-live="polite" aria-atomic="true">
           <p class="text-xs text-slate-400 font-medium">
             @if (hasActiveFilters()) {
               Mostrando <span class="text-cyber-indigo font-bold text-sm">{{ cards.length }}</span> {{ cards.length === 1 ? 'carta que coincide' : 'cartas que coinciden' }} con tus filtros
@@ -88,7 +89,7 @@
           ></app-card-list>
         } @else {
           <!-- Estado Vacío -->
-          <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="alert">
+          <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="status">
             <span class="text-4xl" aria-hidden="true">🔍</span>
             <h2 class="font-outfit text-lg font-bold text-slate-300">Ninguna carta coincide</h2>
             <p class="text-sm text-slate-500 max-w-sm font-sans">
