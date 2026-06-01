@@ -1,8 +1,8 @@
 package ar.edu.utn.frc.tup.piii.services.game.engine.context;
 
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PlayerState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,8 +25,13 @@ public class AttackContext {
 
     public AttackContext(GameState gameState, Long attackerId, String attackName, int baseDamage) {
         this.gameState = gameState;
-        this.attackerPlayer = gameState.getPlayerState(attackerId);
-        this.defenderPlayer = gameState.getOpponentState(attackerId);
+        if (gameState.getPlayer1State() != null && gameState.getPlayer1State().getUserId().equals(attackerId)) {
+            this.attackerPlayer = gameState.getPlayer1State();
+            this.defenderPlayer = gameState.getPlayer2State();
+        } else {
+            this.attackerPlayer = gameState.getPlayer2State();
+            this.defenderPlayer = gameState.getPlayer1State();
+        }
         this.activeAttacker = attackerPlayer.getActivePokemon();
         this.activeDefender = defenderPlayer.getActivePokemon();
         this.attackName = attackName;

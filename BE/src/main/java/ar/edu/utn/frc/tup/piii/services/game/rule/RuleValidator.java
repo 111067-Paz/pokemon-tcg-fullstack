@@ -1,6 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.rule;
 
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
 import org.springframework.stereotype.Component;
 

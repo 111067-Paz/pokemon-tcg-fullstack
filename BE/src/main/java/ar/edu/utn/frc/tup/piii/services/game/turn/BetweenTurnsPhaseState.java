@@ -1,6 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.turn;
 
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
 
 public class BetweenTurnsPhaseState implements TurnPhaseState {
 
@@ -16,7 +16,7 @@ public class BetweenTurnsPhaseState implements TurnPhaseState {
         
         Long activePlayerId = state.getActivePlayerId();
         if (activePlayerId != null) {
-            Long opponentId = state.getOpponentState(activePlayerId).getUserId();
+            Long opponentId = state.getPlayer1State().getUserId().equals(activePlayerId) ? state.getPlayer2State().getUserId() : state.getPlayer1State().getUserId();
             state.setActivePlayerId(opponentId);
             
             // Incrementamos el turno global del juego

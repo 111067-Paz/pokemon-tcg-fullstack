@@ -2,8 +2,8 @@ package ar.edu.utn.frc.tup.piii.services.game.status;
 
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
-import ar.edu.utn.frc.tup.piii.services.game.model.PokemonInPlay;
-import ar.edu.utn.frc.tup.piii.services.game.model.SpecialCondition;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -32,12 +32,12 @@ public class StatusEffectManager {
 
         // 1. POISONED
         if (pokemon.getConditions().contains(SpecialCondition.POISONED)) {
-            pokemon.takeDamage(1);
+            pokemon.setDamageCounters(pokemon.getDamageCounters() + 1);
         }
 
         // 2. BURNED
         if (pokemon.getConditions().contains(SpecialCondition.BURNED)) {
-            pokemon.takeDamage(2);
+            pokemon.setDamageCounters(pokemon.getDamageCounters() + 2);
             if (coinFlipper.flipCoin()) {
                 pokemon.getConditions().remove(SpecialCondition.BURNED);
             }
@@ -75,7 +75,7 @@ public class StatusEffectManager {
                 // TAILS -> Attack fails, attacker receives 3 damage counters, turn ends.
                 context.setAttackFailed(true);
                 context.setTurnEnded(true);
-                attacker.takeDamage(3); // 3 damage counters = 30 damage
+                attacker.setDamageCounters(attacker.getDamageCounters() + 3); // 3 damage counters = 30 damage
             }
         }
     }

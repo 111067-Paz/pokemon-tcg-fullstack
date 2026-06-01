@@ -1,6 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.turn;
 
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
 
 public class MainPhaseState implements TurnPhaseState {
 

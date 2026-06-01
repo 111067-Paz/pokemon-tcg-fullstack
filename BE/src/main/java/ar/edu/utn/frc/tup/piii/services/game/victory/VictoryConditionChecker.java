@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.victory;
 
-import ar.edu.utn.frc.tup.piii.services.game.model.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.model.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryType;
 import org.springframework.stereotype.Component;
@@ -28,15 +28,15 @@ public class VictoryConditionChecker {
     }
 
     private boolean checkPrizesWin(PlayerState player) {
-        return player != null && player.getPrizeCards() <= 0;
+        return player != null && player.getPrizeCards().isEmpty();
     }
 
     private boolean checkKnockoutWin(PlayerState opponent) {
-        return opponent != null && !opponent.hasPokemonInPlay();
+        return opponent != null && opponent.getActivePokemon() == null && opponent.getBench().isEmpty();
     }
 
     private boolean checkDeckOutWin(PlayerState opponent) {
-        return opponent != null && opponent.getDeckCount() == 0;
+        return opponent != null && opponent.getDeck().isEmpty();
     }
 
     private Optional<VictoryResult> checkSuddenDeath(boolean p1Wins, boolean p2Wins, GameState state, 
