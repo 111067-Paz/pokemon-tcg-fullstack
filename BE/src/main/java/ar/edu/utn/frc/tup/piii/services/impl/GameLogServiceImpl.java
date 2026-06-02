@@ -1,0 +1,46 @@
+package ar.edu.utn.frc.tup.piii.services.impl;
+
+import ar.edu.utn.frc.tup.piii.dtos.GameLogEntryDTO;
+import ar.edu.utn.frc.tup.piii.entities.GameLogEntity;
+import ar.edu.utn.frc.tup.piii.enums.GameActionType;
+import ar.edu.utn.frc.tup.piii.repositories.GameLogRepository;
+import ar.edu.utn.frc.tup.piii.services.GameLogService;
+import ar.edu.utn.frc.tup.piii.mappers.GameLogMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Implementation of GameLogService.
+ */
+@Service
+public class GameLogServiceImpl implements GameLogService {
+
+    @Autowired
+    private GameLogRepository gameLogRepository;
+
+    @Autowired
+    private GameLogMapper gameLogMapper;
+
+    @Override
+    public void logAction(Long matchId, String actionType, String playerId, String description) {
+        // Create a new game log entry
+        GameLogEntity logEntry = new GameLogEntity();
+        logEntry.setMatchId(matchId);
+        logEntry.setActionType(GameActionType.valueOf(actionType.toUpperCase()));
+        logEntry.setPlayerId(playerId != null ? Long.parseLong(playerId) : null);
+        logEntry.setDescription(description);
+        
+        // Save the log entry (immutable log)
+        gameLogRepository.save(logEntry);
+    }
+
+    @Override
+    public List<GameLogEntryDTO> getLogsForMatch(Long matchId) {
+        return gameLogRepository.findByMatchIdOrderByTimestampAsc(matchId).stream()
+                .map(gameLogMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+}
