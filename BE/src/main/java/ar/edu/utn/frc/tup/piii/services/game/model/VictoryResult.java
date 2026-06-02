@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.model;
 
+import ar.edu.utn.frc.tup.piii.enums.VictoryType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
