@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, resource, signal, ViewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CardService } from '../../data-access/card.service';
 import { CardFiltersComponent } from '../../components/card-filters/card-filters.component';
@@ -28,6 +28,9 @@ export class PokedexPage {
 
   // 1. Señal para almacenar los filtros activos de búsqueda
   readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
+
+  // Señal reactiva para determinar si se debe mostrar el botón "Volver arriba"
+  readonly showScrollToTop = signal(false);
 
   // Señal computada reactiva para determinar si hay algún filtro de búsqueda activo
   readonly hasActiveFilters = computed(() => {
@@ -72,5 +75,18 @@ export class PokedexPage {
 
   resetAllFilters(): void {
     this.cardFiltersComponent?.resetFilters();
+  }
+
+  @HostListener('window:scroll', [])
+  onWindowScroll(): void {
+    const scrollOffset = window.scrollY || document.documentElement.scrollTop || 0;
+    this.showScrollToTop.set(scrollOffset > 300);
+  }
+
+  scrollToTop(): void {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   }
 }

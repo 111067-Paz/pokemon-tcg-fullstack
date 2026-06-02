@@ -10,8 +10,13 @@
     </p>
   </header>
 
-  <!-- Filtros Reactivos -->
-  <app-card-filters (filtersChanged)="onFiltersChanged($event)"></app-card-filters>
+  <!-- Filtros Reactivos con comportamiento Sticky -->
+  <div class="sticky top-0 z-30 py-2 transition-all duration-300">
+    <app-card-filters 
+      [totalCards]="cardsResource.value()?.length || 0" 
+      (filtersChanged)="onFiltersChanged($event)"
+    ></app-card-filters>
+  </div>
 
   <!-- Cuerpo de Contenido principal (Establece contexto de apilamiento bajo z-10 para no interferir con el dropdown z-40) -->
   <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
@@ -60,27 +65,7 @@
       <!-- Mostrar Grilla Semántica -->
       @if (cardsResource.value(); as cards) {
 
-        <!-- Contador de resultados y botón reactivo de Limpiar Filtros con micro-animaciones premium -->
-        <div class="flex items-center justify-between mb-5 px-2 font-sans animate-fade-in" aria-live="polite" aria-atomic="true">
-          <p class="text-xs text-slate-400 font-medium">
-            @if (hasActiveFilters()) {
-              Showing <span class="text-cyber-indigo font-bold text-sm">{{ cards.length }}</span> {{ cards.length === 1 ? 'matching card' : 'matching cards' }}
-            } @else {
-              Complete catalog: <span class="text-slate-300 font-bold text-sm">{{ cards.length }}</span> cards available
-            }
-          </p>
 
-          @if (hasActiveFilters()) {
-            <button
-              type="button"
-              (click)="resetAllFilters()"
-              class="text-xs text-crimson-laser hover:text-red-400 font-semibold cursor-pointer transition-all duration-200 flex items-center gap-1.5 active:scale-95 hover:brightness-110"
-              aria-label="Clear all active filters"
-            >
-              <span class="text-sm" aria-hidden="true">↺</span> Clear Filters
-            </button>
-          }
-        </div>
 
         @if (cards.length > 0) {
           <app-card-list
@@ -112,5 +97,22 @@
       <app-card-detail [card]="selectedCard()!"></app-card-detail>
     }
   </app-modal>
+
+  <!-- Botón Flotante 'Volver al Inicio' (Back to Top) con Micro-animación Reactiva -->
+  <button
+    type="button"
+    (click)="scrollToTop()"
+    class="fixed bottom-8 right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-slate-900/90 text-slate-100 shadow-2xl border border-white/10 backdrop-blur-md transition-all duration-300 hover:bg-slate-800 hover:scale-110 active:scale-95 cursor-pointer"
+    [class.opacity-100]="showScrollToTop()"
+    [class.translate-y-0]="showScrollToTop()"
+    [class.opacity-0]="!showScrollToTop()"
+    [class.translate-y-10]="!showScrollToTop()"
+    [class.pointer-events-none]="!showScrollToTop()"
+    aria-label="Scroll back to top"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 animate-bounce">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+    </svg>
+  </button>
 
 </main>

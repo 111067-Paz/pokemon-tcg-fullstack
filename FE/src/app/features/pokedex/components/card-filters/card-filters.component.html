@@ -270,4 +270,26 @@
     </div>
 
   </form>
+
+  <!-- Contador de resultados y botón reactivo de Limpiar Filtros con micro-animaciones premium -->
+  <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/5 font-sans animate-fade-in" aria-live="polite" aria-atomic="true">
+    <p class="text-xs text-slate-400 font-medium">
+      @if (hasActiveFilters()) {
+        Showing <span class="text-cyber-indigo font-bold text-sm">{{ totalCards }}</span> {{ totalCards === 1 ? 'matching card' : 'matching cards' }}
+      } @else {
+        Complete catalog: <span class="text-slate-300 font-bold text-sm">{{ totalCards }}</span> cards available
+      }
+    </p>
+
+    @if (hasActiveFilters()) {
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="text-xs text-red-400 hover:text-red-300 font-semibold cursor-pointer transition-all duration-200 flex items-center gap-1.5 active:scale-95"
+        aria-label="Clear all active filters"
+      >
+        <span class="text-sm" aria-hidden="true">↺</span> Clear Filters
+      </button>
+    }
+  </div>
 </section>

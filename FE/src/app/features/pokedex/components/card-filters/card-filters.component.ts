@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, QueryList, ViewChildren, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, Input, OnInit, QueryList, ViewChildren, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -14,6 +14,8 @@ import { CardFilters } from '../../domain/card.model';
 })
 export class CardFiltersComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+
+  @Input() totalCards = 0;
 
   // Output basado en Signals
   readonly filtersChanged = output<CardFilters>();
@@ -227,5 +229,13 @@ export class CardFiltersComponent implements OnInit {
     if (options && options[index]) {
       options[index].nativeElement.focus();
     }
+  }
+
+  hasActiveFilters(): boolean {
+    const name = this.filterForm.get('name')?.value || '';
+    const supertype = this.filterForm.get('supertype')?.value || '';
+    const type = this.filterForm.get('type')?.value || '';
+    const stage = this.filterForm.get('stage')?.value || '';
+    return !!(name || supertype || type || stage);
   }
 }
