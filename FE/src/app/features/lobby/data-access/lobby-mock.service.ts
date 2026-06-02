@@ -1,5 +1,6 @@
-import { Injectable, signal, computed, WritableSignal } from '@angular/core';
+import { Injectable, signal, computed, WritableSignal, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { WebsocketService } from '../../../core/services/websocket.service';
 import {
   Room,
   Player,
@@ -19,6 +20,8 @@ import { LobbyTransport } from '../models/lobby.transport';
  */
 @Injectable({ providedIn: 'root' })
 export class LobbyMockService implements LobbyTransport {
+  private readonly wsService = inject(WebsocketService);
+
   private roomsSignal: WritableSignal<Room[]> = signal([]);
   private connectionStateSignal: WritableSignal<ConnectionState> = signal({
     status: 'disconnected'
@@ -199,7 +202,116 @@ export class LobbyMockService implements LobbyTransport {
       p.id === currentPlayerId ? { ...p, isReady } : p
     );
 
-    const updatedRoom = { ...room, players: updatedPlayers };
+    // Si hay jugadores y todos están ready, iniciamos la partida en el mock
+    let roomStatus = room.status;
+    const allReady = updatedPlayers.length > 0 && updatedPlayers.every(p => p.isReady);
+    
+    if (allReady) {
+      roomStatus = 'in-progress';
+      
+      // Simulamos la estructura rica de GameState (Punto 1) para que Tomi y Damián tengan data real
+      this.wsService.gameState.set({
+        matchId: roomId,
+        status: 'IN_PROGRESS',
+        currentTurnPlayerId: currentPlayerId, // Empieza el jugador local
+        phase: 'SETUP',
+        turnNumber: 1,
+        winnerPlayerId: null,
+        logs: [
+          '🎲 Coin flip: Head! AshKetchum goes first.',
+          '🔄 Mulligan Phase: Both players drew initial 7 cards.',
+          '⚡ Pikachu has been selected as Active Pokemon by AshKetchum.',
+          '🔥 Charmander has been selected as Active Pokemon by MistyWater.'
+        ],
+        turnFlags: {
+          canDrawCard: true,
+          canAttachEnergy: true,
+          canPlayBasicPokemon: true,
+          canRetreat: false, // No se puede retirar en setup/primer turno
+          canAttack: false,
+          canEvolve: false,
+          canPlayTrainer: true
+        },
+        players: [
+          // Jugador Local (Tú)
+          {
+            playerId: currentPlayerId,
+            username: 'AshKetchum',
+            isReady: true,
+            mulligans: 0,
+            deckCount: 47,
+            hand: [
+              { id: 'card-002', name: 'Lightning Energy', supertype: 'ENERGY', imageUrl: 'https://images.pokemontcg.io/xy1/130.png' },
+              { id: 'card-003', name: 'Professor Sycamore', supertype: 'TRAINER', imageUrl: 'https://images.pokemontcg.io/xy1/122.png' },
+              { id: 'card-004', name: 'Ultra Ball', supertype: 'TRAINER', imageUrl: 'https://images.pokemontcg.io/xy1/119.png' }
+            ],
+            active: {
+              id: 'pk-active-001',
+              card: { id: 'card-001', name: 'Pikachu', supertype: 'POKEMON', hp: 60, stage: 'BASIC', retreatCost: 1, imageUrl: 'https://images.pokemontcg.io/xy1/42.png' },
+              damageCounters: 1, // 10 de daño
+              specialConditions: [],
+              attachedEnergy: []
+            },
+            bench: [
+              {
+                id: 'pk-bench-001',
+                card: { id: 'card-005', name: 'Bulbasaur', supertype: 'POKEMON', hp: 60, stage: 'BASIC', retreatCost: 1, imageUrl: 'https://images.pokemontcg.io/xy1/1.png' },
+                damageCounters: 0,
+                specialConditions: [],
+                attachedEnergy: []
+              },
+              null, // Slot libre en banca
+              null, // Slot libre en banca
+              null, // Slot libre en banca
+              null  // Slot libre en banca
+            ],
+            prizes: [
+              { id: 'prz-1', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'prz-2', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'prz-3', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'prz-4', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'prz-5', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'prz-6', name: 'Mystery Card', supertype: 'ENERGY' }
+            ],
+            discardPile: []
+          },
+          // Oponente
+          {
+            playerId: 'opp-misty',
+            username: 'MistyWater',
+            isReady: true,
+            mulligans: 1,
+            deckCount: 45,
+            hand: [], // Oculto
+            active: {
+              id: 'pk-active-opp',
+              card: { id: 'card-101', name: 'Charmander', supertype: 'POKEMON', hp: 70, stage: 'BASIC', retreatCost: 1, imageUrl: 'https://images.pokemontcg.io/xy1/17.png' },
+              damageCounters: 2, // 20 de daño
+              specialConditions: ['BURNED'], // Quemado
+              attachedEnergy: [
+                { id: 'card-102', name: 'Fire Energy', supertype: 'ENERGY', imageUrl: 'https://images.pokemontcg.io/xy1/131.png' }
+              ]
+            },
+            bench: [
+              null, null, null, null, null // Banca oponente libre
+            ],
+            prizes: [
+              { id: 'opp-prz-1', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'opp-prz-2', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'opp-prz-3', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'opp-prz-4', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'opp-prz-5', name: 'Mystery Card', supertype: 'ENERGY' },
+              { id: 'opp-prz-6', name: 'Mystery Card', supertype: 'ENERGY' }
+            ],
+            discardPile: []
+          }
+        ]
+      });
+      
+      console.log(`[Lobby Mock] Match starting! Rich GameState injected into WebsocketService.`);
+    }
+
+    const updatedRoom = { ...room, players: updatedPlayers, status: roomStatus };
     const updatedRooms = [...rooms];
     updatedRooms[roomIndex] = updatedRoom;
     this.roomsSignal.set(updatedRooms);

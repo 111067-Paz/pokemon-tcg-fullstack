@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { LobbyMockService } from '../../data-access/lobby-mock.service';
 import { Room, ConnectionState } from '../../models/lobby.models';
 
@@ -14,6 +15,7 @@ import { Room, ConnectionState } from '../../models/lobby.models';
 })
 export class LobbyPage {
   private readonly lobbyService = inject(LobbyMockService);
+  private readonly router = inject(Router);
 
   // Reactive state from mock service
   rooms = signal<Room[]>([]);
@@ -37,6 +39,15 @@ export class LobbyPage {
     // Subscribe once and push into signals
     this.lobbyService.rooms$.subscribe(rooms => this.rooms.set(rooms));
     this.lobbyService.connectionState$.subscribe(state => this.connectionState.set(state));
+
+    // Reactive effect: Navigate to the Game Arena when the room status matches gameplay
+    effect(() => {
+      const room = this.currentRoom();
+      if (room && (room.status === 'starting' || room.status === 'in-progress')) {
+        console.log(`[Lobby Effect] Room status is starting/in-progress. Redirecting to game for match: ${room.id}`);
+        this.router.navigate(['/game', room.id]);
+      }
+    });
   }
 
   async createRoom(): Promise<void> {

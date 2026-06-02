@@ -1,0 +1,142 @@
+<main class="min-height-screen w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 text-slate-100 font-sans">
+  
+  <!-- Premium HUD Header -->
+  <header class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 border-b border-white/10 pb-6">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="font-outfit font-extrabold text-4xl tracking-tight bg-gradient-to-r from-cyan-400 to-indigo-500 bg-clip-text text-transparent">
+          Battle Arena
+        </h1>
+        <span class="text-xs px-3 py-1 rounded-full font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+          Match #{{ state().matchId || 'Unknown' }}
+        </span>
+      </div>
+      <p class="mt-1 text-slate-400 text-sm">Active Battle Screen — Awaiting component integrations</p>
+    </div>
+
+    <!-- Active Turn / Phase HUD -->
+    <div class="flex items-center gap-4 bg-void/60 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 shadow-indigo-glow">
+      <div class="text-right">
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-bold block">Active Phase</span>
+        <span class="font-mono text-cyan-400 font-bold tracking-widest text-lg">
+          {{ state().phase || 'SETUP_PHASE' }}
+        </span>
+      </div>
+      <div class="h-8 w-px bg-white/10"></div>
+      <div class="text-left">
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-bold block">Turn</span>
+        <span class="font-mono text-slate-100 font-bold text-lg">
+          #{{ state().turnNumber || 1 }}
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Placeholder layout for Board Setup -->
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    
+    <!-- Left Column: Combat Log / Event Tracker (For Member 7) -->
+    <section aria-labelledby="combat-logs-heading" class="lg:col-span-1 rounded-2xl border border-white/10 bg-glass-navy/70 p-6 flex flex-col h-[650px] shadow-lg">
+      <h2 id="combat-logs-heading" class="font-outfit text-xl font-bold mb-4 text-cyan-400 flex items-center gap-2">
+        <span>📜</span> Action Log
+      </h2>
+      
+      <!-- Container for logs -->
+      <div class="flex-1 overflow-y-auto font-mono text-xs text-slate-300 space-y-3 pr-2 scrollbar-thin">
+        @if (state().logs.length === 0) {
+          <div class="text-slate-500 italic py-4">No events registered yet. Attacks and status conditions will display here in real-time.</div>
+        } @else {
+          @for (log of state().logs; track $index) {
+            <div class="p-2.5 rounded bg-void/50 border border-white/5 leading-relaxed">
+              {{ log }}
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Action Footer for debugging -->
+      <div class="mt-6 pt-4 border-t border-white/10">
+        <button (click)="leaveGame()" class="w-full font-outfit font-semibold text-sm text-center py-2.5 px-4 text-slate-300 bg-white/5 border border-white/10 rounded-xl hover:bg-crimson-laser/20 hover:text-crimson-laser hover:border-crimson-laser/30 transition-all">
+          Surrender & Exit
+        </button>
+      </div>
+    </section>
+
+    <!-- Right 3 Columns: Main Game Board Placeholder (For Member 5) -->
+    <section aria-labelledby="gameboard-heading" class="lg:col-span-3 rounded-3xl border border-indigo-500/20 bg-glass-navy/40 p-8 flex flex-col justify-between min-h-[650px] relative overflow-hidden shadow-2xl backdrop-blur-md">
+      
+      <!-- Decorative background glow -->
+      <div class="absolute -top-40 -right-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+      <!-- 1. Opponent Zone -->
+      <div class="border border-dashed border-white/10 rounded-2xl p-6 bg-void/30 backdrop-blur-sm relative">
+        <span class="absolute top-3 right-4 font-outfit font-bold text-xs uppercase tracking-wider text-slate-500">Opponent Field</span>
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-sm text-slate-300">OP</div>
+            <div>
+              <h3 class="font-outfit font-bold text-slate-300">Opponent Player</h3>
+              <p class="text-xs text-slate-500 font-mono">Status: Awaiting connection</p>
+            </div>
+          </div>
+          
+          <!-- Mock Bench Placeholder -->
+          <div class="grid grid-cols-5 gap-3 mt-2">
+            @for (slot of [1,2,3,4,5]; track $index) {
+              <div class="aspect-[3/4] rounded-xl border border-dashed border-white/5 bg-void/10 flex items-center justify-center text-xs text-slate-600 font-mono">
+                Bench Slot
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Central Active Arena Ring -->
+      <div class="my-8 flex justify-center items-center gap-12 relative py-4">
+        <!-- Active Opponent Card Slot -->
+        <div class="w-36 aspect-[3/4] rounded-2xl border border-dashed border-cyan-500/20 bg-cyan-950/10 flex flex-col items-center justify-center text-center p-4">
+          <span class="text-2xl mb-1">🤖</span>
+          <span class="text-[10px] text-cyan-400/60 uppercase font-mono tracking-widest">Active Opponent</span>
+        </div>
+
+        <!-- VS Divider -->
+        <div class="relative flex items-center justify-center">
+          <div class="h-px w-24 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+          <span class="absolute px-3 py-1 bg-void border border-white/10 rounded-lg text-xs font-mono font-bold text-slate-400 tracking-wider">VS</span>
+        </div>
+
+        <!-- Active Player Card Slot -->
+        <div class="w-36 aspect-[3/4] rounded-2xl border border-dashed border-indigo-500/25 bg-indigo-950/10 flex flex-col items-center justify-center text-center p-4">
+          <span class="text-2xl mb-1">⚡</span>
+          <span class="text-[10px] text-indigo-400/60 uppercase font-mono tracking-widest">Active Pokemon</span>
+        </div>
+      </div>
+
+      <!-- 3. Local Player Zone -->
+      <div class="border border-indigo-500/20 rounded-2xl p-6 bg-indigo-950/15 backdrop-blur-sm relative">
+        <span class="absolute top-3 right-4 font-outfit font-bold text-xs uppercase tracking-wider text-indigo-400/60">Your Field</span>
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center font-bold text-sm text-indigo-300">YOU</div>
+            <div>
+              <h3 class="font-outfit font-bold text-slate-100">You (Player 1)</h3>
+              <p class="text-xs text-indigo-400 font-mono">Status: Connected & Synchronized</p>
+            </div>
+          </div>
+          
+          <!-- Mock Bench Placeholder -->
+          <div class="grid grid-cols-5 gap-3 mt-2">
+            @for (slot of [1,2,3,4,5]; track $index) {
+              <div class="aspect-[3/4] rounded-xl border border-dashed border-indigo-500/10 bg-indigo-950/5 flex items-center justify-center text-xs text-indigo-300/20 font-mono">
+                Bench Slot
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</main>

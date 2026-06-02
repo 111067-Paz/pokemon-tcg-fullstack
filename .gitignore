@@ -4,7 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 BE/htmlReport
-FE/docs/resumen_responsabilidades.html
+FE/docs/devDocs
 
 ### STS ###
 .apt_generated
