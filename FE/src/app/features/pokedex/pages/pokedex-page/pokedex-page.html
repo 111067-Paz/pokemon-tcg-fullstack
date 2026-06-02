@@ -1,4 +1,4 @@
-<main class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+<main id="main-content" class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
 
   <!-- Encabezado Semántico -->
   <header class="border-b border-white/8 pb-6 mb-4 flex flex-col gap-2">
@@ -6,36 +6,82 @@
       Pokémon TCG — Pokedex XY1
     </h1>
     <p class="text-sm text-slate-400 font-sans">
-      Catálogo completo de cartas y sets interactivos con filtros semánticos en tiempo real.
+      Complete card catalog.
     </p>
   </header>
 
   <!-- Filtros Reactivos -->
   <app-card-filters (filtersChanged)="onFiltersChanged($event)"></app-card-filters>
 
-  <!-- Cuerpo de Contenido principal -->
-  <section aria-label="Resultado del catálogo" class="flex-1 min-h-0">
+  <!-- Cuerpo de Contenido principal (Establece contexto de apilamiento bajo z-10 para no interferir con el dropdown z-40) -->
+  <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
 
     @if (cardsResource.isLoading()) {
-      <!-- Estado de Carga (Spinner premium con neón) -->
-      <div class="flex flex-col items-center justify-center py-20 gap-4" role="alert" aria-busy="true">
-        <div class="w-12 h-12 border-4 border-cyber-indigo/20 border-t-cyber-indigo rounded-full animate-spin shadow-indigo-glow"></div>
-        <p class="font-outfit text-sm text-slate-400 font-semibold tracking-wide animate-pulse">
-          Consultando la Pokedex...
-        </p>
+      <!-- Grilla Esqueleto (Skeleton Shimmer Loader) de Altísima Calidad y Premium UI/UX -->
+      <div class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-busy="true" role="status">
+        <p class="sr-only">Loading cards from catalog…</p>
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+          <div class="aspect-[2.5/3.5] w-full rounded-xl border border-white/5 bg-glass-navy relative overflow-hidden flex flex-col justify-between p-3.5 gap-3 shadow-lg">
+            <!-- Shimmer effect overlay (brillo reflectante que cruza la carta) -->
+            <div class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer z-20"></div>
+
+            <!-- Cabecera Esqueleto -->
+            <div class="flex justify-between items-center w-full">
+              <div class="flex flex-col gap-1.5 w-2/3">
+                <div class="h-4 bg-white/10 rounded w-full"></div>
+                <div class="h-2.5 bg-white/5 rounded w-1/2"></div>
+              </div>
+              <div class="h-4 bg-white/10 rounded w-1/5"></div>
+            </div>
+
+            <!-- Centro de la Carta (Ilustración fantasma) -->
+            <div class="flex-1 bg-white/5 rounded-lg flex items-center justify-center p-4">
+              <div class="w-full h-full bg-white/5 rounded-md"></div>
+            </div>
+
+            <!-- Pie Esqueleto con botón simulado -->
+            <div class="flex flex-col gap-2.5 w-full mt-2">
+              <div class="h-3 bg-white/5 rounded w-3/4"></div>
+              <div class="h-8 bg-white/10 rounded-md w-full"></div>
+            </div>
+          </div>
+        }
       </div>
     } @else if (cardsResource.error()) {
       <!-- Estado de Error -->
       <div class="flex flex-col items-center justify-center py-16 gap-3 text-center" role="alert">
         <span class="text-3xl" aria-hidden="true">⚠️</span>
-        <h2 class="font-outfit text-lg font-bold text-crimson-laser">Error al cargar cartas</h2>
+        <h2 class="font-outfit text-lg font-bold text-crimson-laser">Error loading cards</h2>
         <p class="text-sm text-slate-400 max-w-md font-sans">
-          No pudimos establecer comunicación con el servidor. Por favor, verifica tu conexión o recarga la página.
+          We could not communicate with the server. Please verify your connection or reload the page.
         </p>
       </div>
     } @else {
       <!-- Mostrar Grilla Semántica -->
       @if (cardsResource.value(); as cards) {
+
+        <!-- Contador de resultados y botón reactivo de Limpiar Filtros con micro-animaciones premium -->
+        <div class="flex items-center justify-between mb-5 px-2 font-sans animate-fade-in" aria-live="polite" aria-atomic="true">
+          <p class="text-xs text-slate-400 font-medium">
+            @if (hasActiveFilters()) {
+              Showing <span class="text-cyber-indigo font-bold text-sm">{{ cards.length }}</span> {{ cards.length === 1 ? 'matching card' : 'matching cards' }}
+            } @else {
+              Complete catalog: <span class="text-slate-300 font-bold text-sm">{{ cards.length }}</span> cards available
+            }
+          </p>
+
+          @if (hasActiveFilters()) {
+            <button
+              type="button"
+              (click)="resetAllFilters()"
+              class="text-xs text-crimson-laser hover:text-red-400 font-semibold cursor-pointer transition-all duration-200 flex items-center gap-1.5 active:scale-95 hover:brightness-110"
+              aria-label="Clear all active filters"
+            >
+              <span class="text-sm" aria-hidden="true">↺</span> Clear Filters
+            </button>
+          }
+        </div>
+
         @if (cards.length > 0) {
           <app-card-list
             [cards]="cards"
@@ -43,11 +89,11 @@
           ></app-card-list>
         } @else {
           <!-- Estado Vacío -->
-          <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="alert">
+          <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="status">
             <span class="text-4xl" aria-hidden="true">🔍</span>
-            <h2 class="font-outfit text-lg font-bold text-slate-300">Ninguna carta coincide</h2>
+            <h2 class="font-outfit text-lg font-bold text-slate-300">No cards match</h2>
             <p class="text-sm text-slate-500 max-w-sm font-sans">
-              Prueba a borrar o cambiar los filtros de búsqueda por nombre o energía.
+              Try clearing or changing the search filters by name or energy.
             </p>
           </div>
         }

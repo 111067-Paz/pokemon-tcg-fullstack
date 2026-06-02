@@ -5,11 +5,13 @@
     (click)="onBackdropClick($event)"
   >
     
-    <!-- Contenedor del Modal Semántico (WAI-ARIA) -->
+    <!-- Contenedor del Modal Semántico (WAI-ARIA) con Focus Trap -->
     <section 
+      #modalContainer
       role="dialog" 
       aria-modal="true" 
       [attr.aria-labelledby]="titleId" 
+      tabindex="-1"
       class="w-full max-w-xl bg-glass-navy/95 border border-white/8 rounded-2xl shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
     >
       
@@ -20,7 +22,7 @@
         </h2>
         <button 
           type="button" 
-          aria-label="Cerrar modal" 
+          aria-label="Close modal" 
           class="text-slate-400 hover:text-slate-100 transition-colors p-1.5 rounded-lg hover:bg-white/5 cursor-pointer text-xl leading-none flex items-center justify-center"
           (click)="close.emit()"
         >

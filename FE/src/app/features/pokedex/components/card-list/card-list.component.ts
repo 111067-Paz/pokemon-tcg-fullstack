@@ -12,6 +12,7 @@ import { Card } from '../../domain/card.model';
 export class CardListComponent {
   // Inputs basados en Signals
   readonly cards = input.required<Card[]>();
+  readonly layout = input<'pokedex' | 'compact'>('pokedex');
 
   // Outputs basados en Signals
   readonly cardSelected = output<Card>();
