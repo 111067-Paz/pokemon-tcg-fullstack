@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { HomePage } from './features/home/pages/home-page/home-page';
 import { PokedexPage } from './features/pokedex/pages/pokedex-page/pokedex-page';
+import { NotFoundPage } from './features/home/pages/not-found-page/not-found-page';
 
 export const routes: Routes = [
   {
@@ -14,6 +15,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: ''
+    component: NotFoundPage
   }
 ];

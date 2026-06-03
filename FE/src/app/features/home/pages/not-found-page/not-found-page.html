@@ -1,0 +1,95 @@
+<main class="not-found-container min-h-screen flex flex-col justify-between items-center py-12 px-4 gap-y-8 select-none relative overflow-hidden bg-void" role="main">
+  
+  <!-- 🌌 EFECTO GALAXY NEBULA CON GRADIENTES -->
+  <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden flex items-center justify-center">
+    <!-- Nebulosa Magenta -->
+    <div class="absolute -left-1/4 -bottom-1/4 w-3/4 h-3/4 rounded-full bg-radial from-[#ec4899]/10 via-transparent to-transparent blur-3xl animate-pulse-nebula"></div>
+    
+    <!-- Nebulosa Púrpura/Indigo -->
+    <div class="absolute -right-1/4 -top-1/4 w-3/4 h-3/4 rounded-full bg-radial from-[#6366f1]/10 via-transparent to-transparent blur-3xl animate-pulse-nebula-delayed"></div>
+    
+    <!-- Capa de Estrellas 3D Paralaje -->
+    <div class="star-layer-far absolute inset-0 opacity-50 z-0">
+      <div class="star star-sm absolute top-[15%] left-[25%] w-1 h-1 animate-twinkle"></div>
+      <div class="star star-sm absolute top-[40%] left-[80%] w-1 h-1 animate-twinkle" style="animation-delay: 1.2s;"></div>
+      <div class="star star-sm absolute top-[75%] left-[15%] w-1 h-1 animate-twinkle" style="animation-delay: 2.5s;"></div>
+      <div class="star star-sm absolute top-[85%] left-[60%] w-1 h-1 animate-twinkle" style="animation-delay: 0.8s;"></div>
+      <div class="star star-sm absolute top-[30%] left-[45%] w-1 h-1 animate-twinkle" style="animation-delay: 3.1s;"></div>
+      <div class="star star-sm absolute top-[60%] left-[88%] w-1 h-1 animate-twinkle" style="animation-delay: 1.9s;"></div>
+    </div>
+  </div>
+
+  <!-- Cabecera -->
+  <header class="w-full flex justify-center items-center z-10 pointer-events-none" role="banner">
+    <span class="text-[10px] font-mono tracking-widest text-[#a855f7]/60 uppercase">SYSTEM DIAGNOSTICS</span>
+  </header>
+
+  <!-- Panel Central (Glitch y Rotom-Dex) -->
+  <section class="w-full max-w-lg z-10 flex flex-col items-center justify-center my-auto text-center px-4 pointer-events-auto" aria-labelledby="error-heading">
+    
+    <!-- Gráfico 404 Temático (4 [Pokebola] 4) -->
+    <div class="brand-404-container mb-8 relative flex items-center justify-center gap-4 pointer-events-none select-none z-10">
+      
+      <!-- Número 4 Izquierdo -->
+      <span class="text-7xl sm:text-8xl font-outfit font-black tracking-tighter text-[#a855f7]/95 drop-shadow-[0_0_12px_rgba(168,85,247,0.5)] animate-pulse-slow">4</span>
+      
+      <!-- Pokebola central (Reemplaza al "0") -->
+      <div class="pokeball-404-wrapper relative flex items-center justify-center animate-float pointer-events-auto">
+        <div class="absolute inset-0 bg-[#a855f7]/15 rounded-full blur-xl animate-pulse"></div>
+        <svg aria-hidden="true" class="w-20 h-20 sm:w-24 sm:h-24 filter drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] pokeball-svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+          <!-- Borde exterior de la Pokebola -->
+          <circle cx="50" cy="50" r="45" stroke="url(#pokeball-grad-404)"/>
+          <!-- Líneas de división de la Pokebola -->
+          <line x1="5" y1="50" x2="40" y2="50" stroke="url(#pokeball-grad-404)"/>
+          <line x1="60" y1="50" x2="95" y2="50" stroke="url(#pokeball-grad-404)"/>
+          <!-- Botón Central exterior -->
+          <circle cx="50" cy="50" r="10" stroke="url(#pokeball-grad-404)"/>
+          <!-- Botón Central interior (Neon Pulsante) -->
+          <circle cx="50" cy="50" r="4" fill="currentColor" class="text-pink-500 animate-pulse"/>
+          <defs>
+            <linearGradient id="pokeball-grad-404" x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Número 4 Derecho -->
+      <span class="text-7xl sm:text-8xl font-outfit font-black tracking-tighter text-[#a855f7]/95 drop-shadow-[0_0_12px_rgba(168,85,247,0.5)] animate-pulse-slow">4</span>
+    </div>
+
+    <!-- Textos de Error -->
+    <h1 id="error-heading" class="font-outfit text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-wider mb-3 uppercase glitch-text" data-text="LOST ZONE">
+      LOST ZONE
+    </h1>
+    <p class="text-sm font-sans text-slate-400 mb-8 max-w-sm mx-auto leading-relaxed">
+      ¡La carta o ruta que buscas no pertenece a este mazo o ha sido desterrada a la Zona Perdida del servidor!
+    </p>
+
+    <!-- Botón de retorno inmediato -->
+    <button 
+      type="button" 
+      (click)="goHome()" 
+      class="h-12 px-8 font-outfit font-bold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-xl shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 cursor-pointer"
+      aria-label="Regresar a la página de inicio">
+      VOLVER AL INICIO
+    </button>
+  </section>
+
+  <!-- Footer con cuenta regresiva -->
+  <footer class="w-full flex flex-col items-center gap-2 z-10 pointer-events-none" role="contentinfo">
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <!-- Icono Reloj Neón -->
+      <svg aria-hidden="true" class="w-4 h-4 text-electric-purple animate-spin" style="animation-duration: 4s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
+      <span class="text-xs font-mono text-slate-500 tracking-wide">
+        Redirección automática en <strong class="text-electric-purple font-black">{{ countdown() }}</strong> segundos...
+      </span>
+    </div>
+    <span class="text-[9px] font-mono tracking-widest text-slate-600 mt-2">V1.0 - DIAGNOSTICS MODULE</span>
+  </footer>
+
+</main>
