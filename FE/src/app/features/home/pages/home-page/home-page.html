@@ -1,0 +1,271 @@
+<main class="home-container min-h-screen flex flex-col justify-between items-center py-8 px-4 gap-y-8 select-none relative overflow-hidden bg-void" role="main">
+
+  <!-- 🌌 EFECTO GALAXY NEBULA CON GRADIENTES -->
+  <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden flex items-center justify-center">
+    <!-- Nebulosa Rosa/Magenta (Yveltal - Abajo Izquierda) -->
+    <div class="absolute -left-1/4 -bottom-1/4 w-3/4 h-3/4 rounded-full bg-radial from-[#ec4899]/15 via-transparent to-transparent blur-3xl animate-pulse-nebula"></div>
+
+    <!-- Nebulosa Azul/Cian (Xerneas - Arriba Derecha) -->
+    <div class="absolute -right-1/4 -top-1/4 w-3/4 h-3/4 rounded-full bg-radial from-[#06b6d4]/15 via-transparent to-transparent blur-3xl animate-pulse-nebula-delayed"></div>
+
+    <!-- Púrpura Central -->
+    <div class="absolute w-[80vw] h-[80vw] rounded-full bg-radial from-[#a855f7]/8 via-transparent to-transparent blur-3xl"></div>
+
+    <!-- 🌌 AURORA BOREAL DE FONDO (Plasma Ondulante) -->
+    <div class="aurora-container absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-15 select-none" aria-hidden="true">
+      <div class="aurora-wave aurora-wave-1"></div>
+      <div class="aurora-wave aurora-wave-2"></div>
+      <div class="aurora-wave aurora-wave-3"></div>
+    </div>
+
+    <!-- 🌌 CAPA DE ESTRELLAS 3D 1: Fondo Lejano (Estrellas pequeñas, fijas y nítidas) -->
+    <div class="star-layer-far absolute inset-0 opacity-70 z-0">
+      <div class="star star-sm absolute top-[12%] left-[28%] w-1 h-1 animate-twinkle"></div>
+      <div class="star star-sm absolute top-[35%] left-[82%] w-1 h-1 animate-twinkle" style="animation-delay: 1.5s;"></div>
+      <div class="star star-sm absolute top-[78%] left-[18%] w-1 h-1 animate-twinkle" style="animation-delay: 3s;"></div>
+      <div class="star star-sm absolute top-[85%] left-[45%] w-1 h-1 animate-twinkle" style="animation-delay: 0.9s;"></div>
+      <div class="star star-sm absolute top-[60%] left-[88%] w-1 h-1 animate-twinkle" style="animation-delay: 2.4s;"></div>
+      <div class="star star-sm absolute top-[25%] left-[8%] w-1 h-1 animate-twinkle" style="animation-delay: 4.1s;"></div>
+      <!-- Nuevas Estrellas Far -->
+      <div class="star star-sm absolute top-[5%] left-[15%] w-1 h-1 animate-twinkle" style="animation-delay: 1.1s;"></div>
+      <div class="star star-sm absolute top-[18%] left-[65%] w-1 h-1 animate-twinkle" style="animation-delay: 2.7s;"></div>
+      <div class="star star-sm absolute top-[45%] left-[22%] w-1 h-1 animate-twinkle" style="animation-delay: 0.3s;"></div>
+      <div class="star star-sm absolute top-[52%] left-[74%] w-1 h-1 animate-twinkle" style="animation-delay: 3.5s;"></div>
+      <div class="star star-sm absolute top-[70%] left-[3%] w-1 h-1 animate-twinkle" style="animation-delay: 1.8s;"></div>
+      <div class="star star-sm absolute top-[92%] left-[60%] w-1 h-1 animate-twinkle" style="animation-delay: 4.5s;"></div>
+      <div class="star star-sm absolute top-[80%] left-[90%] w-1 h-1 animate-twinkle" style="animation-delay: 2.1s;"></div>
+      <div class="star star-sm absolute top-[38%] left-[40%] w-1 h-1 animate-twinkle" style="animation-delay: 3.2s;"></div>
+      <div class="star star-sm absolute top-[66%] left-[37%] w-1 h-1 animate-twinkle" style="animation-delay: 0.8s;"></div>
+      <div class="star star-sm absolute top-[88%] left-[29%] w-1 h-1 animate-twinkle" style="animation-delay: 1.4s;"></div>
+      <!-- Estrellas fugaces cruzando el fondo lejano para efecto 3D -->
+      <div class="shooting-star absolute top-[15%] left-[20%] animate-shooting" style="animation-delay: 0s;"></div>
+      <div class="shooting-star absolute top-[30%] left-[50%] animate-shooting" style="animation-delay: 4.5s;"></div>
+      <div class="shooting-star absolute top-[5%] left-[70%] animate-shooting" style="animation-delay: 9s;"></div>
+    </div>
+
+    <!-- 🌌 CAPA DE ESTRELLAS 3D 2: Plano Medio (Galaxy Rotativa en Espiral) -->
+    <div class="star-layer-mid absolute w-[140vw] h-[140vw] max-w-[1400px] max-h-[1400px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.05)_0%,rgba(168,85,247,0.02)_40%,transparent_70%)] animate-spin-slow flex items-center justify-center z-10">
+      <div class="star star-md absolute top-[15%] left-[25%] w-1.5 h-1.5 animate-twinkle"></div>
+      <div class="star star-lg absolute top-[20%] left-[70%] w-2 h-2 animate-twinkle" style="animation-delay: 1.2s;"></div>
+      <div class="star star-md absolute top-[80%] left-[25%] w-1.5 h-1.5 animate-twinkle" style="animation-delay: 2.8s;"></div>
+      <div class="star star-lg absolute top-[75%] left-[75%] w-2 h-2 animate-twinkle" style="animation-delay: 0.7s;"></div>
+      <div class="star star-md absolute top-[48%] left-[85%] w-1.5 h-1.5 animate-twinkle" style="animation-delay: 1.9s;"></div>
+      <div class="star star-md absolute top-[12%] left-[55%] w-1.5 h-1.5 animate-twinkle" style="animation-delay: 3.2s;"></div>
+      <!-- Nuevas Estrellas Mid -->
+      <div class="star star-md absolute top-[30%] left-[18%] w-1.5 h-1.5 animate-twinkle" style="animation-delay: 2.3s;"></div>
+      <div class="star star-lg absolute top-[62%] left-[80%] w-2 h-2 animate-twinkle" style="animation-delay: 1.5s;"></div>
+      <div class="star star-md absolute top-[88%] left-[45%] w-1.5 h-1.5 animate-twinkle" style="animation-delay: 0.5s;"></div>
+      <div class="star star-lg absolute top-[40%] left-[62%] w-2 h-2 animate-twinkle" style="animation-delay: 3.8s;"></div>
+      <div class="star star-md absolute top-[10%] left-[38%] w-1.5 h-1.5 animate-twinkle" style="animation-delay: 1.7s;"></div>
+      <div class="star star-md absolute top-[70%] left-[12%] w-1.5 h-1.5 animate-twinkle" style="animation-delay: 2.9s;"></div>
+    </div>
+  </div>
+
+  <!-- 🦅 YVELTAL (PNG - Izquierda) -->
+  <div aria-hidden="true" class="pokemon-corner-container absolute left-0 bottom-6 w-[18%] xl:w-[28%] max-w-[450px] z-10 pointer-events-auto select-none hidden lg:block animate-float-slow transform -translate-x-6 lg:translate-x-2">
+    <img
+      src="/yveltal.png"
+      alt=""
+      class="yveltal-aurora-img w-full h-auto hover:scale-105 transition-transform duration-700 relative z-10">
+  </div>
+
+  <!-- 🦄 XERNEAS (PNG - Derecha ) -->
+  <div aria-hidden="true" class="pokemon-corner-container absolute right-0 bottom-6 w-[18%] xl:w-[28%] max-w-[450px] z-10 pointer-events-auto select-none hidden lg:block animate-float-slow-delayed transform translate-x-6 lg:translate-x-2">
+    <img
+      src="/xerneas.png"
+      alt=""
+      class="xerneas-aurora-img w-full h-auto hover:scale-105 transition-transform duration-700 relative z-10">
+  </div>
+
+  <!-- ⚡ PIKACHU (PNG - Izquierda) -->
+  <div aria-hidden="true" class="pokemon-corner-container absolute left-2 lg:left-6 top-8 w-[16%] xl:w-[24%] max-w-[320px] z-10 pointer-events-auto select-none hidden lg:block animate-float-slow">
+    <img
+      src="/pikachu.png"
+      alt=""
+      class="pikachu-aurora-img w-full h-auto hover:scale-105 transition-transform duration-700 relative z-10">
+  </div>
+
+  <!-- 🍃 VENUSAUR (PNG) -->
+  <div aria-hidden="true" class="pokemon-corner-container absolute right-2 lg:right-6 top-8 w-[16%] xl:w-[24%] max-w-[320px] z-10 pointer-events-auto select-none hidden lg:block animate-float-slow-delayed">
+    <img
+      src="/venusaur.png"
+      alt=""
+      class="venusaur-aurora-img w-full h-auto hover:scale-105 transition-transform duration-700 relative z-10">
+  </div>
+
+  <!-- Cabecera Principal - Título con Neón -->
+  <header class="w-full flex justify-center items-center py-6 z-20 pointer-events-none" role="banner">
+    <h1 class="logo-title font-outfit uppercase tracking-widest text-center select-none font-black pointer-events-auto" id="main-title">
+      POKÉMON TCG
+    </h1>
+  </header>
+
+  <!-- Panel Central de Bienvenida (Glassmorphism + Hologramas) -->
+  <section class="w-full max-w-xl lg:max-w-2xl z-20 flex flex-col items-center justify-center my-auto px-4 pointer-events-none" aria-labelledby="welcome-heading">
+    <div class="relative w-full pointer-events-auto">
+      <!-- Decoración Flotante: Escudo Hexagonal Izquierda -->
+      <div aria-hidden="true" class="absolute -left-12 top-1/2 -translate-y-1/2 hidden xl:flex items-center justify-center w-14 h-16 neon-hexagon shadow-indigo-glow animate-float z-30">
+        <svg class="w-8 h-8 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.617 3.062L12 21.75l-7.383-6.688A3.75 3.75 0 0 1 3 12c0-1.268.63-2.39 1.617-3.062L12 2.25l7.383 6.688A3.75 3.75 0 0 1 21 12Z" />
+        </svg>
+      </div>
+
+      <!-- Decoración Flotante: Insignias de Energía Derecha -->
+      <div aria-hidden="true" class="absolute -right-12 top-1/3 hidden xl:flex flex-col gap-6 z-30">
+        <!-- Badge Rayo (Eléctrico) -->
+        <div class="w-12 h-12 rounded-full bg-[#161c2d]/90 border border-yellow-500/30 flex items-center justify-center shadow-emerald-glow animate-float-delayed" style="box-shadow: 0 0 15px rgba(234, 179, 8, 0.4);">
+          <svg class="w-6 h-6 text-yellow-400 fill-yellow-400/20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
+          </svg>
+        </div>
+        <!-- Badge Fuego -->
+        <div class="w-12 h-12 rounded-full bg-[#161c2d]/90 border border-red-500/30 flex items-center justify-center animate-float" style="box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);">
+          <svg class="w-6 h-6 text-red-500 fill-red-500/20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.467 5.99 5.99 0 0 0-1.925 3.546 5.974 5.974 0 0 1-2.133-1A3.75 3.75 0 0 0 12 18Z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tarjeta Principal Glassmorphic -->
+      <div class="welcome-card w-full p-8 rounded-3xl border border-white/10 flex flex-col items-center text-center relative overflow-hidden backdrop-blur-xl shadow-indigo-glow">
+
+        <!-- Silueta Holográfica: Pikachu (Izquierda) -->
+        <div aria-hidden="true" class="absolute left-4 bottom-8 w-20 h-20 opacity-15 hover:opacity-50 transition-opacity duration-500 pointer-events-none hidden sm:block">
+          <svg class="w-full h-full text-cyan-400 filter drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M30 40 C35 38, 40 40, 42 45 M58 45 C60 40, 65 38, 70 40 M28 40 L15 15 C22 25, 27 35, 28 40 M72 40 L85 15 C78 25, 73 35, 72 40 M42 45 C45 35, 55 35, 58 45 M35 55 C40 50, 60 50, 65 55 M25 65 C25 80, 75 80, 75 65 M30 80 C25 80, 20 85, 18 90 C25 90, 28 85, 30 80 M70 80 C75 80, 80 85, 82 90 C75 90, 72 85, 70 80 M80 60 L95 65 L85 70" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Silueta Holográfica: (Derecha) -->
+        <div aria-hidden="true" class="absolute right-4 bottom-8 w-24 h-24 opacity-15 hover:opacity-50 transition-opacity duration-500 pointer-events-none hidden sm:block">
+          <svg class="w-full h-full text-pink-400 filter drop-shadow-[0_0_8px_rgba(244,114,182,0.5)]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M40 50 C38 45, 35 45, 30 46 M70 46 C65 45, 62 45, 60 50 M45 42 C48 35, 52 35, 55 42 M35 46 L20 30 C30 35, 35 42, 35 46 M65 46 L80 30 C70 35, 65 42, 65 46 M30 55 C30 80, 70 80, 70 55 M42 62 C45 68, 55 68, 58 62 M20 60 C10 65, 8 72, 8 82 M80 60 C90 65, 92 72, 92 82 M50 78 C52 82, 53 85, 55 90" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Icono Pokeball en Neón Pulsante -->
+        <div aria-hidden="true" class="pokeball-glow mb-6 relative flex items-center justify-center animate-pulse-slow">
+          <!-- Pokeball SVG -->
+          <svg class="w-24 h-24 filter drop-shadow-[0_0_12px_rgba(168,85,247,0.6)]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="50" cy="50" r="45" stroke="url(#pokeball-grad)"/>
+            <line x1="5" y1="50" x2="40" y2="50" stroke="url(#pokeball-grad)"/>
+            <line x1="60" y1="50" x2="95" y2="50" stroke="url(#pokeball-grad)"/>
+            <circle cx="50" cy="50" r="10" stroke="url(#pokeball-grad)"/>
+            <circle cx="50" cy="50" r="4" fill="currentColor" class="text-cyan-400"/>
+            <defs>
+              <linearGradient id="pokeball-grad" x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- Textos de Bienvenida -->
+        <h2 id="welcome-heading" class="welcome-text font-outfit text-2xl md:text-3xl font-extrabold text-slate-100 tracking-wider mb-2">
+          BIENVENIDO A LA LIGA POKÉMON
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Botones de Acción -->
+  <footer class="w-full max-w-2xl flex flex-col items-center gap-8 z-20 pointer-events-none" role="contentinfo">
+
+    <!-- Botones Principales -->
+    <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 px-4 pointer-events-auto">
+
+      <!-- Iniciar Sesión (Electric Purple Glow) -->
+      <button
+        (click)="openLoginModal()"
+        class="action-btn btn-login w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all duration-300 relative group animate-fade-in"
+        aria-label="Acceder a tu cuenta de entrenador"
+        id="login-button">
+        <div class="flex items-center gap-4">
+          <div class="btn-icon-wrapper rounded-xl p-2 bg-electric-purple/10 border border-electric-purple/20 group-hover:bg-electric-purple/20">
+            <svg class="w-6 h-6 text-electric-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-purple-300 transition-colors">INICIAR SESIÓN</span>
+            <span class="block text-[10px] font-mono text-electric-purple uppercase tracking-widest">Accede a tu cuenta</span>
+          </div>
+        </div>
+        <svg class="w-5 h-5 text-electric-purple transform group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+        </svg>
+      </button>
+
+      <!-- Crear Cuenta (Cyber Indigo Glow) -->
+      <button
+        (click)="openRegisterModal()"
+        class="action-btn btn-register w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all duration-300 relative group animate-fade-in"
+        aria-label="Registrarse y crear nueva cuenta de entrenador"
+        id="register-button">
+        <div class="flex items-center gap-4">
+          <div class="btn-icon-wrapper rounded-xl p-2 bg-cyber-indigo/10 border border-cyber-indigo/20 group-hover:bg-cyber-indigo/20">
+            <svg class="w-6 h-6 text-cyber-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-indigo-300 transition-colors">CREAR CUENTA</span>
+            <span class="block text-[10px] font-mono text-cyber-indigo uppercase tracking-widest">Comienza tu viaje</span>
+          </div>
+        </div>
+        <svg class="w-5 h-5 text-cyber-indigo transform group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+        </svg>
+      </button>
+
+    </div>
+
+    <!-- Version Info -->
+    <div class="flex flex-col items-center gap-2 pointer-events-auto">
+      <span class="text-[9px] font-mono tracking-widest text-slate-500">V1.0 - POKÉMON TCG</span>
+    </div>
+
+  </footer>
+
+  <!-- 🌌 CAPA DE ESTRELLAS 3D 3: Primer Plano de Bokeh (Partículas grandes, borrosas y flotantes) -->
+  <div aria-hidden="true" class="star-layer-bokeh absolute inset-0 z-30 pointer-events-none opacity-40">
+    <div class="star star-bokeh absolute top-[15%] left-[8%] w-5 h-5 animate-bokeh" style="animation-delay: 0s;"></div>
+    <div class="star star-bokeh absolute top-[68%] left-[85%] w-6 h-6 animate-bokeh" style="animation-delay: 2.5s;"></div>
+    <div class="star star-bokeh absolute top-[80%] left-[12%] w-4 h-4 animate-bokeh" style="animation-delay: 1.2s;"></div>
+  </div>
+
+</main>
+
+<!-- Modal de Iniciar Sesión  -->
+<app-modal [isOpen]="isLoginOpen()" title="INICIAR SESIÓN" (close)="closeLoginModal()">
+  <div class="flex flex-col items-center justify-center p-6 text-center gap-4">
+    <p class="text-xs text-slate-400 font-sans">
+      El formulario de Iniciar Sesión será integrado en este espacio por Lucho.
+    </p>
+    <!-- TODO: Integrar componente <app-login-form> o formulario final de Lucho -->
+    <div class="w-full h-40 border border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center bg-slate-950/30 gap-2">
+      <svg class="w-8 h-8 text-slate-600 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+      </svg>
+      <span class="text-xs text-slate-500 font-mono font-bold">[LoginForm Stub]</span>
+    </div>
+  </div>
+</app-modal>
+
+<!-- Modal de Crear Cuenta  -->
+<app-modal [isOpen]="isRegisterOpen()" title="CREAR CUENTA" (close)="closeRegisterModal()">
+  <div class="flex flex-col items-center justify-center p-6 text-center gap-4">
+    <p class="text-xs text-slate-400 font-sans">
+      El formulario de Crear Cuenta será integrado en este espacio por Lucho.
+    </p>
+    <!-- TODO: Integrar componente <app-register-form> o formulario final de Lucho -->
+    <div class="w-full h-40 border border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center bg-slate-950/30 gap-2">
+      <svg class="w-8 h-8 text-slate-600 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+      </svg>
+      <span class="text-xs text-slate-500 font-mono font-bold">[RegisterForm Stub]</span>
+    </div>
+  </div>
+</app-modal>
