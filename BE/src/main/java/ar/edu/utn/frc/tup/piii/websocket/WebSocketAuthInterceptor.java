@@ -11,12 +11,14 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
 
 /**
- * Interceptor de canal STOMP que extrae y valida el token JWT en la cabecera
- * Authorization durante la fase de conexión (CONNECT) para asociar el
- * usuario autenticado a la sesión WebSocket.
+ * STOMP channel interceptor that extracts and validates the JWT token in the
+ * Authorization header during the connection phase (CONNECT) to associate the
+ * authenticated user to the WebSocket session.
  */
+@Slf4j
 @Component
 public class WebSocketAuthInterceptor implements ChannelInterceptor {
 
@@ -44,7 +46,7 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
                         accessor.setUser(authentication);
                     }
                 } catch (Exception e) {
-                    // Se registra el error o simplemente se deja la conexión sin autenticar para ser rechazada
+                    log.warn("WebSocket authentication failure: {}", e.getMessage());
                 }
             }
         }

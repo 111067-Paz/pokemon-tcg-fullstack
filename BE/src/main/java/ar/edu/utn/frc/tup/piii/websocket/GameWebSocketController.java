@@ -3,7 +3,7 @@ package ar.edu.utn.frc.tup.piii.websocket;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.request.GameActionRequest;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.services.UserService;
-import ar.edu.utn.frc.tup.piii.services.game.MatchPlayService;
+import ar.edu.utn.frc.tup.piii.services.match.MatchPlayService;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
@@ -13,8 +13,8 @@ import org.springframework.stereotype.Controller;
 import java.security.Principal;
 
 /**
- * Controlador de WebSockets encargado de recibir las acciones de juego y 
- * solicitudes de reconexión de los clientes en tiempo real a través del protocolo STOMP.
+ * WebSocket controller in charge of receiving game actions and 
+ * reconnection requests from clients in real time via the STOMP protocol.
  */
 @Controller
 public class GameWebSocketController {
@@ -28,12 +28,12 @@ public class GameWebSocketController {
     }
 
     /**
-     * Recibe acciones de juego enviadas por el cliente a /app/matches/{matchId}/actions.
-     * La identidad del jugador se extrae de forma segura a través del principal de Spring Security.
+     * Receives game actions sent by the client to /app/matches/{matchId}/actions.
+     * The player's identity is extracted securely via the Spring Security principal.
      *
-     * @param matchId el ID de la partida
-     * @param request la petición de acción de juego polimórfica deserializada
-     * @param principal el usuario autenticado en la conexión websocket
+     * @param matchId the match ID
+     * @param request the deserialized polymorphic game action request
+     * @param principal the authenticated user in the websocket connection
      */
     @MessageMapping("/matches/{matchId}/actions")
     public void handleGameAction(
@@ -46,11 +46,11 @@ public class GameWebSocketController {
     }
 
     /**
-     * Recibe peticiones de reconexión de juego de un cliente en /app/matches/{matchId}/reconnect.
-     * Re-envía el estado actual con la vista segura que le corresponde a dicho jugador.
+     * Receives game reconnection requests from a client on /app/matches/{matchId}/reconnect.
+     * Re-sends the current state with the secure view corresponding to that player.
      *
-     * @param matchId el ID de la partida
-     * @param principal el usuario autenticado
+     * @param matchId the match ID
+     * @param principal the authenticated user
      */
     @MessageMapping("/matches/{matchId}/reconnect")
     public void handleReconnect(
@@ -62,7 +62,7 @@ public class GameWebSocketController {
     }
 
     /**
-     * Extrae el ID del usuario/jugador a partir del Principal autenticado.
+     * Extracts the user/player ID from the authenticated Principal.
      */
     private Long extractPlayerId(Principal principal) {
         if (principal instanceof Authentication) {

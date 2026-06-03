@@ -1,12 +1,12 @@
-package ar.edu.utn.frc.tup.piii.websocket.event;
+package ar.edu.utn.frc.tup.piii.services.game.event;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Representa un evento del juego ocurrido en el motor de reglas.
- * Se utiliza para registrar la auditoría inmutable y notificar a los clientes vía WebSocket.
+ * Represents a game event that occurred in the rule engine.
+ * Used to record immutable auditing and notify clients via WebSocket.
  */
 @Data
 @NoArgsConstructor

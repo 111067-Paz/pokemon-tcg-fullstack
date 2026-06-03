@@ -1,7 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.engine;
 
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
-import ar.edu.utn.frc.tup.piii.websocket.event.GameEvent;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

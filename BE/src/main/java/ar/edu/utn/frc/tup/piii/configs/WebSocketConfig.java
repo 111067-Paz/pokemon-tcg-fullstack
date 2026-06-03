@@ -9,7 +9,7 @@ import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 /**
- * Configuración del message broker para Spring WebSocket con STOMP.
+ * Message broker configuration for Spring WebSocket with STOMP.
  */
 @Configuration
 @EnableWebSocketMessageBroker
@@ -23,17 +23,17 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        // Habilita brokers sencillos para subscripciones públicas/privadas
+        // Enables simple brokers for public/private subscriptions
         config.enableSimpleBroker("/topic", "/queue");
-        // Prefijo para los mensajes que se dirigen a controladores anotados con @MessageMapping
+        // Prefix for messages targeting controllers annotated with @MessageMapping
         config.setApplicationDestinationPrefixes("/app");
-        // Prefijo para colas personalizadas
+        // Prefix for custom queues
         config.setUserDestinationPrefix("/user");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // Endpoint de conexión de WebSocket
+        // WebSocket connection endpoint
         registry.addEndpoint("/ws")
                 .setAllowedOriginPatterns("*")
                 .withSockJS();
@@ -41,7 +41,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        // Registra el interceptor de autenticación JWT
+        // Registers the JWT authentication interceptor
         registration.interceptors(webSocketAuthInterceptor);
     }
 }

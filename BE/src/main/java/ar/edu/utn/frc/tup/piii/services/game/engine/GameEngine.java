@@ -2,7 +2,7 @@ package ar.edu.utn.frc.tup.piii.services.game.engine;
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
-import ar.edu.utn.frc.tup.piii.websocket.event.GameEvent;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

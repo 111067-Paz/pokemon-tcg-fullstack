@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.services.game;
+package ar.edu.utn.frc.tup.piii.services.match;
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.request.GameActionRequest;
@@ -8,15 +8,16 @@ import ar.edu.utn.frc.tup.piii.services.GamePersistenceService;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameEngine;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameResult;
 import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
-import ar.edu.utn.frc.tup.piii.websocket.event.GameEvent;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Shell orquestador imperativo para coordinar la persistencia del estado, 
- * la llamada al GameEngine funcional puro de reglas, el registro de auditoría inmutable
- * y la publicación de vistas seguras vía WebSocket.
+ * Imperative orchestrator shell to coordinate state persistence, 
+ * the pure functional rules GameEngine call, immutable audit logging
+ * and the publication of secure views via WebSocket.
  */
 @Service
 public class MatchPlayService {
@@ -40,17 +41,17 @@ public class MatchPlayService {
     }
 
     /**
-     * Carga el estado de juego desde el último snapshot JSON, delega la acción al motor de reglas puro,
-     * persiste el nuevo snapshot (bajo bloqueo optimista de JPA), registra logs de auditoría
-     * y notifica a los clientes con vistas personalizadas y seguras.
+     * Loads the game state from the latest JSON snapshot, delegates the action to the pure rules engine,
+     * persists the new snapshot (under JPA optimistic locking), registers audit logs
+     * and notifies clients with custom and secure views.
      *
-     * @param matchId el ID de la partida
-     * @param playerId el ID del jugador que ejecuta la acción
-     * @param request el DTO polimórfico que describe la acción
+     * @param matchId the match ID
+     * @param playerId the player ID executing the action
+     * @param request the polymorphic DTO describing the action
      */
     @Transactional
     public void executePlayerAction(Long matchId, Long playerId, GameActionRequest request) {
-        // a. Cargar estado de juego desde el último snapshot
+        // a. Load game state from the latest snapshot
         String snapshotJson = gamePersistenceService.getLatestSnapshot(matchId);
         if (snapshotJson == null) {
             throw new GameNotFoundException("No game snapshot found for match: " + matchId);
@@ -63,13 +64,13 @@ public class MatchPlayService {
             throw new RuntimeException("Failed to deserialize game state snapshot", e);
         }
 
-        // Convertir el request polimórfico a GameAction de dominio
+        // Convert the polymorphic request to domain GameAction
         GameAction action = request.toAction();
 
-        // b. Procesar en el núcleo funcional puro
+        // b. Process in the pure functional core
         GameResult result = gameEngine.processAction(currentState, playerId, action);
 
-        // c. Persistir el snapshot actualizado
+        // c. Persist the updated snapshot
         String updatedSnapshotJson;
         try {
             updatedSnapshotJson = objectMapper.writeValueAsString(result.getUpdatedState());
@@ -78,7 +79,7 @@ public class MatchPlayService {
         }
         gamePersistenceService.saveSnapshot(matchId, updatedSnapshotJson);
 
-        // Registrar los eventos en el log de auditoría
+        // Register the events in the audit log
         if (result.getEvents() != null) {
             for (GameEvent event : result.getEvents()) {
                 gameLogService.logAction(
@@ -90,15 +91,15 @@ public class MatchPlayService {
             }
         }
 
-        // d. Publicar vistas seguras y eventos independientes por WebSocket
+        // d. Publish secure views and independent events via WebSocket
         webSocketEventPublisher.publishGameResult(matchId, result.getUpdatedState(), result.getEvents());
     }
 
     /**
-     * Permite la reconexión de un jugador enviándole su vista segura actualizada.
+     * Allows the reconnection of a player by sending their updated secure view.
      *
-     * @param matchId el ID de la partida
-     * @param playerId el ID del jugador que se reconecta
+     * @param matchId the match ID
+     * @param playerId the ID of the reconnecting player
      */
     public void reconnectPlayer(Long matchId, Long playerId) {
         String snapshotJson = gamePersistenceService.getLatestSnapshot(matchId);
@@ -113,7 +114,7 @@ public class MatchPlayService {
             throw new RuntimeException("Failed to deserialize game state snapshot for reconnection", e);
         }
 
-        // Envía el estado actual (re-publica las vistas privadas)
+        // Sends the current state (re-publishes the private views)
         webSocketEventPublisher.publishGameResult(matchId, currentState, null);
     }
 }

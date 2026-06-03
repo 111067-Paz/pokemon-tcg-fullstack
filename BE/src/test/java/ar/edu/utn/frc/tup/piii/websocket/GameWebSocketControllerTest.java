@@ -4,7 +4,7 @@ import ar.edu.utn.frc.tup.piii.dtos.game.action.request.GameActionRequest;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.request.DrawCardRequest;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.services.UserService;
-import ar.edu.utn.frc.tup.piii.services.game.MatchPlayService;
+import ar.edu.utn.frc.tup.piii.services.match.MatchPlayService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.services.game;
+package ar.edu.utn.frc.tup.piii.services.match;
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.DrawCard;
@@ -10,7 +10,8 @@ import ar.edu.utn.frc.tup.piii.services.GamePersistenceService;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameEngine;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameResult;
 import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
-import ar.edu.utn.frc.tup.piii.websocket.event.GameEvent;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
