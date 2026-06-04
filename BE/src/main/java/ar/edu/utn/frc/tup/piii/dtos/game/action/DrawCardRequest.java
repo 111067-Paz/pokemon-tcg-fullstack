@@ -1,4 +1,4 @@
-package ar.edu.utn.frc.tup.piii.dtos.game.action.request;
+package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.DrawCard;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
