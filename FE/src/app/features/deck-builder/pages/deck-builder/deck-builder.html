@@ -100,13 +100,9 @@
         <!-- Interactive Card Counter Badge -->
         <div
           class="h-9 px-3 rounded-lg border flex items-center justify-center font-mono text-xs font-bold shadow-sm transition-all"
-          [class.text-neon-emerald]="totalCardsCount() === 60"
-          [class.border-neon-emerald/30]="totalCardsCount() === 60"
-          [class.bg-neon-emerald/5]="totalCardsCount() === 60"
-          [class.shadow-emerald-glow]="totalCardsCount() === 60"
-          [class.text-vibrant-amber]="totalCardsCount() !== 60"
-          [class.border-vibrant-amber/20]="totalCardsCount() !== 60"
-          [class.bg-vibrant-amber/5]="totalCardsCount() !== 60"
+          [class]="totalCardsCount() === 60 
+            ? 'text-neon-emerald border-neon-emerald/30 bg-neon-emerald/5 shadow-emerald-glow' 
+            : 'text-vibrant-amber border-vibrant-amber/20 bg-vibrant-amber/5'"
           aria-label="Contador de cartas del mazo"
         >
           🎴 {{ totalCardsCount() }} / 60
