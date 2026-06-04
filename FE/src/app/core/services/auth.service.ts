@@ -33,8 +33,7 @@ export class AuthService {
 
   /**
    * Performs a robust authentication.
-   * If registration succeeds, the user is authenticated.
-   * If registration fails (e.g. user already exists), it falls back to login.
+   * Checks if the username exists first; if so, performs login, otherwise performs registration.
    */
   login(username: string): Observable<CurrentPlayer> {
     const cleanUsername = username.trim();
@@ -44,18 +43,31 @@ export class AuthService {
     const registerPayload = { username: cleanUsername, email, password };
     const loginPayload = { email, password };
 
-    // Try to register first. If it fails, assume user exists and try to login.
-    return this.http.post<AuthResponse>(`${this.authUrl}/register`, registerPayload).pipe(
+    // Check if user exists first using the public API
+    return this.http.get<any>(`/api/players/username/${cleanUsername}`).pipe(
+      // User exists -> perform login
+      switchMap(() => this.http.post<AuthResponse>(`${this.authUrl}/login`, loginPayload)),
       map(response => this.saveSession(response)),
-      catchError(regError => {
-        console.warn('Registration failed, attempting login...', regError);
-        return this.http.post<AuthResponse>(`${this.authUrl}/login`, loginPayload).pipe(
-          map(response => this.saveSession(response)),
-          catchError(loginError => {
-            console.error('Authentication fully failed:', loginError);
-            return throwError(() => new Error('No se pudo autenticar el usuario. Intente con otro nombre.'));
-          })
-        );
+      catchError(err => {
+        // If user not found (404), register the user
+        if (err.status === 404) {
+          return this.http.post<AuthResponse>(`${this.authUrl}/register`, registerPayload).pipe(
+            map(response => this.saveSession(response)),
+            catchError(regError => {
+              console.error('Registration failed:', regError);
+              return throwError(() => new Error('No se pudo registrar el usuario.'));
+            })
+          );
+        }
+        
+        // If it's a BadCredentialsException or 401 on login
+        if (err.status === 401) {
+          return throwError(() => new Error('Credenciales incorrectas para el usuario.'));
+        }
+
+        // For other server errors
+        console.error('Authentication check failed:', err);
+        return throwError(() => new Error('Error al conectar con el servidor de autenticación.'));
       })
     );
   }

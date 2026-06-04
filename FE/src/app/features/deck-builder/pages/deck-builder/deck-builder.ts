@@ -6,6 +6,8 @@ import { DeckService, DeckCardRequest, DeckResponse, DeckValidationResult } from
 import { CardService } from '../../../pokedex/data-access/card.service';
 import { CardFiltersComponent } from '../../../pokedex/components/card-filters/card-filters.component';
 import { CardListComponent } from '../../../pokedex/components/card-list/card-list.component';
+import { CardItemComponent } from '../../../pokedex/components/card-item/card-item.component';
+import { CardDetailComponent } from '../../../pokedex/components/card-detail/card-detail.component';
 import { Card, CardFilters } from '../../../pokedex/domain/card.model';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 export interface EditableDeckCard {
@@ -20,7 +22,7 @@ export interface EditableDeckCard {
 @Component({
   selector: 'app-deck-builder',
   standalone: true,
-  imports: [CardFiltersComponent, ModalComponent],
+  imports: [CardFiltersComponent, ModalComponent, CardItemComponent, CardDetailComponent],
   templateUrl: './deck-builder.html',
   styleUrl: './deck-builder.css',
   changeDetection: ChangeDetectionStrategy.OnPush

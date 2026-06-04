@@ -57,23 +57,23 @@
           <span class="text-slate-400 text-sm font-sans">Buscando cartas...</span>
         </div>
       } @else {
-        <!-- Member 1 List Standalone Component (listening to select output) -->
-        <ul class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 list-none p-0 m-0">
+        <!-- Reutilización del Componente CardItemComponent del Miembro 1 con animaciones 3D y brillo holográfico -->
+        <ul class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 list-none p-0 m-0">
           @for (card of catalogCardsResource.value() || []; track card.id) {
-            <li class="flex flex-col gap-1.5">
-              <button type="button" (click)="addCard(card)"
-                      class="w-full aspect-[2/3.5] rounded-lg overflow-hidden border border-white/5 bg-glass-navy hover:border-cyber-indigo/40 hover:scale-[1.02] transition-all cursor-pointer p-0"
-                      [attr.aria-label]="'Agregar ' + card.name">
-                <img [src]="card.imageUrlSmall" [alt]="card.name"
-                     class="w-full h-full object-contain p-1" loading="lazy" />
-              </button>
-              <div class="flex gap-1">
+            <li class="flex flex-col gap-2">
+              <app-card-item 
+                [card]="card" 
+                layout="compact"
+                (viewDetails)="addCard(card)"
+              ></app-card-item>
+              <div class="flex gap-1.5">
                 <button type="button" (click)="showCardDetail(card)"
-                        class="flex-1 h-6 text-[10px] font-semibold text-slate-300 bg-glass-navy border border-white/5 rounded hover:bg-white/5 transition-all cursor-pointer">
+                        class="flex-1 h-8 text-[11px] font-semibold text-slate-300 bg-glass-navy border border-white/5 rounded-lg hover:bg-white/5 transition-all cursor-pointer flex items-center justify-center gap-1 active:scale-95">
                   Info
                 </button>
                 <button type="button" (click)="addCard(card)"
-                        class="w-6 h-6 text-xs font-bold text-white bg-cyber-indigo/80 rounded hover:bg-cyber-indigo transition-all cursor-pointer flex items-center justify-center">
+                        class="w-8 h-8 text-xs font-bold text-white bg-cyber-indigo/80 border border-cyber-indigo/20 rounded-lg hover:bg-cyber-indigo transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-sm"
+                        [attr.aria-label]="'Agregar ' + card.name">
                   +
                 </button>
               </div>
@@ -282,35 +282,9 @@
       </footer>
     </section>
   </div>
-  <app-modal [isOpen]="isDetailModalOpen()" title="Detalles de la Carta" (close)="closeCardDetail()">
+  <app-modal [isOpen]="isDetailModalOpen()" [title]="selectedDetailCard()?.name || 'Detalles de la Carta'" (close)="closeCardDetail()">
     @if (selectedDetailCard(); as card) {
-      <div class="flex flex-col sm:flex-row gap-4 p-2">
-        <img [src]="card.imageUrlLarge" [alt]="card.name"
-             class="w-full sm:w-48 h-auto object-contain rounded-lg shadow-lg" />
-        <div class="flex flex-col gap-2 text-sm">
-          <h3 class="font-outfit font-bold text-lg text-white">{{ card.name }}</h3>
-          @if (card.hp) {
-            <p><span class="text-slate-400">HP:</span> <span class="text-neon-emerald font-mono font-bold">{{ card.hp }}</span></p>
-          }
-          <p><span class="text-slate-400">Tipo:</span> {{ card.supertype }}</p>
-          @if (card.subtypes.length) {
-            <p><span class="text-slate-400">Subtipos:</span> {{ card.subtypes.join(', ') }}</p>
-          }
-          @if (card.attacks?.length) {
-            <div>
-              <span class="text-slate-400 text-xs uppercase font-semibold tracking-wider">Ataques</span>
-              <ul class="list-disc list-inside text-slate-200 text-xs mt-1 space-y-0.5">
-                @for (attack of card.attacks; track attack.name) {
-                  <li><strong>{{ attack.name }}</strong> — {{ attack.baseDamage || 0 }} daño</li>
-                }
-              </ul>
-            </div>
-          }
-          @if (card.effectText) {
-            <p class="text-slate-400 text-xs leading-relaxed">{{ card.effectText }}</p>
-          }
-        </div>
-      </div>
+      <app-card-detail [card]="card"></app-card-detail>
     }
   </app-modal>
 </main>
