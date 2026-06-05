@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.PlayBasicPokemon;
+import ar.edu.utn.frc.tup.piii.services.game.action.PlayBasicPokemon;
+
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 
 public final class PlayBasicPokemonRequest extends GameActionRequest {

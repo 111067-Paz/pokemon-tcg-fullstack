@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.EndTurn;
+import ar.edu.utn.frc.tup.piii.services.game.action.EndTurn;
+
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 
 public final class EndTurnRequest extends GameActionRequest {

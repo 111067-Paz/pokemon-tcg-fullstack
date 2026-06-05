@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.Retreat;
+import ar.edu.utn.frc.tup.piii.services.game.action.Retreat;
+
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 
 public final class RetreatRequest extends GameActionRequest {

@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.PlayItem;
+import ar.edu.utn.frc.tup.piii.services.game.action.PlayItem;
+
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 
 public final class PlayItemRequest extends GameActionRequest {

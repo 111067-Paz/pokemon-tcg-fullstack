@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.DeclareAttack;
+import ar.edu.utn.frc.tup.piii.services.game.action.DeclareAttack;
+
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 
 public final class DeclareAttackRequest extends GameActionRequest {

@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.UseAbility;
+import ar.edu.utn.frc.tup.piii.services.game.action.UseAbility;
+
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 
 public final class UseAbilityRequest extends GameActionRequest {

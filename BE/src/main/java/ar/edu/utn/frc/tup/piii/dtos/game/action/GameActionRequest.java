@@ -1,6 +1,6 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-
+import ar.edu.utn.frc.tup.piii.services.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;

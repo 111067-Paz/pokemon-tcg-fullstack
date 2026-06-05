@@ -1,16 +1,16 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.AttachEnergy;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.AttachTool;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.DeclareAttack;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.DrawCard;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.EndTurn;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.PlayBasicPokemon;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.PlayItem;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.PlayStadium;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.PlaySupporter;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.Retreat;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.UseAbility;
+import ar.edu.utn.frc.tup.piii.services.game.action.AttachEnergy;
+import ar.edu.utn.frc.tup.piii.services.game.action.AttachTool;
+import ar.edu.utn.frc.tup.piii.services.game.action.DeclareAttack;
+import ar.edu.utn.frc.tup.piii.services.game.action.DrawCard;
+import ar.edu.utn.frc.tup.piii.services.game.action.EndTurn;
+import ar.edu.utn.frc.tup.piii.services.game.action.PlayBasicPokemon;
+import ar.edu.utn.frc.tup.piii.services.game.action.PlayItem;
+import ar.edu.utn.frc.tup.piii.services.game.action.PlayStadium;
+import ar.edu.utn.frc.tup.piii.services.game.action.PlaySupporter;
+import ar.edu.utn.frc.tup.piii.services.game.action.Retreat;
+import ar.edu.utn.frc.tup.piii.services.game.action.UseAbility;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
