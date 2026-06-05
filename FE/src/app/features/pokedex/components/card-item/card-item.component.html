@@ -1,7 +1,6 @@
 @if (card(); as c) {
   <article
     [attr.aria-label]="'Card: ' + c.name + (c.hp ? ', ' + c.hp + ' HP' : '')"
-    (click)="onDetailsClick()"
     class="aspect-[2.5/3.5] w-full rounded-xl overflow-hidden border border-white/5 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:border-cyber-indigo/40 hover:shadow-indigo-glow cursor-pointer relative bg-glass-navy flex flex-col justify-between"
   >
 
