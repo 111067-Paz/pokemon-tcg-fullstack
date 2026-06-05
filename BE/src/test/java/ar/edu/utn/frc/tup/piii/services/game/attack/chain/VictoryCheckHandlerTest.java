@@ -2,7 +2,7 @@ package ar.edu.utn.frc.tup.piii.services.game.attack.chain;
 
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.model.GameStatus;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryType;
@@ -33,16 +33,21 @@ class VictoryCheckHandlerTest {
     private VictoryCheckHandler victoryCheckHandler;
 
     private AttackContext attackContext;
-//
-//    @BeforeEach
-//    void setUp() {
-//        PlayerState p1 = new PlayerState(1L, 6);
-//        PlayerState p2 = new PlayerState(2L, 6);
-//        GameState gameState = new GameState(1L, p1, p2);
-//        attackContext = new AttackContext(gameState, 1L, "Tackle", 10);
-//
-//        victoryCheckHandler.setNextHandler(nextHandler);
-//    }
+    @BeforeEach
+    void setUp() {
+        PlayerState p1 = new PlayerState();
+        p1.setUserId(1L);
+        PlayerState p2 = new PlayerState();
+        p2.setUserId(2L);
+        GameState gameState = new GameState();
+        gameState.setMatchId(1L);
+        gameState.setPlayer1State(p1);
+        gameState.setPlayer2State(p2);
+        gameState.setStatus(GameStatus.ACTIVE);
+        attackContext = new AttackContext(gameState, 1L, "Tackle", 10);
+
+        victoryCheckHandler.setNextHandler(nextHandler);
+    }
 
     @Test
     void process_shouldCallNextHandlerIfNoVictory() {

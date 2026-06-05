@@ -15,17 +15,22 @@ class EndTurnHandlerTest {
     private AttackContext attackContext;
     private AttackHandler nextHandler;
 
-//    @BeforeEach
-//    void setUp() {
-//        endTurnHandler = new EndTurnHandler();
-//        nextHandler = mock(AttackHandler.class);
-//        endTurnHandler.setNextHandler(nextHandler);
-//
-//        PlayerState p1 = new PlayerState(1L, 6);
-//        PlayerState p2 = new PlayerState(2L, 6);
-//        GameState gameState = new GameState(1L, p1, p2);
-//        attackContext = new AttackContext(gameState, 1L, "Tackle", 10);
-//    }
+    @BeforeEach
+    void setUp() {
+        endTurnHandler = new EndTurnHandler(new ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager());
+        nextHandler = mock(AttackHandler.class);
+        endTurnHandler.setNextHandler(nextHandler);
+
+        PlayerState p1 = new PlayerState();
+        p1.setUserId(1L);
+        PlayerState p2 = new PlayerState();
+        p2.setUserId(2L);
+        GameState gameState = new GameState();
+        gameState.setMatchId(1L);
+        gameState.setPlayer1State(p1);
+        gameState.setPlayer2State(p2);
+        attackContext = new AttackContext(gameState, 1L, "Tackle", 10);
+    }
 
     @Test
     void process_shouldSetTurnEndedToTrue() {
