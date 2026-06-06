@@ -20,6 +20,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -90,5 +92,6 @@ public abstract class Card {
     @ElementCollection
     @CollectionTable(name = "card_subtypes", joinColumns = @JoinColumn(name = "card_id"))
     @Column(name = "subtype")
+    @Fetch(FetchMode.SUBSELECT)
     private List<String> subtypes = new ArrayList<>();
 }
