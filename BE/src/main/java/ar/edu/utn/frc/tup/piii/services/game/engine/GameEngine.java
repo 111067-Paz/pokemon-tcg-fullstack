@@ -1,8 +1,9 @@
 package ar.edu.utn.frc.tup.piii.services.game.engine;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.GameAction;
+
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.services.game.action.GameActionDispatcher;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;

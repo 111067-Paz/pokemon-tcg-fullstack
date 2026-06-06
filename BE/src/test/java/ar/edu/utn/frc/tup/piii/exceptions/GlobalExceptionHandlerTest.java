@@ -60,14 +60,23 @@ class GlobalExceptionHandlerTest {
     assertEquals(403, response.getStatusCode().value());
   }
 
-  @Test
-  void handleCardNotInDeck_shouldReturn404() {
-    CardNotInDeckException ex = new CardNotInDeckException("xy1-1", 10L);
-    ResponseEntity<Map<String, Object>> response = handler.handleCardNotInDeck(ex);
+    @Test
+    void handleCardNotFound_shouldReturn404() {
+        CardNotFoundException ex = new CardNotFoundException("xy1-999");
+        ResponseEntity<Map<String, Object>> response = handler.handleCardNotFound(ex);
 
-    assertEquals(404, response.getStatusCode().value());
-    assertTrue(response.getBody().get("message").toString().contains("xy1-1"));
-  }
+        assertEquals(404, response.getStatusCode().value());
+        assertTrue(response.getBody().get("message").toString().contains("xy1-999"));
+    }
+
+    @Test
+    void handleCardNotInDeck_shouldReturn404() {
+        CardNotInDeckException ex = new CardNotInDeckException("xy1-1", 10L);
+        ResponseEntity<Map<String, Object>> response = handler.handleCardNotInDeck(ex);
+
+        assertEquals(404, response.getStatusCode().value());
+        assertTrue(response.getBody().get("message").toString().contains("xy1-1"));
+    }
 
   @Test
   void handleInvalidCredentials_shouldReturn401() {

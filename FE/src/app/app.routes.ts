@@ -1,5 +1,10 @@
 import { Routes } from '@angular/router';
+import { PokedexPage } from './features/pokedex/pages/pokedex-page/pokedex-page';
+import { LoginComponent } from './features/auth/pages/login/login';
+import { DeckListComponent } from './features/deck-builder/pages/deck-list/deck-list';
+import { DeckBuilderComponent } from './features/deck-builder/pages/deck-builder/deck-builder';
 import { HomePage } from './features/home/pages/home-page/home-page';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -12,10 +17,23 @@ export const routes: Routes = [
     component: HomePage
   },
   {
+    path: 'login',
+    component: LoginComponent
+  },
+  {
+    path: 'decks',
+    component: DeckListComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'decks/:id',
+    component: DeckBuilderComponent,
+    canActivate: [authGuard]
+  },
+  {
     path: 'pokedex',
     loadComponent: () => import('./features/pokedex/pages/pokedex-page/pokedex-page').then(m => m.PokedexPage)
   },
-
   {
     path: '**',
     loadComponent: () => import('./features/home/pages/not-found-page/not-found-page').then(m => m.NotFoundPage)

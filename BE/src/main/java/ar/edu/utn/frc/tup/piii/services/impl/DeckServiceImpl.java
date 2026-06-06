@@ -10,6 +10,7 @@ import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.DeckCard;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.exceptions.CardNotInDeckException;
+import ar.edu.utn.frc.tup.piii.exceptions.CardNotFoundException;
 import ar.edu.utn.frc.tup.piii.exceptions.DeckNotFoundException;
 import ar.edu.utn.frc.tup.piii.mappers.DeckMapper;
 import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
@@ -22,6 +23,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Implementación de DeckService — Member 2 (lucho).
@@ -197,7 +200,16 @@ public class DeckServiceImpl implements DeckService {
     // ── PRIVATE ──────────────────────────────────────────────────────
 
     private Card resolveCard(String apiId) {
-        return cardRepository.findByApiId(apiId).orElse(null);
+        return cardRepository.findByApiId(apiId)
+                .or(() -> {
+                    try {
+                        UUID uuid = UUID.fromString(apiId);
+                        return cardRepository.findById(uuid);
+                    } catch (IllegalArgumentException e) {
+                        return Optional.empty();
+                    }
+                })
+                .orElseThrow(() -> new CardNotFoundException(apiId));
     }
 
     private Deck getDeckOrThrow(Long deckId) {

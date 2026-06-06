@@ -80,6 +80,11 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
+    @ExceptionHandler(CardNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleCardNotFound(CardNotFoundException ex) {
+        return error(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
     @ExceptionHandler(CardNotInDeckException.class)
     public ResponseEntity<Map<String, Object>> handleCardNotInDeck(CardNotInDeckException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());

@@ -13,6 +13,7 @@ import { Card } from '../../domain/card.model';
     '[style.transform-style]': '"preserve-3d"',
     'role': 'button',
     'tabindex': '0',
+    '(click)': 'onDetailsClick()',
     '(mousemove)': 'onMouseMove($event)',
     '(mouseleave)': 'onMouseLeave()',
     '(mouseenter)': 'onMouseEnter()',
