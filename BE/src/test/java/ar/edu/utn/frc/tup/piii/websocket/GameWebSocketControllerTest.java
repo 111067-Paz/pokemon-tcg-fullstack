@@ -1,7 +1,8 @@
 package ar.edu.utn.frc.tup.piii.websocket;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.request.GameActionRequest;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.request.DrawCardRequest;
+
+import ar.edu.utn.frc.tup.piii.dtos.game.action.DrawCardRequest;
+import ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.services.UserService;
 import ar.edu.utn.frc.tup.piii.services.match.MatchPlayService;

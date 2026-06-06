@@ -1,10 +1,11 @@
 package ar.edu.utn.frc.tup.piii.services.match;
 
-import ar.edu.utn.frc.tup.piii.dtos.game.action.GameAction;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.request.GameActionRequest;
+
+import ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest;
 import ar.edu.utn.frc.tup.piii.exceptions.GameNotFoundException;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.GamePersistenceService;
+import ar.edu.utn.frc.tup.piii.services.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameEngine;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameResult;
 import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
