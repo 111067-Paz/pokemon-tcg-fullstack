@@ -28,10 +28,12 @@ class KnockoutServiceTest {
         player2 = new PlayerState();
         player2.setUserId(2L);
         for (int i = 0; i < 6; i++) {
+            player1.getPrizeCards().add(new CardInstance());
             player2.getPrizeCards().add(new CardInstance());
         }
 
         gameState = new GameState();
+        gameState.setMatchId(1L);
         gameState.setPlayer1State(player1);
         gameState.setPlayer2State(player2);
     }

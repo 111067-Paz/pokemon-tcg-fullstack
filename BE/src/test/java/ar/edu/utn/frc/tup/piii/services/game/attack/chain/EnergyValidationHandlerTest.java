@@ -32,6 +32,7 @@ class EnergyValidationHandlerTest {
         p2.setActivePokemon(new PokemonInPlay(UUID.randomUUID(), 60, false, "Bulbasaur", "Grass"));
 
         GameState gameState = new GameState();
+        gameState.setMatchId(1L);
         gameState.setPlayer1State(p1);
         gameState.setPlayer2State(p2);
 

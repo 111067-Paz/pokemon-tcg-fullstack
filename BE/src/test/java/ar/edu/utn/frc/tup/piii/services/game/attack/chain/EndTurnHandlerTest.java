@@ -5,8 +5,11 @@ import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import java.util.UUID;
+
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
@@ -16,10 +19,12 @@ class EndTurnHandlerTest {
     private EndTurnHandler endTurnHandler;
     private AttackContext attackContext;
     private AttackHandler nextHandler;
+    @Mock
+    private TurnManager turnManager;
 
     @BeforeEach
     void setUp() {
-        endTurnHandler = new EndTurnHandler();
+        endTurnHandler = new EndTurnHandler(turnManager);
         nextHandler = mock(AttackHandler.class);
         endTurnHandler.setNextHandler(nextHandler);
 

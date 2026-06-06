@@ -24,7 +24,6 @@ class DamageCalculatorTest {
 
         attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Charmander", "Fire");
         defender = new PokemonInPlay(UUID.randomUUID(), 60, false, "Bulbasaur", "Grass");
-
         PlayerState p1 = new PlayerState();
         p1.setUserId(1L);
         p1.setActivePokemon(attacker);
@@ -34,9 +33,9 @@ class DamageCalculatorTest {
         p2.setActivePokemon(defender);
 
         GameState gameState = new GameState();
+        gameState.setMatchId(1L);
         gameState.setPlayer1State(p1);
         gameState.setPlayer2State(p2);
-
         attackContext = new AttackContext(gameState, 1L, "Ember", 0);
     }
 

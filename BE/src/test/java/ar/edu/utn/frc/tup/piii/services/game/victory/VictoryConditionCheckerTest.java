@@ -38,6 +38,7 @@ class VictoryConditionCheckerTest {
         player2.getDeck().add(new CardInstance());
 
         gameState = new GameState();
+        gameState.setMatchId(1L);
         gameState.setPlayer1State(player1);
         gameState.setPlayer2State(player2);
     }

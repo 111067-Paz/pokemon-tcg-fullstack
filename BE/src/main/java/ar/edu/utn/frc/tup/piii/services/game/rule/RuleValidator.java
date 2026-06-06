@@ -1,34 +1,326 @@
 package ar.edu.utn.frc.tup.piii.services.game.rule;
 
-import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
+import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
+import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
+import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
+import ar.edu.utn.frc.tup.piii.services.game.*;
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
 @Component
+@RequiredArgsConstructor
 public class RuleValidator {
 
+    private final TurnManager turnManager;
+
     /**
-     * Verifica si una acción específica se puede realizar en la fase actual del juego.
-     *
-     * @param state El estado actual del juego.
-     * @param currentPhase La fase de turno actual en la que está el jugador.
-     * @param actionType El tipo de acción que intenta realizar (ej: "ATTACK", "PLAY_ENERGY").
-     * @return true si la regla permite la acción.
+     * Validates a complete game action against the current state and player.
      */
-    public boolean isActionAllowed(GameState state, TurnPhaseState currentPhase, String actionType) {
-        // En una arquitectura limpia real, esto debería delegar a la fase o apoyarse en el patrón Strategy.
-        // Pero como base: Si no estás en la MAIN_PHASE, no podés bajar cartas ni energías.
-
-        if ("ATTACK".equalsIgnoreCase(actionType)) {
-            return "MAIN_PHASE".equals(currentPhase.getPhaseName());
+    public ValidationResult validateAction(GameState state, Long playerId, GameAction action) {
+        // 1. Validate Active Player
+        if (!Objects.equals(state.getActivePlayerId(), playerId)) {
+            return ValidationResult.fail(RuleViolation.NOT_YOUR_TURN, "It is not your turn.");
         }
 
-        if ("PLAY_ENERGY".equalsIgnoreCase(actionType) || "PLAY_POKEMON".equalsIgnoreCase(actionType)) {
-            return "MAIN_PHASE".equals(currentPhase.getPhaseName());
+        TurnPhaseState phaseState = turnManager.currentPhaseState(state);
+
+        // 2. Validate Action based on Current Phase State Capabilities
+        boolean allowedByPhase = switch (action) {
+            case DrawCard ignored -> phaseState.canDraw();
+            case PlayBasicPokemon ignored -> phaseState.canPlayBasicPokemon();
+            case AttachEnergy ignored -> phaseState.canAttachEnergy();
+            case PlayItem ignored -> phaseState.canPlayTrainer();
+            case PlaySupporter ignored -> phaseState.canPlayTrainer();
+            case PlayStadium ignored -> phaseState.canPlayTrainer();
+            case AttachTool ignored -> phaseState.canPlayTrainer();
+            case Retreat ignored -> phaseState.canRetreat();
+            case UseAbility ignored -> phaseState.canUseAbility();
+            case DeclareAttack ignored -> phaseState.canAttack();
+            case EndTurn ignored -> phaseState.canEndTurn();
+            default -> false;
+        };
+
+        if (!allowedByPhase) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "This action is not allowed in the current phase: " + state.getTurnPhase());
         }
 
-        // Por defecto, si no hay regla explícita que lo habilite, no se puede.
-        return false;
+        // 3. Delegate to Specific Validation Routine
+        return switch (action) {
+            case DrawCard ignored -> validateDrawCard(state, playerId);
+            case PlayBasicPokemon act -> validatePlayBasicPokemon(state, act, playerId);
+            case AttachEnergy act -> validateAttachEnergy(state, act, playerId);
+            case PlayItem act -> validatePlayTrainer(state, act.cardId(), TrainerSubtype.ITEM, playerId);
+            case PlaySupporter act -> validatePlayTrainer(state, act.cardId(), TrainerSubtype.SUPPORTER, playerId);
+            case PlayStadium act -> validatePlayTrainer(state, act.cardId(), TrainerSubtype.STADIUM, playerId);
+            case AttachTool act -> validatePlayTrainer(state, act.cardId(), TrainerSubtype.POKEMON_TOOL, playerId);
+            case Retreat act -> validateRetreat(state, act, playerId);
+            case DeclareAttack act -> validateDeclareAttack(state, act, playerId);
+            case EndTurn ignored -> ValidationResult.ok();
+            case UseAbility act -> validateUseAbility(state, act, playerId);
+            default -> ValidationResult.fail(RuleViolation.WRONG_PHASE, "Unknown action type.");
+        };
+    }
+
+    public ValidationResult validateDrawCard(GameState state, Long playerId) {
+        PlayerState player = getPlayerState(state, playerId);
+        if (player.getDeck().isEmpty()) {
+            return ValidationResult.fail(RuleViolation.DECK_EMPTY, "Your deck is empty. You cannot draw.");
+        }
+        if (state.getTurnFlags().isHasDrawn()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "You have already drawn a card this turn.");
+        }
+        return ValidationResult.ok();
+    }
+
+    public ValidationResult validatePlayBasicPokemon(GameState state, PlayBasicPokemon action, Long playerId) {
+        PlayerState player = getPlayerState(state, playerId);
+        
+        // Find card in hand
+        Optional<CardInstance> handCardOpt = findCardInHand(player, action.cardId());
+        if (handCardOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "The selected card is not in your hand.");
+        }
+
+        CardDTO card = handCardOpt.get().getCardDefinition();
+        if (card.getSupertype() != CardSupertype.POKEMON) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Selected card is not a Pokemon.");
+        }
+
+        boolean isBasic = card.getSubtypes() != null && card.getSubtypes().stream().anyMatch(s -> s.equalsIgnoreCase("Basic"));
+        if (!isBasic) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Only Basic Pokemon can be placed on the bench/active slot.");
+        }
+
+        // Bench limit validation
+        if (player.getBench().size() >= 5) {
+            return ValidationResult.fail(RuleViolation.BENCH_FULL, "Your bench is full (maximum 5 Pokemon).");
+        }
+
+        return ValidationResult.ok();
+    }
+
+    public ValidationResult validateAttachEnergy(GameState state, AttachEnergy action, Long playerId) {
+        if (state.getTurnFlags().isHasAttachedEnergy()) {
+            return ValidationResult.fail(RuleViolation.ALREADY_ATTACHED_ENERGY, "You have already attached energy this turn.");
+        }
+
+        PlayerState player = getPlayerState(state, playerId);
+
+        // Energy card must be in hand
+        Optional<CardInstance> handCardOpt = findCardInHand(player, action.energyCardId());
+        if (handCardOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Energy card is not in your hand.");
+        }
+
+        CardDTO energyCard = handCardOpt.get().getCardDefinition();
+        if (energyCard.getSupertype() != CardSupertype.ENERGY) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Selected card is not an Energy card.");
+        }
+
+        // Target Pokemon must be in play
+        Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, action.targetPokemonId());
+        if (targetOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Target Pokemon is not in play.");
+        }
+
+        return ValidationResult.ok();
+    }
+
+    public ValidationResult validatePlayTrainer(GameState state, String cardId, TrainerSubtype expectedSubtype, Long playerId) {
+        PlayerState player = getPlayerState(state, playerId);
+
+        // Card must be in hand
+        Optional<CardInstance> handCardOpt = findCardInHand(player, cardId);
+        if (handCardOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Trainer card is not in your hand.");
+        }
+
+        CardDTO card = handCardOpt.get().getCardDefinition();
+        if (card.getSupertype() != CardSupertype.TRAINER) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Selected card is not a Trainer card.");
+        }
+
+        if (card.getTrainerSubtype() != expectedSubtype) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Selected Trainer subtype mismatch.");
+        }
+
+        // Supporter limit: 1 per turn
+        if (expectedSubtype == TrainerSubtype.SUPPORTER && state.getTurnFlags().isHasPlayedSupporter()) {
+            return ValidationResult.fail(RuleViolation.ALREADY_PLAYED_SUPPORTER, "You have already played a Supporter card this turn.");
+        }
+
+        // Stadium limit: 1 per turn
+        if (expectedSubtype == TrainerSubtype.STADIUM && state.getTurnFlags().isHasPlayedStadium()) {
+            return ValidationResult.fail(RuleViolation.ALREADY_PLAYED_STADIUM, "You have already played a Stadium card this turn.");
+        }
+
+        return ValidationResult.ok();
+    }
+
+    public ValidationResult validateRetreat(GameState state, Retreat action, Long playerId) {
+        if (state.getTurnFlags().isHasRetreated()) {
+            return ValidationResult.fail(RuleViolation.ALREADY_RETREATED, "You have already retreated a Pokemon this turn.");
+        }
+
+        PlayerState player = getPlayerState(state, playerId);
+
+        PokemonInPlay active = player.getActivePokemon();
+        if (active == null) {
+            return ValidationResult.fail(RuleViolation.ACTIVE_POKEMON_REQUIRED, "You do not have an Active Pokemon to retreat.");
+        }
+
+        // Paralysis and Sleep prevent retreat
+        if (active.getConditions().contains(SpecialCondition.ASLEEP) || active.getConditions().contains(SpecialCondition.PARALYZED)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot retreat.");
+        }
+
+        // Must have a bench replacement
+        Optional<PokemonInPlay> benchOpt = findPokemonInPlay(player, action.replacementPokemonId());
+        if (benchOpt.isEmpty() || benchOpt.get() == active) {
+            return ValidationResult.fail(RuleViolation.BENCH_POKEMON_REQUIRED, "Selected replacement Pokemon is not on your bench.");
+        }
+
+        // Energy Cost Validation
+        Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
+        int cost = retreatCost != null ? retreatCost : 0;
+        if (cost > 0) {
+            if (active.getAttachedEnergies().size() < cost) {
+                return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Your Active Pokemon does not have enough energy attached to retreat (requires " + cost + ").");
+            }
+        }
+
+        return ValidationResult.ok();
+    }
+
+    public ValidationResult validateDeclareAttack(GameState state, DeclareAttack action, Long playerId) {
+        if (state.isFirstTurnOfGame()) {
+            return ValidationResult.fail(RuleViolation.CANNOT_ATTACK_FIRST_TURN, "You cannot attack on the first turn of the game.");
+        }
+
+        PlayerState player = getPlayerState(state, playerId);
+        PokemonInPlay active = player.getActivePokemon();
+        if (active == null) {
+            return ValidationResult.fail(RuleViolation.ACTIVE_POKEMON_REQUIRED, "You do not have an Active Pokemon to declare an attack.");
+        }
+
+        // Paralysis and Sleep prevent attack
+        if (active.getConditions().contains(SpecialCondition.ASLEEP) || active.getConditions().contains(SpecialCondition.PARALYZED)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot attack.");
+        }
+
+        // Find the attack in the active's card definition
+        CardDTO activeCard = active.getBaseCard().getCardDefinition();
+        List<AttackDTO> attacks = activeCard.getAttacks();
+        if (attacks == null || attacks.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon has no attacks.");
+        }
+
+        int index = action.attackIndex();
+        if (index < 0 || index >= attacks.size()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Attack index " + index + " not found on Active Pokemon.");
+        }
+
+        AttackDTO attack = attacks.get(index);
+
+        // Validate energy cost requirements
+        List<CardInstance> attached = active.getAttachedEnergies();
+        List<ar.edu.utn.frc.tup.piii.enums.EnergyType> cost = attack.getEnergyCost();
+        
+        if (cost != null && !cost.isEmpty()) {
+            // Count matching types
+            // A simple implementation of energy cost matching:
+            // Colorless can be satisfied by any energy. Colorless is typically mapped to COLORLESS.
+            // Copy attached to list for mutable satisfaction tracking
+            java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> available = attached.stream()
+                    .map(ci -> ci.getCardDefinition().getEnergyType())
+                    .collect(java.util.stream.Collectors.toList());
+
+            for (ar.edu.utn.frc.tup.piii.enums.EnergyType required : cost) {
+                if (required == ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS) {
+                    // satisfy with any remaining energy
+                    if (available.isEmpty()) {
+                        return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
+                    }
+                    available.remove(0);
+                } else {
+                    // satisfy with specific type
+                    if (!available.remove(required)) {
+                        return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
+                    }
+                }
+            }
+        }
+
+        return ValidationResult.ok();
+    }
+
+    public ValidationResult validateUseAbility(GameState state, UseAbility action, Long playerId) {
+        PlayerState player = getPlayerState(state, playerId);
+        Optional<PokemonInPlay> pokemonOpt = findPokemonInPlay(player, action.pokemonId());
+        if (pokemonOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Pokemon source of ability is not in play.");
+        }
+
+        PokemonInPlay pokemon = pokemonOpt.get();
+        List<AbilityDTO> abilities = pokemon.getBaseCard().getCardDefinition().getAbilities();
+        if (abilities == null || action.abilityIndex() < 0 || action.abilityIndex() >= abilities.size()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Ability index " + action.abilityIndex() + " not found on target Pokemon.");
+        }
+
+        return ValidationResult.ok();
+    }
+
+    // --- Helpers ---
+
+    private PlayerState getPlayerState(GameState state, Long playerId) {
+        if (Objects.equals(state.getPlayer1State().getUserId(), playerId)) {
+            return state.getPlayer1State();
+        }
+        return state.getPlayer2State();
+    }
+
+    private Optional<CardInstance> findCardInHand(PlayerState player, String cardIdStr) {
+        if (cardIdStr == null) {
+            return Optional.empty();
+        }
+        try {
+            UUID cardId = UUID.fromString(cardIdStr);
+            return player.getHand().stream()
+                    .filter(c -> Objects.equals(c.getInstanceId(), cardId))
+                    .findFirst();
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<PokemonInPlay> findPokemonInPlay(PlayerState player, Long pokemonId) {
+        if (pokemonId == null) {
+            return Optional.empty();
+        }
+        // 1. Check active Pokemon if hash matches
+        PokemonInPlay active = player.getActivePokemon();
+        if (active != null && active.getInPlayId() != null && (long) active.getInPlayId().hashCode() == pokemonId) {
+            return Optional.of(active);
+        }
+        // 2. Check bench index
+        int index = pokemonId.intValue();
+        if (index >= 0 && index < player.getBench().size()) {
+            return Optional.of(player.getBench().get(index));
+        }
+        // 3. Check bench hash
+        return player.getBench().stream()
+                .filter(p -> p.getInPlayId() != null && (long) p.getInPlayId().hashCode() == pokemonId)
+                .findFirst();
     }
 }
-
