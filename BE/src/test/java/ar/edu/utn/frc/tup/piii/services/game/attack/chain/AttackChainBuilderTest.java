@@ -1,7 +1,11 @@
 package ar.edu.utn.frc.tup.piii.services.game.attack.chain;
 
+import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
+import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
+import ar.edu.utn.frc.tup.piii.services.game.victory.VictoryConditionChecker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -22,6 +26,13 @@ class AttackChainBuilderTest {
     private VictoryCheckHandler victoryCheckHandler;
     private EndTurnHandler endTurnHandler;
 
+    @Mock
+    private StatusEffectManager statusEffectManager;
+    @Mock
+    private KnockoutService knockoutService;
+    @Mock
+    private VictoryConditionChecker victoryConditionChecker;
+
     @BeforeEach
     void setUp() {
         energyValidationHandler = new EnergyValidationHandler();
@@ -33,7 +44,7 @@ class AttackChainBuilderTest {
         postDamageHandler = new PostDamageHandler();
         knockoutCheckHandler = new KnockoutCheckHandler(null);
         victoryCheckHandler = new VictoryCheckHandler(null);
-        endTurnHandler = new EndTurnHandler(new ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager());
+        endTurnHandler = new EndTurnHandler(new ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager(statusEffectManager, knockoutService, victoryConditionChecker));
 
         attackChainBuilder = new AttackChainBuilder(
                 energyValidationHandler,

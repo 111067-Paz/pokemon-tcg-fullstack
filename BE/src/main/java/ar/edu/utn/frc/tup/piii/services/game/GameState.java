@@ -7,6 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,4 +24,15 @@ public class GameState {
     private CardInstance stadiumCard;
     private TurnFlags turnFlags = new TurnFlags();
     private boolean isFirstTurnOfGame;
+
+    public List<PokemonInPlay> getActivePokemonsInPlay() {
+        List<PokemonInPlay> actives = new ArrayList<>();
+        if (player1State != null && player1State.getActivePokemon() != null) {
+            actives.add(player1State.getActivePokemon());
+        }
+        if (player2State != null && player2State.getActivePokemon() != null) {
+            actives.add(player2State.getActivePokemon());
+        }
+        return actives;
+    }
 }

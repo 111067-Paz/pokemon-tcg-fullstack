@@ -1,17 +1,42 @@
 package ar.edu.utn.frc.tup.piii.services.game.turn;
 
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
+import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
+import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
+import ar.edu.utn.frc.tup.piii.services.game.victory.VictoryConditionChecker;
+import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class TurnManagerTest {
 
+    @Mock
+    private StatusEffectManager statusEffectManager;
+
+    @Mock
+    private KnockoutService knockoutService;
+
+    @Mock
+    private VictoryConditionChecker victoryConditionChecker;
+
+    @InjectMocks
     private TurnManager turnManager;
+
     private GameState gameState;
     private PlayerState p1;
     private PlayerState p2;
@@ -19,8 +44,6 @@ class TurnManagerTest {
 
     @BeforeEach
     void setUp() {
-        turnManager = new TurnManager();
-        
         p1 = new PlayerState();
         p1.setUserId(1L);
         
@@ -94,16 +117,52 @@ class TurnManagerTest {
     }
 
     @Test
-    void endTurn() {
+    void endTurn_NoVictory() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
         gameState.setFirstTurnOfGame(true);
         turnManager.endTurn(gameState);
+
+        verify(statusEffectManager, times(0)).processBetweenTurns(any()); // No active pokemon
+        verify(knockoutService, times(1)).checkAndProcessKnockouts(gameState);
 
         assertEquals(2L, gameState.getActivePlayerId()); // Switches from P1 to P2
         assertEquals(2, gameState.getTurnNumber());       // Increments turn
         assertFalse(gameState.getTurnFlags().isHasDrawn()); // Resets turn flags
         assertFalse(gameState.getTurnFlags().isHasAttachedEnergy());
         assertFalse(gameState.isFirstTurnOfGame());       // First turn over
-        assertEquals(TurnPhase.BETWEEN_TURNS, gameState.getTurnPhase()); // Transitions to BETWEEN_TURNS
+        assertEquals(TurnPhase.DRAW, gameState.getTurnPhase()); // Transitions to DRAW
+    }
+
+    @Test
+    void endTurn_WithActivePokemon() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
+        PokemonInPlay active1 = new PokemonInPlay();
+        p1.setActivePokemon(active1);
+
+        gameState.setFirstTurnOfGame(false);
+        turnManager.endTurn(gameState);
+
+        verify(statusEffectManager, times(1)).processBetweenTurns(active1);
+        verify(knockoutService, times(1)).checkAndProcessKnockouts(gameState);
+        assertEquals(TurnPhase.DRAW, gameState.getTurnPhase());
+    }
+
+    @Test
+    void endTurn_Victory() {
+        VictoryResult victoryResult = new VictoryResult(1L, ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES);
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.of(victoryResult));
+
+        gameState.setFirstTurnOfGame(true);
+        turnManager.endTurn(gameState);
+
+        verify(knockoutService, times(1)).checkAndProcessKnockouts(gameState);
+
+        assertEquals(GameStatus.FINISHED, gameState.getStatus());
+        assertEquals(1L, gameState.getActivePlayerId()); // Does NOT switch player
+        assertEquals(1, gameState.getTurnNumber());       // Does NOT increment turn
+        assertEquals(TurnPhase.BETWEEN_TURNS, gameState.getTurnPhase()); // Stays in BETWEEN_TURNS
     }
 
     @Test

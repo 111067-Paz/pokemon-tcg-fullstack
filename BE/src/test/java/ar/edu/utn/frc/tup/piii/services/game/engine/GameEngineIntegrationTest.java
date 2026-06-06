@@ -12,12 +12,14 @@ import ar.edu.utn.frc.tup.piii.services.game.action.GameActionDispatcher;
 import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.*;
 import ar.edu.utn.frc.tup.piii.services.game.damage.DamageCalculator;
+import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
 import ar.edu.utn.frc.tup.piii.services.game.rule.RuleValidator;
 import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.victory.VictoryConditionChecker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -43,23 +45,27 @@ class GameEngineIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // 1. Instanciar dependencias de turnos y validadores reales
-        TurnManager turnManager = new TurnManager();
+        // 1. Instanciar dependencias reales
+        ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper coinFlipper = () -> true;
+        StatusEffectManager realStatusEffectManager = new StatusEffectManager(coinFlipper);
+        KnockoutService realKnockoutService = new KnockoutService();
+        VictoryConditionChecker realVictoryConditionChecker = new VictoryConditionChecker();
+
+        TurnManager turnManager = new TurnManager(realStatusEffectManager, realKnockoutService, realVictoryConditionChecker);
         RuleValidator ruleValidator = new RuleValidator(turnManager);
         CardEffectStrategyResolver strategyResolver = mock(CardEffectStrategyResolver.class);
         
         // 2. Armar cadena de responsabilidad de ataques real
-        StatusEffectManager statusManager = mock(StatusEffectManager.class);
         DamageCalculator damageCalculator = new DamageCalculator();
         EnergyValidationHandler evh = new EnergyValidationHandler();
-        ConfusionCheckHandler cch = new ConfusionCheckHandler(statusManager);
+        ConfusionCheckHandler cch = new ConfusionCheckHandler(realStatusEffectManager);
         SelectionHandler sh = new SelectionHandler();
         PreAttackHandler pah = new PreAttackHandler();
         ModifierHandler mh = new ModifierHandler();
         DamageCalculationHandler dch = new DamageCalculationHandler(damageCalculator);
         PostDamageHandler pdh = new PostDamageHandler();
-        KnockoutCheckHandler kch = new KnockoutCheckHandler(mock(ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService.class));
-        VictoryCheckHandler vch = new VictoryCheckHandler(mock(VictoryConditionChecker.class));
+        KnockoutCheckHandler kch = new KnockoutCheckHandler(realKnockoutService);
+        VictoryCheckHandler vch = new VictoryCheckHandler(realVictoryConditionChecker);
         EndTurnHandler eth = new EndTurnHandler(turnManager);
 
         // Enlazar handlers
@@ -125,8 +131,12 @@ class GameEngineIntegrationTest {
         activeP2.setCurrentHp(60);
         p2.setActivePokemon(activeP2);
 
-        // Mazo de P1
+        // Mazo de P1 (se necesitan al menos 2 cartas ya que P1 robará una en su turno)
         p1.getDeck().push(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Fire Energy").supertype(CardSupertype.ENERGY).build()));
+        p1.getDeck().push(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Fire Energy").supertype(CardSupertype.ENERGY).build()));
+
+        // Mazo de P2 (se necesita al menos 1 carta para evitar deck out)
+        p2.getDeck().push(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Fire Energy").supertype(CardSupertype.ENERGY).build()));
 
         // Cartas en la mano de P1
         pikachuHandId = UUID.randomUUID();
@@ -200,6 +210,6 @@ class GameEngineIntegrationTest {
         assertEquals(3, resultAttack.getUpdatedState().getTurnNumber());       // Incrementó el número de turno
         assertFalse(resultAttack.getUpdatedState().getTurnFlags().isHasDrawn()); // Reseteó flags
         assertFalse(resultAttack.getUpdatedState().getTurnFlags().isHasAttachedEnergy());
-        assertEquals(TurnPhase.BETWEEN_TURNS, resultAttack.getUpdatedState().getTurnPhase()); // Transicionó a BETWEEN_TURNS
+        assertEquals(TurnPhase.DRAW, resultAttack.getUpdatedState().getTurnPhase()); // Transicionó automáticamente a DRAW
     }
 }
