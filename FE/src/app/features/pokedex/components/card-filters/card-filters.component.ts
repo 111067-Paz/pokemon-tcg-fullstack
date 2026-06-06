@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, Input, OnInit, QueryList, ViewChildren, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CardFilters } from '../../domain/card.model';
@@ -7,7 +8,7 @@ import { CardFilters } from '../../domain/card.model';
 @Component({
   selector: 'app-card-filters',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, NgClass],
   templateUrl: './card-filters.component.html',
   styleUrl: './card-filters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -35,7 +36,7 @@ export class CardFiltersComponent implements OnInit {
   @ViewChildren('energyOption') energyOptions!: QueryList<ElementRef<HTMLButtonElement>>;
   @ViewChildren('stageOption') stageOptions!: QueryList<ElementRef<HTMLButtonElement>>;
 
-  // Definición de Formulario Reactivo (Páginas 88-92 de la UTN)
+  // Definición de Formulario Reactivo
   readonly filterForm = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
     supertype: new FormControl('', { nonNullable: true }),
