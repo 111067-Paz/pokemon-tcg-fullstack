@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.services.game.*;
@@ -40,6 +41,7 @@ public class RuleValidator {
         boolean allowedByPhase = switch (action) {
             case DrawCard ignored -> phaseState.canDraw();
             case PlayBasicPokemon ignored -> phaseState.canPlayBasicPokemon();
+            case EvolvePokemon ignored -> phaseState.canEvolve();
             case AttachEnergy ignored -> phaseState.canAttachEnergy();
             case PlayItem ignored -> phaseState.canPlayTrainer();
             case PlaySupporter ignored -> phaseState.canPlayTrainer();
@@ -60,6 +62,7 @@ public class RuleValidator {
         return switch (action) {
             case DrawCard ignored -> validateDrawCard(state, playerId);
             case PlayBasicPokemon act -> validatePlayBasicPokemon(state, act, playerId);
+            case EvolvePokemon act -> validateEvolve(state, act, playerId);
             case AttachEnergy act -> validateAttachEnergy(state, act, playerId);
             case PlayItem act -> validatePlayTrainer(state, act.cardId(), TrainerSubtype.ITEM, playerId);
             case PlaySupporter act -> validatePlayTrainer(state, act.cardId(), TrainerSubtype.SUPPORTER, playerId);
@@ -106,6 +109,51 @@ public class RuleValidator {
         // Bench limit validation
         if (player.getBench().size() >= 5) {
             return ValidationResult.fail(RuleViolation.BENCH_FULL, "Your bench is full (maximum 5 Pokemon).");
+        }
+
+        return ValidationResult.ok();
+    }
+
+    public ValidationResult validateEvolve(GameState state, EvolvePokemon action, Long playerId) {
+        PlayerState player = getPlayerState(state, playerId);
+
+        // Find card in hand
+        Optional<CardInstance> handCardOpt = findCardInHand(player, action.cardId());
+        if (handCardOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "The selected card is not in your hand.");
+        }
+
+        CardDTO card = handCardOpt.get().getCardDefinition();
+        if (card.getSupertype() != CardSupertype.POKEMON) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Selected card is not a Pokemon.");
+        }
+
+        if (card.getStage() == PokemonStage.BASIC) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Basic Pokemon cannot be used for evolution.");
+        }
+
+        // Find target Pokemon in play
+        Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, action.targetPokemonId());
+        if (targetOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Target Pokemon is not in play.");
+        }
+        PokemonInPlay target = targetOpt.get();
+
+        // Check first turn of game
+        if (state.isFirstTurnOfGame()) {
+            return ValidationResult.fail(RuleViolation.CANNOT_EVOLVE_FIRST_TURN, "You cannot evolve a Pokemon on the first turn of the game.");
+        }
+
+        // Check if target was placed this turn
+        if (target.getTurnEnteredPlay() == state.getTurnNumber()) {
+            return ValidationResult.fail(RuleViolation.CANNOT_EVOLVE_YET, "You cannot evolve a Pokemon on the turn it was put into play.");
+        }
+
+        // Check evolvesFrom
+        String evolvesFrom = card.getEvolvesFrom();
+        String targetName = target.getBaseCard().getCardDefinition().getName();
+        if (evolvesFrom == null || !evolvesFrom.equalsIgnoreCase(targetName)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Selected evolution card does not evolve from the target Pokemon.");
         }
 
         return ValidationResult.ok();

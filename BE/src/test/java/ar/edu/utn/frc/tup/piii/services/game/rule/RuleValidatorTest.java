@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
+import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
@@ -400,5 +401,172 @@ class RuleValidatorTest {
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DeclareAttack(0));
         assertFalse(result.valid());
         assertEquals(RuleViolation.INSUFFICIENT_ENERGY, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        targetPip.setTurnEnteredPlay(1);
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateEvolve_NotInHand() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(UUID.randomUUID().toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_NotPokemon() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Super Potion")
+                .supertype(CardSupertype.TRAINER)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_BasicPokemon() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Pikachu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.BASIC)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_TargetNotInPlay() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), 999L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_FirstTurnOfGame() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+        gameState.setFirstTurnOfGame(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.CANNOT_EVOLVE_FIRST_TURN, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_PlacedThisTurn() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        targetPip.setTurnEnteredPlay(2);
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.CANNOT_EVOLVE_YET, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_EvolvesFromMismatch() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Charmander")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        targetPip.setTurnEnteredPlay(1);
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
     }
 }
