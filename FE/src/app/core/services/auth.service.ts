@@ -32,42 +32,32 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.currentPlayer() !== null);
 
   /**
-   * Performs a robust authentication.
-   * Checks if the username exists first; if so, performs login, otherwise performs registration.
+   * Performs login authentication with email and password.
    */
-  login(username: string): Observable<CurrentPlayer> {
-    const cleanUsername = username.trim();
-    const email = `${cleanUsername.toLowerCase()}@pokemon.com`;
-    const password = 'password123'; // Default secure password for development
-
-    const registerPayload = { username: cleanUsername, email, password };
-    const loginPayload = { email, password };
-
-    // Check if user exists first using the public API
-    return this.http.get<any>(`/api/players/username/${cleanUsername}`).pipe(
-      // User exists -> perform login
-      switchMap(() => this.http.post<AuthResponse>(`${this.authUrl}/login`, loginPayload)),
+  login(email: string, password: string): Observable<CurrentPlayer> {
+    const loginPayload = { email: email.trim(), password };
+    return this.http.post<AuthResponse>(`${this.authUrl}/login`, loginPayload).pipe(
       map(response => this.saveSession(response)),
       catchError(err => {
-        // If user not found (404), register the user
-        if (err.status === 404) {
-          return this.http.post<AuthResponse>(`${this.authUrl}/register`, registerPayload).pipe(
-            map(response => this.saveSession(response)),
-            catchError(regError => {
-              console.error('Registration failed:', regError);
-              return throwError(() => new Error('No se pudo registrar el usuario.'));
-            })
-          );
+        if (err.status === 401 || err.status === 403) {
+          return throwError(() => new Error('Credenciales incorrectas.'));
         }
-        
-        // If it's a BadCredentialsException or 401 on login
-        if (err.status === 401) {
-          return throwError(() => new Error('Credenciales incorrectas para el usuario.'));
-        }
+        console.error('Login failed:', err);
+        return throwError(() => new Error(err.error?.message || 'Error al conectar con el servidor de autenticación.'));
+      })
+    );
+  }
 
-        // For other server errors
-        console.error('Authentication check failed:', err);
-        return throwError(() => new Error('Error al conectar con el servidor de autenticación.'));
+  /**
+   * Registers a new user with username, email and password.
+   */
+  register(username: string, email: string, password: string): Observable<CurrentPlayer> {
+    const registerPayload = { username: username.trim(), email: email.trim(), password };
+    return this.http.post<AuthResponse>(`${this.authUrl}/register`, registerPayload).pipe(
+      map(response => this.saveSession(response)),
+      catchError(err => {
+        console.error('Registration failed:', err);
+        return throwError(() => new Error(err.error?.message || 'Error al registrar el usuario.'));
       })
     );
   }

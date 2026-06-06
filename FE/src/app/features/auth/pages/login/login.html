@@ -1,95 +1,157 @@
-<main class="min-h-screen bg-void flex items-center justify-center p-4">
+<div 
+  [class.min-h-screen]="!embedded"
+  [class.bg-void]="!embedded"
+  [class.flex]="!embedded"
+  [class.items-center]="!embedded"
+  [class.justify-center]="!embedded"
+  [class.p-4]="!embedded"
+>
   <!-- Semantic and Accessible Container -->
   <article 
-    class="w-full max-w-md bg-glass-navy/90 border border-white/8 p-8 rounded-2xl shadow-2xl relative overflow-hidden"
+    class="w-full max-w-md relative overflow-hidden"
+    [class.bg-glass-navy/90]="!embedded"
+    [class.border]="!embedded"
+    [class.border-white/8]="!embedded"
+    [class.p-8]="!embedded"
+    [class.rounded-2xl]="!embedded"
+    [class.shadow-2xl]="!embedded"
     role="region"
     aria-label="Inicio de Sesión"
   >
     <!-- Background glow decoration -->
-    <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyber-indigo/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-electric-purple/20 rounded-full blur-3xl pointer-events-none"></div>
+    @if (!embedded) {
+      <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyber-indigo/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-electric-purple/20 rounded-full blur-3xl pointer-events-none"></div>
+    }
 
-    <header class="text-center mb-8 relative z-10">
-      <h1 class="font-outfit font-extrabold text-3xl tracking-tight text-slate-100 flex flex-col gap-1">
-        <span class="bg-gradient-to-r from-cyber-indigo to-electric-purple bg-clip-text text-transparent">
-          Pokémon TCG
-        </span>
-        <span class="text-lg font-semibold text-slate-400">Arena de Duelos</span>
-      </h1>
-      <p class="text-slate-400 text-xs mt-2 font-sans">
-        Ingresa tu nombre de entrenador para ingresar al estadio.
-      </p>
-    </header>
-
-    <form (submit)="onSubmit(); $event.preventDefault()" class="space-y-6 relative z-10">
-      
-      <!-- Input Group -->
-      <div class="flex flex-col gap-2">
-        <label 
-          for="username" 
-          class="font-outfit text-sm font-semibold text-slate-300"
-        >
-          Nombre del Entrenador
-        </label>
-        
-        <input 
-          id="username"
-          type="text"
-          [value]="username()"
-          (input)="onUsernameChange(usernameInput.value); isTouched.set(true)"
-          #usernameInput
-          placeholder="Ej: AshKetchum"
-          [disabled]="isLoading()"
-          class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans"
-          [class.border-white/8]="!hasError() && !errorMessage()"
-          [class.focus:border-cyber-indigo]="!hasError() && !errorMessage()"
-          [class.focus:shadow-indigo-glow]="!hasError() && !errorMessage()"
-          [class.border-crimson-laser]="hasError() || errorMessage()"
-          [class.focus:border-crimson-laser]="hasError() || errorMessage()"
-          aria-required="true"
-          [attr.aria-invalid]="hasError() || errorMessage() ? 'true' : 'false'"
-          [attr.aria-describedby]="hasError() ? 'username-error' : (errorMessage() ? 'server-error' : null)"
-        />
-
-        <!-- Validation Error Message -->
-        @if (hasError()) {
-          <span 
-            id="username-error" 
-            class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" 
-            role="alert"
-          >
-            ⚠️ El nombre de entrenador debe tener al menos 3 caracteres.
+    @if (!embedded) {
+      <header class="text-center mb-8 relative z-10">
+        <h1 class="font-outfit font-extrabold text-3xl tracking-tight text-slate-100 flex flex-col gap-1">
+          <span class="bg-gradient-to-r from-cyber-indigo to-electric-purple bg-clip-text text-transparent">
+            Pokémon TCG
           </span>
-        }
+          <span class="text-lg font-semibold text-slate-400">Arena de Duelos</span>
+        </h1>
+        <p class="text-slate-400 text-xs mt-2 font-sans">
+          {{ isLoginMode() ? 'Ingresa tu correo y contraseña para entrar al estadio.' : 'Crea tu cuenta de entrenador para registrarte en la liga.' }}
+        </p>
+      </header>
+    }
 
-        <!-- Server/Authentication Error Message -->
-        @if (errorMessage(); as msg) {
-          <span 
-            id="server-error" 
-            class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" 
-            role="alert"
-          >
-            ❌ {{ msg }}
+    <form (submit)="onSubmit(); $event.preventDefault()" class="space-y-5 relative z-10">
+      
+      <!-- Username Group (Only in Register Mode) -->
+      @if (!isLoginMode()) {
+        <div class="flex flex-col gap-2">
+          <label for="username" class="font-outfit text-sm font-semibold text-slate-300">
+            Nombre del Entrenador
+          </label>
+          <input 
+            id="username"
+            type="text"
+            [value]="username()"
+            (input)="onUsernameChange(usernameInput.value)"
+            #usernameInput
+            placeholder="Ej: AshKetchum"
+            [disabled]="isLoading()"
+            class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
+            [class.border-crimson-laser]="isTouched() && !isUsernameValid()"
+            aria-required="true"
+          />
+          @if (isTouched() && !isUsernameValid()) {
+            <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
+              ⚠️ El nombre de entrenador debe tener al menos 3 caracteres.
+            </span>
+          }
+        </div>
+      }
+
+      <!-- Email Group -->
+      <div class="flex flex-col gap-2">
+        <label for="email" class="font-outfit text-sm font-semibold text-slate-300">
+          Correo Electrónico
+        </label>
+        <input 
+          id="email"
+          type="email"
+          [value]="email()"
+          (input)="onEmailChange(emailInput.value)"
+          #emailInput
+          placeholder="Ej: entrenador@mail.com"
+          [disabled]="isLoading()"
+          class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
+          [class.border-crimson-laser]="isTouched() && !isEmailValid()"
+          aria-required="true"
+        />
+        @if (isTouched() && !isEmailValid()) {
+          <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
+            ⚠️ Ingresa un correo electrónico válido.
           </span>
         }
       </div>
+
+      <!-- Password Group -->
+      <div class="flex flex-col gap-2">
+        <label for="password" class="font-outfit text-sm font-semibold text-slate-300">
+          Contraseña
+        </label>
+        <input 
+          id="password"
+          type="password"
+          [value]="password()"
+          (input)="onPasswordChange(passwordInput.value)"
+          #passwordInput
+          placeholder="••••••••"
+          [disabled]="isLoading()"
+          class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
+          [class.border-crimson-laser]="isTouched() && !isPasswordValid()"
+          aria-required="true"
+        />
+        @if (isTouched() && !isPasswordValid()) {
+          <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
+            ⚠️ La contraseña debe tener al menos 4 caracteres.
+          </span>
+        }
+      </div>
+
+      <!-- Server/Authentication Error Message -->
+      @if (errorMessage(); as msg) {
+        <div class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
+          ❌ {{ msg }}
+        </div>
+      }
 
       <!-- Action Button -->
       <button 
         type="submit" 
         [disabled]="isLoading() || (isTouched() && !isValid())"
-        class="w-full h-11 px-5 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 disabled:bg-white/5 disabled:text-white/20 disabled:pointer-events-none disabled:shadow-none cursor-pointer flex items-center justify-center gap-2"
+        class="w-full h-11 px-5 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 disabled:bg-white/5 disabled:text-white/20 disabled:pointer-events-none disabled:shadow-none cursor-pointer flex items-center justify-center gap-2 mt-2"
       >
         @if (isLoading()) {
           <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <span>Cargando...</span>
+          <span>Procesando...</span>
         } @else {
-          <span>Entrar al Estadio</span>
+          <span>{{ isLoginMode() ? 'Entrar al Estadio' : 'Registrar Entrenador' }}</span>
         }
       </button>
+
+      <!-- Toggle Link -->
+      <div class="text-center mt-4 text-xs font-sans text-slate-400">
+        @if (isLoginMode()) {
+          ¿Eres nuevo? 
+          <button type="button" (click)="toggleMode()" class="text-cyber-indigo hover:text-electric-purple font-semibold underline cursor-pointer bg-transparent border-0 p-0 ml-1">
+            Regístrate aquí
+          </button>
+        } @else {
+          ¿Ya tienes cuenta? 
+          <button type="button" (click)="toggleMode()" class="text-cyber-indigo hover:text-electric-purple font-semibold underline cursor-pointer bg-transparent border-0 p-0 ml-1">
+            Inicia sesión aquí
+          </button>
+        }
+      </div>
     </form>
   </article>
-</main>
+</div>

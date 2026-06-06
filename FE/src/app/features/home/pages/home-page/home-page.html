@@ -239,33 +239,11 @@
 </main>
 
 <!-- Log In Modal -->
-<app-modal [isOpen]="isLoginOpen()" title="LOG IN" (close)="closeLoginModal()">
-  <div class="flex flex-col items-center justify-center p-6 text-center gap-4">
-    <p class="text-xs text-slate-400 font-sans">
-      The Log In form will be integrated in this space by Lucho.
-    </p>
-    <!-- TODO: Integrate <app-login-form> component or Lucho's final form -->
-    <div class="w-full h-40 border border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center bg-slate-950/30 gap-2">
-      <svg class="w-8 h-8 text-slate-600 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-      </svg>
-      <span class="text-xs text-slate-500 font-mono font-bold">[LoginForm Stub]</span>
-    </div>
-  </div>
+<app-modal [isOpen]="isLoginOpen()" title="ACCEDER A LA LIGA" (close)="closeLoginModal()">
+  <app-login [embedded]="true" [isLoginMode]="true"></app-login>
 </app-modal>
 
 <!-- Register Modal -->
-<app-modal [isOpen]="isRegisterOpen()" title="REGISTER" (close)="closeRegisterModal()">
-  <div class="flex flex-col items-center justify-center p-6 text-center gap-4">
-    <p class="text-xs text-slate-400 font-sans">
-      The Register form will be integrated in this space by Lucho.
-    </p>
-    <!-- TODO: Integrate <app-register-form> component or Lucho's final form -->
-    <div class="w-full h-40 border border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center bg-slate-950/30 gap-2">
-      <svg class="w-8 h-8 text-slate-600 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
-      </svg>
-      <span class="text-xs text-slate-500 font-mono font-bold">[RegisterForm Stub]</span>
-    </div>
-  </div>
+<app-modal [isOpen]="isRegisterOpen()" title="REGISTRAR ENTRENADOR" (close)="closeRegisterModal()">
+  <app-login [embedded]="true" [isLoginMode]="false"></app-login>
 </app-modal>

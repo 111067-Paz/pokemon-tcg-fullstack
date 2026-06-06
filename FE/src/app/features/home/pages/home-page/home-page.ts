@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
+import { LoginComponent } from '../../../auth/pages/login/login';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
   imports: [
-    ModalComponent
+    ModalComponent,
+    LoginComponent
   ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
