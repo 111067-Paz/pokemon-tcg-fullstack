@@ -1,0 +1,41 @@
+/* carousel.component.css */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.perspective-\[1000px\] {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.carousel-container {
+  /* Prevent scrollbars if elements go out of bounds during animation */
+  overflow: visible;
+}
+
+/* Add an initial fade-in up animation for the "Ingresar" button */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out forwards;
+}
+
+/* Adjustments for the mobile view so they overlap closer */
+@media (max-width: 640px) {
+  /* En móviles, el rotateY y translateX definidos en el TS funcionan, 
+     pero si necesitamos ajustar se podría manejar en JS o con variables CSS.
+     Por ahora, la lógica 3D matemática del TS maneja el espaciado base. */
+}

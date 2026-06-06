@@ -21,6 +21,11 @@ export const routes: Routes = [
     component: LoginComponent
   },
   {
+    path: 'dashboard',
+    loadComponent: () => import('./features/dashboard/pages/dashboard-page/dashboard-page').then(m => m.DashboardPageComponent),
+
+  },
+  {
     path: 'decks',
     component: DeckListComponent,
     canActivate: [authGuard]

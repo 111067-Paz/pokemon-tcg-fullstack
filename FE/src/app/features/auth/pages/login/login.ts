@@ -27,7 +27,7 @@ export class LoginComponent {
   readonly email = signal('');
   readonly password = signal('');
   readonly username = signal('');
-  
+
   readonly isTouched = signal(false);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -91,7 +91,7 @@ export class LoginComponent {
     action$.subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.router.navigate(['/decks']);
+        this.router.navigate(['/dashboard']);
       },
       error: (err) => {
         this.isLoading.set(false);
