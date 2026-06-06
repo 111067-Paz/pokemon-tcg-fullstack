@@ -21,24 +21,22 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ModalComponent implements AfterViewInit, OnDestroy {
-  // Inputs basados en Signals
-  readonly isOpen = input.required<boolean>();
-  readonly title = input<string>('');
-
-  // Output based on Signals
-  readonly close = output<void>();
-
-  // Unique ID for aria-labelledby accessibility binding
-  readonly titleId = `modal-title-${crypto.randomUUID().substring(0, 8)}`;
-
-  // Reference to the modal container for focus trap
-  @ViewChild('modalContainer') modalContainer!: ElementRef<HTMLElement>;
-
+  // 1. Dependency Injections
   private readonly destroyRef = inject(DestroyRef);
 
-  // Element that had focus before opening the modal (to restore upon closing)
+  // 2. Signal-based inputs & outputs
+  readonly isOpen = input.required<boolean>();
+  readonly title = input<string>('');
+  readonly close = output<void>();
+
+  // 3. Properties & State
+  readonly titleId = `modal-title-${crypto.randomUUID().substring(0, 8)}`;
   private previouslyFocusedElement: HTMLElement | null = null;
 
+  // 4. ViewChild / ViewChildren references
+  @ViewChild('modalContainer') modalContainer!: ElementRef<HTMLElement>;
+
+  // 5. Constructor
   constructor() {
     // Reactive effect: manage focus when opening/closing the modal
     effect(() => {

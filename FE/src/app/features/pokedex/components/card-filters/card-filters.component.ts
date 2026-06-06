@@ -18,7 +18,7 @@ export class CardFiltersComponent implements OnInit {
 
   @Input() totalCards = 0;
 
-  // Output based on Signals
+  // Signal-based outputs
   readonly filtersChanged = output<CardFilters>();
 
   // Reactive signals to control the opening of Custom Dropdowns

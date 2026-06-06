@@ -21,23 +21,33 @@ import { Card, CardFilters } from '../../domain/card.model';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PokedexPage {
+  // 1. Dependency Injections
   private readonly cardService = inject(CardService);
 
-  // Reference to child filters component to trigger reactive reset
+  // 2. ViewChild / ViewChildren references
   @ViewChild(CardFiltersComponent) cardFiltersComponent?: CardFiltersComponent;
 
-  // 1. Signal to store the active search filters
+  // 3. State & Signals (internal state)
   readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
 
   // Reactive signal to determine if the "Back to Top" button should be displayed
   readonly showScrollToTop = signal(false);
+  readonly selectedCard = signal<Card | null>(null);
 
-  // Reactive computed signal to determine if any search filter is active
+  // 4. Computed Signals & Resources
   readonly hasActiveFilters = computed(() => {
     const f = this.filters();
     return !!(f.name || f.supertype || f.type || f.stage);
   });
 
+  readonly isModalOpen = computed(() => this.selectedCard() !== null);
+
+  readonly cardsResource = resource({
+    params: () => this.filters(),
+    loader: ({ params }) => firstValueFrom(this.cardService.getCards(params))
+  });
+
+  // 5. Constructor
   constructor() {
     // Lock/unlock body scroll reactively when opening/closing the modal
     effect(() => {
@@ -48,18 +58,6 @@ export class PokedexPage {
       }
     });
   }
-
-  // 2. Signal for the currently selected card (controls detail modal)
-  readonly selectedCard = signal<Card | null>(null);
-
-  // 3. Computed signal for reactively controlling modal visibility
-  readonly isModalOpen = computed(() => this.selectedCard() !== null);
-
-  // 4. Angular reactive resource
-  readonly cardsResource = resource({
-    params: () => this.filters(),
-    loader: ({ params }) => firstValueFrom(this.cardService.getCards(params))
-  });
 
   onFiltersChanged(newFilters: CardFilters): void {
     this.filters.set(newFilters);
