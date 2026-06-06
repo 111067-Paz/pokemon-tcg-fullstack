@@ -102,6 +102,22 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "La cuenta está desactivada.");
     }
 
+    // ── Concurrencia y Optimistic Locking ──────────────────────────────
+
+    @ExceptionHandler(ConcurrentActionException.class)
+    public ResponseEntity<Map<String, Object>> handleConcurrentAction(ConcurrentActionException ex) {
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler({
+            jakarta.persistence.OptimisticLockException.class,
+            org.springframework.orm.ObjectOptimisticLockingFailureException.class
+    })
+    public ResponseEntity<Map<String, Object>> handleOptimisticLock(Exception ex) {
+        log.warn("Optimistic lock failure detected: {}", ex.getMessage());
+        return error(HttpStatus.CONFLICT, "Concurrent action detected. Please retry.");
+    }
+
     // ── ÚNICO MANEJADOR GENÉRICO ──────────────────────────────────────
 
     @ExceptionHandler(Exception.class)

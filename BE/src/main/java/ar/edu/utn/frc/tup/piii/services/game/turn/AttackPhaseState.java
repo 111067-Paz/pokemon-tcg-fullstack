@@ -1,24 +1,57 @@
 package ar.edu.utn.frc.tup.piii.services.game.turn;
 
-import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 
 public class AttackPhaseState implements TurnPhaseState {
 
     @Override
-    public void onEnter(GameState state) {
-        // En esta fase es donde el motor toma el control para resolver el combate.
-        // Si hay ataque, el engine lo procesa.
+    public boolean canDraw() {
+        return false;
     }
 
     @Override
-    public TurnPhaseState nextPhase() {
-        // Una vez que termina el ataque (o se skipea), pasamos al paso entre turnos.
-        return new BetweenTurnsPhaseState();
+    public boolean canPlayBasicPokemon() {
+        return false;
     }
 
     @Override
-    public String getPhaseName() {
-        return "ATTACK_PHASE";
+    public boolean canEvolve() {
+        return false;
+    }
+
+    @Override
+    public boolean canAttachEnergy() {
+        return false;
+    }
+
+    @Override
+    public boolean canPlayTrainer() {
+        return false;
+    }
+
+    @Override
+    public boolean canRetreat() {
+        return false;
+    }
+
+    @Override
+    public boolean canUseAbility() {
+        return false;
+    }
+
+    @Override
+    public boolean canAttack() {
+        return true;
+    }
+
+    @Override
+    public boolean canEndTurn() {
+        return false;
+    }
+
+    @Override
+    public TurnPhase getPhase() {
+        return TurnPhase.ATTACK;
     }
 }
 

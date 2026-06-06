@@ -14,18 +14,25 @@ import java.util.Optional;
 @Service
 public class GamePersistenceServiceImpl implements GamePersistenceService {
 
-    @Autowired
-    private GameSnapshotRepository gameSnapshotRepository;
+    private final GameSnapshotRepository gameSnapshotRepository;
+
+    public GamePersistenceServiceImpl(GameSnapshotRepository gameSnapshotRepository) {
+        this.gameSnapshotRepository = gameSnapshotRepository;
+    }
 
     @Override
     public void saveSnapshot(Long matchId, String snapshotJson) {
-        // Create a new game snapshot entity
-        GameSnapshotEntity snapshotEntity = new GameSnapshotEntity();
-        snapshotEntity.setMatchId(matchId);
-        snapshotEntity.setSnapshotData(snapshotJson);
-        
-        // Save the snapshot
-        gameSnapshotRepository.save(snapshotEntity);
+        Optional<GameSnapshotEntity> latestSnapshot = gameSnapshotRepository.findFirstByMatchIdOrderByTimestampDesc(matchId);
+        if (latestSnapshot.isPresent()) {
+            GameSnapshotEntity snapshotEntity = latestSnapshot.get();
+            snapshotEntity.setSnapshotData(snapshotJson);
+            gameSnapshotRepository.save(snapshotEntity);
+        } else {
+            GameSnapshotEntity snapshotEntity = new GameSnapshotEntity();
+            snapshotEntity.setMatchId(matchId);
+            snapshotEntity.setSnapshotData(snapshotJson);
+            gameSnapshotRepository.save(snapshotEntity);
+        }
     }
 
     @Override

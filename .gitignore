@@ -36,4 +36,7 @@ build/
 .idea/
 .atl/
 BE/docs/api_doc/swagger.json
+docs\api_doc\
 
+BE/docs/devDocs
+BE/docs/task_plan_ptm4.md

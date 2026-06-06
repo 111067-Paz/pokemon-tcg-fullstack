@@ -3,7 +3,7 @@ package ar.edu.utn.frc.tup.piii.services.game.victory;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
-import ar.edu.utn.frc.tup.piii.services.game.model.VictoryType;
+import ar.edu.utn.frc.tup.piii.enums.VictoryType;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;

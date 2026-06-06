@@ -1,23 +1,57 @@
 package ar.edu.utn.frc.tup.piii.services.game.turn;
 
-import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 
 public class MainPhaseState implements TurnPhaseState {
 
     @Override
-    public void onEnter(GameState state) {
-        // Acá el jugador puede hacer múltiples acciones (bajar cartas, energías, retirarse).
-        // No hay lógica automática al "entrar" a esta fase, espera comandos del usuario.
+    public boolean canDraw() {
+        return false;
     }
 
     @Override
-    public TurnPhaseState nextPhase() {
-        return new AttackPhaseState();
+    public boolean canPlayBasicPokemon() {
+        return true;
     }
 
     @Override
-    public String getPhaseName() {
-        return "MAIN_PHASE";
+    public boolean canEvolve() {
+        return true;
+    }
+
+    @Override
+    public boolean canAttachEnergy() {
+        return true;
+    }
+
+    @Override
+    public boolean canPlayTrainer() {
+        return true;
+    }
+
+    @Override
+    public boolean canRetreat() {
+        return true;
+    }
+
+    @Override
+    public boolean canUseAbility() {
+        return true;
+    }
+
+    @Override
+    public boolean canAttack() {
+        return true;
+    }
+
+    @Override
+    public boolean canEndTurn() {
+        return true;
+    }
+
+    @Override
+    public TurnPhase getPhase() {
+        return TurnPhase.MAIN;
     }
 }
 
