@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.services.game.action.AttachTool;
 import ar.edu.utn.frc.tup.piii.services.game.action.DeclareAttack;
 import ar.edu.utn.frc.tup.piii.services.game.action.DrawCard;
 import ar.edu.utn.frc.tup.piii.services.game.action.EndTurn;
+import ar.edu.utn.frc.tup.piii.services.game.action.EvolvePokemon;
 import ar.edu.utn.frc.tup.piii.services.game.action.PlayBasicPokemon;
 import ar.edu.utn.frc.tup.piii.services.game.action.PlayItem;
 import ar.edu.utn.frc.tup.piii.services.game.action.PlayStadium;
@@ -156,6 +157,19 @@ class GameActionRequestTest {
         assertEquals(GameActionType.END_TURN, request.getType());
         EndTurn action = (EndTurn) request.toAction();
         assertNotNull(action);
+    }
+
+    @Test
+    void evolvePokemon_deserializesAndConverts() throws Exception {
+        String json = "{\"type\":\"EVOLVE_POKEMON\",\"cardId\":\"xy1-2\",\"targetPokemonId\":10}";
+        GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
+        assertInstanceOf(EvolvePokemonRequest.class, request);
+        EvolvePokemonRequest r = (EvolvePokemonRequest) request;
+        assertEquals("xy1-2", r.getCardId());
+        assertEquals(10L, r.getTargetPokemonId());
+        EvolvePokemon action = r.toAction();
+        assertEquals("xy1-2", action.cardId());
+        assertEquals(10L, action.targetPokemonId());
     }
 
     @Test

@@ -17,13 +17,14 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = RetreatRequest.class, name = "RETREAT"),
         @JsonSubTypes.Type(value = UseAbilityRequest.class, name = "USE_ABILITY"),
         @JsonSubTypes.Type(value = DeclareAttackRequest.class, name = "DECLARE_ATTACK"),
-        @JsonSubTypes.Type(value = EndTurnRequest.class, name = "END_TURN")
+        @JsonSubTypes.Type(value = EndTurnRequest.class, name = "END_TURN"),
+        @JsonSubTypes.Type(value = EvolvePokemonRequest.class, name = "EVOLVE_POKEMON")
 })
 public abstract sealed class GameActionRequest
         permits DrawCardRequest, PlayBasicPokemonRequest, AttachEnergyRequest,
         PlayItemRequest, PlaySupporterRequest, PlayStadiumRequest,
         AttachToolRequest, RetreatRequest, UseAbilityRequest,
-        DeclareAttackRequest, EndTurnRequest {
+        DeclareAttackRequest, EndTurnRequest, EvolvePokemonRequest {
 
     private GameActionType type;
 
