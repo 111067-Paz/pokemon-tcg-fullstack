@@ -23,23 +23,23 @@ import { Card, CardFilters } from '../../domain/card.model';
 export class PokedexPage {
   private readonly cardService = inject(CardService);
 
-  // Referencia al componente hijo de filtros para realizar el reset reactivo
+  // Reference to child filters component to trigger reactive reset
   @ViewChild(CardFiltersComponent) cardFiltersComponent?: CardFiltersComponent;
 
-  // 1. Señal para almacenar los filtros activos de búsqueda
+  // 1. Signal to store the active search filters
   readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
 
-  // Señal reactiva para determinar si se debe mostrar el botón "Volver arriba"
+  // Reactive signal to determine if the "Back to Top" button should be displayed
   readonly showScrollToTop = signal(false);
 
-  // Señal computada reactiva para determinar si hay algún filtro de búsqueda activo
+  // Reactive computed signal to determine if any search filter is active
   readonly hasActiveFilters = computed(() => {
     const f = this.filters();
     return !!(f.name || f.supertype || f.type || f.stage);
   });
 
   constructor() {
-    // Bloquear/desbloquear el scroll del cuerpo principal reactivamente al abrir/cerrar el modal
+    // Lock/unlock body scroll reactively when opening/closing the modal
     effect(() => {
       if (this.isModalOpen()) {
         document.body.style.overflow = 'hidden';
@@ -49,13 +49,13 @@ export class PokedexPage {
     });
   }
 
-  // 2. Señal para la carta seleccionada activamente (controla el detalle en modal)
+  // 2. Signal for the currently selected card (controls detail modal)
   readonly selectedCard = signal<Card | null>(null);
 
-  // 3. Señal computada para la visibilidad reactiva del modal
+  // 3. Computed signal for reactively controlling modal visibility
   readonly isModalOpen = computed(() => this.selectedCard() !== null);
 
-  // 4. Recurso reactivo de Angular (Páginas 12-13 de la UTN)
+  // 4. Angular reactive resource
   readonly cardsResource = resource({
     params: () => this.filters(),
     loader: ({ params }) => firstValueFrom(this.cardService.getCards(params))

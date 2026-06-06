@@ -15,7 +15,7 @@ import { ModalComponent } from '../../../../shared/components/modal/modal';
 export class HomePage {
   private readonly router = inject(Router);
 
-  // Controladores de estado para los modales de autenticación
+  // State controllers for authentication modals
   readonly isLoginOpen = signal(false);
   readonly isRegisterOpen = signal(false);
 
@@ -35,7 +35,7 @@ export class HomePage {
     this.isRegisterOpen.set(false);
   }
 
-  // Interactividad 3D: Seguimiento del mouse para efecto paralaje
+  // 3D interactivity: Mouse tracking for parallax effect
   @HostListener('document:mousemove', ['$event'])
   onMouseMove(event: MouseEvent): void {
     const x = (event.clientX / window.innerWidth) - 0.5;

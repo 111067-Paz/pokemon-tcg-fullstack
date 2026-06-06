@@ -11,10 +11,10 @@ import { Router } from '@angular/router';
 export class NotFoundPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
-  // ID del intervalo para la limpieza al destruir el componente
+  // Interval ID for cleanup upon component destruction
   private intervalId?: any;
 
-  // Contador reactivo para redirección automática
+  // Reactive countdown counter for automatic redirection
   readonly countdown = signal(15);
 
   ngOnInit(): void {
@@ -36,7 +36,7 @@ export class NotFoundPage implements OnInit, OnDestroy {
     }
   }
 
-  // Interactividad 3D: Seguimiento del mouse para el efecto de paralaje del fondo
+  // 3D interactivity: Mouse tracking for background parallax effect
   @HostListener('document:mousemove', ['$event'])
   onMouseMove(event: MouseEvent): void {
     const x = (event.clientX / window.innerWidth) - 0.5;

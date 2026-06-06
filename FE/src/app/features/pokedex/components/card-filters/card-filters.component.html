@@ -1,12 +1,12 @@
 <section aria-labelledby="filter-section-title" class="bg-glass-navy/50 border border-white/8 rounded-2xl p-6 mb-8 backdrop-blur-md">
 
-  <!-- Título de la sección oculto visualmente pero disponible para lectores de pantalla -->
+  <!-- Visually hidden section title for screen readers -->
   <h2 id="filter-section-title" class="sr-only">Card Search Filters</h2>
 
-  <!-- Formulario Reactivo vinculado a la instancia del FormGroup en TS (Página 92) -->
+  <!-- Reactive Form linked to FormGroup instance in TS -->
   <form [formGroup]="filterForm" class="grid grid-cols-1 sm:grid-cols-4 gap-6">
 
-    <!-- 1. Búsqueda por Nombre -->
+    <!-- 1. Search by Name -->
     <div class="flex flex-col gap-2">
       <label for="search-name" class="font-outfit text-sm text-slate-400 font-semibold">
         Search by name
@@ -20,13 +20,13 @@
       />
     </div>
 
-    <!-- 2. Filtrar por Supertipo (Pokémon, Trainer, Energía) (Custom Dropdown Accesible) -->
+    <!-- 2. Filter by Supertype (Pokémon, Trainer, Energy) (Custom Accessible Dropdown) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-supertype" class="font-outfit text-sm text-slate-400 font-semibold">
         Card Type
       </label>
       
-      <!-- Botón trigger con ARIA completo (WAI-ARIA Listbox Pattern) -->
+      <!-- Trigger button with full ARIA (WAI-ARIA Listbox Pattern) -->
       <button
         type="button"
         (click)="toggleSupertypeDropdown()"
@@ -47,9 +47,9 @@
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isSupertypeDropdownOpen()" aria-hidden="true">▼</span>
       </button>
 
-      <!-- Lista flotante accesible con rol listbox -->
+      <!-- Floating listbox option list -->
       @if (isSupertypeDropdownOpen()) {
-        <!-- Capa de fondo oscura (Scrim) para aislar visualmente el selector -->
+        <!-- Backdrop overlay (Scrim) to visually isolate the selector -->
         <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleSupertypeDropdown()" aria-hidden="true"></div>
         
         <ul 
@@ -107,13 +107,13 @@
       }
     </div>
 
-    <!-- 3. Filtrar por Tipo de Energía (Custom Dropdown Glassmorphic Accesible) -->
+    <!-- 3. Filter by Energy Type (Custom Accessible Glassmorphic Dropdown) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-energy" class="font-outfit text-sm text-slate-400 font-semibold">
         Energy Type
       </label>
       
-      <!-- Botón trigger con ARIA completo -->
+      <!-- Trigger button with full ARIA -->
       <button
         type="button"
         (click)="toggleEnergyDropdown()"
@@ -133,9 +133,9 @@
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isEnergyDropdownOpen()" aria-hidden="true">▼</span>
       </button>
 
-      <!-- Lista flotante accesible con rol listbox -->
+      <!-- Floating listbox option list -->
       @if (isEnergyDropdownOpen()) {
-        <!-- Capa de fondo oscura (Backdrop) -->
+        <!-- Backdrop dark overlay -->
         <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleEnergyDropdown()" aria-hidden="true"></div>
         
         <ul 
@@ -196,13 +196,13 @@
       }
     </div>
 
-    <!-- 4. Filtrar por Stage (Custom Dropdown Accesible) -->
+    <!-- 4. Filter by Stage (Custom Accessible Dropdown) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-stage" class="font-outfit text-sm text-slate-400 font-semibold">
         Stage
       </label>
       
-      <!-- Botón trigger con ARIA completo -->
+      <!-- Trigger button with full ARIA -->
       <button
         type="button"
         (click)="toggleStageDropdown()"
@@ -221,9 +221,9 @@
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isStageDropdownOpen()" aria-hidden="true">▼</span>
       </button>
 
-      <!-- Lista flotante accesible con rol listbox -->
+      <!-- Floating listbox option list -->
       @if (isStageDropdownOpen()) {
-        <!-- Capa de fondo oscura (Scrim) -->
+        <!-- Backdrop overlay (Scrim) -->
         <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-[3px] cursor-default" (click)="toggleStageDropdown()" aria-hidden="true"></div>
         
         <ul 
@@ -283,7 +283,7 @@
 
   </form>
 
-  <!-- Contador de resultados y botón reactivo de Limpiar Filtros con micro-animaciones premium -->
+  <!-- Results counter and clear filters button with premium micro-animations -->
   <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/5 font-sans animate-fade-in" aria-live="polite" aria-atomic="true">
     <p class="text-xs text-slate-400 font-medium">
       @if (hasActiveFilters()) {

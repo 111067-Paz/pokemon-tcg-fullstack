@@ -1,4 +1,4 @@
-/* 🌌 Contenedor de Error con Fondo Cósmico */
+/* 🌌 Error Container with Cosmic Background */
 .not-found-container {
   --mouse-x: 0;
   --mouse-y: 0;
@@ -7,14 +7,14 @@
   width: 100%;
 }
 
-/* Capa de Estrellas Paralaje */
+/* Parallax Star Layer */
 .star-layer-far {
   translate: calc(var(--mouse-x) * -20px) calc(var(--mouse-y) * -20px);
   transition: translate 0.8s cubic-bezier(0.1, 0.9, 0.2, 1);
   will-change: translate;
 }
 
-/* ✨ Animaciones del Universo */
+/* ✨ Universe Animations */
 @keyframes pulse-nebula {
   0%, 100% {
     transform: scale(1);
@@ -57,7 +57,7 @@
               0 0 12px rgba(168, 85, 247, 0.4);
 }
 
-/* 👾 Flotado de Rotom */
+/* 👾 Rotom Floating */
 .animate-float {
   animation: float-rotom 5s ease-in-out infinite;
 }
@@ -88,7 +88,7 @@
   }
 }
 
-/* 🔮 Pokebola del 404 */
+/* 🔮 404 Poké Ball */
 .pokeball-404-wrapper {
   transform-origin: center center;
   transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.4s ease;
@@ -103,7 +103,7 @@
   will-change: filter, transform;
 }
 
-/* 📡 Glitch para Título principal */
+/* 📡 Glitch for Main Title */
 .glitch-text {
   position: relative;
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
@@ -228,7 +228,7 @@
   }
 }
 
-/* ♿ ACCESIBILIDAD Y FOCO VISIBLE (A11y WCAG 2.4.7) */
+/* ♿ ACCESSIBILITY AND VISIBLE FOCUS (A11y WCAG 2.4.7) */
 .not-found-container button:focus-visible {
   outline: 2px solid var(--color-cyber-indigo);
   outline-offset: 4px;

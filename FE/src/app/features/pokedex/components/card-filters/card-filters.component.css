@@ -1,11 +1,11 @@
-/* Establece el contexto de apilamiento (Stacking Context) en el Host del componente */
+/* Establishes the stacking context on the component's Host */
 :host {
   display: block;
   position: relative;
-  z-index: 40; /* Incrementado para superar la grilla z-10 de abajo, pero inferior al modal z-50 */
+  z-index: 40; /* Increased to overlay the z-10 card grid below, but lower than the z-50 modal */
 }
 
-/* Estilos visuales del select en neón dark mode */
+/* Visual styles for the select in neon dark mode */
 select {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
   background-position: right 0.75rem center;
@@ -19,7 +19,7 @@ select option {
   color: var(--text-primary);
 }
 
-/* Pequeños círculos de energía para el custom dropdown */
+/* Small energy dots for the custom dropdown */
 .energy-dot-small {
   width: 0.625rem;
   height: 0.625rem;
@@ -29,7 +29,7 @@ select option {
   display: inline-block;
 }
 
-/* Mapeo de colores elementales oficiales */
+/* Mapping of official elemental colors */
 .energy-dot-small.fire { --btn-color: #ef4444; }
 .energy-dot-small.water { --btn-color: #3b82f6; }
 .energy-dot-small.grass { --btn-color: #22c55e; }
@@ -42,14 +42,14 @@ select option {
 .energy-dot-small.fighting { --btn-color: #d97706; }
 .energy-dot-small.colorless { --btn-color: #64748b; }
 
-/* Lista flotante con Scroll (Custom Dropdown) */
+/* Floating scrollable list (Custom Dropdown) */
 ul.absolute {
-  background-color: #0b0f19 !important; /* 100% Sólido para evitar que el texto de las cartas de abajo se traslote */
-  border: 1px solid rgba(99, 102, 241, 0.3) !important; /* Borde con tinte Cyber Indigo */
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(99, 102, 241, 0.15) !important; /* Sombra profunda + Resplandor Indigo sutil */
+  background-color: #0b0f19 !important; /* 100% Solid to prevent underlying card text from showing through */
+  border: 1px solid rgba(99, 102, 241, 0.3) !important; /* Cyber Indigo tinted border */
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(99, 102, 241, 0.15) !important; /* Deep shadow + subtle Indigo glow */
 }
 
-/* Personalización de la barra de desplazamiento (Scrollbar) para evitar problemas de scroll nativo */
+/* Custom Scrollbar to prevent native scroll issues */
 ul.absolute::-webkit-scrollbar {
   width: 6px;
 }
@@ -60,7 +60,7 @@ ul.absolute::-webkit-scrollbar-track {
 }
 
 ul.absolute::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.5); /* Cyber Indigo con opacidad media */
+  background: rgba(99, 102, 241, 0.5); /* Cyber Indigo with medium opacity */
   border-radius: 8px;
 }
 
@@ -68,7 +68,7 @@ ul.absolute::-webkit-scrollbar-thumb:hover {
   background: rgba(99, 102, 241, 0.8);
 }
 
-/* Micro-animación suave al abrir el desplegable */
+/* Smooth micro-animation when opening the dropdown */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -84,7 +84,7 @@ ul.absolute::-webkit-scrollbar-thumb:hover {
   animation: fadeIn 0.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
 
-/* Ocultar texto accesible (WAI-ARIA standard) */
+/* Visually hidden accessible text (WAI-ARIA standard) */
 .sr-only {
   position: absolute;
   width: 1px;

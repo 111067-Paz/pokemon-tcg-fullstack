@@ -1,6 +1,6 @@
 <main id="main-content" class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
 
-  <!-- Encabezado Semántico -->
+  <!-- Semantic Header -->
   <header class="border-b border-white/8 pb-6 mb-4 flex flex-col gap-2">
     <h1 class="font-outfit font-black text-4xl tracking-tight text-slate-100 bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
       Pokémon TCG — Pokedex XY1
@@ -10,7 +10,7 @@
     </p>
   </header>
 
-  <!-- Filtros Reactivos con comportamiento Sticky -->
+  <!-- Reactive Filters with Sticky behavior -->
   <div class="sticky top-0 z-30 py-2 transition-all duration-300">
     <app-card-filters 
       [totalCards]="cardsResource.value()?.length || 0" 
@@ -18,19 +18,19 @@
     ></app-card-filters>
   </div>
 
-  <!-- Cuerpo de Contenido principal (Establece contexto de apilamiento bajo z-10 para no interferir con el dropdown z-40) -->
+  <!-- Main Content Body (Sets stacking context under z-10 to not interfere with dropdown z-40) -->
   <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
 
     @if (cardsResource.isLoading()) {
-      <!-- Grilla Esqueleto (Skeleton Shimmer Loader) de Altísima Calidad y Premium UI/UX -->
+      <!-- Skeleton Grid (Skeleton Shimmer Loader) of High Quality and Premium UI/UX -->
       <div class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-busy="true" role="status">
         <p class="sr-only">Loading cards from catalog…</p>
         @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
           <div class="aspect-[2.5/3.5] w-full rounded-xl border border-white/5 bg-glass-navy relative overflow-hidden flex flex-col justify-between p-3.5 gap-3 shadow-lg">
-            <!-- Shimmer effect overlay (brillo reflectante que cruza la carta) -->
+            <!-- Shimmer effect overlay (reflective shine crossing the card) -->
             <div class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer z-20"></div>
 
-            <!-- Cabecera Esqueleto -->
+            <!-- Skeleton Header -->
             <div class="flex justify-between items-center w-full">
               <div class="flex flex-col gap-1.5 w-2/3">
                 <div class="h-4 bg-white/10 rounded w-full"></div>
@@ -39,12 +39,12 @@
               <div class="h-4 bg-white/10 rounded w-1/5"></div>
             </div>
 
-            <!-- Centro de la Carta (Ilustración fantasma) -->
+            <!-- Card Center (Ghost illustration) -->
             <div class="flex-1 bg-white/5 rounded-lg flex items-center justify-center p-4">
               <div class="w-full h-full bg-white/5 rounded-md"></div>
             </div>
 
-            <!-- Pie Esqueleto con botón simulado -->
+            <!-- Skeleton Footer with simulated button -->
             <div class="flex flex-col gap-2.5 w-full mt-2">
               <div class="h-3 bg-white/5 rounded w-3/4"></div>
               <div class="h-8 bg-white/10 rounded-md w-full"></div>
@@ -53,7 +53,7 @@
         }
       </div>
     } @else if (cardsResource.error()) {
-      <!-- Estado de Error -->
+      <!-- Error State -->
       <div class="flex flex-col items-center justify-center py-16 gap-3 text-center" role="alert">
         <span class="text-3xl" aria-hidden="true">⚠️</span>
         <h2 class="font-outfit text-lg font-bold text-crimson-laser">Error loading cards</h2>
@@ -62,10 +62,8 @@
         </p>
       </div>
     } @else {
-      <!-- Mostrar Grilla Semántica -->
+      <!-- Display Semantic Grid -->
       @if (cardsResource.value(); as cards) {
-
-
 
         @if (cards.length > 0) {
           <app-card-list
@@ -73,7 +71,7 @@
             (cardSelected)="onCardSelected($event)"
           ></app-card-list>
         } @else {
-          <!-- Estado Vacío -->
+          <!-- Empty State -->
           <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="status">
             <span class="text-4xl" aria-hidden="true">🔍</span>
             <h2 class="font-outfit text-lg font-bold text-slate-300">No cards match</h2>
@@ -86,19 +84,19 @@
     }
   </section>
 
-  <!-- Modal Accesible Compartido para el Detalle de la Carta -->
+  <!-- Shared Accessible Modal for Card Detail -->
   <app-modal
     [isOpen]="isModalOpen()"
     [title]="selectedCard()?.name || ''"
     (close)="onCloseModal()"
   >
     @if (selectedCard()) {
-      <!-- Inyección síncrona del componente Dumb de detalle -->
+      <!-- Synchronous injection of Dumb detail component -->
       <app-card-detail [card]="selectedCard()!"></app-card-detail>
     }
   </app-modal>
 
-  <!-- Botón Flotante 'Volver al Inicio' (Back to Top) con Micro-animación Reactiva -->
+  <!-- Floating 'Back to Top' Button with Reactive Micro-animation -->
   <button
     type="button"
     (click)="scrollToTop()"
