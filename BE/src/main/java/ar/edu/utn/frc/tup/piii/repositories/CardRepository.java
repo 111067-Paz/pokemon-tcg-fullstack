@@ -29,6 +29,14 @@ public interface CardRepository extends JpaRepository<Card, UUID>, JpaSpecificat
     Optional<Card> findByApiId(String apiId);
 
     /**
+     * Find all cards matching any of the given API IDs.
+     *
+     * @param apiIds list of API IDs to search for
+     * @return list of cards matching the API IDs
+     */
+    List<Card> findByApiIdIn(List<String> apiIds);
+
+    /**
      * Find all cards belonging to a specific set.
      *
      * @param setCode the set code to search for
