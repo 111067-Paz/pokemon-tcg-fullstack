@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 
@@ -10,12 +10,15 @@ import { ModalComponent } from '../../../../shared/components/modal/modal';
   ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:mousemove)': 'onMouseMove($event)'
+  }
 })
 export class HomePage {
   private readonly router = inject(Router);
 
-  // Controladores de estado para los modales de autenticación
+  // State controllers for authentication modals
   readonly isLoginOpen = signal(false);
   readonly isRegisterOpen = signal(false);
 
@@ -35,8 +38,7 @@ export class HomePage {
     this.isRegisterOpen.set(false);
   }
 
-  // Interactividad 3D: Seguimiento del mouse para efecto paralaje
-  @HostListener('document:mousemove', ['$event'])
+  // 3D Interactivity: Track mouse for parallax effect
   onMouseMove(event: MouseEvent): void {
     const x = (event.clientX / window.innerWidth) - 0.5;
     const y = (event.clientY / window.innerHeight) - 0.5;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 
 @Component({
@@ -9,20 +9,23 @@ import { NgOptimizedImage } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CoinFlipComponent {
-  // Input que recibe el resultado del sorteo del WebSocket o Mock
+  // Input that receives the flip result from the WebSocket or Mock
   readonly result = input<'HEADS' | 'TAILS' | null>(null);
 
-  // Estados reactivos locales para controlar la clase CSS y visualización
+  // Output event emitted when the user clicks the continue button
+  readonly continue = output<void>();
+
+  // Local reactive states to control CSS classes and display
   readonly isFlipping = signal(false);
   readonly currentFace = signal<'HEADS' | 'TAILS' | 'NONE'>('NONE');
   readonly animationClass = signal('');
 
   constructor() {
-    // Efecto reactivo para disparar la animación de volteo cuando cambia el resultado
+    // Reactive effect to trigger the flip animation when the result changes
     effect(() => {
       const res = this.result();
       if (!res) {
-        // Reset
+        // Reset state
         this.isFlipping.set(false);
         this.currentFace.set('NONE');
         this.animationClass.set('');
@@ -32,14 +35,14 @@ export class CoinFlipComponent {
       this.isFlipping.set(true);
       this.currentFace.set(res);
 
-      // Gatillar animación agregando clase correspondiente
+      // Trigger animation by adding the corresponding CSS class
       if (res === 'HEADS') {
         this.animationClass.set('animate-flip-heads');
       } else {
         this.animationClass.set('animate-flip-tails');
       }
 
-      // Finalizar la cinemática tras 2.5 segundos (duración de la animación en CSS)
+      // Complete the flip animation after 2.5 seconds (duration defined in CSS)
       setTimeout(() => {
         this.isFlipping.set(false);
       }, 2500);

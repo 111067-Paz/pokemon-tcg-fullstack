@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  HostListener,
   OnDestroy,
   ViewChild,
   effect,
@@ -18,42 +17,46 @@ import {
   standalone: true,
   templateUrl: './modal.html',
   styleUrl: './modal.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'onEscapePressed()',
+    '(document:keydown.tab)': 'onTabPressed($event)'
+  }
 })
 export class ModalComponent implements AfterViewInit, OnDestroy {
-  // Inputs basados en Signals
+  // Inputs based on Signals
   readonly isOpen = input.required<boolean>();
   readonly title = input<string>('');
 
-  // Output basado en Signals
+  // Output based on Signals
   readonly close = output<void>();
 
-  // ID único para vinculación de accesibilidad aria-labelledby
+  // Unique ID for aria-labelledby accessibility binding
   readonly titleId = `modal-title-${crypto.randomUUID().substring(0, 8)}`;
 
-  // Referencia al contenedor del modal para focus trap
+  // Reference to the modal container for focus trap
   @ViewChild('modalContainer') modalContainer!: ElementRef<HTMLElement>;
 
   private readonly destroyRef = inject(DestroyRef);
 
-  // Elemento que tenía el foco antes de abrir el modal (para restaurar al cerrar)
+  // Element that had focus before opening the modal (to restore upon closing)
   private previouslyFocusedElement: HTMLElement | null = null;
 
   constructor() {
-    // Efecto reactivo: gestionar foco al abrir/cerrar el modal
+    // Reactive effect: manage focus when opening/closing the modal
     effect(() => {
       const open = this.isOpen();
 
       if (open) {
-        // Guardar el elemento activo actual antes de mover el foco al modal
+        // Save the currently active element before moving focus to the modal
         this.previouslyFocusedElement = document.activeElement as HTMLElement;
 
-        // Mover el foco al modal después del siguiente render (permite que @if renderice el contenido)
+        // Move focus to the modal after the next render (allows @if to render the content)
         requestAnimationFrame(() => {
           this.focusFirstElement();
         });
       } else if (this.previouslyFocusedElement) {
-        // Restaurar el foco al elemento que lo tenía antes de abrir
+        // Restore focus to the element that had it before opening
         this.previouslyFocusedElement.focus();
         this.previouslyFocusedElement = null;
       }
@@ -61,27 +64,25 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    // El efecto ya maneja el foco inicial
+    // Focus initialization is already handled by the effect
   }
 
   ngOnDestroy(): void {
-    // Restaurar foco si el componente se destruye mientras está abierto
+    // Restore focus if the component is destroyed while open
     if (this.previouslyFocusedElement) {
       this.previouslyFocusedElement.focus();
       this.previouslyFocusedElement = null;
     }
   }
 
-  // Capturar tecla Escape de forma accesible para cerrar el modal
-  @HostListener('document:keydown.escape')
+  // Captures Escape key in an accessible way to close the modal
   onEscapePressed(): void {
     if (this.isOpen()) {
       this.close.emit();
     }
   }
 
-  // Focus Trap: capturar Tab/Shift+Tab para ciclar dentro del modal (WCAG 2.1.2)
-  @HostListener('document:keydown.tab', ['$event'])
+  // Focus Trap: capture Tab/Shift+Tab to cycle focus within the modal (WCAG 2.1.2)
   onTabPressed(event: Event): void {
     const keyEvent = event as KeyboardEvent;
     if (!this.isOpen() || !this.modalContainer) return;
@@ -95,13 +96,13 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
     const lastElement = focusableElements[focusableElements.length - 1];
 
     if (keyEvent.shiftKey) {
-      // Shift+Tab: si estamos en el primer elemento, ir al último
+      // Shift+Tab: if active element is the first element, wrap focus to the last element
       if (document.activeElement === firstElement) {
         keyEvent.preventDefault();
         lastElement.focus();
       }
     } else {
-      // Tab: si estamos en el último elemento, ir al primero
+      // Tab: if active element is the last element, wrap focus to the first element
       if (document.activeElement === lastElement) {
         keyEvent.preventDefault();
         firstElement.focus();
@@ -110,15 +111,15 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   }
 
   onBackdropClick(event: MouseEvent): void {
-    // Cerrar solo si hace clic en el overlay de fondo, no en el contenedor
+    // Close only when clicking the backdrop overlay, not the modal content container
     if ((event.target as HTMLElement).classList.contains('modal-backdrop')) {
       this.close.emit();
     }
   }
 
   /**
-   * Obtiene todos los elementos focusables dentro del contenedor del modal.
-   * Sigue el orden natural del DOM (tab order).
+   * Retrieves all focusable elements inside the modal container.
+   * Follows the natural DOM order (tab order).
    */
   private getFocusableElements(container: HTMLElement): HTMLElement[] {
     const selector = [
@@ -134,8 +135,8 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Mueve el foco al primer elemento focusable dentro del modal.
-   * Si no hay ninguno, enfoca el contenedor del modal.
+   * Moves focus to the first focusable element inside the modal.
+   * If there are none, moves focus to the modal container itself.
    */
   private focusFirstElement(): void {
     if (!this.modalContainer) return;

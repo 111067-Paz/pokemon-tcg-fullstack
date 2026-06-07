@@ -17,33 +17,33 @@ import { CardDTO } from '../../models/game.model';
 export class SetupArenaComponent {
   readonly gameStateService = inject(GameStateService);
 
-  // Señales reactivas del estado
+  // Reactive state signals
   readonly gameState = this.gameStateService.gameState;
   readonly setupStep = this.gameStateService.setupStep;
 
-  // Estado del modal de Mulligan (se abre si estamos en el paso de Mulligan)
+  // State of the Mulligan modal (opens if we are in the Mulligan step)
   readonly isMulliganModalOpen = computed(() => this.setupStep() === 'MULLIGAN');
 
-  // Pokémon seleccionado para mostrar menú en mobile o por clic
+  // Selected Pokémon to show detail/action menu
   readonly selectedCardId = signal<string | null>(null);
 
-  // Pokémon Básicos en mano para colocar en activo/banca
+  // Basic Pokémon in hand available to place Active/Bench
   readonly basicPokemonsInHand = computed(() => {
     return this.gameState().player.hand.filter(
       card => card.supertype === 'Pokémon' && card.subtypes.includes('Basic')
     );
   });
 
-  // Otros elementos en mano (energías, supporters, items)
+  // Other items in hand (Energy, Supporter, Item)
   readonly otherCardsInHand = computed(() => {
     return this.gameState().player.hand.filter(
       card => !(card.supertype === 'Pokémon' && card.subtypes.includes('Basic'))
     );
   });
 
-  // Métodos de interacción
+  // Interaction methods
   chooseCoinResult(choice: 'HEADS' | 'TAILS'): void {
-    // Simulamos un delay y mandamos el resultado al servicio
+    // Send choice result to service to trigger animation
     this.gameStateService.triggerCoinFlip(choice);
   }
 
@@ -92,7 +92,11 @@ export class SetupArenaComponent {
   }
 
   onCloseMulliganModal(): void {
-    // Si la mano ya es válida, pasamos al active setup
+    // If hand is valid, transition to active setup
     this.gameStateService.confirmMulliganDone();
+  }
+
+  proceedToDrawHand(): void {
+    this.gameStateService.proceedToDrawHand();
   }
 }

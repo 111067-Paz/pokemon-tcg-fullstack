@@ -18,11 +18,11 @@ import { BattleArenaComponent } from '../../components/battle-arena/battle-arena
 export class BoardPage {
   readonly gameStateService = inject(GameStateService);
   
-  // Señales reactivas derivadas del estado global
+  // Reactive signals derived from global game state
   readonly gameState = this.gameStateService.gameState;
   readonly matchStatus = this.gameStateService.matchStatus;
 
-  // Estado de los paneles flotantes independientes
+  // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
 

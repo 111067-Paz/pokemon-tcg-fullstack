@@ -14,11 +14,11 @@ export class BattleArenaComponent {
   readonly gameState = this.gameStateService.gameState;
   readonly isMyTurn = this.gameStateService.isMyTurn;
 
-  // Señales reactivas computadas para simplificar los templates
+  // Reactive computed signals to simplify templates
   readonly player = computed(() => this.gameState().player);
   readonly opponent = computed(() => this.gameState().opponent);
 
-  // Banca de ambos (garantizamos 5 slots completados)
+  // Bench slots of both players
   readonly playerBench = computed(() => this.player().bench);
   readonly opponentBench = computed(() => this.opponent().bench);
 }

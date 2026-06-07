@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, resource, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal, ViewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CardService } from '../../data-access/card.service';
 import { CardFiltersComponent } from '../../components/card-filters/card-filters.component';
@@ -18,28 +18,31 @@ import { Card, CardFilters } from '../../domain/card.model';
   ],
   templateUrl: './pokedex-page.html',
   styleUrl: './pokedex-page.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:scroll)': 'onWindowScroll()'
+  }
 })
 export class PokedexPage {
   private readonly cardService = inject(CardService);
 
-  // Referencia al componente hijo de filtros para realizar el reset reactivo
+  // Reference to the child filters component to perform reactive reset
   @ViewChild(CardFiltersComponent) cardFiltersComponent?: CardFiltersComponent;
 
-  // 1. Señal para almacenar los filtros activos de búsqueda
+  // 1. Signal to store the active search filters
   readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
 
-  // Señal reactiva para determinar si se debe mostrar el botón "Volver arriba"
+  // Reactive signal to determine if the "Back to Top" button should be displayed
   readonly showScrollToTop = signal(false);
 
-  // Señal computada reactiva para determinar si hay algún filtro de búsqueda activo
+  // Reactive computed signal to check if there are any active search filters
   readonly hasActiveFilters = computed(() => {
     const f = this.filters();
     return !!(f.name || f.supertype || f.type || f.stage);
   });
 
   constructor() {
-    // Bloquear/desbloquear el scroll del cuerpo principal reactivamente al abrir/cerrar el modal
+    // Reactively block/unblock the main body scroll when opening/closing the modal
     effect(() => {
       if (this.isModalOpen()) {
         document.body.style.overflow = 'hidden';
@@ -49,13 +52,13 @@ export class PokedexPage {
     });
   }
 
-  // 2. Señal para la carta seleccionada activamente (controla el detalle en modal)
+  // 2. Signal for the actively selected card (controls the detail modal)
   readonly selectedCard = signal<Card | null>(null);
 
-  // 3. Señal computada para la visibilidad reactiva del modal
+  // 3. Computed signal for reactive modal visibility
   readonly isModalOpen = computed(() => this.selectedCard() !== null);
 
-  // 4. Recurso reactivo de Angular (Páginas 12-13 de la UTN)
+  // 4. Angular reactive resource to load cards from the API
   readonly cardsResource = resource({
     params: () => this.filters(),
     loader: ({ params }) => firstValueFrom(this.cardService.getCards(params))
@@ -77,7 +80,6 @@ export class PokedexPage {
     this.cardFiltersComponent?.resetFilters();
   }
 
-  @HostListener('window:scroll', [])
   onWindowScroll(): void {
     const scrollOffset = window.scrollY || document.documentElement.scrollTop || 0;
     this.showScrollToTop.set(scrollOffset > 300);

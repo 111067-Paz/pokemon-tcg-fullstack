@@ -2,7 +2,7 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { GameState, CardDTO, PokemonState, TurnFlags, MatchStatus, TurnPhase } from '../models/game.model';
 import { CardService } from '../../pokedex/data-access/card.service';
 
-// Mock de cartas XY1 realistas
+// Mock of realistic XY1 cards
 const XY1_CARDS: CardDTO[] = [
   {
     id: 'xy1-30',
@@ -115,7 +115,7 @@ export class GameStateService {
   // Cartas disponibles cargadas desde el backend (o fallback a XY1_CARDS)
   readonly availableCards = signal<CardDTO[]>(XY1_CARDS);
 
-  // Sub-paso interno para controlar visualmente la inicialización (SETUP) en el frontend
+  // Internal step to control the initialization sequence (SETUP) in the frontend
   readonly setupStep = signal<'COIN_FLIP' | 'DRAW_HAND' | 'MULLIGAN' | 'ACTIVE_SETUP' | 'PRIZES' | 'READY'>('COIN_FLIP');
 
   // Estado del juego centralizado reactivo
@@ -128,7 +128,7 @@ export class GameStateService {
     turnFlags: { ...INITIAL_TURN_FLAGS, canDrawCard: false },
     player: {
       id: 'player-1',
-      name: 'Tomás (Tú)',
+      name: 'Tomas (You)',
       active: null,
       bench: Array(5).fill(null),
       hand: [],
@@ -187,11 +187,11 @@ export class GameStateService {
             imageUrlHiRes: c.imageUrlLarge
           }));
           this.availableCards.set(mapped);
-          console.log(`[GameStateService] Cargadas ${mapped.length} cartas reales del backend.`);
+          console.log(`[GameStateService] Loaded ${mapped.length} real cards from backend.`);
         }
       },
       error: (err) => {
-        console.warn('[GameStateService] Error al conectar con el backend. Usando fallback de cartas mock.', err);
+        console.warn('[GameStateService] Error connecting to backend. Using card mock fallback.', err);
       }
     });
   }
@@ -205,11 +205,10 @@ export class GameStateService {
       coinFlipResult: result,
       currentPlayerId: result === 'HEADS' ? this.myPlayerId : state.opponent.id
     }));
+  }
 
-    // Después de 2.5s (duración de la animación en CSS), pasamos al paso de robar mano
-    setTimeout(() => {
-      this.setupStep.set('DRAW_HAND');
-    }, 2800);
+  proceedToDrawHand(): void {
+    this.setupStep.set('DRAW_HAND');
   }
 
   // 2. Robar Mano Inicial (7 cartas)
@@ -218,7 +217,7 @@ export class GameStateService {
     const cards = this.availableCards();
 
     if (forceMulligan) {
-      // Mano compuesta puramente por Energías y Trainers (Ningún Pokémon Básico)
+      // Hand composed purely of Energy and Trainer cards (No Basic Pokémon)
       const nonBasics = cards.filter(c => !(c.supertype === 'Pokémon' && c.subtypes.includes('Basic')));
       const getNonBasic = () => {
         const pool = nonBasics.length > 0 ? nonBasics : cards;
@@ -234,7 +233,7 @@ export class GameStateService {
       }));
       this.setupStep.set('MULLIGAN');
     } else {
-      // Mano estándar con Pokémon Básicos (Garantizamos al menos un Básico)
+      // Standard hand with Basic Pokémon (Guarantees at least one Basic)
       const basics = cards.filter(c => c.supertype === 'Pokémon' && c.subtypes.includes('Basic'));
       const firstBasic = { ...(basics.length > 0 ? basics[Math.floor(Math.random() * basics.length)] : cards[0]) };
       hand = [
@@ -248,7 +247,7 @@ export class GameStateService {
         opponent: { ...state.opponent, handCount: 7, deckCount: 53 }
       }));
 
-      // Si el oponente tuviera mulligan en este mock, simulamos eso
+      // Simulate opponent mulligan if triggered randomly in mock
       const opponentMulligans = Math.random() > 0.5 ? 1 : 0;
       if (opponentMulligans > 0) {
         const oppRevealed = [
@@ -268,13 +267,13 @@ export class GameStateService {
     }
   }
 
-  // 3. Declarar otro Mulligan del propio jugador (recomenzar mano)
+  // 3. Declare another Mulligan for player (reset hand)
   resetMulliganHand(): void {
     this.gameState.update(state => ({
       ...state,
       mulligansCount: { ...state.mulligansCount, player: state.mulligansCount.player + 1 }
     }));
-    // Le volvemos a dar una mano con Básicos para que pueda progresar
+    // Deal a new hand containing basics to allow setup flow progression
     const cards = this.availableCards();
     const basics = cards.filter(c => c.supertype === 'Pokémon' && c.subtypes.includes('Basic'));
     const firstBasic = { ...(basics.length > 0 ? basics[Math.floor(Math.random() * basics.length)] : cards[0]) };
@@ -405,22 +404,22 @@ export class GameStateService {
     });
   }
 
-  // 8. Confirmar colocación y pasar a repartir premios
+  // 8. Confirm placement and pass to prizes setup
   confirmPlacement(): void {
     if (!this.gameState().player.active) {
-      alert('Debés colocar un Pokémon Básico en el puesto Activo antes de continuar.');
+      alert('You must place a Basic Pokémon in the Active slot before continuing.');
       return;
     }
     this.setupStep.set('PRIZES');
 
-    // Animación de reparto de premios: simulamos 1.5s y pasamos a READY
+    // Prizes deal animation: simulate 1.5s and pass to READY
     setTimeout(() => {
       const cards = this.availableCards();
       const basics = cards.filter(c => c.supertype === 'Pokémon' && c.subtypes.includes('Basic'));
       const oppActiveCard = { ...(basics.length > 0 ? basics[Math.floor(Math.random() * basics.length)] : cards[0]) };
       const oppBenchCard = { ...(basics.length > 1 ? basics[Math.floor(Math.random() * (basics.length - 1)) + 1] : cards[0]) };
 
-      // Colocar un Pokémon básico genérico al oponente también en su activo y banca
+      // Place a generic basic Pokémon for the opponent in Active and Bench slots too
       this.gameState.update(state => {
         const oppActive: PokemonState = {
           uuid: 'opp-active-1',
@@ -457,7 +456,7 @@ export class GameStateService {
 
   // 9. Iniciar Partida Activa
   startMatch(): void {
-    // Revelar todos los pokemons activos y de banca del Setup
+    // Reveal all active and bench Pokémon placed in setup phase
     this.gameState.update(state => {
       const revealPokemon = (p: PokemonState | null): PokemonState | null => {
         if (!p) return null;
@@ -469,7 +468,7 @@ export class GameStateService {
       const oActive = revealPokemon(state.opponent.active);
       const oBench = state.opponent.bench.map(p => revealPokemon(p));
 
-      // Determinar quién empieza el turno basándonos en el Coin Flip
+      // Determine starter player based on coin flip result
       const starterId = state.coinFlipResult === 'HEADS' ? this.myPlayerId : state.opponent.id;
 
       return {
@@ -529,7 +528,7 @@ export class GameStateService {
           canAttack: false,
           canEndTurn: false
         };
-        // Simular paso automático a DRAW del oponente
+        // Simulate automatic transition to opponent's DRAW phase
         setTimeout(() => {
           this.switchTurn();
         }, 1500);
@@ -587,7 +586,7 @@ export class GameStateService {
       };
     });
 
-    // Auto avanzar a MAIN después de robar
+    // Auto advance to MAIN phase after drawing
     setTimeout(() => {
       if (this.gameState().phase === 'DRAW') {
         this.nextPhase();
@@ -599,10 +598,10 @@ export class GameStateService {
     this.gameState.update(state => {
       if (!state.turnFlags.canAttachEnergy || !state.player.active) return state;
 
-      // Buscar si tiene energía en la mano
+      // Check for energy cards in hand
       const energyIndex = state.player.hand.findIndex(c => c.supertype === 'Energy');
       if (energyIndex === -1) {
-        alert('No tenés cartas de Energía en la mano para unir.');
+        alert('You do not have Energy cards in your hand to attach.');
         return state;
       }
 
@@ -634,10 +633,10 @@ export class GameStateService {
     this.gameState.update(state => {
       if (!state.turnFlags.canRetreat || !state.player.active) return state;
 
-      // Buscar si hay algún pokémon en la banca
+      // Check for available Pokémon on Bench to retreat
       const benchIndex = state.player.bench.findIndex(p => p !== null);
       if (benchIndex === -1) {
-        alert('No tenés ningún Pokémon en la Banca para retirar.');
+        alert('You do not have any Pokémon on the Bench to retreat.');
         return state;
       }
 
@@ -666,7 +665,7 @@ export class GameStateService {
 
   executeAttack(): void {
     if (!this.gameState().turnFlags.canAttack) return;
-    alert('¡Declarando ataque! Resolviendo daño en el oponente (-30 HP).');
+    alert('Declaring attack! Resolving 30 damage on the opponent.');
 
     // Simular daño al oponente
     this.gameState.update(state => {
@@ -699,7 +698,7 @@ export class GameStateService {
       if (this.gameState().status === 'ACTIVE') {
         this.gameState.update(state => {
           if (state.timeRemaining <= 1) {
-            // Se acabó el tiempo del jugador actual, forzar cambio de turno
+            // Time limit reached, force end of turn
             setTimeout(() => {
               this.switchTurn();
             }, 0);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
@@ -6,15 +6,18 @@ import { Router } from '@angular/router';
   standalone: true,
   templateUrl: './not-found-page.html',
   styleUrl: './not-found-page.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:mousemove)': 'onMouseMove($event)'
+  }
 })
 export class NotFoundPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
-  // ID del intervalo para la limpieza al destruir el componente
+  // Interval ID for cleanup when the component is destroyed
   private intervalId?: any;
 
-  // Contador reactivo para redirección automática
+  // Reactive countdown for automatic redirection
   readonly countdown = signal(15);
 
   ngOnInit(): void {
@@ -36,8 +39,7 @@ export class NotFoundPage implements OnInit, OnDestroy {
     }
   }
 
-  // Interactividad 3D: Seguimiento del mouse para el efecto de paralaje del fondo
-  @HostListener('document:mousemove', ['$event'])
+  // 3D Interactivity: Track mouse for background parallax effect
   onMouseMove(event: MouseEvent): void {
     const x = (event.clientX / window.innerWidth) - 0.5;
     const y = (event.clientY / window.innerHeight) - 0.5;

@@ -23,14 +23,14 @@ export class MulliganModalComponent {
   readonly gameStateService = inject(GameStateService);
   readonly gameState = this.gameStateService.gameState;
 
-  // Determinar si yo tengo un mulligan activo (mi mano no tiene básicos)
+  // Determine if I have an active mulligan (my hand contains no basic Pokémon)
   readonly myHandHasNoBasics = computed(() => {
     const hand = this.gameState().player.hand;
     if (hand.length === 0) return false;
     return !hand.some(card => card.supertype === 'Pokémon' && card.subtypes.includes('Basic'));
   });
 
-  // Determinar si el oponente tiene mulligan del cual puedo robar
+  // Determine if the opponent has a mulligan from which I can draw compensation cards
   readonly opponentHasMulligan = computed(() => {
     return this.gameState().mulligansCount.opponent > 0 && this.gameState().mulliganExtraDraws > 0;
   });
@@ -48,11 +48,11 @@ export class MulliganModalComponent {
     this.gameStateService.resetMulliganHand();
   }
 
-  // --- ARIA y A11y (Teclado y Focus Trap) ---
+  // --- ARIA and A11y (Keyboard & Focus Trap) ---
   onEscapePressed(): void {
     if (this.isOpen()) {
-      // En Mulligan no se debería cerrar arbitrariamente si sigue incompleto,
-      // pero damos la opción si ya no hay mulligans pendientes
+      // In Mulligan, the modal shouldn't be closed arbitrarily if it is still incomplete,
+      // but we allow closing if there are no pending mulligans left
       if (!this.myHandHasNoBasics() && !this.opponentHasMulligan()) {
         this.close.emit();
       }
