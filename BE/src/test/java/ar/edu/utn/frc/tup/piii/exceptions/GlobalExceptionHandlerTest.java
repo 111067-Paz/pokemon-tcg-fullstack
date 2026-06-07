@@ -190,4 +190,21 @@ class GlobalExceptionHandlerTest {
     assertNotNull(response.getBody().getTimestamp());
   }
 
+  @Test
+  void handleConcurrentAction_shouldReturn409() {
+    ConcurrentActionException ex = new ConcurrentActionException("Match is locked by another action");
+    ResponseEntity<Map<String, Object>> response = handler.handleConcurrentAction(ex);
+
+    assertEquals(409, response.getStatusCode().value());
+    assertEquals("Match is locked by another action", response.getBody().get("message"));
+  }
+
+  @Test
+  void handleOptimisticLock_shouldReturn409() {
+    jakarta.persistence.OptimisticLockException ex = new jakarta.persistence.OptimisticLockException("Lock failed");
+    ResponseEntity<Map<String, Object>> response = handler.handleOptimisticLock(ex);
+
+    assertEquals(409, response.getStatusCode().value());
+    assertEquals("Concurrent action detected. Please retry.", response.getBody().get("message"));
+  }
 }
