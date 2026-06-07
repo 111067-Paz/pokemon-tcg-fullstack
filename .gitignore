@@ -4,6 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 BE/htmlReport
+FE/docs/devDocs
 
 ### STS ###
 .apt_generated
