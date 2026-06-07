@@ -3,6 +3,7 @@ package ar.edu.utn.frc.tup.piii.dtos.card;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,11 +21,13 @@ public class CardSearchRequest {
     /**
      * Set code to filter by.
      */
+    @Size(max = 10, message = "Set code must not exceed 10 characters")
     private String setCode;
 
     /**
      * Card name to filter by (case-insensitive).
      */
+    @Size(max = 50, message = "Search name must not exceed 50 characters")
     private String name;
 
     /**

@@ -132,6 +132,41 @@ public class GlobalExceptionHandler {
                 "Error interno del servidor. Intentá de nuevo más tarde.");
     }
 
+    // ── Validation Errors Handler ─────────────────────────────────────
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidationExceptions(
+            org.springframework.web.bind.MethodArgumentNotValidException ex) {
+
+        java.util.List<Map<String, String>> fieldErrors = ex.getBindingResult()
+                .getFieldErrors().stream()
+                .map(error -> Map.of(
+                        "field", error.getField(),
+                        "code", resolveValidationCode(error.getCode())
+                )).toList();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "timestamp", LocalDateTime.now().toString(),
+                "status",    HttpStatus.BAD_REQUEST.value(),
+                "error",     HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "message",   "Validation failed for request payload",
+                "errors",    fieldErrors
+        ));
+    }
+
+    private String resolveValidationCode(String constraintCode) {
+        if (constraintCode == null) return "VALIDATION_ERROR";
+        return switch (constraintCode) {
+            case "NotBlank"       -> "NOT_BLANK";
+            case "NotNull"        -> "NOT_NULL";
+            case "Email"          -> "INVALID_EMAIL";
+            case "Positive"       -> "POSITIVE";
+            case "PositiveOrZero" -> "POSITIVE_OR_ZERO";
+            case "Size"           -> "INVALID_SIZE";
+            default               -> "VALIDATION_ERROR";
+        };
+    }
+
     // ── Helper ───────────────────────────────────────────────────────
 
     private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
