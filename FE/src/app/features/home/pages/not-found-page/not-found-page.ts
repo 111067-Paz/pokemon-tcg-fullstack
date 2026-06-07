@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-not-found-page',
@@ -10,6 +11,7 @@ import { Router } from '@angular/router';
 })
 export class NotFoundPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
   // Interval ID for cleanup upon component destruction
   private intervalId?: any;
@@ -47,5 +49,9 @@ export class NotFoundPage implements OnInit, OnDestroy {
 
   goHome(): void {
     this.router.navigate(['/']);
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }

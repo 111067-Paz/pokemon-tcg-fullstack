@@ -21,11 +21,12 @@ export const routes: Routes = [
   {
     path: 'login',
     component: LoginComponent
+
   },
   {
     path: 'dashboard',
     loadComponent: () => import('./features/dashboard/pages/dashboard-page/dashboard-page').then(m => m.DashboardPageComponent),
-
+    canActivate: [authGuard]
   },
   {
     path: 'decks',
@@ -43,11 +44,13 @@ export const routes: Routes = [
   },
   {
     path: 'lobby',
-    component: LobbyPage
+    component: LobbyPage,
+    canActivate: [authGuard]
   },
   {
     path: 'game/:matchId',
-    component: GamePage
+    component: GamePage,
+    canActivate: [authGuard]
   },
   {
     path: '**',
