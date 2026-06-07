@@ -1,5 +1,6 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { GameState, CardDTO, PokemonState, TurnFlags, MatchStatus, TurnPhase } from '../models/game.model';
+import { CardService } from '../../pokedex/data-access/card.service';
 
 // Mock de cartas XY1 realistas
 const XY1_CARDS: CardDTO[] = [
@@ -95,8 +96,24 @@ const INITIAL_TURN_FLAGS: TurnFlags = {
   providedIn: 'root'
 })
 export class GameStateService {
+  private readonly cardService = inject(CardService);
+
   // Id fijo del propio jugador para verificar "Your Turn"
   readonly myPlayerId = 'player-1';
+
+  // Señal para controlar la carta en zoom detallado
+  readonly zoomedCard = signal<CardDTO | null>(null);
+
+  zoomCard(card: CardDTO | null): void {
+    this.zoomedCard.set(card);
+  }
+
+  closeZoom(): void {
+    this.zoomedCard.set(null);
+  }
+
+  // Cartas disponibles cargadas desde el backend (o fallback a XY1_CARDS)
+  readonly availableCards = signal<CardDTO[]>(XY1_CARDS);
 
   // Sub-paso interno para controlar visualmente la inicialización (SETUP) en el frontend
   readonly setupStep = signal<'COIN_FLIP' | 'DRAW_HAND' | 'MULLIGAN' | 'ACTIVE_SETUP' | 'PRIZES' | 'READY'>('COIN_FLIP');
@@ -151,6 +168,32 @@ export class GameStateService {
 
   constructor() {
     this.startCountdown();
+    this.loadRealCards();
+  }
+
+  private loadRealCards(): void {
+    this.cardService.getCards({}).subscribe({
+      next: (backendCards) => {
+        if (backendCards && backendCards.length > 0) {
+          const mapped: CardDTO[] = backendCards.map(c => ({
+            id: c.id,
+            name: c.name,
+            supertype: c.supertype === 'POKEMON' ? 'Pokémon' : c.supertype === 'TRAINER' ? 'Trainer' : 'Energy',
+            subtypes: c.subtypes || [],
+            hp: c.hp?.toString(),
+            types: c.pokemonType ? [c.pokemonType] : c.energyType ? [c.energyType] : [],
+            imageUrl: c.imageUrlLarge || c.imageUrlSmall,
+            imageUrlSmall: c.imageUrlSmall,
+            imageUrlHiRes: c.imageUrlLarge
+          }));
+          this.availableCards.set(mapped);
+          console.log(`[GameStateService] Cargadas ${mapped.length} cartas reales del backend.`);
+        }
+      },
+      error: (err) => {
+        console.warn('[GameStateService] Error al conectar con el backend. Usando fallback de cartas mock.', err);
+      }
+    });
   }
 
   // --- MÉTODOS DE CONTROL PARA SETUP (MONEDA, MULLIGAN, DEALT) ---
@@ -172,17 +215,17 @@ export class GameStateService {
   // 2. Robar Mano Inicial (7 cartas)
   drawStartingHand(forceMulligan: boolean = false): void {
     let hand: CardDTO[] = [];
+    const cards = this.availableCards();
+
     if (forceMulligan) {
       // Mano compuesta puramente por Energías y Trainers (Ningún Pokémon Básico)
-      hand = [
-        { ...XY1_CARDS[4] }, // Energy
-        { ...XY1_CARDS[5] }, // Trainer Supporter
-        { ...XY1_CARDS[6] }, // Trainer Item
-        { ...XY1_CARDS[4] },
-        { ...XY1_CARDS[5] },
-        { ...XY1_CARDS[6] },
-        { ...XY1_CARDS[4] }
-      ];
+      const nonBasics = cards.filter(c => !(c.supertype === 'Pokémon' && c.subtypes.includes('Basic')));
+      const getNonBasic = () => {
+        const pool = nonBasics.length > 0 ? nonBasics : cards;
+        return { ...pool[Math.floor(Math.random() * pool.length)] };
+      };
+      hand = Array(7).fill(null).map(() => getNonBasic());
+
       this.gameState.update(state => ({
         ...state,
         player: { ...state.player, hand, deckCount: 53 },
@@ -191,16 +234,14 @@ export class GameStateService {
       }));
       this.setupStep.set('MULLIGAN');
     } else {
-      // Mano estándar con Pokémon Básicos
+      // Mano estándar con Pokémon Básicos (Garantizamos al menos un Básico)
+      const basics = cards.filter(c => c.supertype === 'Pokémon' && c.subtypes.includes('Basic'));
+      const firstBasic = { ...(basics.length > 0 ? basics[Math.floor(Math.random() * basics.length)] : cards[0]) };
       hand = [
-        { ...XY1_CARDS[0] }, // Pikachu (Basic)
-        { ...XY1_CARDS[1] }, // Froakie (Basic)
-        { ...XY1_CARDS[4] }, // Energy
-        { ...XY1_CARDS[5] }, // Trainer Supporter
-        { ...XY1_CARDS[6] }, // Trainer Item
-        { ...XY1_CARDS[2] }, // Chespin (Basic)
-        { ...XY1_CARDS[4] }  // Energy
+        firstBasic,
+        ...Array(6).fill(null).map(() => ({ ...cards[Math.floor(Math.random() * cards.length)] }))
       ];
+
       this.gameState.update(state => ({
         ...state,
         player: { ...state.player, hand, deckCount: 53 },
@@ -210,11 +251,15 @@ export class GameStateService {
       // Si el oponente tuviera mulligan en este mock, simulamos eso
       const opponentMulligans = Math.random() > 0.5 ? 1 : 0;
       if (opponentMulligans > 0) {
+        const oppRevealed = [
+          { ...cards[Math.floor(Math.random() * cards.length)] },
+          { ...cards[Math.floor(Math.random() * cards.length)] }
+        ];
         this.gameState.update(state => ({
           ...state,
           mulligansCount: { ...state.mulligansCount, opponent: opponentMulligans },
           mulliganExtraDraws: opponentMulligans,
-          mulliganRevealedCards: [XY1_CARDS[4], XY1_CARDS[5]] // Cartas del oponente reveladas
+          mulliganRevealedCards: oppRevealed
         }));
         this.setupStep.set('MULLIGAN');
       } else {
@@ -230,14 +275,12 @@ export class GameStateService {
       mulligansCount: { ...state.mulligansCount, player: state.mulligansCount.player + 1 }
     }));
     // Le volvemos a dar una mano con Básicos para que pueda progresar
+    const cards = this.availableCards();
+    const basics = cards.filter(c => c.supertype === 'Pokémon' && c.subtypes.includes('Basic'));
+    const firstBasic = { ...(basics.length > 0 ? basics[Math.floor(Math.random() * basics.length)] : cards[0]) };
     const hand = [
-      { ...XY1_CARDS[0] }, // Pikachu
-      { ...XY1_CARDS[4] }, // Energy
-      { ...XY1_CARDS[5] },
-      { ...XY1_CARDS[6] },
-      { ...XY1_CARDS[4] },
-      { ...XY1_CARDS[4] },
-      { ...XY1_CARDS[6] }
+      firstBasic,
+      ...Array(6).fill(null).map(() => ({ ...cards[Math.floor(Math.random() * cards.length)] }))
     ];
     this.gameState.update(state => ({
       ...state,
@@ -248,7 +291,8 @@ export class GameStateService {
 
   // 4. Robar cartas adicionales por Mulligan del oponente
   drawMulliganExtraCard(): void {
-    const extraCard = { ...XY1_CARDS[3] }; // Fennekin
+    const cards = this.availableCards();
+    const extraCard = { ...cards[Math.floor(Math.random() * cards.length)] };
     this.gameState.update(state => {
       if (state.mulliganExtraDraws <= 0) return state;
       return {
@@ -371,11 +415,16 @@ export class GameStateService {
 
     // Animación de reparto de premios: simulamos 1.5s y pasamos a READY
     setTimeout(() => {
+      const cards = this.availableCards();
+      const basics = cards.filter(c => c.supertype === 'Pokémon' && c.subtypes.includes('Basic'));
+      const oppActiveCard = { ...(basics.length > 0 ? basics[Math.floor(Math.random() * basics.length)] : cards[0]) };
+      const oppBenchCard = { ...(basics.length > 1 ? basics[Math.floor(Math.random() * (basics.length - 1)) + 1] : cards[0]) };
+
       // Colocar un Pokémon básico genérico al oponente también en su activo y banca
       this.gameState.update(state => {
         const oppActive: PokemonState = {
           uuid: 'opp-active-1',
-          card: { ...XY1_CARDS[1] }, // Froakie
+          card: oppActiveCard,
           damageCounters: 0,
           specialConditions: [],
           attachedEnergies: [],
@@ -383,7 +432,7 @@ export class GameStateService {
         };
         const oppBench1: PokemonState = {
           uuid: 'opp-bench-1',
-          card: { ...XY1_CARDS[3] }, // Fennekin
+          card: oppBenchCard,
           damageCounters: 0,
           specialConditions: [],
           attachedEnergies: [],
@@ -520,7 +569,8 @@ export class GameStateService {
       if (!state.turnFlags.canDrawCard) return state;
 
       const deck = [...state.player.hand];
-      const drawnCard = { ...XY1_CARDS[Math.floor(Math.random() * XY1_CARDS.length)] };
+      const cards = this.availableCards();
+      const drawnCard = { ...cards[Math.floor(Math.random() * cards.length)] };
 
       return {
         ...state,

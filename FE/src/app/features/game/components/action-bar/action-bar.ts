@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { GameStateService } from '../../services/game-state.service';
 import { TurnPhase } from '../../models/game.model';
 
 @Component({
   selector: 'app-action-bar',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './action-bar.html',
   styleUrl: './action-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush

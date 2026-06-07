@@ -1,11 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { GameStateService } from './game-state.service';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('GameStateService', () => {
   let service: GameStateService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
     service = TestBed.inject(GameStateService);
   });
 
@@ -32,5 +39,22 @@ describe('GameStateService', () => {
     service.drawStartingHand(true); // Forces hand without basics
     expect(service.gameState().mulligansCount.player).toBe(1);
     expect(service.setupStep()).toBe('MULLIGAN');
+  });
+
+  it('should start with zoomedCard as null', () => {
+    expect(service.zoomedCard()).toBeNull();
+  });
+
+  it('should set zoomedCard on zoomCard call', () => {
+    const mockCard = { id: 'xy1-30', name: 'Pikachu', supertype: 'Pokémon', subtypes: ['Basic'], imageUrl: '', imageUrlSmall: '', imageUrlHiRes: '' };
+    service.zoomCard(mockCard);
+    expect(service.zoomedCard()).toBe(mockCard);
+  });
+
+  it('should clear zoomedCard on closeZoom call', () => {
+    const mockCard = { id: 'xy1-30', name: 'Pikachu', supertype: 'Pokémon', subtypes: ['Basic'], imageUrl: '', imageUrlSmall: '', imageUrlHiRes: '' };
+    service.zoomCard(mockCard);
+    service.closeZoom();
+    expect(service.zoomedCard()).toBeNull();
   });
 });

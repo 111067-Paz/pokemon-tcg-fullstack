@@ -5,10 +5,11 @@
   </header>
 
   <!-- Contenedor del Tablero Principal -->
-  <main class="flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_360px] gap-6 overflow-hidden">
+  <!-- Contenedor del Tablero Principal (Pantalla Completa) -->
+  <main class="flex-1 min-h-0 w-full max-w-full mx-auto px-2 py-2 sm:px-4 sm:py-3 relative overflow-hidden flex">
     
-    <!-- Zona de Juego Izquierda: Cambia dinámicamente según el estado de la partida -->
-    <section aria-label="Zona de Juego" class="flex flex-col min-h-0 overflow-hidden">
+    <!-- Zona de Juego Izquierda (Ahora ocupa 100% de la pantalla) -->
+    <section aria-label="Zona de Juego" class="flex-1 flex flex-col min-h-0 overflow-hidden">
       @if (matchStatus() === 'SETUP') {
         <!-- Flujo inicial de preparación -->
         <app-setup-arena class="flex-1 flex flex-col min-h-0"></app-setup-arena>
@@ -18,86 +19,208 @@
       }
     </section>
 
-    <!-- Barra Lateral Derecha: Chat y Log Feed (Placeholder Premium) -->
-    <aside role="complementary" aria-label="Historial de acciones y chat" class="bg-glass-navy/50 border border-white/8 rounded-2xl flex flex-col overflow-hidden h-full shadow-lg">
-      <!-- Encabezado de la barra lateral -->
-      <header class="px-5 py-4 border-b border-white/8 flex items-center justify-between bg-void/30">
-        <h2 class="font-outfit font-bold text-sm tracking-wide text-slate-200 uppercase">
-          Registro de Partida
-        </h2>
-        <span class="inline-flex h-2 w-2 rounded-full bg-neon-emerald animate-pulse" aria-hidden="true"></span>
-      </header>
+    <!-- BARRA DE BOTONES FLOTANTES (FABS) LATERALES -->
+    <div class="fixed right-4 top-28 flex flex-col gap-3 z-50" role="region" aria-label="Controles del Panel Lateral">
+      <!-- Botón de Logs -->
+      <button 
+        type="button"
+        (click)="toggleLog()"
+        [class.text-cyan-400]="isLogOpen()"
+        [class.border-cyan-400/40]="isLogOpen()"
+        [class.bg-cyan-950/20]="isLogOpen()"
+        [class.shadow-cyan-glow]="isLogOpen()"
+        class="h-10 w-10 rounded-full bg-glass-navy/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 hover:shadow-cyan-glow transition-all duration-300 cursor-pointer"
+        title="Mostrar/Ocultar Registro de Partida"
+        aria-label="Registro de Partida"
+        [aria-expanded]="isLogOpen()"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+        </svg>
+      </button>
 
-      <!-- Feed inmutable de Logs (Placeholder) -->
-      <section role="log" aria-live="polite" class="flex-1 overflow-y-auto p-4 space-y-4 font-mono text-xs text-slate-400">
-        <div class="p-2.5 rounded bg-white/5 border border-white/5">
-          <time class="text-cyber-indigo text-[10px] block mb-1">20:45:00</time>
-          <p>Conexión establecida con la sala del Match.</p>
-        </div>
-        
-        <div class="p-2.5 rounded bg-white/5 border border-white/5">
-          <time class="text-cyber-indigo text-[10px] block mb-1">20:45:02</time>
-          <p>Esperando a que ambos jugadores estén listos...</p>
-        </div>
+      <!-- Botón de Chat -->
+      <button 
+        type="button"
+        (click)="toggleChat()"
+        [class.text-electric-purple]="isChatOpen()"
+        [class.border-electric-purple/40]="isChatOpen()"
+        [class.bg-electric-purple/20]="isChatOpen()"
+        [class.shadow-purple-glow]="isChatOpen()"
+        class="h-10 w-10 rounded-full bg-glass-navy/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-electric-purple hover:border-electric-purple/50 hover:shadow-purple-glow transition-all duration-300 cursor-pointer"
+        title="Mostrar/Ocultar Chat de Partida"
+        aria-label="Chat de Partida"
+        [aria-expanded]="isChatOpen()"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-1.923 2.024 10.395 10.395 0 0 0 4.1-1.395c.607.257 1.285.396 1.964.396Z" />
+        </svg>
+      </button>
+    </div>
 
-        @if (gameState().coinFlipResult; as coin) {
-          <div class="p-2.5 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[10px] block mb-1">20:45:10</time>
-            <p class="text-vibrant-amber">Sorteo de moneda realizado: {{ coin === 'HEADS' ? 'CARA' : 'CRUZ' }}</p>
+    <!-- PANELES DE SUPERPOSICIÓN FLOTANTES (OVERLAYS) -->
+
+    <!-- Panel 1: Registro de Partida (Logs) -->
+    @if (isLogOpen()) {
+      <div 
+        [class.right-[368px]]="isChatOpen()"
+        [class.right-16]="!isChatOpen()"
+        class="fixed top-20 bottom-4 w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 transition-all duration-300 animate-fade-in"
+      >
+        <header class="px-5 py-4 border-b border-white/8 flex items-center justify-between bg-void/40 shrink-0">
+          <h2 class="font-outfit font-bold text-xs tracking-wide text-slate-200 uppercase">
+            Registro de Partida
+          </h2>
+          <span class="inline-flex h-1.5 w-1.5 rounded-full bg-neon-emerald" aria-hidden="true"></span>
+        </header>
+
+        <section role="log" aria-live="polite" class="flex-1 overflow-y-auto p-4 space-y-4 font-mono text-[10px] text-slate-400">
+          <div class="p-2 rounded bg-white/5 border border-white/5">
+            <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:00</time>
+            <p>Conexión establecida con la sala del Match.</p>
           </div>
-        }
-
-        @if (gameState().mulligansCount.player > 0 || gameState().mulligansCount.opponent > 0) {
-          <div class="p-2.5 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[10px] block mb-1">20:45:15</time>
-            <p class="text-crimson-laser">Mulligans registrados:</p>
-            <ul class="list-disc pl-4 mt-1 space-y-0.5">
-              <li>Tú: {{ gameState().mulligansCount.player }}</li>
-              <li>Oponente: {{ gameState().mulligansCount.opponent }}</li>
-            </ul>
+          <div class="p-2 rounded bg-white/5 border border-white/5">
+            <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:02</time>
+            <p>Esperando a que ambos jugadores estén listos...</p>
           </div>
-        }
+          @if (gameState().coinFlipResult; as coin) {
+            <div class="p-2 rounded bg-white/5 border border-white/5">
+              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:10</time>
+              <p class="text-vibrant-amber">Sorteo de moneda realizado: {{ coin === 'HEADS' ? 'CARA' : 'CRUZ' }}</p>
+            </div>
+          }
+          @if (gameState().mulligansCount.player > 0 || gameState().mulligansCount.opponent > 0) {
+            <div class="p-2 rounded bg-white/5 border border-white/5">
+              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:15</time>
+              <p class="text-crimson-laser">Mulligans registrados:</p>
+              <ul class="list-disc pl-3 mt-1 space-y-0.5 text-[9px]">
+                <li>Tú: {{ gameState().mulligansCount.player }}</li>
+                <li>Oponente: {{ gameState().mulligansCount.opponent }}</li>
+              </ul>
+            </div>
+          }
+          @if (gameState().status === 'ACTIVE') {
+            <div class="p-2 rounded bg-white/5 border border-white/5">
+              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:46:00</time>
+              <p class="text-neon-emerald">Partida iniciada. ¡Suerte!</p>
+            </div>
+          }
+        </section>
+      </div>
+    }
 
-        @if (gameState().status === 'ACTIVE') {
-          <div class="p-2.5 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[10px] block mb-1">20:46:00</time>
-            <p class="text-neon-emerald">Partida iniciada. ¡Suerte!</p>
+    <!-- Panel 2: Chat de Jugadores -->
+    @if (isChatOpen()) {
+      <div class="fixed right-16 top-20 bottom-4 w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 animate-fade-in">
+        <header class="px-5 py-4 border-b border-white/8 flex items-center justify-between bg-void/40 shrink-0">
+          <h2 class="font-outfit font-bold text-xs tracking-wide text-slate-200 uppercase">
+            Chat (Placeholder)
+          </h2>
+          <span class="text-[9px] text-slate-500 font-mono">EN LÍNEA</span>
+        </header>
+
+        <!-- Mensajes del Chat -->
+        <section class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-outfit font-bold text-[10px] text-cyber-indigo">Tomás (Tú)</span>
+            <div class="bg-cyber-indigo/10 border border-cyber-indigo/20 rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight">
+              ¡Buenas! ¿Listo para perder? 😂
+            </div>
           </div>
-          <div class="p-2.5 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[10px] block mb-1">20:46:05</time>
-            <p>Turno {{ gameState().turnNumber }} - Fase de robo.</p>
+
+          <div class="flex flex-col gap-0.5 items-end">
+            <span class="font-outfit font-bold text-[10px] text-electric-purple">Ash Ketchum</span>
+            <div class="bg-electric-purple/10 border border-electric-purple/20 rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight">
+              ¡Yo seré el mejor maestro Pokémon! ¡Prepárate! ⚡
+            </div>
           </div>
-        }
 
-        <!-- Mensaje de aclaración de placeholder -->
-        <div class="p-3 border border-dashed border-electric-purple/20 bg-electric-purple/5 rounded-lg text-slate-300 font-sans text-center">
-          <p class="text-xs">💬 [Placeholder de Chat y Logs]</p>
-          <p class="text-[10px] text-slate-400 mt-1">Este feed será reemplazado por la lógica de logs del Miembro 7.</p>
-        </div>
-      </section>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-outfit font-bold text-[10px] text-cyber-indigo">Tomás (Tú)</span>
+            <div class="bg-cyber-indigo/10 border border-cyber-indigo/20 rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight">
+              Jajaja, ¡dale!
+            </div>
+          </div>
+        </section>
 
-      <!-- Caja de texto simulada para chat -->
-      <footer class="p-4 border-t border-white/8 bg-void/20 flex gap-2">
-        <label for="chat-message-input" class="sr-only">Escribe un mensaje de chat</label>
-        <input 
-          id="chat-message-input"
-          type="text" 
-          placeholder="Escribir mensaje..." 
-          disabled
-          class="flex-1 bg-void/50 border border-white/8 rounded-lg px-3 py-2 text-xs text-slate-500 focus:outline-none cursor-not-allowed"
-        />
-        <button 
-          type="button" 
-          disabled 
-          aria-label="Enviar mensaje"
-          class="p-2 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white/50 cursor-not-allowed text-xs flex items-center justify-center"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-          </svg>
-        </button>
-      </footer>
-    </aside>
+        <!-- Caja de Texto del Chat -->
+        <footer class="p-3 border-t border-white/8 bg-void/20 flex gap-2 shrink-0">
+          <label for="chat-message-input" class="sr-only">Escribe un mensaje de chat</label>
+          <input 
+            id="chat-message-input"
+            type="text" 
+            placeholder="Mensaje..." 
+            disabled
+            class="flex-1 bg-void/50 border border-white/8 rounded-lg px-2.5 py-1.5 text-xs text-slate-500 focus:outline-none cursor-not-allowed"
+          />
+          <button 
+            type="button" 
+            disabled 
+            aria-label="Enviar mensaje"
+            class="p-1.5 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white/50 cursor-not-allowed text-xs flex items-center justify-center shrink-0"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            </svg>
+          </button>
+        </footer>
+      </div>
+    }
 
   </main>
+
+  <!-- CAPA DE ZOOM DETALLADO DE CARTA (GLOBAL) -->
+  @if (gameStateService.zoomedCard(); as card) {
+    <div 
+      (click)="gameStateService.closeZoom()"
+      class="fixed inset-0 bg-void/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-fade-in cursor-pointer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Previsualización de Carta"
+    >
+      <div 
+        (click)="$event.stopPropagation()"
+        class="bg-glass-navy/95 border border-white/10 rounded-2xl p-6 max-w-[280px] sm:max-w-xs w-full shadow-2xl flex flex-col items-center gap-4 relative animate-scale-up cursor-default"
+      >
+        <!-- Botón de Cerrar -->
+        <button 
+          type="button"
+          (click)="gameStateService.closeZoom()"
+          class="absolute top-3 right-3 h-7 w-7 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-200 cursor-pointer"
+          aria-label="Cerrar vista detallada"
+        >
+          &times;
+        </button>
+
+        <!-- Imagen de Carta Grande -->
+        <div class="w-48 sm:w-56 aspect-[2.5/3.5] rounded-xl overflow-hidden shadow-2xl border border-white/5 bg-void">
+          <img [src]="card.imageUrlHiRes || card.imageUrl" [alt]="card.name" class="w-full h-full object-contain" />
+        </div>
+
+        <!-- Info de Carta -->
+        <div class="text-center w-full">
+          <h3 class="font-outfit font-black text-base sm:text-lg text-slate-100 tracking-tight leading-tight">
+            {{ card.name }}
+          </h3>
+          <p class="text-[10px] sm:text-xs text-slate-400 font-mono mt-1">
+            {{ card.supertype }} @if (card.subtypes && card.subtypes.length > 0) { • {{ card.subtypes.join(', ') }} }
+          </p>
+          @if (card.hp) {
+            <div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-crimson-laser/10 border border-crimson-laser/30 text-crimson-laser text-[10px] sm:text-xs font-outfit font-bold">
+              HP {{ card.hp }}
+            </div>
+          }
+          @if (card.types && card.types.length > 0) {
+            <div class="mt-1.5 flex gap-1 justify-center">
+              @for (t of card.types; track t) {
+                <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/8 text-[9px] sm:text-[10px] font-mono text-slate-300">
+                  {{ t }}
+                </span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </div>

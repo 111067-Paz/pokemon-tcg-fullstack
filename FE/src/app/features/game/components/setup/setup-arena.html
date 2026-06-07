@@ -1,11 +1,11 @@
-<section aria-labelledby="setup-title" class="h-full min-h-0 overflow-y-auto bg-glass-navy/30 border border-white/8 rounded-2xl p-6 flex flex-col justify-center shadow-2xl relative backdrop-blur-md">
+<section aria-labelledby="setup-title" class="h-full min-h-0 overflow-y-auto bg-glass-navy/30 border border-white/8 rounded-2xl p-4 sm:p-5 flex flex-col justify-center shadow-2xl relative backdrop-blur-md">
   
   <!-- Encabezado de fase -->
-  <header class="text-center mb-6 border-b border-white/5 pb-4">
-    <h2 id="setup-title" class="font-outfit font-black text-xl text-slate-100 tracking-tight">
+  <header class="text-center mb-4 border-b border-white/5 pb-3">
+    <h2 id="setup-title" class="font-outfit font-black text-lg sm:text-xl text-slate-100 tracking-tight">
       Mesa de Preparación (Game Setup)
     </h2>
-    <p class="text-xs text-slate-400 font-sans mt-1">
+    <p class="text-[10px] sm:text-xs text-slate-400 font-sans mt-1">
       Completá los pasos iniciales obligatorios del reglamento XY antes del combate.
     </p>
   </header>
@@ -93,38 +93,38 @@
 
   <!-- PASO 4: Colocación de Pokémon en el Activo y Banca -->
   @if (setupStep() === 'ACTIVE_SETUP') {
-    <div class="flex-1 flex flex-col gap-6">
+    <div class="flex-1 flex flex-col gap-4">
       
       <!-- Instrucción Superior -->
-      <div class="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-slate-300 text-xs text-center font-sans">
+      <div class="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-slate-300 text-[11px] sm:text-xs text-center font-sans">
         👉 Seleccioná un Pokémon Básico de tu mano para colocar en el puesto **Activo** y hasta 5 en tu **Banca**.
       </div>
 
       <!-- Tablero del Jugador (Slots Vacíos y Cartas Boca Abajo) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
         
         <!-- Vista del Tablero de Setup (Slots en Mesa) -->
-        <div class="bg-void/40 border border-white/5 rounded-xl p-4 flex flex-col gap-5">
-          <h3 class="font-outfit text-xs font-bold text-slate-300 uppercase tracking-wider">Tu Mesa de Setup:</h3>
+        <div class="bg-void/40 border border-white/5 rounded-xl p-3 sm:p-4 flex flex-col gap-4">
+          <h3 class="font-outfit text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">Tu Mesa de Setup:</h3>
 
-          <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-3">
             <!-- Slot Activo -->
             <div class="flex flex-col items-center">
-              <span class="text-[10px] font-mono text-slate-500 uppercase mb-1">Pokémon Activo (Obligatorio)</span>
+              <span class="text-[9px] font-mono text-slate-500 uppercase mb-1">Pokémon Activo (Obligatorio)</span>
               
               @if (gameState().player.active; as active) {
                 <!-- Carta Colocada (Visualizada boca abajo en setup) -->
-                <div class="relative w-24 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow flex items-center justify-center overflow-hidden">
+                <div class="relative w-24 sm:w-28 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow flex items-center justify-center overflow-hidden">
                   <!-- Diseño trasero de la carta -->
                   <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
-                    <span class="text-xs font-outfit font-black text-cyan-400 tracking-tighter drop-shadow-md">POKÉMON</span>
-                    <span class="text-[8px] font-mono text-slate-400 mt-1 uppercase">Boca abajo</span>
+                    <span class="text-xs font-outfit font-black text-cyan-400 tracking-tighter drop-shadow-md animate-pulse">POKÉMON</span>
+                    <span class="text-[8px] font-mono text-slate-400 mt-0.5 uppercase">Boca abajo</span>
                   </div>
                   <!-- Botón para devolver a mano -->
                   <button 
                     type="button" 
                     (click)="removeActivePokemon()"
-                    class="absolute top-1 right-1 h-5 w-5 bg-crimson-laser rounded-full flex items-center justify-center text-white text-[10px] cursor-pointer"
+                    class="absolute top-1 right-1 h-5 w-5 bg-crimson-laser rounded-full flex items-center justify-center text-white text-xs cursor-pointer"
                     aria-label="Quitar activo"
                   >
                     &times;
@@ -132,34 +132,34 @@
                 </div>
               } @else {
                 <!-- Slot Vacío -->
-                <div class="w-24 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex flex-col items-center justify-center text-slate-600">
-                  <span class="text-[10px] font-outfit font-bold text-center px-2">Arrastrar o Clicar</span>
+                <div class="w-24 sm:w-28 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex flex-col items-center justify-center text-slate-600">
+                  <span class="text-[10px] font-outfit font-bold text-center px-1.5">Arrastrar o Clicar</span>
                 </div>
               }
             </div>
 
             <!-- Slots de Banca (5) -->
             <div>
-              <span class="text-[10px] font-mono text-slate-500 uppercase block text-center mb-1">Tu Banca (Hasta 5)</span>
-              <ul class="flex justify-center gap-3 list-none p-0 m-0">
+              <span class="text-[9px] font-mono text-slate-500 uppercase block text-center mb-1">Tu Banca (Hasta 5)</span>
+              <ul class="flex justify-center gap-2 list-none p-0 m-0">
                 @for (slot of gameState().player.bench; track $index) {
                   <li>
                     @if (slot) {
-                      <div class="relative w-16 aspect-[2.5/3.5] rounded-md border border-electric-purple bg-glass-navy shadow-purple-glow flex items-center justify-center overflow-hidden">
+                      <div class="relative w-16 sm:w-20 aspect-[2.5/3.5] rounded-md border border-electric-purple bg-glass-navy shadow-purple-glow flex items-center justify-center overflow-hidden">
                         <div class="absolute inset-0 bg-gradient-to-br from-purple-900 to-slate-900 flex flex-col items-center justify-center">
-                          <span class="text-[8px] font-outfit font-black text-purple-400">BENCH</span>
+                          <span class="text-[9px] font-outfit font-black text-purple-400">BENCH</span>
                         </div>
                         <button 
                           type="button" 
                           (click)="onRemoveBench($index)"
-                          class="absolute top-0.5 right-0.5 h-4 w-4 bg-crimson-laser rounded-full flex items-center justify-center text-white text-[8px] cursor-pointer"
+                          class="absolute top-0.5 right-0.5 h-4.5 w-4.5 bg-crimson-laser rounded-full flex items-center justify-center text-white text-[9px] cursor-pointer"
                           aria-label="Quitar de banca"
                         >
                           &times;
                         </button>
                       </div>
                     } @else {
-                      <div class="w-16 aspect-[2.5/3.5] rounded-md border border-dashed border-white/10 bg-white/2 flex items-center justify-center text-slate-600 text-[8px] font-outfit font-bold">
+                      <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-md border border-dashed border-white/10 bg-white/2 flex items-center justify-center text-slate-600 text-[9px] font-outfit font-bold">
                         Banca {{ $index + 1 }}
                       </div>
                     }
@@ -171,38 +171,59 @@
         </div>
 
         <!-- Cartas en Mano del Jugador (Sólo Pokémon Básicos elegibles) -->
-        <div class="flex flex-col gap-4">
-          <h3 class="font-outfit text-xs font-bold text-slate-300 uppercase tracking-wider">Tus Pokémon Básicos en Mano:</h3>
+        <div class="flex flex-col gap-3">
+          <h3 class="font-outfit text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">Tus Pokémon Básicos en Mano:</h3>
           
           @if (basicPokemonsInHand().length > 0) {
-            <ul class="grid grid-cols-3 gap-3 list-none p-0 m-0">
+            <ul class="grid grid-cols-3 gap-2 list-none p-0 m-0">
               @for (card of basicPokemonsInHand(); track card.id) {
                 <li>
-                  <article class="aspect-[2.5/3.5] w-full rounded-lg border border-white/10 bg-void/60 p-1 flex flex-col justify-between shadow-md relative group">
+                  <article 
+                    (click)="toggleCardSelection(card.id)"
+                    class="aspect-[2.5/3.5] w-full max-w-[100px] sm:max-w-[115px] mx-auto rounded-lg border bg-void/60 p-1 flex flex-col justify-between shadow-md relative group cursor-pointer transition-all duration-300"
+                    [class.border-yellow-400]="selectedCardId() === card.id"
+                    [class.shadow-amber-glow]="selectedCardId() === card.id"
+                    [class.border-white/10]="selectedCardId() !== card.id"
+                  >
                     <img [src]="card.imageUrl" [alt]="card.name" class="w-full h-full object-contain rounded-md" />
                     
-                    <div class="absolute inset-0 bg-void/80 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-1.5 p-2 transition-opacity">
-                      <span class="text-[10px] font-bold text-white">{{ card.name }}</span>
+                    <div 
+                      [class.opacity-100]="selectedCardId() === card.id"
+                      [class.pointer-events-auto]="selectedCardId() === card.id"
+                      class="absolute inset-0 bg-void/85 backdrop-blur-xs opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-2 p-3 transition-opacity duration-200"
+                    >
+                      <!-- Botón de Zoom (Lupa) -->
+                      <button 
+                        type="button"
+                        (click)="$event.stopPropagation(); gameStateService.zoomCard(card)"
+                        class="absolute top-1 right-1 h-5 w-5 rounded bg-white/10 hover:bg-white/20 hover:text-white flex items-center justify-center text-white text-[10px] cursor-pointer transition-colors"
+                        title="Zoom de Carta"
+                        aria-label="Zoom de Carta"
+                      >
+                        🔍
+                      </button>
+
+                      <span class="text-xs font-bold text-white font-outfit uppercase tracking-wider mb-1">{{ card.name }}</span>
                       
                       <!-- Botón para Activo -->
                       <button 
                         type="button"
                         [disabled]="gameState().player.active !== null"
-                        (click)="onSelectActive(card)"
-                        class="w-full py-1 text-[9px] font-outfit font-bold text-white bg-cyber-indigo rounded disabled:opacity-20 cursor-pointer"
+                        (click)="$event.stopPropagation(); onSelectActive(card)"
+                        class="w-full py-2 text-xs font-outfit font-black text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-md shadow-indigo-glow hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                       >
                         Activo
                       </button>
 
                       <!-- Botones para Banca -->
-                      <div class="grid grid-cols-5 gap-0.5 w-full">
+                      <div class="grid grid-cols-5 gap-1 w-full mt-1">
                         @for (b of [0, 1, 2, 3, 4]; track b) {
                           <button 
                             type="button"
                             [disabled]="gameState().player.bench[b] !== null"
-                            (click)="onSelectBench(card, b)"
+                            (click)="$event.stopPropagation(); onSelectBench(card, b)"
                             title="Colocar en Banca {{ b + 1 }}"
-                            class="py-0.5 text-[8px] bg-white/10 text-slate-300 rounded hover:bg-white/20 disabled:opacity-20 cursor-pointer"
+                            class="py-1.5 text-[9px] font-bold bg-white/10 text-slate-200 rounded hover:bg-white/20 hover:text-white disabled:opacity-20 active:scale-90 transition-all cursor-pointer"
                           >
                             B{{ b + 1 }}
                           </button>
@@ -237,12 +258,12 @@
       </div>
 
       <!-- Confirmar colocación -->
-      <div class="flex justify-end border-t border-white/5 pt-4">
+      <div class="flex justify-end border-t border-white/5 pt-3">
         <button 
           type="button"
           (click)="onConfirmPlacement()"
           [disabled]="!gameState().player.active"
-          class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-neon-emerald to-emerald-600 rounded-lg shadow-emerald-glow hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+          class="h-10 px-5 font-outfit font-semibold text-xs sm:text-sm text-white bg-gradient-to-r from-neon-emerald to-emerald-600 rounded-lg shadow-emerald-glow hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
         >
           Confirmar Pokémon y Repartir Premios
         </button>

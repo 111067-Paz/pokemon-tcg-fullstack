@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
 import { ActionBarComponent } from '../../components/action-bar/action-bar';
 import { SetupArenaComponent } from '../../components/setup/setup-arena';
@@ -21,4 +21,16 @@ export class BoardPage {
   // Señales reactivas derivadas del estado global
   readonly gameState = this.gameStateService.gameState;
   readonly matchStatus = this.gameStateService.matchStatus;
+
+  // Estado de los paneles flotantes independientes
+  readonly isLogOpen = signal(false);
+  readonly isChatOpen = signal(false);
+
+  toggleLog(): void {
+    this.isLogOpen.update(v => !v);
+  }
+
+  toggleChat(): void {
+    this.isChatOpen.update(v => !v);
+  }
 }

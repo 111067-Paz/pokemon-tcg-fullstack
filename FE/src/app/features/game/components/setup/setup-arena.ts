@@ -24,6 +24,9 @@ export class SetupArenaComponent {
   // Estado del modal de Mulligan (se abre si estamos en el paso de Mulligan)
   readonly isMulliganModalOpen = computed(() => this.setupStep() === 'MULLIGAN');
 
+  // Pokémon seleccionado para mostrar menú en mobile o por clic
+  readonly selectedCardId = signal<string | null>(null);
+
   // Pokémon Básicos en mano para colocar en activo/banca
   readonly basicPokemonsInHand = computed(() => {
     return this.gameState().player.hand.filter(
@@ -48,12 +51,22 @@ export class SetupArenaComponent {
     this.gameStateService.drawStartingHand(forceMulligan);
   }
 
+  toggleCardSelection(cardId: string): void {
+    if (this.selectedCardId() === cardId) {
+      this.selectedCardId.set(null);
+    } else {
+      this.selectedCardId.set(cardId);
+    }
+  }
+
   onSelectActive(card: CardDTO): void {
     this.gameStateService.setPokemonActive(card.id);
+    this.selectedCardId.set(null);
   }
 
   onSelectBench(card: CardDTO, index: number): void {
     this.gameStateService.placeOnBench(card.id, index);
+    this.selectedCardId.set(null);
   }
 
   onRemoveBench(index: number): void {

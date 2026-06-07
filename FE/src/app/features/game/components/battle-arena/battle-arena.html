@@ -1,7 +1,7 @@
-<div class="h-full min-h-0 flex flex-col justify-between gap-4">
+<div class="h-full min-h-0 flex flex-col justify-between gap-2">
 
   <!-- ZONA SUPERIOR: CAMPO DEL OPONENTE -->
-  <section role="region" aria-label="Campo del Oponente" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
+  <section role="region" aria-label="Campo del Oponente" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden">
     
     <!-- Info del Oponente y mano en número -->
     <header class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
@@ -16,15 +16,15 @@
     </header>
 
     <!-- Grilla del Campo del Oponente: Premios | Banca / Activo | Mazo / Descartes -->
-    <div class="grid grid-cols-[80px_1fr_80px] sm:grid-cols-[100px_1fr_100px] gap-4 items-center">
+    <div class="grid grid-cols-[75px_1fr_75px] sm:grid-cols-[95px_1fr_95px] gap-4 items-center">
       
       <!-- 1. Cartas de Premio (Izquierda) -->
       <section role="region" aria-label="Premios del Oponente" class="flex flex-col gap-1.5 justify-center items-center">
-        <span class="text-[8px] font-mono text-slate-500 uppercase tracking-widest block text-center mb-1">Premios ({{ opponent().prizesCount }})</span>
+        <span class="text-[8px] font-mono text-slate-500 uppercase tracking-widest block text-center mb-0.5">Premios ({{ opponent().prizesCount }})</span>
         <div class="grid grid-cols-2 gap-1">
           @for (p of [1, 2, 3, 4, 5, 6]; track p) {
             <div 
-              class="w-7 aspect-[2.5/3.5] rounded border border-white/5 shadow"
+              class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow"
               [class.bg-gradient-to-br]="p <= opponent().prizesCount"
               [class.from-indigo-950]="p <= opponent().prizesCount"
               [class.to-slate-900]="p <= opponent().prizesCount"
@@ -35,14 +35,17 @@
       </section>
 
       <!-- 2. Mesa Principal (Banca arriba, Activo abajo) -->
-      <div class="flex flex-col gap-4 items-center justify-center">
+      <div class="flex flex-col gap-1.5 items-center justify-center">
         <!-- Banca Oponente -->
         <section role="region" aria-label="Banca del Oponente" class="w-full">
-          <ul class="flex justify-center gap-3 list-none p-0 m-0">
+          <ul class="flex justify-center gap-2 list-none p-0 m-0">
             @for (p of opponentBench(); track $index) {
-              <li class="flex-1 max-w-[70px]">
+              <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
                 @if (p) {
-                  <article class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden">
+                  <article 
+                    (click)="gameStateService.zoomCard(p.card)"
+                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                  >
                     <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
                     <!-- Placeholder de daño (para Member 7) -->
                     @if (p.damageCounters > 0) {
@@ -52,7 +55,7 @@
                     }
                   </article>
                 } @else {
-                  <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[8px] text-slate-700 font-mono">
+                  <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
                     Slot {{ $index + 1 }}
                   </div>
                 }
@@ -63,9 +66,12 @@
 
         <!-- Pokémon Activo Oponente -->
         <section role="region" aria-label="Pokémon Activo del Oponente" class="flex flex-col items-center">
-          <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-1">Pokémon Activo</span>
+          <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">Pokémon Activo</span>
           @if (opponent().active; as active) {
-            <article class="w-20 aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden">
+            <article 
+              (click)="gameStateService.zoomCard(active.card)"
+              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+            >
               <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
               <!-- Daño o estado -->
               @if (active.damageCounters > 0) {
@@ -75,7 +81,7 @@
               }
             </article>
           } @else {
-            <div class="w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
+            <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
               Vacío
             </div>
           }
@@ -87,20 +93,20 @@
         <!-- Mazo -->
         <div class="flex flex-col items-center">
           <span class="text-[8px] font-mono text-slate-600 block mb-0.5">MAZO</span>
-          <div class="w-10 aspect-[2.5/3.5] rounded border border-white/10 bg-gradient-to-br from-indigo-950 to-slate-900 flex items-center justify-center shadow-md relative">
-            <span class="text-[9px] font-mono text-slate-400 font-bold">{{ opponent().deckCount }}</span>
+          <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/10 bg-gradient-to-br from-indigo-950 to-slate-900 flex items-center justify-center shadow-md relative">
+            <span class="text-[10px] font-mono text-slate-400 font-bold">{{ opponent().deckCount }}</span>
           </div>
         </div>
         <!-- Descarte -->
         <div class="flex flex-col items-center">
           <span class="text-[8px] font-mono text-slate-600 block mb-0.5">PILA</span>
           @if (opponent().discardPile.length > 0; as disc) {
-            <div class="w-10 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
               <img [src]="opponent().discardPile[opponent().discardPile.length - 1].imageUrl" alt="Tope del descarte" class="w-full h-full object-contain opacity-60" />
               <span class="absolute bottom-0.5 right-0.5 bg-black/60 text-white text-[8px] px-0.5 rounded font-mono">{{ opponent().discardPile.length }}</span>
             </div>
           } @else {
-            <div class="w-10 aspect-[2.5/3.5] rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[8px] text-slate-700 font-mono">
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
               0
             </div>
           }
@@ -120,7 +126,7 @@
   </div>
 
   <!-- ZONA INFERIOR: CAMPO DEL JUGADOR (TÚ) -->
-  <section role="region" aria-label="Mi Campo" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
+  <section role="region" aria-label="Mi Campo" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden">
     
     <!-- Info del jugador -->
     <header class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
@@ -135,15 +141,15 @@
     </header>
 
     <!-- Grilla del Campo del Jugador: Premios | Activo / Banca | Mazo / Descartes -->
-    <div class="grid grid-cols-[80px_1fr_80px] sm:grid-cols-[100px_1fr_100px] gap-4 items-center">
+    <div class="grid grid-cols-[75px_1fr_75px] sm:grid-cols-[95px_1fr_95px] gap-4 items-center">
       
       <!-- 1. Cartas de Premio (Izquierda) -->
       <section role="region" aria-label="Mis Premios" class="flex flex-col gap-1.5 justify-center items-center">
-        <span class="text-[8px] font-mono text-slate-500 uppercase tracking-widest block text-center mb-1">Premios ({{ player().prizes.length }})</span>
+        <span class="text-[8px] font-mono text-slate-500 uppercase tracking-widest block text-center mb-0.5">Premios ({{ player().prizes.length }})</span>
         <div class="grid grid-cols-2 gap-1">
           @for (p of player().prizes; track $index) {
             <div 
-              class="w-7 aspect-[2.5/3.5] rounded border border-white/10 shadow bg-gradient-to-br from-indigo-950 to-slate-900"
+              class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/10 shadow bg-gradient-to-br from-indigo-950 to-slate-900"
               aria-label="Premio cerrado"
             ></div>
           }
@@ -151,12 +157,15 @@
       </section>
 
       <!-- 2. Mesa Principal (Activo arriba, Banca abajo) -->
-      <div class="flex flex-col gap-4 items-center justify-center">
+      <div class="flex flex-col gap-1.5 items-center justify-center">
         <!-- Pokémon Activo -->
         <section role="region" aria-label="Mi Pokémon Activo" class="flex flex-col items-center">
-          <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-1">Mi Pokémon Activo</span>
+          <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">Mi Pokémon Activo</span>
           @if (player().active; as active) {
-            <article class="w-20 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden">
+            <article 
+              (click)="gameStateService.zoomCard(active.card)"
+              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+            >
               <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
               <!-- Daño o estado -->
               @if (active.damageCounters > 0) {
@@ -168,7 +177,7 @@
               @if (active.attachedEnergies.length > 0) {
                 <div class="absolute bottom-1 left-1 flex gap-0.5">
                   @for (e of active.attachedEnergies; track $index) {
-                    <span class="h-3.5 w-3.5 rounded-full bg-white/20 border border-white/10 flex items-center justify-center text-[7px] text-white font-black" [title]="e.name">
+                    <span class="h-4 w-4 rounded-full bg-white/20 border border-white/10 flex items-center justify-center text-[8px] text-white font-black" [title]="e.name">
                       E
                     </span>
                   }
@@ -176,7 +185,7 @@
               }
             </article>
           } @else {
-            <div class="w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono">
+            <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono">
               Vacío
             </div>
           }
@@ -184,11 +193,14 @@
 
         <!-- Mi Banca -->
         <section role="region" aria-label="Mi Banca" class="w-full">
-          <ul class="flex justify-center gap-3 list-none p-0 m-0">
+          <ul class="flex justify-center gap-2 list-none p-0 m-0">
             @for (p of playerBench(); track $index) {
-              <li class="flex-1 max-w-[70px]">
+              <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
                 @if (p) {
-                  <article class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden">
+                  <article 
+                    (click)="gameStateService.zoomCard(p.card)"
+                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                  >
                     <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
                     <!-- Placeholder de daño (para Member 7) -->
                     @if (p.damageCounters > 0) {
@@ -198,7 +210,7 @@
                     }
                   </article>
                 } @else {
-                  <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[8px] text-slate-700 font-mono">
+                  <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
                     Slot {{ $index + 1 }}
                   </div>
                 }
@@ -213,20 +225,20 @@
         <!-- Mazo -->
         <div class="flex flex-col items-center">
           <span class="text-[8px] font-mono text-slate-600 block mb-0.5">MAZO</span>
-          <div class="w-10 aspect-[2.5/3.5] rounded border border-white/10 bg-gradient-to-br from-indigo-950 to-slate-900 flex items-center justify-center shadow-md relative">
-            <span class="text-[9px] font-mono text-slate-400 font-bold">{{ player().deckCount }}</span>
+          <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/10 bg-gradient-to-br from-indigo-950 to-slate-900 flex items-center justify-center shadow-md relative">
+            <span class="text-[10px] font-mono text-slate-400 font-bold">{{ player().deckCount }}</span>
           </div>
         </div>
         <!-- Descarte -->
         <div class="flex flex-col items-center">
           <span class="text-[8px] font-mono text-slate-600 block mb-0.5">PILA</span>
           @if (player().discardPile.length > 0; as disc) {
-            <div class="w-10 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
               <img [src]="player().discardPile[player().discardPile.length - 1].imageUrl" alt="Tope del descarte" class="w-full h-full object-contain opacity-60" />
               <span class="absolute bottom-0.5 right-0.5 bg-black/60 text-white text-[8px] px-0.5 rounded font-mono">{{ player().discardPile.length }}</span>
             </div>
           } @else {
-            <div class="w-10 aspect-[2.5/3.5] rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[8px] text-slate-700 font-mono">
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
               0
             </div>
           }
@@ -238,7 +250,7 @@
   </section>
 
   <!-- MANO DE CARTAS DEL JUGADOR (TÚ) -->
-  <section role="region" aria-label="Mano de Cartas" class="bg-glass-navy/40 border border-white/5 rounded-2xl p-3 flex flex-col gap-2 shrink-0">
+  <section role="region" aria-label="Mano de Cartas" class="bg-glass-navy/40 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col gap-1 shrink-0">
     <header class="flex justify-between items-center text-xs">
       <span class="font-outfit font-bold text-slate-300 uppercase tracking-wider">Tu Mano ({{ player().hand.length }} cartas)</span>
       <span class="text-[10px] text-slate-500 font-sans">Seleccionables para jugar en tu turno.</span>
@@ -247,8 +259,11 @@
     <div class="w-full overflow-x-auto scrollbar-none py-1">
       <ul class="flex gap-4 list-none p-0 m-0 min-w-max">
         @for (card of player().hand; track $index) {
-          <li class="w-20 hover:-translate-y-2.5 transition-transform duration-300">
-            <article class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-void/50 shadow flex flex-col justify-between p-1 cursor-pointer">
+          <li class="w-14 sm:w-18 hover:-translate-y-2.5 transition-transform duration-300">
+            <article 
+              (click)="gameStateService.zoomCard(card)"
+              class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-void/50 shadow flex flex-col justify-between p-1 cursor-zoom-in hover:scale-105 transition-transform duration-200"
+            >
               <img 
                 [src]="card.imageUrl" 
                 [alt]="card.name"
