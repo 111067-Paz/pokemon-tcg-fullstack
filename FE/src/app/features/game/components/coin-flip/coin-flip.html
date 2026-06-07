@@ -1,0 +1,49 @@
+<div class="coin-container flex flex-col items-center justify-center py-8 px-4 text-center">
+  
+  <!-- Espacio 3D para la moneda -->
+  <div class="coin-wrapper" aria-hidden="true">
+    <div class="coin" [class]="animationClass()">
+      
+      <!-- Cara 1: HEADS (CoinHeads.png) -->
+      <div class="side heads flex flex-col items-center justify-center rounded-full overflow-hidden shadow-indigo-glow bg-void">
+        <img ngSrc="CoinHeads.png" width="140" height="140" alt="Cara (Heads)" priority />
+      </div>
+
+      <!-- Cara 2: TAILS (CoinTails.png) -->
+      <div class="side tails flex flex-col items-center justify-center rounded-full overflow-hidden shadow-purple-glow bg-void">
+        <img ngSrc="CoinTails.png" width="140" height="140" alt="Cruz (Tails)" priority />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Retroalimentación textual accesible -->
+  <div class="mt-8 min-h-[48px]" role="status" aria-live="polite">
+    @if (isFlipping()) {
+      <p class="font-outfit text-slate-300 font-bold text-sm tracking-wide animate-pulse">
+        Lanzando la moneda en el aire...
+      </p>
+    } @else {
+      @switch (currentFace()) {
+        @case ('HEADS') {
+          <p class="font-outfit text-neon-emerald font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(16,185,129,0.3)]">
+            ¡SALIÓ CARA!
+          </p>
+          <p class="text-xs text-slate-400 font-sans mt-1">Arrancás jugando el primer turno de la partida.</p>
+        }
+        @case ('TAILS') {
+          <p class="font-outfit text-vibrant-amber font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]">
+            ¡SALIÓ CRUZ!
+          </p>
+          <p class="text-xs text-slate-400 font-sans mt-1">El oponente jugará el primer turno.</p>
+        }
+        @default {
+          <p class="font-outfit text-slate-400 text-xs tracking-wide">
+            Preparando lanzamiento...
+          </p>
+        }
+      }
+    }
+  </div>
+
+</div>

@@ -1,0 +1,14 @@
+/* Estilos específicos para la página del Tablero */
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: var(--color-void);
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

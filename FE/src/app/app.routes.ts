@@ -14,6 +14,10 @@ export const routes: Routes = [
     // canActivate: [authGuard]
   },
   {
+    path: 'board',
+    loadComponent: () => import('./features/game/pages/board/board-page').then(m => m.BoardPage)
+  },
+  {
     path: '**',
     component: NotFoundPage
   }
