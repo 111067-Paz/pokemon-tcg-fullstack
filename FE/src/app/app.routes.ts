@@ -40,7 +40,8 @@ export const routes: Routes = [
   },
   {
     path: 'pokedex',
-    loadComponent: () => import('./features/pokedex/pages/pokedex-page/pokedex-page').then(m => m.PokedexPage)
+    loadComponent: () => import('./features/pokedex/pages/pokedex-page/pokedex-page').then(m => m.PokedexPage),
+    canActivate: [authGuard]
   },
   {
     path: 'lobby',
