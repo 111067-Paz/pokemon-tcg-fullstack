@@ -4,15 +4,15 @@ import ar.edu.utn.frc.tup.piii.services.game.action.Retreat;
 
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 
-public final class RetreatRequest extends GameActionRequest {
+public final class RetreatPokemonRequest extends GameActionRequest {
 
     private Long replacementPokemonId;
 
-    public RetreatRequest() {
+    public RetreatPokemonRequest() {
         super(GameActionType.RETREAT);
     }
 
-    public RetreatRequest(Long replacementPokemonId) {
+    public RetreatPokemonRequest(Long replacementPokemonId) {
         this();
         this.replacementPokemonId = replacementPokemonId;
     }

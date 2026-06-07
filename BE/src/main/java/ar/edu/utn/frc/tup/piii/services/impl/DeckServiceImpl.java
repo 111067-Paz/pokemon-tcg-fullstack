@@ -21,10 +21,14 @@ import ar.edu.utn.frc.tup.piii.services.UserService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Implementación de DeckService — Member 2 (lucho).
@@ -61,11 +65,27 @@ public class DeckServiceImpl implements DeckService {
         Deck saved = deckRepository.save(deck);
 
         if (request.cards() != null && !request.cards().isEmpty()) {
+            List<String> apiIds = request.cards().stream()
+                    .map(DeckCardRequest::cardApiId)
+                    .toList();
+            List<Card> resolvedCards = resolveCards(apiIds);
+
+            Map<String, Card> cardMap = new HashMap<>();
+            resolvedCards.forEach(c -> {
+                cardMap.put(c.getApiId(), c);
+                cardMap.put(c.getId().toString(), c);
+            });
+
+            List<DeckCard> deckCardsToSave = new ArrayList<>();
             for (DeckCardRequest cardReq : request.cards()) {
-                Card card = resolveCard(cardReq.cardApiId());
+                Card card = cardMap.get(cardReq.cardApiId());
+                if (card == null) {
+                    throw new CardNotFoundException(cardReq.cardApiId());
+                }
                 DeckCard dc = saved.addCard(card, cardReq.quantity());
-                deckCardRepository.save(dc);
+                deckCardsToSave.add(dc);
             }
+            deckCardRepository.saveAll(deckCardsToSave);
         }
 
         return deckMapper.toResponse(saved);
@@ -120,11 +140,28 @@ public class DeckServiceImpl implements DeckService {
         if (request.cards() != null) {
             deckCardRepository.deleteAllByDeck(deck);
             deck.getCards().clear();
+
+            List<String> apiIds = request.cards().stream()
+                    .map(DeckCardRequest::cardApiId)
+                    .toList();
+            List<Card> resolvedCards = resolveCards(apiIds);
+
+            Map<String, Card> cardMap = new HashMap<>();
+            resolvedCards.forEach(c -> {
+                cardMap.put(c.getApiId(), c);
+                cardMap.put(c.getId().toString(), c);
+            });
+
+            List<DeckCard> deckCardsToSave = new ArrayList<>();
             for (DeckCardRequest cardReq : request.cards()) {
-                Card card = resolveCard(cardReq.cardApiId());
+                Card card = cardMap.get(cardReq.cardApiId());
+                if (card == null) {
+                    throw new CardNotFoundException(cardReq.cardApiId());
+                }
                 DeckCard dc = deck.addCard(card, cardReq.quantity());
-                deckCardRepository.save(dc);
+                deckCardsToSave.add(dc);
             }
+            deckCardRepository.saveAll(deckCardsToSave);
             // Al cambiar cartas requiere re-validación — Member 3 la ejecuta
             deck.setValid(false);
         }
@@ -198,6 +235,36 @@ public class DeckServiceImpl implements DeckService {
     }
 
     // ── PRIVATE ──────────────────────────────────────────────────────
+
+    private List<Card> resolveCards(List<String> apiIds) {
+        if (apiIds == null || apiIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<Card> cards = new ArrayList<>(cardRepository.findByApiIdIn(apiIds));
+
+        if (cards.size() < apiIds.size()) {
+            List<String> foundApiIds = cards.stream().map(Card::getApiId).toList();
+            List<String> missingApiIds = apiIds.stream()
+                    .filter(id -> !foundApiIds.contains(id))
+                    .toList();
+
+            for (String missingId : missingApiIds) {
+                Optional<Card> fallbackCard = Optional.empty();
+                try {
+                    UUID uuid = UUID.fromString(missingId);
+                    fallbackCard = cardRepository.findById(uuid);
+                } catch (IllegalArgumentException ignored) {}
+
+                if (fallbackCard.isPresent()) {
+                    cards.add(fallbackCard.get());
+                } else {
+                    throw new CardNotFoundException(missingId);
+                }
+            }
+        }
+        return cards;
+    }
 
     private Card resolveCard(String apiId) {
         return cardRepository.findByApiId(apiId)

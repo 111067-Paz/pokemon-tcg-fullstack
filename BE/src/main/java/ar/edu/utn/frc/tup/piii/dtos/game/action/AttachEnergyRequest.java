@@ -1,25 +1,25 @@
 package ar.edu.utn.frc.tup.piii.dtos.game.action;
 
 import ar.edu.utn.frc.tup.piii.services.game.action.AttachEnergy;
-
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
+import java.util.UUID;
 
 public final class AttachEnergyRequest extends GameActionRequest {
 
-    private String energyCardId;
+    private UUID energyCardId;
     private Long targetPokemonId;
 
     public AttachEnergyRequest() {
         super(GameActionType.ATTACH_ENERGY);
     }
 
-    public AttachEnergyRequest(String energyCardId, Long targetPokemonId) {
+    public AttachEnergyRequest(UUID energyCardId, Long targetPokemonId) {
         this();
         this.energyCardId = energyCardId;
         this.targetPokemonId = targetPokemonId;
     }
 
-    public String getEnergyCardId() {
+    public UUID getEnergyCardId() {
         return energyCardId;
     }
 
@@ -29,6 +29,6 @@ public final class AttachEnergyRequest extends GameActionRequest {
 
     @Override
     public AttachEnergy toAction() {
-        return new AttachEnergy(energyCardId, targetPokemonId);
+        return new AttachEnergy(energyCardId != null ? energyCardId.toString() : null, targetPokemonId);
     }
 }

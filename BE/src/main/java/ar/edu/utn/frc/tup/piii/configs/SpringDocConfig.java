@@ -56,10 +56,17 @@ public class SpringDocConfig {
                 .url(url)
                 .description(appDescription);
 
-        return new OpenAPI()
+        OpenAPI openApi = new OpenAPI()
                 .components(new Components())
                 .info(info)
                 .addServersItem(server);
+
+        // Manually resolve and register GameActionRequest and all polymorphic subtypes
+        java.util.Map<String, io.swagger.v3.oas.models.media.Schema> schemas =
+                io.swagger.v3.core.converter.ModelConverters.getInstance().readAll(ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest.class);
+        schemas.forEach((key, schema) -> openApi.getComponents().addSchemas(key, schema));
+
+        return openApi;
     }
 
     /**

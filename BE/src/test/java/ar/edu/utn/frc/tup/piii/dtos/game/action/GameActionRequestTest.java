@@ -17,12 +17,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class GameActionRequestTest {
 
     private ObjectMapper objectMapper;
+    private static final String VALID_UUID_1 = "123e4567-e89b-12d3-a456-426614174000";
+    private static final String VALID_UUID_2 = "987f6543-e21b-32d1-b654-246614174000";
 
     @BeforeEach
     void setUp() {
@@ -42,43 +45,43 @@ class GameActionRequestTest {
 
     @Test
     void playBasicPokemon_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"PLAY_BASIC_POKEMON\",\"cardId\":\"xy1-1\"}";
+        String json = String.format("{\"type\":\"PLAY_BASIC_POKEMON\",\"cardId\":\"%s\"}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(PlayBasicPokemonRequest.class, request);
-        assertEquals("xy1-1", ((PlayBasicPokemonRequest) request).getCardId());
+        assertEquals(UUID.fromString(VALID_UUID_1), ((PlayBasicPokemonRequest) request).getCardId());
         PlayBasicPokemon action = (PlayBasicPokemon) request.toAction();
-        assertEquals("xy1-1", action.cardId());
+        assertEquals(VALID_UUID_1, action.cardId());
     }
 
     @Test
     void attachEnergy_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"ATTACH_ENERGY\",\"energyCardId\":\"xy1-4\",\"targetPokemonId\":42}";
+        String json = String.format("{\"type\":\"ATTACH_ENERGY\",\"energyCardId\":\"%s\",\"targetPokemonId\":42}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(AttachEnergyRequest.class, request);
         AttachEnergyRequest r = (AttachEnergyRequest) request;
-        assertEquals("xy1-4", r.getEnergyCardId());
+        assertEquals(UUID.fromString(VALID_UUID_1), r.getEnergyCardId());
         assertEquals(42L, r.getTargetPokemonId());
         AttachEnergy action = r.toAction();
-        assertEquals("xy1-4", action.energyCardId());
+        assertEquals(VALID_UUID_1, action.energyCardId());
         assertEquals(42L, action.targetPokemonId());
     }
 
     @Test
     void playItem_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"PLAY_ITEM\",\"cardId\":\"xy1-99\",\"targetPokemonId\":null}";
+        String json = String.format("{\"type\":\"PLAY_ITEM\",\"cardId\":\"%s\",\"targetPokemonId\":null}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(PlayItemRequest.class, request);
         PlayItemRequest r = (PlayItemRequest) request;
-        assertEquals("xy1-99", r.getCardId());
+        assertEquals(UUID.fromString(VALID_UUID_1), r.getCardId());
         assertNull(r.getTargetPokemonId());
         PlayItem action = r.toAction();
-        assertEquals("xy1-99", action.cardId());
+        assertEquals(VALID_UUID_1, action.cardId());
         assertNull(action.targetPokemonId());
     }
 
     @Test
     void playItem_withTarget_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"PLAY_ITEM\",\"cardId\":\"xy1-99\",\"targetPokemonId\":7}";
+        String json = String.format("{\"type\":\"PLAY_ITEM\",\"cardId\":\"%s\",\"targetPokemonId\":7}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(PlayItemRequest.class, request);
         PlayItemRequest r = (PlayItemRequest) request;
@@ -88,33 +91,33 @@ class GameActionRequestTest {
 
     @Test
     void playSupporter_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"PLAY_SUPPORTER\",\"cardId\":\"xy1-100\"}";
+        String json = String.format("{\"type\":\"PLAY_SUPPORTER\",\"cardId\":\"%s\"}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(PlaySupporterRequest.class, request);
-        assertEquals("xy1-100", ((PlaySupporterRequest) request).getCardId());
+        assertEquals(UUID.fromString(VALID_UUID_1), ((PlaySupporterRequest) request).getCardId());
         PlaySupporter action = (PlaySupporter) request.toAction();
-        assertEquals("xy1-100", action.cardId());
+        assertEquals(VALID_UUID_1, action.cardId());
     }
 
     @Test
     void playStadium_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"PLAY_STADIUM\",\"cardId\":\"xy1-101\"}";
+        String json = String.format("{\"type\":\"PLAY_STADIUM\",\"cardId\":\"%s\"}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(PlayStadiumRequest.class, request);
-        assertEquals("xy1-101", ((PlayStadiumRequest) request).getCardId());
-        assertEquals("xy1-101", ((PlayStadium) request.toAction()).cardId());
+        assertEquals(UUID.fromString(VALID_UUID_1), ((PlayStadiumRequest) request).getCardId());
+        assertEquals(VALID_UUID_1, ((PlayStadium) request.toAction()).cardId());
     }
 
     @Test
     void attachTool_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"ATTACH_TOOL\",\"cardId\":\"xy1-102\",\"targetPokemonId\":15}";
+        String json = String.format("{\"type\":\"ATTACH_TOOL\",\"cardId\":\"%s\",\"targetPokemonId\":15}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(AttachToolRequest.class, request);
         AttachToolRequest r = (AttachToolRequest) request;
-        assertEquals("xy1-102", r.getCardId());
+        assertEquals(UUID.fromString(VALID_UUID_1), r.getCardId());
         assertEquals(15L, r.getTargetPokemonId());
         AttachTool action = r.toAction();
-        assertEquals("xy1-102", action.cardId());
+        assertEquals(VALID_UUID_1, action.cardId());
         assertEquals(15L, action.targetPokemonId());
     }
 
@@ -122,8 +125,8 @@ class GameActionRequestTest {
     void retreat_deserializesAndConverts() throws Exception {
         String json = "{\"type\":\"RETREAT\",\"replacementPokemonId\":3}";
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
-        assertInstanceOf(RetreatRequest.class, request);
-        assertEquals(3L, ((RetreatRequest) request).getReplacementPokemonId());
+        assertInstanceOf(RetreatPokemonRequest.class, request);
+        assertEquals(3L, ((RetreatPokemonRequest) request).getReplacementPokemonId());
         assertEquals(3L, ((Retreat) request.toAction()).replacementPokemonId());
     }
 
@@ -161,14 +164,14 @@ class GameActionRequestTest {
 
     @Test
     void evolvePokemon_deserializesAndConverts() throws Exception {
-        String json = "{\"type\":\"EVOLVE_POKEMON\",\"cardId\":\"xy1-2\",\"targetPokemonId\":10}";
+        String json = String.format("{\"type\":\"EVOLVE_POKEMON\",\"cardId\":\"%s\",\"targetPokemonId\":10}", VALID_UUID_1);
         GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
         assertInstanceOf(EvolvePokemonRequest.class, request);
         EvolvePokemonRequest r = (EvolvePokemonRequest) request;
-        assertEquals("xy1-2", r.getCardId());
+        assertEquals(UUID.fromString(VALID_UUID_1), r.getCardId());
         assertEquals(10L, r.getTargetPokemonId());
         EvolvePokemon action = r.toAction();
-        assertEquals("xy1-2", action.cardId());
+        assertEquals(VALID_UUID_1, action.cardId());
         assertEquals(10L, action.targetPokemonId());
     }
 
@@ -176,6 +179,20 @@ class GameActionRequestTest {
     void unknownType_throwsException() {
         String json = "{\"type\":\"INVALID\"}";
         assertThrows(InvalidTypeIdException.class, () ->
+                objectMapper.readValue(json, GameActionRequest.class));
+    }
+
+    @Test
+    void missingType_throwsException() {
+        String json = String.format("{\"cardId\":\"%s\"}", VALID_UUID_1);
+        assertThrows(InvalidTypeIdException.class, () ->
+                objectMapper.readValue(json, GameActionRequest.class));
+    }
+
+    @Test
+    void invalidUuidFormat_throwsException() {
+        String json = "{\"type\":\"PLAY_BASIC_POKEMON\",\"cardId\":\"invalid-uuid\"}";
+        assertThrows(com.fasterxml.jackson.databind.exc.InvalidFormatException.class, () ->
                 objectMapper.readValue(json, GameActionRequest.class));
     }
 }
