@@ -43,14 +43,14 @@ export class HomePage implements OnInit, OnDestroy {
       // Main BGM (home page)
       this.bgm = new Audio('welcome-theme.mp3');
       this.bgm.loop = true;
-      this.bgm.volume = 1;
+      this.bgm.volume = 0.1;
 
       // Intro audio (plays during PRESS START waiting state)
       // Muted autoplay trick: browsers allow autoplay when muted.
       // We unmute on first mouse interaction (onMouseMove).
       this.introAudio = new Audio('Opening.mp3');
       this.introAudio.loop = true;
-      this.introAudio.volume = 1;
+      this.introAudio.volume = 0.1;
       this.introAudio.muted = true;
 
       const introPlayed = sessionStorage.getItem('introPlayed');
@@ -150,7 +150,7 @@ export class HomePage implements OnInit, OnDestroy {
       const progress = step / steps;
 
       if (this.introAudio && !this.introAudio.paused) {
-        this.introAudio.volume = Math.max(0, 1 - progress);
+        this.introAudio.volume = Math.max(0, 0.1 - progress);
       }
       if (this.bgm && !this.isMuted()) {
         this.bgm.volume = Math.min(1, progress);
@@ -163,7 +163,7 @@ export class HomePage implements OnInit, OnDestroy {
           this.introAudio.pause();
         }
         if (this.bgm) {
-          this.bgm.volume = 1;
+          this.bgm.volume = 0.1;
         }
       }
     }, intervalMs);

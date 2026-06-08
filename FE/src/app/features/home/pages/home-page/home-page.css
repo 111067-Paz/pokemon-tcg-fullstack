@@ -602,7 +602,7 @@
 }
 
 /* ==========================================================================
-   🎮 RETRO GAME BOY & GAME FREAK STYLE INTRO OVERLAY
+   INTRO OVERLAY
    ========================================================================== */
 
 /* Font family utility */
@@ -624,7 +624,6 @@
   pointer-events: none;
 }
 
-/* 📺 CRT TV Screen Simulation */
 .crt-screen {
   pointer-events: none;
   z-index: 5;
@@ -674,7 +673,7 @@
   transform: translateY(-1px);
 }
 
-/* 💫 Laser Scene (Game Freak style star sweep) */
+/* 💫 Laser Scene */
 .laser-scene {
   pointer-events: none;
   z-index: 2;
@@ -688,7 +687,7 @@
   transform: rotate(-15deg) translateY(-200px) scaleX(0);
   filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.8));
   animation: laser-sweep 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  animation-delay: 0.5s;
+  animation-delay: 1s;
 }
 
 .retro-laser-sparkle {
@@ -738,15 +737,15 @@
   }
 }
 
-/* 💥 Screen Flash Overlay (Transitions Star Sweep -> Logo) */
+/* Screen Flash Overlay (Transitions Star Sweep -> Logo) */
 .scene-flash {
   position: absolute;
   inset: 0;
-  background-color: #ffffff;
+  background-color: #fafafa;
   opacity: 0;
   pointer-events: none;
   z-index: 8;
-  animation: screen-flash-anim 1.2s ease-out forwards;
+  animation: screen-flash-anim 2s ease-out forwards;
   animation-delay: 1.6s;
 }
 
@@ -762,7 +761,7 @@
   }
 }
 
-/* 🎮 Game Boy Content Animations */
+/* Content Animations */
 .retro-content {
   text-align: center;
 }
