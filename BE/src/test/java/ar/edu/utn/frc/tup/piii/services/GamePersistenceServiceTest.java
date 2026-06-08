@@ -10,6 +10,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.mockito.ArgumentCaptor;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,19 +40,49 @@ class GamePersistenceServiceTest {
     @Test
     void saveSnapshot_Success() {
         // Given
+        ArgumentCaptor<GameSnapshotEntity> captor = ArgumentCaptor.forClass(GameSnapshotEntity.class);
         when(gameSnapshotRepository.save(any(GameSnapshotEntity.class))).thenReturn(gameSnapshotEntity);
 
         // When
         gamePersistenceService.saveSnapshot(1L, "{\"gameState\": \"test\"}");
 
         // Then
-        verify(gameSnapshotRepository, times(1)).save(any(GameSnapshotEntity.class));
+        verify(gameSnapshotRepository, times(1)).save(captor.capture());
+        GameSnapshotEntity savedEntity = captor.getValue();
+        assertNull(savedEntity.getId());
+        assertEquals(1L, savedEntity.getMatchId());
+        assertEquals("{\"gameState\": \"test\"}", savedEntity.getSnapshotData());
+        verify(gameSnapshotRepository, never()).findLatestByMatchId(anyLong());
+    }
+
+    @Test
+    void saveSnapshot_WhenLatestExists_StillInsertsNewSnapshot() {
+        // Given
+        GameSnapshotEntity latestSnapshot = new GameSnapshotEntity();
+        latestSnapshot.setId(99L);
+        latestSnapshot.setMatchId(1L);
+        latestSnapshot.setSnapshotData("{\"gameState\": \"old\"}");
+
+        ArgumentCaptor<GameSnapshotEntity> captor = ArgumentCaptor.forClass(GameSnapshotEntity.class);
+        when(gameSnapshotRepository.save(any(GameSnapshotEntity.class))).thenReturn(gameSnapshotEntity);
+
+        // When
+        gamePersistenceService.saveSnapshot(1L, "{\"gameState\": \"new\"}");
+
+        // Then
+        verify(gameSnapshotRepository, times(1)).save(captor.capture());
+        GameSnapshotEntity savedEntity = captor.getValue();
+        assertNull(savedEntity.getId());
+        assertEquals(1L, savedEntity.getMatchId());
+        assertEquals("{\"gameState\": \"new\"}", savedEntity.getSnapshotData());
+        assertEquals("{\"gameState\": \"old\"}", latestSnapshot.getSnapshotData());
+        verify(gameSnapshotRepository, never()).findLatestByMatchId(anyLong());
     }
 
     @Test
     void getLatestSnapshot_Success() {
         // Given
-        when(gameSnapshotRepository.findFirstByMatchIdOrderByTimestampDesc(1L))
+        when(gameSnapshotRepository.findLatestByMatchId(1L))
                 .thenReturn(Optional.of(gameSnapshotEntity));
 
         // When
@@ -61,13 +92,13 @@ class GamePersistenceServiceTest {
         assertNotNull(result);
         assertEquals("{\"gameState\": \"test\"}", result);
         
-        verify(gameSnapshotRepository, times(1)).findFirstByMatchIdOrderByTimestampDesc(1L);
+        verify(gameSnapshotRepository, times(1)).findLatestByMatchId(1L);
     }
 
     @Test
     void getLatestSnapshot_NotFound_ReturnsNull() {
         // Given
-        when(gameSnapshotRepository.findFirstByMatchIdOrderByTimestampDesc(1L))
+        when(gameSnapshotRepository.findLatestByMatchId(1L))
                 .thenReturn(Optional.empty());
 
         // When
@@ -76,6 +107,6 @@ class GamePersistenceServiceTest {
         // Then
         assertNull(result);
         
-        verify(gameSnapshotRepository, times(1)).findFirstByMatchIdOrderByTimestampDesc(1L);
+        verify(gameSnapshotRepository, times(1)).findLatestByMatchId(1L);
     }
 }

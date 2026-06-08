@@ -2,7 +2,9 @@ package ar.edu.utn.frc.tup.piii.services.match;
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.DrawCardRequest;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest;
+import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
 import ar.edu.utn.frc.tup.piii.exceptions.GameNotFoundException;
+import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.GamePersistenceService;
 import ar.edu.utn.frc.tup.piii.services.game.action.DrawCard;
@@ -20,8 +22,10 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -44,6 +48,9 @@ public class MatchPlayServiceTest {
     private WebSocketEventPublisher webSocketEventPublisher;
 
     @Mock
+    private MatchRepository matchRepository;
+
+    @Mock
     private ObjectMapper objectMapper;
 
     @BeforeEach
@@ -56,6 +63,8 @@ public class MatchPlayServiceTest {
         Long matchId = 1L;
         Long playerId = 10L;
         String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
         
         GameActionRequest mockRequest = mock(DrawCardRequest.class);
         GameAction mockAction = mock(DrawCard.class);
@@ -64,6 +73,8 @@ public class MatchPlayServiceTest {
         GameState mockState = new GameState();
         mockState.setMatchId(matchId);
 
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
         when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
         when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
         
@@ -77,6 +88,9 @@ public class MatchPlayServiceTest {
 
         matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
 
+        assertNotNull(matchEntity.getUpdatedAt());
+        verify(matchRepository).findById(matchId);
+        verify(matchRepository).saveAndFlush(matchEntity);
         verify(gamePersistenceService).getLatestSnapshot(matchId);
         verify(objectMapper).readValue(mockJson, GameState.class);
         verify(gameEngine).processAction(mockState, playerId, mockAction);
@@ -91,12 +105,14 @@ public class MatchPlayServiceTest {
         Long playerId = 10L;
         GameActionRequest mockRequest = mock(DrawCardRequest.class);
 
-        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(null);
+        when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
 
         assertThrows(GameNotFoundException.class, () -> {
             matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
         });
 
+        verify(matchRepository).findById(matchId);
+        verify(matchRepository, never()).saveAndFlush(any());
         verify(gamePersistenceService, never()).saveSnapshot(any(), any());
     }
 

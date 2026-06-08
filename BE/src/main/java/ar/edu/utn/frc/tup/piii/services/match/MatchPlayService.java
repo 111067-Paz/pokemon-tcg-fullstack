@@ -2,18 +2,22 @@ package ar.edu.utn.frc.tup.piii.services.match;
 
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest;
+import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
 import ar.edu.utn.frc.tup.piii.exceptions.GameNotFoundException;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.GamePersistenceService;
 import ar.edu.utn.frc.tup.piii.services.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameEngine;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameResult;
+import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
 import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 /**
  * Imperative orchestrator shell to coordinate state persistence, 
@@ -27,17 +31,20 @@ public class MatchPlayService {
     private final GameEngine gameEngine;
     private final GameLogService gameLogService;
     private final WebSocketEventPublisher webSocketEventPublisher;
+    private final MatchRepository matchRepository;
     private final ObjectMapper objectMapper;
 
     public MatchPlayService(GamePersistenceService gamePersistenceService,
                             GameEngine gameEngine,
                             GameLogService gameLogService,
                             WebSocketEventPublisher webSocketEventPublisher,
+                            MatchRepository matchRepository,
                             ObjectMapper objectMapper) {
         this.gamePersistenceService = gamePersistenceService;
         this.gameEngine = gameEngine;
         this.gameLogService = gameLogService;
         this.webSocketEventPublisher = webSocketEventPublisher;
+        this.matchRepository = matchRepository;
         this.objectMapper = objectMapper;
     }
 
@@ -52,6 +59,12 @@ public class MatchPlayService {
      */
     @Transactional
     public void executePlayerAction(Long matchId, Long playerId, GameActionRequest request) {
+        MatchEntity match = matchRepository.findById(matchId)
+                .orElseThrow(() -> new GameNotFoundException("No match found for match: " + matchId));
+
+        match.setUpdatedAt(LocalDateTime.now());
+        matchRepository.saveAndFlush(match);
+
         // a. Load game state from the latest snapshot
         String snapshotJson = gamePersistenceService.getLatestSnapshot(matchId);
         if (snapshotJson == null) {

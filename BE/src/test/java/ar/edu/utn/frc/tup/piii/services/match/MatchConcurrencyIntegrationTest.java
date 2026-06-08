@@ -2,12 +2,22 @@ package ar.edu.utn.frc.tup.piii.services.match;
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.DrawCardRequest;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest;
+import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.GameSnapshotEntity;
+import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
+import ar.edu.utn.frc.tup.piii.entities.User;
+import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
+import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;
 import ar.edu.utn.frc.tup.piii.repositories.GameSnapshotRepository;
+import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
+import ar.edu.utn.frc.tup.piii.repositories.UserRepository;
+import ar.edu.utn.frc.tup.piii.services.GameLogService;
+import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.action.DrawCard;
+import ar.edu.utn.frc.tup.piii.services.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameEngine;
 import ar.edu.utn.frc.tup.piii.services.game.engine.GameResult;
-import ar.edu.utn.frc.tup.piii.services.game.GameState;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,11 +26,14 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,10 +41,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
-public class MatchConcurrencyIntegrationTest {
+class MatchConcurrencyIntegrationTest {
 
     @Autowired
     private MatchPlayService matchPlayService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private DeckRepository deckRepository;
+
+    @Autowired
+    private MatchRepository matchRepository;
 
     @Autowired
     private GameSnapshotRepository gameSnapshotRepository;
@@ -39,39 +61,64 @@ public class MatchConcurrencyIntegrationTest {
     @MockitoBean
     private GameEngine gameEngine;
 
-    private final Long matchId = 999L;
+    @MockitoBean
+    private GameLogService gameLogService;
+
+    @MockitoBean
+    private WebSocketEventPublisher webSocketEventPublisher;
+
+    private Long matchId;
+    private Long playerId;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         gameSnapshotRepository.deleteAll();
+        matchRepository.deleteAll();
+        deckRepository.deleteAll();
+        userRepository.deleteAll();
 
-        // Setup initial snapshot
+        User player = new User("player1", "player1@test.com", "hash");
+        player = userRepository.save(player);
+
+        Deck deck = new Deck("Deck 1", "Test deck", player);
+        deck = deckRepository.save(deck);
+
+        MatchEntity match = new MatchEntity();
+        match.setStatus(MatchStatus.WAITING);
+        match.setPlayer1(player);
+        match.setDeck1(deck);
+        match = matchRepository.saveAndFlush(match);
+
         GameSnapshotEntity snapshot = new GameSnapshotEntity();
-        snapshot.setMatchId(matchId);
-        snapshot.setSnapshotData("{\"matchId\":999,\"turnNumber\":1}");
-        gameSnapshotRepository.save(snapshot);
+        snapshot.setMatchId(match.getId());
+        snapshot.setSnapshotData("{\"matchId\":" + match.getId() + ",\"turnNumber\":1}");
+        gameSnapshotRepository.saveAndFlush(snapshot);
+
+        matchId = match.getId();
+        playerId = player.getId();
     }
 
     @Test
-    public void testConcurrentPlayerActionsTriggerOptimisticLock() throws Exception {
-        // Mock gameEngine to always return a dummy result
-        GameState mockUpdatedState = new GameState();
-        mockUpdatedState.setMatchId(matchId);
-        mockUpdatedState.setTurnNumber(2);
-        GameResult dummyResult = new GameResult(mockUpdatedState, List.of());
+    void executePlayerAction_shouldLockMatchAndAppendNewSnapshot_whenRequestsRace() throws Exception {
+        GameState updatedState = new GameState();
+        updatedState.setMatchId(matchId);
+        updatedState.setTurnNumber(2);
 
+        GameResult dummyResult = new GameResult(updatedState, List.of());
         when(gameEngine.processAction(any(), any(), any())).thenReturn(dummyResult);
 
-        // Create mock request
-        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameActionRequest request = mock(DrawCardRequest.class);
+        GameAction action = mock(DrawCard.class);
+        when(request.toAction()).thenReturn(action);
 
-        // We will fire 2 threads simultaneously to update the same match snapshot
+        CyclicBarrier startGate = new CyclicBarrier(2);
         ExecutorService executor = Executors.newFixedThreadPool(2);
         List<Callable<Void>> tasks = new ArrayList<>();
 
         for (int i = 0; i < 2; i++) {
             tasks.add(() -> {
-                matchPlayService.executePlayerAction(matchId, 1L, mockRequest);
+                startGate.await();
+                matchPlayService.executePlayerAction(matchId, playerId, request);
                 return null;
             });
         }
@@ -81,28 +128,43 @@ public class MatchConcurrencyIntegrationTest {
 
         int successCount = 0;
         int failureCount = 0;
-        Throwable errorCaught = null;
+        Throwable failureCause = null;
 
         for (Future<Void> future : futures) {
             try {
                 future.get();
                 successCount++;
-            } catch (Exception e) {
+            } catch (Exception ex) {
                 failureCount++;
-                errorCaught = e.getCause();
+                failureCause = ex.getCause();
             }
         }
 
-        // Verify that one transaction succeeded and the other failed due to optimistic locking
-        assertTrue(successCount >= 1, "At least one action must succeed");
-        assertTrue(failureCount >= 1, "At least one action must fail due to concurrency");
+        assertEquals(1, successCount);
+        assertEquals(1, failureCount);
+        assertNotNull(failureCause);
+        assertTrue(hasOptimisticFailure(failureCause),
+                "Expected optimistic locking failure but got: " + failureCause.getClass().getName());
 
-        // Assert that the caught exception is an optimistic locking exception
-        assertNotNull(errorCaught, "Should have caught a concurrency error");
-        String exceptionName = errorCaught.getClass().getName();
-        assertTrue(
-                exceptionName.contains("Optimistic") || exceptionName.contains("Concurrency"),
-                "Expected optimistic lock or concurrency exception but got: " + exceptionName
-        );
+        assertEquals(2L, gameSnapshotRepository.count());
+
+        MatchEntity persistedMatch = matchRepository.findById(matchId).orElseThrow();
+        assertEquals(1, persistedMatch.getVersion());
+
+        Optional<GameSnapshotEntity> latestSnapshot = gameSnapshotRepository.findLatestByMatchId(matchId);
+        assertTrue(latestSnapshot.isPresent());
+        assertTrue(latestSnapshot.get().getSnapshotData().contains("\"turnNumber\":2"));
+    }
+
+    private boolean hasOptimisticFailure(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            String name = current.getClass().getName();
+            if (name.contains("Optimistic") || name.contains("Concurrency")) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 }

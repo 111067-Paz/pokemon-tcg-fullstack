@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * Entity representing a snapshot of the game state.
- * Append-only, but uses @Version for optimistic locking on concurrent access to the snapshot entity itself.
+ * Append-only history for match state reconstruction.
  */
 @Entity
 @Table(name = "game_snapshots")
@@ -35,7 +35,4 @@ public class GameSnapshotEntity {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime timestamp;
-
-    @Version
-    private int version;
 }
