@@ -14,6 +14,7 @@ import ar.edu.utn.frc.tup.piii.services.game.engine.GameResult;
 import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
+import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,15 +73,17 @@ public class MatchPlayServiceTest {
 
         GameState mockState = new GameState();
         mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
 
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
         when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
         when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
         when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{\"actionType\":\"DRAW_CARD\"}");
         
         GameState mockUpdatedState = new GameState();
         mockUpdatedState.setMatchId(matchId);
-        GameEvent mockEvent = new GameEvent("TEST", "Test Message", playerId);
+        GameEvent mockEvent = new GameEvent("DRAW_CARD", "Test Message", playerId);
         GameResult mockResult = new GameResult(mockUpdatedState, List.of(mockEvent));
 
         when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
@@ -95,7 +98,7 @@ public class MatchPlayServiceTest {
         verify(objectMapper).readValue(mockJson, GameState.class);
         verify(gameEngine).processAction(mockState, playerId, mockAction);
         verify(gamePersistenceService).saveSnapshot(matchId, mockJson);
-        verify(gameLogService).logAction(eq(matchId), eq("TEST"), eq("10"), eq("Test Message"));
+        verify(gameLogService).logAction(eq(matchId), eq(1), eq(GameActionType.DRAW_CARD), eq(10L), eq("{\"actionType\":\"DRAW_CARD\"}"), eq("Test Message"));
         verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
     }
 

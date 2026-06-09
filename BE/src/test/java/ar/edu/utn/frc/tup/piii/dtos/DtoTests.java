@@ -37,12 +37,14 @@ class GameLogEntryDTOTest {
 
     @Test
     void testGameLogEntryDTOConstructor() {
-        GameLogEntryDTO gameLogEntryDTO = new GameLogEntryDTO(1L, 1L, GameActionType.DRAW_CARD, 1L, "Player drew a card", null);
+        GameLogEntryDTO gameLogEntryDTO = new GameLogEntryDTO(1L, 1L, 2, GameActionType.DRAW_CARD, 1L, "{\"action\":\"test\"}", "Player drew a card", null);
         
         assertEquals(1L, gameLogEntryDTO.id());
         assertEquals(1L, gameLogEntryDTO.matchId());
+        assertEquals(2, gameLogEntryDTO.turnNumber());
         assertEquals(GameActionType.DRAW_CARD, gameLogEntryDTO.actionType());
         assertEquals(1L, gameLogEntryDTO.playerId());
+        assertEquals("{\"action\":\"test\"}", gameLogEntryDTO.payloadJson());
         assertEquals("Player drew a card", gameLogEntryDTO.description());
     }
 }

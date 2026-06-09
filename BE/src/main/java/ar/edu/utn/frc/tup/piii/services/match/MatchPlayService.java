@@ -1,6 +1,5 @@
 package ar.edu.utn.frc.tup.piii.services.match;
 
-
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest;
 import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
 import ar.edu.utn.frc.tup.piii.exceptions.GameNotFoundException;
@@ -93,13 +92,28 @@ public class MatchPlayService {
         }
         gamePersistenceService.saveSnapshot(matchId, updatedSnapshotJson);
 
+        String payloadJson;
+        try {
+            payloadJson = objectMapper.writeValueAsString(request);
+        } catch (Exception e) {
+            payloadJson = "{}";
+        }
+
         // Register the events in the audit log
         if (result.getEvents() != null) {
             for (GameEvent event : result.getEvents()) {
+                ar.edu.utn.frc.tup.piii.enums.GameActionType actionType;
+                try {
+                    actionType = ar.edu.utn.frc.tup.piii.enums.GameActionType.valueOf(event.getType().toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    continue; // Skip invalid events from logging
+                }
                 gameLogService.logAction(
                     matchId,
-                    event.getType(),
-                    event.getPlayerId() != null ? event.getPlayerId().toString() : null,
+                    currentState.getTurnNumber(),
+                    actionType,
+                    event.getPlayerId(),
+                    payloadJson,
                     event.getMessage()
                 );
             }

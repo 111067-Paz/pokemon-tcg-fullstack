@@ -20,8 +20,10 @@ public class GameLogMapper {
         return new GameLogEntryDTO(
                 entity.getId(),
                 entity.getMatchId(),
+                entity.getTurnNumber(),
                 entity.getActionType(),
                 entity.getPlayerId(),
+                entity.getPayloadJson(),
                 entity.getDescription(),
                 entity.getTimestamp()
         );

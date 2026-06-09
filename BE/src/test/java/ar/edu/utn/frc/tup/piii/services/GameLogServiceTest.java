@@ -40,12 +40,14 @@ class GameLogServiceTest {
         gameLogEntity = new GameLogEntity();
         gameLogEntity.setId(1L);
         gameLogEntity.setMatchId(1L);
+        gameLogEntity.setTurnNumber(1);
         gameLogEntity.setActionType(GameActionType.DRAW_CARD);
         gameLogEntity.setPlayerId(1L);
+        gameLogEntity.setPayloadJson("{\"type\":\"DRAW_CARD\"}");
         gameLogEntity.setDescription("Player drew a card");
         gameLogEntity.setTimestamp(null);
         
-        gameLogEntryDTO = new GameLogEntryDTO(1L, 1L, GameActionType.DRAW_CARD, 1L, "Player drew a card", null);
+        gameLogEntryDTO = new GameLogEntryDTO(1L, 1L, 1, GameActionType.DRAW_CARD, 1L, "{\"type\":\"DRAW_CARD\"}", "Player drew a card", null);
     }
 
     @Test
@@ -54,7 +56,7 @@ class GameLogServiceTest {
         when(gameLogRepository.save(any(GameLogEntity.class))).thenReturn(gameLogEntity);
 
         // When
-        gameLogService.logAction(1L, "DRAW_CARD", "1", "Player drew a card");
+        gameLogService.logAction(1L, 1, GameActionType.DRAW_CARD, 1L, "{\"type\":\"DRAW_CARD\"}", "Player drew a card");
 
         // Then
         verify(gameLogRepository, times(1)).save(any(GameLogEntity.class));

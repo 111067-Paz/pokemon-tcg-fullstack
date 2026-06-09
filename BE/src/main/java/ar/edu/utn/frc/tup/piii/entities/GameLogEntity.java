@@ -35,6 +35,12 @@ public class GameLogEntity {
     @Column(name = "player_id")
     private Long playerId;
 
+    @Column(name = "turn_number")
+    private Integer turnNumber;
+
+    @Column(name = "payload_json", columnDefinition = "TEXT")
+    private String payloadJson;
+
     @Column(length = 1000)
     private String description;
 

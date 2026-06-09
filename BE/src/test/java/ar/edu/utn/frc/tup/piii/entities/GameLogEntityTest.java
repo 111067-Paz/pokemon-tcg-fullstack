@@ -18,8 +18,10 @@ class GameLogEntityTest {
         assertNotNull(entity);
         assertNull(entity.getId());
         assertNull(entity.getMatchId());
+        assertNull(entity.getTurnNumber());
         assertNull(entity.getActionType());
         assertNull(entity.getPlayerId());
+        assertNull(entity.getPayloadJson());
         assertNull(entity.getDescription());
         assertNull(entity.getTimestamp());
     }
@@ -31,18 +33,22 @@ class GameLogEntityTest {
         Long matchId = 100L;
         GameActionType actionType = GameActionType.DRAW_CARD;
         Long playerId = 50L;
+        Integer turnNumber = 3;
+        String payloadJson = "{\"action\":\"test\"}";
         String description = "Test action log";
         LocalDateTime timestamp = LocalDateTime.of(2024, 1, 15, 10, 30, 0);
 
         // When
-        GameLogEntity entity = new GameLogEntity(id, matchId, actionType, playerId, description, timestamp);
+        GameLogEntity entity = new GameLogEntity(id, matchId, actionType, playerId, turnNumber, payloadJson, description, timestamp);
 
         // Then
         assertNotNull(entity);
         assertEquals(id, entity.getId());
         assertEquals(matchId, entity.getMatchId());
+        assertEquals(turnNumber, entity.getTurnNumber());
         assertEquals(actionType, entity.getActionType());
         assertEquals(playerId, entity.getPlayerId());
+        assertEquals(payloadJson, entity.getPayloadJson());
         assertEquals(description, entity.getDescription());
         assertEquals(timestamp, entity.getTimestamp());
     }
@@ -74,6 +80,19 @@ class GameLogEntityTest {
     }
 
     @Test
+    void shouldSetAndGetTurnNumber() {
+        // Given
+        GameLogEntity entity = new GameLogEntity();
+        Integer expectedTurnNumber = 5;
+
+        // When
+        entity.setTurnNumber(expectedTurnNumber);
+
+        // Then
+        assertEquals(expectedTurnNumber, entity.getTurnNumber());
+    }
+
+    @Test
     void shouldSetAndGetActionType() {
         // Given
         GameLogEntity entity = new GameLogEntity();
@@ -97,6 +116,19 @@ class GameLogEntityTest {
 
         // Then
         assertEquals(expectedPlayerId, entity.getPlayerId());
+    }
+
+    @Test
+    void shouldSetAndGetPayloadJson() {
+        // Given
+        GameLogEntity entity = new GameLogEntity();
+        String expectedPayloadJson = "{}";
+
+        // When
+        entity.setPayloadJson(expectedPayloadJson);
+
+        // Then
+        assertEquals(expectedPayloadJson, entity.getPayloadJson());
     }
 
     @Test
@@ -133,6 +165,8 @@ class GameLogEntityTest {
             100L,
             GameActionType.END_TURN,
             50L,
+            2,
+            "{}",
             "End turn action",
             LocalDateTime.of(2024, 1, 1, 12, 0, 0)
         );
@@ -149,10 +183,10 @@ class GameLogEntityTest {
     void shouldCompareEqualsByReference() {
         // Given
         GameLogEntity entity1 = new GameLogEntity(
-            1L, 100L, GameActionType.DRAW_CARD, 50L, "Test", null
+            1L, 100L, GameActionType.DRAW_CARD, 50L, 1, "{}", "Test", null
         );
         GameLogEntity entity2 = new GameLogEntity(
-            1L, 100L, GameActionType.DRAW_CARD, 50L, "Test", null
+            1L, 100L, GameActionType.DRAW_CARD, 50L, 1, "{}", "Test", null
         );
         GameLogEntity entity3 = entity1;
 

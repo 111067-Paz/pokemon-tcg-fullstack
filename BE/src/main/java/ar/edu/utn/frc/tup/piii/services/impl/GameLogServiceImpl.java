@@ -27,12 +27,14 @@ public class GameLogServiceImpl implements GameLogService {
     }
 
     @Override
-    public void logAction(Long matchId, String actionType, String playerId, String description) {
+    public void logAction(Long matchId, Integer turnNumber, GameActionType actionType, Long playerId, String payloadJson, String description) {
         // Create a new game log entry
         GameLogEntity logEntry = new GameLogEntity();
         logEntry.setMatchId(matchId);
-        logEntry.setActionType(GameActionType.valueOf(actionType.toUpperCase()));
-        logEntry.setPlayerId(playerId != null ? Long.parseLong(playerId) : null);
+        logEntry.setTurnNumber(turnNumber);
+        logEntry.setActionType(actionType);
+        logEntry.setPlayerId(playerId);
+        logEntry.setPayloadJson(payloadJson);
         logEntry.setDescription(description);
         
         // Save the log entry (immutable log)

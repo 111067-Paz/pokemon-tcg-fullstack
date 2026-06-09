@@ -9,8 +9,10 @@ import java.time.LocalDateTime;
 public record GameLogEntryDTO(
     Long id,
     Long matchId,
+    Integer turnNumber,
     GameActionType actionType,
     Long playerId,
+    String payloadJson,
     String description,
     LocalDateTime timestamp
 ) {

@@ -25,8 +25,10 @@ class GameLogMapperTest {
         entity = new GameLogEntity();
         entity.setId(1L);
         entity.setMatchId(100L);
+        entity.setTurnNumber(1);
         entity.setActionType(GameActionType.DRAW_CARD);
         entity.setPlayerId(50L);
+        entity.setPayloadJson("{\"action\":\"test\"}");
         entity.setDescription("Player drew a card");
         entity.setTimestamp(testTimestamp);
     }
@@ -40,8 +42,10 @@ class GameLogMapperTest {
         assertNotNull(result);
         assertEquals(1L, result.id());
         assertEquals(100L, result.matchId());
+        assertEquals(1, result.turnNumber());
         assertEquals(GameActionType.DRAW_CARD, result.actionType());
         assertEquals(50L, result.playerId());
+        assertEquals("{\"action\":\"test\"}", result.payloadJson());
         assertEquals("Player drew a card", result.description());
         assertEquals(testTimestamp, result.timestamp());
     }
@@ -52,8 +56,10 @@ class GameLogMapperTest {
         GameLogEntity nullEntity = new GameLogEntity();
         nullEntity.setId(2L);
         nullEntity.setMatchId(200L);
+        nullEntity.setTurnNumber(null);
         nullEntity.setActionType(GameActionType.END_TURN);
         nullEntity.setPlayerId(null);
+        nullEntity.setPayloadJson(null);
         nullEntity.setDescription(null);
         nullEntity.setTimestamp(null);
 
@@ -64,8 +70,10 @@ class GameLogMapperTest {
         assertNotNull(result);
         assertEquals(2L, result.id());
         assertEquals(200L, result.matchId());
+        assertNull(result.turnNumber());
         assertEquals(GameActionType.END_TURN, result.actionType());
         assertNull(result.playerId());
+        assertNull(result.payloadJson());
         assertNull(result.description());
         assertNull(result.timestamp());
     }
