@@ -43,8 +43,8 @@ export class LobbyPage {
     // Reactive effect: Navigate to the Game Arena when the room status matches gameplay
     effect(() => {
       const room = this.currentRoom();
-      if (room && (room.status === 'starting' || room.status === 'in-progress')) {
-        console.log(`[Lobby Effect] Room status is starting/in-progress. Redirecting to game for match: ${room.id}`);
+      if (room && (room.status === 'SETUP' || room.status === 'ACTIVE')) {
+        console.log(`[Lobby Effect] Room status is SETUP/ACTIVE. Redirecting to game for match: ${room.id}`);
         this.router.navigate(['/game', room.id]);
       }
     });

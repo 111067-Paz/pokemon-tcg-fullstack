@@ -23,8 +23,8 @@ export interface EndTurnRequest extends BaseActionRequest {
   type: 'END_TURN';
 }
 
-export interface AttackRequest extends BaseActionRequest {
-  type: 'ATTACK';
+export interface DeclareAttackRequest extends BaseActionRequest {
+  type: 'DECLARE_ATTACK';
   attackIndex: number;    // Índice del ataque seleccionado (0 o 1)
   targetPokemonId?: string; // Opcional, si el ataque permite elegir un objetivo en la banca
 }
@@ -33,14 +33,31 @@ export interface DrawCardRequest extends BaseActionRequest {
   type: 'DRAW_CARD';      // Robar carta en la fase de robar (si el flujo requiere acción explícita)
 }
 
-export interface PlayTrainerRequest extends BaseActionRequest {
-  type: 'PLAY_TRAINER';
-  trainerCardId: string;  // ID de la carta de Entrenador en mano
-  targetPokemonId?: string; // Opcional, si la carta de entrenador se aplica a un Pokémon específico
+export interface PlayItemRequest extends BaseActionRequest {
+  type: 'PLAY_ITEM';
+  itemCardId: string;
+  targetPokemonId?: string;
 }
 
-export interface RetreatRequest extends BaseActionRequest {
-  type: 'RETREAT';
+export interface PlaySupporterRequest extends BaseActionRequest {
+  type: 'PLAY_SUPPORTER';
+  supporterCardId: string;
+  targetPokemonId?: string;
+}
+
+export interface PlayStadiumRequest extends BaseActionRequest {
+  type: 'PLAY_STADIUM';
+  stadiumCardId: string;
+}
+
+export interface AttachToolRequest extends BaseActionRequest {
+  type: 'ATTACH_TOOL';
+  toolCardId: string;
+  targetPokemonId: string;
+}
+
+export interface RetreatPokemonRequest extends BaseActionRequest {
+  type: 'RETREAT_POKEMON';
   activePokemonId: string;        // ID de la instancia del Pokémon activo que se retira
   targetBenchPokemonId: string;   // ID del Pokémon de la banca que va a pasar a ser activo
   energyCardIdsToDiscard: string[]; // IDs de las cartas de energía unidas que se descartan como costo
@@ -53,8 +70,8 @@ export interface UseAbilityRequest extends BaseActionRequest {
   targetPokemonId?: string; // Opcional, si la habilidad requiere un objetivo
 }
 
-export interface EvolveRequest extends BaseActionRequest {
-  type: 'EVOLVE';
+export interface EvolvePokemonRequest extends BaseActionRequest {
+  type: 'EVOLVE_POKEMON';
   pokemonInPlayId: string; // ID de la instancia en juego (activo o banca) que va a evolucionar
   evolutionCardId: string; // ID de la carta de evolución en la mano
 }
@@ -69,12 +86,15 @@ export type GameActionRequest =
   | AttachEnergyRequest 
   | PlayBasicPokemonRequest 
   | EndTurnRequest
-  | AttackRequest
+  | DeclareAttackRequest
   | DrawCardRequest
-  | PlayTrainerRequest
-  | RetreatRequest
+  | PlayItemRequest
+  | PlaySupporterRequest
+  | PlayStadiumRequest
+  | AttachToolRequest
+  | RetreatPokemonRequest
   | UseAbilityRequest
-  | EvolveRequest
+  | EvolvePokemonRequest
   | SelectActivePokemonRequest;
 
 /**

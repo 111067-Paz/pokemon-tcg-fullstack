@@ -56,7 +56,7 @@ export class LobbyMockService implements LobbyTransport {
           }
         ],
         maxPlayers: 2,
-        status: 'waiting',
+        status: 'WAITING',
         createdAt: new Date(Date.now() - 1000 * 60 * 5)
       },
       {
@@ -80,7 +80,7 @@ export class LobbyMockService implements LobbyTransport {
           }
         ],
         maxPlayers: 4,
-        status: 'waiting',
+        status: 'WAITING',
         createdAt: new Date(Date.now() - 1000 * 60 * 12)
       }
     ];
@@ -102,7 +102,7 @@ export class LobbyMockService implements LobbyTransport {
       hostId: `player-${Date.now()}`,
       players: [],
       maxPlayers: 2,
-      status: 'waiting',
+      status: 'WAITING',
       createdAt: new Date()
     };
 
@@ -207,105 +207,88 @@ export class LobbyMockService implements LobbyTransport {
     const allReady = updatedPlayers.length > 0 && updatedPlayers.every(p => p.isReady);
     
     if (allReady) {
-      roomStatus = 'in-progress';
+      roomStatus = 'SETUP';
       
       // Simulamos la estructura rica de GameState (Punto 1) para que Tomi y Damián tengan data real
       this.wsService.gameState.set({
         matchId: roomId,
-        status: 'IN_PROGRESS',
-        currentTurnPlayerId: currentPlayerId, // Empieza el jugador local
-        phase: 'SETUP',
+        status: 'SETUP',
+        currentPlayerId: currentPlayerId, // Empieza el jugador local
+        phase: 'DRAW',
         turnNumber: 1,
-        winnerPlayerId: null,
-        logs: [
-          '🎲 Coin flip: Head! AshKetchum goes first.',
-          '🔄 Mulligan Phase: Both players drew initial 7 cards.',
-          '⚡ Pikachu has been selected as Active Pokemon by AshKetchum.',
-          '🔥 Charmander has been selected as Active Pokemon by MistyWater.'
-        ],
+        winnerId: null,
+        victoryType: null,
+        coinFlipResult: 'HEADS',
+        mulligansCount: { player: 0, opponent: 1 },
+        mulliganRevealedCards: [],
+        mulliganExtraDraws: 0,
+        timeRemaining: 120,
         turnFlags: {
           canDrawCard: true,
           canAttachEnergy: true,
           canPlayBasicPokemon: true,
           canRetreat: false, // No se puede retirar en setup/primer turno
           canAttack: false,
-          canEvolve: false,
-          canPlayTrainer: true
+          canEvolvePokemon: false,
+          canPlayTrainer: true,
+          canUseAbility: false,
+          canEndTurn: false,
+          hasDrawnCard: false,
+          hasAttachedEnergy: false,
+          hasRetreated: false
         },
-        players: [
-          // Jugador Local (Tú)
-          {
-            playerId: currentPlayerId,
-            username: 'AshKetchum',
-            isReady: true,
-            mulligans: 0,
-            deckCount: 47,
-            hand: [
-              { id: 'card-002', name: 'Lightning Energy', supertype: 'ENERGY', imageUrl: 'https://images.pokemontcg.io/xy1/130.png' },
-              { id: 'card-003', name: 'Professor Sycamore', supertype: 'TRAINER', imageUrl: 'https://images.pokemontcg.io/xy1/122.png' },
-              { id: 'card-004', name: 'Ultra Ball', supertype: 'TRAINER', imageUrl: 'https://images.pokemontcg.io/xy1/119.png' }
-            ],
-            active: {
-              id: 'pk-active-001',
-              card: { id: 'card-001', name: 'Pikachu', supertype: 'POKEMON', hp: 60, stage: 'BASIC', retreatCost: 1, imageUrl: 'https://images.pokemontcg.io/xy1/42.png' },
-              damageCounters: 1, // 10 de daño
-              specialConditions: [],
-              attachedEnergy: []
-            },
-            bench: [
-              {
-                id: 'pk-bench-001',
-                card: { id: 'card-005', name: 'Bulbasaur', supertype: 'POKEMON', hp: 60, stage: 'BASIC', retreatCost: 1, imageUrl: 'https://images.pokemontcg.io/xy1/1.png' },
-                damageCounters: 0,
-                specialConditions: [],
-                attachedEnergy: []
-              },
-              null, // Slot libre en banca
-              null, // Slot libre en banca
-              null, // Slot libre en banca
-              null  // Slot libre en banca
-            ],
-            prizes: [
-              { id: 'prz-1', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'prz-2', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'prz-3', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'prz-4', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'prz-5', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'prz-6', name: 'Mystery Card', supertype: 'ENERGY' }
-            ],
-            discardPile: []
+        player: {
+          id: currentPlayerId,
+          name: 'AshKetchum',
+          active: {
+            uuid: 'pk-active-001',
+            card: { id: 'card-001', name: 'Pikachu', supertype: 'Pokémon', subtypes: ['Basic'], hp: '60', types: ['Lightning'], imageUrl: 'https://images.pokemontcg.io/xy1/42.png', imageUrlSmall: 'https://images.pokemontcg.io/xy1/42.png', imageUrlHiRes: 'https://images.pokemontcg.io/xy1/42.png' },
+            damageCounters: 1,
+            specialConditions: [],
+            attachedEnergies: [],
+            isRevealed: true
           },
-          // Oponente
-          {
-            playerId: 'opp-misty',
-            username: 'MistyWater',
-            isReady: true,
-            mulligans: 1,
-            deckCount: 45,
-            hand: [], // Oculto
-            active: {
-              id: 'pk-active-opp',
-              card: { id: 'card-101', name: 'Charmander', supertype: 'POKEMON', hp: 70, stage: 'BASIC', retreatCost: 1, imageUrl: 'https://images.pokemontcg.io/xy1/17.png' },
-              damageCounters: 2, // 20 de daño
-              specialConditions: ['BURNED'], // Quemado
-              attachedEnergy: [
-                { id: 'card-102', name: 'Fire Energy', supertype: 'ENERGY', imageUrl: 'https://images.pokemontcg.io/xy1/131.png' }
-              ]
+          bench: [
+            {
+              uuid: 'pk-bench-001',
+              card: { id: 'card-005', name: 'Bulbasaur', supertype: 'Pokémon', subtypes: ['Basic'], hp: '60', types: ['Grass'], imageUrl: 'https://images.pokemontcg.io/xy1/1.png', imageUrlSmall: 'https://images.pokemontcg.io/xy1/1.png', imageUrlHiRes: 'https://images.pokemontcg.io/xy1/1.png' },
+              damageCounters: 0,
+              specialConditions: [],
+              attachedEnergies: [],
+              isRevealed: true
             },
-            bench: [
-              null, null, null, null, null // Banca oponente libre
+            null, null, null, null
+          ],
+          hand: [
+            { id: 'card-002', name: 'Lightning Energy', supertype: 'Energy', subtypes: ['Basic'], imageUrl: 'https://images.pokemontcg.io/xy1/130.png', imageUrlSmall: '', imageUrlHiRes: '' },
+            { id: 'card-003', name: 'Professor Sycamore', supertype: 'Trainer', subtypes: ['Supporter'], imageUrl: 'https://images.pokemontcg.io/xy1/122.png', imageUrlSmall: '', imageUrlHiRes: '' }
+          ],
+          prizes: [
+            { isRevealed: false }, { isRevealed: false }, { isRevealed: false },
+            { isRevealed: false }, { isRevealed: false }, { isRevealed: false }
+          ],
+          deckCount: 47,
+          discardPile: []
+        },
+        opponent: {
+          id: 'opp-misty',
+          name: 'MistyWater',
+          active: {
+            uuid: 'pk-active-opp',
+            card: { id: 'card-101', name: 'Charmander', supertype: 'Pokémon', subtypes: ['Basic'], hp: '70', types: ['Fire'], imageUrl: 'https://images.pokemontcg.io/xy1/17.png', imageUrlSmall: '', imageUrlHiRes: '' },
+            damageCounters: 2,
+            specialConditions: ['BURNED'],
+            attachedEnergies: [
+              { id: 'card-102', name: 'Fire Energy', supertype: 'Energy', subtypes: ['Basic'], imageUrl: 'https://images.pokemontcg.io/xy1/131.png', imageUrlSmall: '', imageUrlHiRes: '' }
             ],
-            prizes: [
-              { id: 'opp-prz-1', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'opp-prz-2', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'opp-prz-3', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'opp-prz-4', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'opp-prz-5', name: 'Mystery Card', supertype: 'ENERGY' },
-              { id: 'opp-prz-6', name: 'Mystery Card', supertype: 'ENERGY' }
-            ],
-            discardPile: []
-          }
-        ]
+            isRevealed: true
+          },
+          bench: [null, null, null, null, null],
+          handCount: 0,
+          prizesCount: 6,
+          deckCount: 45,
+          discardPile: []
+        }
       });
       
       console.log(`[Lobby Mock] Match starting! Rich GameState injected into WebsocketService.`);

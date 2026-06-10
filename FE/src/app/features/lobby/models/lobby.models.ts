@@ -25,7 +25,7 @@ export interface Room {
   hostId: string;
   players: Player[];
   maxPlayers: number;
-  status: 'waiting' | 'starting' | 'in-progress';
+  status: 'WAITING' | 'SETUP' | 'ACTIVE' | 'FINISHED';
   createdAt: Date;
 }
 
