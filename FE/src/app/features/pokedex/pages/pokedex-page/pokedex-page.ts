@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, resource, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal, ViewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CardService } from '../../data-access/card.service';
 import { CardFiltersComponent } from '../../components/card-filters/card-filters.component';
@@ -19,7 +19,10 @@ import { Location } from '@angular/common';
   ],
   templateUrl: './pokedex-page.html',
   styleUrl: './pokedex-page.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:scroll)': 'onWindowScroll()'
+  }
 })
 export class PokedexPage {
   // 1. Dependency Injections
@@ -77,7 +80,6 @@ export class PokedexPage {
     this.cardFiltersComponent?.resetFilters();
   }
 
-  @HostListener('window:scroll', [])
   onWindowScroll(): void {
     const scrollOffset = window.scrollY || document.documentElement.scrollTop || 0;
     this.showScrollToTop.set(scrollOffset > 300);

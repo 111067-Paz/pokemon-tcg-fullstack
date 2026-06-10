@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { PokedexPage } from './features/pokedex/pages/pokedex-page/pokedex-page';
 import { LobbyPage } from './features/lobby/pages/lobby-page/lobby-page';
-import { GamePage } from './features/game/pages/game-page/game-page';
 import { LoginComponent } from './features/auth/pages/login/login';
 import { DeckListComponent } from './features/deck-builder/pages/deck-list/deck-list';
 import { DeckBuilderComponent } from './features/deck-builder/pages/deck-builder/deck-builder';
@@ -50,7 +49,7 @@ export const routes: Routes = [
   },
   {
     path: 'game/:matchId',
-    component: GamePage,
+    loadComponent: () => import('./features/game/pages/board/board-page').then(m => m.BoardPage),
     canActivate: [authGuard]
   },
   {

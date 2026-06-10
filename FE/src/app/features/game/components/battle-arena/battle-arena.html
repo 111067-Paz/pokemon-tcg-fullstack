@@ -1,0 +1,279 @@
+<div class="h-full min-h-0 flex flex-col justify-between gap-2">
+
+  <!-- UPPER ZONE: OPPONENT'S FIELD -->
+  <section role="region" aria-label="Opponent's Field" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden">
+    
+    <!-- Opponent Info -->
+    <header class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-crimson-laser" aria-hidden="true"></span>
+        <span class="font-outfit font-bold text-slate-300">{{ opponent().name }}</span>
+      </div>
+      <div class="flex items-center gap-4 text-[10px] font-mono text-slate-500">
+        <span>HAND: <strong class="text-slate-300">{{ opponent().handCount }} cards</strong></span>
+        <span>DECK: <strong class="text-slate-300">{{ opponent().deckCount }}</strong></span>
+      </div>
+    </header>
+
+    <!-- Opponent's Field Grid: Prizes | Bench / Active | Deck / Discard -->
+    <div class="grid grid-cols-[75px_1fr_75px] sm:grid-cols-[95px_1fr_95px] gap-4 items-center">
+      
+      <!-- 1. Prize Cards (Left) -->
+      <section role="region" aria-label="Opponent's Prizes" class="flex flex-col gap-1.5 justify-center items-center">
+        <span class="text-[8px] font-mono text-slate-500 uppercase tracking-widest block text-center mb-0.5">Prizes ({{ opponent().prizesCount }})</span>
+        <div class="grid grid-cols-2 gap-1">
+          @for (p of [1, 2, 3, 4, 5, 6]; track p) {
+            <div 
+              class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow"
+              [class.bg-gradient-to-br]="p <= opponent().prizesCount"
+              [class.from-indigo-950]="p <= opponent().prizesCount"
+              [class.to-slate-900]="p <= opponent().prizesCount"
+              [class.bg-white/2]="p > opponent().prizesCount"
+            ></div>
+          }
+        </div>
+      </section>
+
+      <!-- 2. Main Table (Bench top, Active bottom) -->
+      <div class="flex flex-col gap-1.5 items-center justify-center">
+        <!-- Opponent Bench -->
+        <section role="region" aria-label="Opponent's Bench" class="w-full">
+          <ul class="flex justify-center gap-2 list-none p-0 m-0">
+            @for (p of opponentBench(); track $index) {
+              <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
+                @if (p) {
+                  <article 
+                    (click)="gameStateService.zoomCard(p.card)"
+                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                  >
+                    <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                    <!-- Damage placeholder (for Member 7) -->
+                    @if (p.damageCounters > 0) {
+                      <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
+                        {{ p.damageCounters * 10 }}
+                      </span>
+                    }
+                  </article>
+                } @else {
+                  <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
+                    Slot {{ $index + 1 }}
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+
+        <!-- Opponent Active Pokémon -->
+        <section role="region" aria-label="Opponent's Active Pokémon" class="flex flex-col items-center">
+          <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">Active Pokémon</span>
+          @if (opponent().active; as active) {
+            <article 
+              (click)="gameStateService.zoomCard(active.card)"
+              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+            >
+              <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+              <!-- Damage or status -->
+              @if (active.damageCounters > 0) {
+                <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+                  {{ active.damageCounters * 10 }}
+                </span>
+              }
+            </article>
+          } @else {
+            <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
+              Empty
+            </div>
+          }
+        </section>
+      </div>
+
+      <!-- 3. Deck and Discard (Right) -->
+      <section role="region" aria-label="Opponent's Deck and Discard" class="flex flex-col gap-3 justify-center items-center">
+        <!-- Deck -->
+        <div class="flex flex-col items-center">
+          <span class="text-[8px] font-mono text-slate-600 block mb-0.5">DECK</span>
+          <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/10 bg-gradient-to-br from-indigo-950 to-slate-900 flex items-center justify-center shadow-md relative">
+            <span class="text-[10px] font-mono text-slate-400 font-bold">{{ opponent().deckCount }}</span>
+          </div>
+        </div>
+        <!-- Discard -->
+        <div class="flex flex-col items-center">
+          <span class="text-[8px] font-mono text-slate-600 block mb-0.5">DISCARD</span>
+          @if (opponent().discardPile.length > 0; as disc) {
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
+              <img [src]="opponent().discardPile[opponent().discardPile.length - 1].imageUrl" alt="Discard top card" class="w-full h-full object-contain opacity-60" />
+              <span class="absolute bottom-0.5 right-0.5 bg-black/60 text-white text-[8px] px-0.5 rounded font-mono">{{ opponent().discardPile.length }}</span>
+            </div>
+          } @else {
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
+              0
+            </div>
+          }
+        </div>
+      </section>
+
+    </div>
+
+  </section>
+
+  <!-- VS MIDDLE LINE -->
+  <div class="relative flex items-center justify-center h-1 my-1" aria-hidden="true">
+    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+    <div class="absolute h-7 w-7 rounded-full bg-void border border-white/15 flex items-center justify-center text-[10px] font-outfit font-black text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]">
+      VS
+    </div>
+  </div>
+
+  <!-- LOWER ZONE: PLAYER'S FIELD -->
+  <section role="region" aria-label="My Field" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden">
+    
+    <!-- Player Info -->
+    <header class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-neon-emerald" aria-hidden="true"></span>
+        <span class="font-outfit font-bold text-slate-300">{{ player().name }} (You)</span>
+      </div>
+      <div class="flex items-center gap-4 text-[10px] font-mono text-slate-500">
+        <span>DECK: <strong class="text-slate-300">{{ player().deckCount }}</strong></span>
+        <span>DISCARD: <strong class="text-slate-300">{{ player().discardPile.length }}</strong></span>
+      </div>
+    </header>
+
+    <!-- Player's Field Grid: Prizes | Active / Bench | Deck / Discard -->
+    <div class="grid grid-cols-[75px_1fr_75px] sm:grid-cols-[95px_1fr_95px] gap-4 items-center">
+      
+      <!-- 1. Prize Cards (Left) -->
+      <section role="region" aria-label="My Prizes" class="flex flex-col gap-1.5 justify-center items-center">
+        <span class="text-[8px] font-mono text-slate-500 uppercase tracking-widest block text-center mb-0.5">Prizes ({{ player().prizes.length }})</span>
+        <div class="grid grid-cols-2 gap-1">
+          @for (p of player().prizes; track $index) {
+            <div 
+              class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/10 shadow bg-gradient-to-br from-indigo-950 to-slate-900"
+              aria-label="Hidden Prize Card"
+            ></div>
+          }
+        </div>
+      </section>
+
+      <!-- 2. Main Table (Active top, Bench bottom) -->
+      <div class="flex flex-col gap-1.5 items-center justify-center">
+        <!-- Active Pokémon -->
+        <section role="region" aria-label="My Active Pokémon" class="flex flex-col items-center">
+          <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">My Active Pokémon</span>
+          @if (player().active; as active) {
+            <article 
+              (click)="gameStateService.zoomCard(active.card)"
+              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+            >
+              <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+              <!-- Damage or status -->
+              @if (active.damageCounters > 0) {
+                <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
+                  {{ active.damageCounters * 10 }}
+                </span>
+              }
+              <!-- Attached Energies -->
+              @if (active.attachedEnergies.length > 0) {
+                <div class="absolute bottom-1 left-1 flex gap-0.5">
+                  @for (e of active.attachedEnergies; track $index) {
+                    <span class="h-4 w-4 rounded-full bg-white/20 border border-white/10 flex items-center justify-center text-[8px] text-white font-black" [title]="e.name">
+                      E
+                    </span>
+                  }
+                </div>
+              }
+            </article>
+          } @else {
+            <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono">
+              Empty
+            </div>
+          }
+        </section>
+
+        <!-- My Bench -->
+        <section role="region" aria-label="My Bench" class="w-full">
+          <ul class="flex justify-center gap-2 list-none p-0 m-0">
+            @for (p of playerBench(); track $index) {
+              <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
+                @if (p) {
+                  <article 
+                    (click)="gameStateService.zoomCard(p.card)"
+                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                  >
+                    <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                    <!-- Placeholder damage counters (for Member 7) -->
+                    @if (p.damageCounters > 0) {
+                      <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
+                        {{ p.damageCounters * 10 }}
+                      </span>
+                    }
+                  </article>
+                } @else {
+                  <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
+                    Slot {{ $index + 1 }}
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <!-- 3. My Deck and Discard (Right) -->
+      <section role="region" aria-label="My Deck and Discard" class="flex flex-col gap-3 justify-center items-center">
+        <!-- Deck -->
+        <div class="flex flex-col items-center">
+          <span class="text-[8px] font-mono text-slate-600 block mb-0.5">DECK</span>
+          <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/10 bg-gradient-to-br from-indigo-950 to-slate-900 flex items-center justify-center shadow-md relative">
+            <span class="text-[10px] font-mono text-slate-400 font-bold">{{ player().deckCount }}</span>
+          </div>
+        </div>
+        <!-- Discard -->
+        <div class="flex flex-col items-center">
+          <span class="text-[8px] font-mono text-slate-600 block mb-0.5">DISCARD</span>
+          @if (player().discardPile.length > 0; as disc) {
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
+              <img [src]="player().discardPile[player().discardPile.length - 1].imageUrl" alt="Discard top card" class="w-full h-full object-contain opacity-60" />
+              <span class="absolute bottom-0.5 right-0.5 bg-black/60 text-white text-[8px] px-0.5 rounded font-mono">{{ player().discardPile.length }}</span>
+            </div>
+          } @else {
+            <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
+              0
+            </div>
+          }
+        </div>
+      </section>
+
+    </div>
+
+  </section>
+
+  <!-- PLAYER HAND CONTAINER -->
+  <section role="region" aria-label="Your Hand" class="bg-glass-navy/40 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col gap-1 shrink-0">
+    <header class="flex justify-between items-center text-xs">
+      <span class="font-outfit font-bold text-slate-300 uppercase tracking-wider">Your Hand ({{ player().hand.length }} cards)</span>
+      <span class="text-[10px] text-slate-500 font-sans">Playable cards in your turn.</span>
+    </header>
+    
+    <div class="w-full overflow-x-auto scrollbar-none py-1">
+      <ul class="flex gap-4 list-none p-0 m-0 min-w-max">
+        @for (card of player().hand; track $index) {
+          <li class="w-14 sm:w-18 hover:-translate-y-2.5 transition-transform duration-300">
+            <article 
+              (click)="gameStateService.zoomCard(card)"
+              class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-void/50 shadow flex flex-col justify-between p-1 cursor-zoom-in hover:scale-105 transition-transform duration-200"
+            >
+              <img 
+                [src]="card.imageUrl" 
+                [alt]="card.name"
+                class="w-full h-full object-contain rounded"
+              />
+            </article>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+</div>

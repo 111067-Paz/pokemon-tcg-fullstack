@@ -33,7 +33,6 @@ export class HomePage implements OnInit, OnDestroy {
 
   private introTimeoutId?: any;
   private fadeTimeoutId?: any;
-
   // State controllers for authentication modals
   readonly isLoginOpen = signal(false);
   readonly isRegisterOpen = signal(false);

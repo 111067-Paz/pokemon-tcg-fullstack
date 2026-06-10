@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, Input, OnInit, QueryList, ViewChildren, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Input, OnInit, QueryList, ViewChildren, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,7 +11,10 @@ import { CardFilters } from '../../domain/card.model';
   imports: [ReactiveFormsModule, NgClass],
   templateUrl: './card-filters.component.html',
   styleUrl: './card-filters.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  }
 })
 export class CardFiltersComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -163,7 +166,6 @@ export class CardFiltersComponent implements OnInit {
   }
 
   // Closes floating menus if the user clicks anywhere else in the document
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     // If the click was not inside the respective dropdown container, close it

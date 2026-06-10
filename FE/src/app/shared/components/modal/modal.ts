@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  HostListener,
   OnDestroy,
   ViewChild,
   effect,
@@ -18,7 +17,11 @@ import {
   standalone: true,
   templateUrl: './modal.html',
   styleUrl: './modal.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'onEscapePressed()',
+    '(document:keydown.tab)': 'onTabPressed($event)'
+  }
 })
 export class ModalComponent implements AfterViewInit, OnDestroy {
   // 1. Dependency Injections
@@ -71,7 +74,6 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   }
 
   // Captures the Escape key accessibly to close the modal
-  @HostListener('document:keydown.escape')
   onEscapePressed(): void {
     if (this.isOpen()) {
       this.close.emit();
@@ -79,7 +81,6 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   }
 
   // Focus Trap: capture Tab/Shift+Tab to cycle focus inside the modal (WCAG 2.1.2)
-  @HostListener('document:keydown.tab', ['$event'])
   onTabPressed(event: Event): void {
     const keyEvent = event as KeyboardEvent;
     if (!this.isOpen() || !this.modalContainer) return;
