@@ -266,6 +266,23 @@ public class CardMapper {
             if ("Stage 2".equalsIgnoreCase(subtype)) {
                 return PokemonStage.STAGE_2;
             }
+            if ("Mega".equalsIgnoreCase(subtype) || "MEGA".equalsIgnoreCase(subtype)) {
+                return PokemonStage.MEGA;
+            }
+            if ("Basic".equalsIgnoreCase(subtype)) {
+                return PokemonStage.BASIC;
+            }
+        }
+
+        if (subtypes.stream().anyMatch("EX"::equalsIgnoreCase)) {
+            if (evolvesFrom != null && !evolvesFrom.isBlank()) {
+                return PokemonStage.MEGA; // In XY1, Mega EX evolves from EX
+            }
+            return PokemonStage.BASIC; // Standard EX are Basic
+        }
+
+        if (evolvesFrom != null && !evolvesFrom.isBlank()) {
+            return PokemonStage.STAGE_1;
         }
 
         return PokemonStage.BASIC;

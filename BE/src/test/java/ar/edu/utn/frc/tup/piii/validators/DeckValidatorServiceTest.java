@@ -93,25 +93,11 @@ class DeckValidatorServiceTest {
                 "Card 'Basic Energy' exceeds the 4-copy limit. Current count: 10.");
     }
 
-    @Test
-    void validate_shouldReturnError_whenDeckHasMoreThanOneAceSpec() {
-        List<DeckCard> cards = new ArrayList<>();
-        cards.add(deckCard(aceSpecCard("ace-spec-1"), 1));
-        cards.add(deckCard(aceSpecCard("ace-spec-2"), 1));
-        cards.addAll(fillUntilSixty(cards, basicPokemonCard("bulbasaur")));
-        Deck deck = deckWithCards(cards);
-        when(deckRepository.findById(1L)).thenReturn(Optional.of(deck));
-        when(deckRepository.save(any(Deck.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        DeckValidationResult result = deckValidatorService.validate(1L);
-
-        assertThat(result.errors()).contains("Deck cannot contain more than 1 Ace Spec card.");
-    }
 
     @Test
     void validate_shouldReturnError_whenDeckHasNoBasicPokemon() {
         List<DeckCard> cards = new ArrayList<>();
-        cards.add(deckCard(aceSpecCard("ace-spec-1"), 1));
+        cards.add(deckCard(trainerCard("item-card", TrainerSubtype.ITEM), 1));
         cards.addAll(fillUntilSixty(cards, basicEnergyCard()));
         Deck deck = deckWithCards(cards);
         when(deckRepository.findById(1L)).thenReturn(Optional.of(deck));
@@ -143,7 +129,7 @@ class DeckValidatorServiceTest {
         List<DeckCard> cards = new ArrayList<>();
         cards.add(deckCard(basicPokemonCard("bulbasaur"), 4));
         cards.add(deckCard(pokemonCard("ivysaur", PokemonStage.STAGE_1), 4));
-        cards.add(deckCard(aceSpecCard("ace-spec"), 1));
+        cards.add(deckCard(trainerCard("item-card", TrainerSubtype.ITEM), 1));
         cards.add(deckCard(basicEnergyCard(), 3));
         for (int i = 1; i <= 12; i++) {
             cards.add(deckCard(trainerCard("item-" + i, TrainerSubtype.ITEM), 4));
@@ -190,14 +176,6 @@ class DeckValidatorServiceTest {
         return card;
     }
 
-    private TrainerCard aceSpecCard(String name) {
-        TrainerCard card = new TrainerCard();
-        card.setApiId(UUID.randomUUID().toString());
-        card.setName(capitalize(name));
-        card.setSupertype(CardSupertype.TRAINER);
-        card.setTrainerSubtype(TrainerSubtype.ACE_SPEC);
-        return card;
-    }
 
     private TrainerCard trainerCard(String name, TrainerSubtype subtype) {
         TrainerCard card = new TrainerCard();

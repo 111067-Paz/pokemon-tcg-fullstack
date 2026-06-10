@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.configs;
 
+import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.services.CardCacheService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.ApplicationArguments;
 
+import java.util.List;
+
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -16,6 +19,9 @@ class ApplicationStartupRunnerTest {
 
   @Mock
   private CardCacheService cardCacheService;
+
+  @Mock
+  private CardRepository cardRepository;
 
   @Mock
   private ApplicationArguments applicationArguments;
@@ -42,6 +48,7 @@ class ApplicationStartupRunnerTest {
   void run_repositoryNotEmpty_skipsImport() {
     // GIVEN
     when(cardCacheService.isCacheEmpty()).thenReturn(false);
+    when(cardRepository.findAll()).thenReturn(List.of());
 
     // WHEN
     startupRunner.run(applicationArguments);
@@ -49,6 +56,7 @@ class ApplicationStartupRunnerTest {
     // THEN
     verify(cardCacheService, times(1)).isCacheEmpty();
     verify(cardCacheService, never()).loadCardsFromApi(anyString());
+    verify(cardRepository, times(1)).findAll();
   }
 
   @Test
