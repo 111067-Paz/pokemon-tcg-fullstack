@@ -740,4 +740,10 @@ export class GameStateService {
       timeRemaining: 120
     }));
   }
+
+  ngOnDestroy(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+  }
 }
