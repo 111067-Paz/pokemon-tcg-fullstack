@@ -13,6 +13,7 @@ import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
  * and the publication of secure views via WebSocket.
  */
 @Service
+@Slf4j
 public class MatchPlayService {
 
     private final GamePersistenceService gamePersistenceService;
@@ -102,20 +104,36 @@ public class MatchPlayService {
         // Register the events in the audit log
         if (result.getEvents() != null) {
             for (GameEvent event : result.getEvents()) {
-                ar.edu.utn.frc.tup.piii.enums.GameActionType actionType;
                 try {
-                    actionType = ar.edu.utn.frc.tup.piii.enums.GameActionType.valueOf(event.getType().toUpperCase());
-                } catch (IllegalArgumentException e) {
-                    continue; // Skip invalid events from logging
+                    // Validate action type
+                    ar.edu.utn.frc.tup.piii.enums.GameActionType actionType;
+                    try {
+                        actionType = ar.edu.utn.frc.tup.piii.enums.GameActionType.valueOf(event.getType().toUpperCase());
+                    } catch (IllegalArgumentException e) {
+                        log.warn("Invalid GameActionType in event: {} from event type: {}", event.getType(), e.getMessage());
+                        continue;
+                    }
+
+                    // Validate player ID
+                    Long eventPlayerId = event.getPlayerId();
+                    if (eventPlayerId == null || eventPlayerId <= 0) {
+                        log.warn("Invalid or null playerId in event: {}", eventPlayerId);
+                        continue;
+                    }
+
+                    // Log the action with typed parameters
+                    gameLogService.logAction(
+                        matchId,
+                        currentState.getTurnNumber(),
+                        actionType,
+                        eventPlayerId,
+                        payloadJson,
+                        event.getMessage()
+                    );
+                } catch (Exception e) {
+                    log.error("Unexpected error while logging action for match {}: {}", matchId, e.getMessage(), e);
+                    // Continue logging other events; do not break the transaction
                 }
-                gameLogService.logAction(
-                    matchId,
-                    currentState.getTurnNumber(),
-                    actionType,
-                    event.getPlayerId(),
-                    payloadJson,
-                    event.getMessage()
-                );
             }
         }
 

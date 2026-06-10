@@ -1,10 +1,12 @@
 package ar.edu.utn.frc.tup.piii.controllers;
 
 import ar.edu.utn.frc.tup.piii.dtos.CreateMatchRequest;
+import ar.edu.utn.frc.tup.piii.dtos.GameLogEntryDTO;
 import ar.edu.utn.frc.tup.piii.dtos.JoinMatchRequest;
 import ar.edu.utn.frc.tup.piii.dtos.LobbyMatchDTO;
 import ar.edu.utn.frc.tup.piii.dtos.MatchDTO;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
+import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,10 +35,12 @@ public class MatchController {
 
     private final MatchService matchService;
     private final UserService userService;
+    private final GameLogService gameLogService;
 
-    public MatchController(MatchService matchService, UserService userService) {
+    public MatchController(MatchService matchService, UserService userService, GameLogService gameLogService) {
         this.matchService = matchService;
         this.userService = userService;
+        this.gameLogService = gameLogService;
     }
 
     /**
@@ -125,10 +129,13 @@ public class MatchController {
             @ApiResponse(responseCode = "200", description = "Successfully retrieved match events"),
             @ApiResponse(responseCode = "404", description = "Match not found")
     })
-    public ResponseEntity<List<String>> getMatchEvents(@PathVariable Long id) {
-        // In a real implementation, this would retrieve game events
-        // For now, returning empty list as placeholder
-        return ResponseEntity.ok(List.of());
+    public ResponseEntity<List<GameLogEntryDTO>> getMatchEvents(@PathVariable Long id) {
+        // Verify that the match exists
+        matchService.getMatch(id);
+        
+        // Retrieve all game logs for this match
+        List<GameLogEntryDTO> logs = gameLogService.getLogsForMatch(id);
+        return ResponseEntity.ok(logs);
     }
 
     private Long resolveAuthenticatedUserId(UserDetails userDetails) {

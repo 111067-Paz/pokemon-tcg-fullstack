@@ -66,7 +66,7 @@ public class MatchPlayServiceTest {
         String mockJson = "{\"matchId\":1}";
         MatchEntity matchEntity = new MatchEntity();
         matchEntity.setId(matchId);
-        
+
         GameActionRequest mockRequest = mock(DrawCardRequest.class);
         GameAction mockAction = mock(DrawCard.class);
         when(mockRequest.toAction()).thenReturn(mockAction);
@@ -80,7 +80,7 @@ public class MatchPlayServiceTest {
         when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
         when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
         when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{\"actionType\":\"DRAW_CARD\"}");
-        
+
         GameState mockUpdatedState = new GameState();
         mockUpdatedState.setMatchId(matchId);
         GameEvent mockEvent = new GameEvent("DRAW_CARD", "Test Message", playerId);
@@ -132,5 +132,79 @@ public class MatchPlayServiceTest {
         matchPlayService.reconnectPlayer(matchId, playerId);
 
         verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockState), eq(null));
+    }
+
+    @Test
+    public void testExecutePlayerAction_InvalidGameActionTypeSkipsLogging() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{\"actionType\":\"INVALID\"}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        GameEvent mockEvent = new GameEvent("INVALID_TYPE", "Invalid event", playerId);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of(mockEvent));
+
+        when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        // Verify that gameLogService is NOT called for invalid action type
+        verify(gameLogService, never()).logAction(any(), any(), any(), any(), any(), any());
+        verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
+    }
+
+    @Test
+    public void testExecutePlayerAction_NullPlayerIdSkipsLogging() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{\"actionType\":\"DRAW_CARD\"}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        GameEvent mockEvent = new GameEvent("DRAW_CARD", "Test Message", null); // null playerId
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of(mockEvent));
+
+        when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        // Verify that gameLogService is NOT called for null playerId
+        verify(gameLogService, never()).logAction(any(), any(), any(), any(), any(), any());
+        verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
     }
 }

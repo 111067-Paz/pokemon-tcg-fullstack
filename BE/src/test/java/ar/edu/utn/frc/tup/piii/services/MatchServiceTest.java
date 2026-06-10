@@ -8,8 +8,7 @@ import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
-import ar.edu.utn.frc.tup.piii.exceptions.DeckAccessDeniedException;
-import ar.edu.utn.frc.tup.piii.exceptions.DeckValidationException;
+import ar.edu.utn.frc.tup.piii.exceptions.*;
 import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
 import ar.edu.utn.frc.tup.piii.services.impl.MatchServiceImpl;
 import ar.edu.utn.frc.tup.piii.mappers.MatchMapper;
@@ -213,7 +212,7 @@ class MatchServiceTest {
         when(matchRepository.findById(1L)).thenReturn(Optional.empty());
 
         // When & Then
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+        MatchNotFoundException exception = assertThrows(MatchNotFoundException.class, () -> {
             matchService.joinMatch(1L, 20L, joinMatchRequest);
         });
 
@@ -231,11 +230,11 @@ class MatchServiceTest {
         when(matchRepository.findById(1L)).thenReturn(Optional.of(activeMatch));
 
         // When & Then
-        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
+        MatchNotJoinableException exception = assertThrows(MatchNotJoinableException.class, () -> {
             matchService.joinMatch(1L, 20L, joinMatchRequest);
         });
 
-        assertEquals("Match is not available to join", exception.getMessage());
+        assertEquals("Match with ID: 1 is not available to join", exception.getMessage());
         verify(matchRepository, times(1)).findById(1L);
         verify(matchRepository, never()).save(any(MatchEntity.class));
     }
@@ -254,11 +253,11 @@ class MatchServiceTest {
         when(matchRepository.findById(1L)).thenReturn(Optional.of(fullMatch));
 
         // When & Then
-        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
+        MatchAlreadyFullException exception = assertThrows(MatchAlreadyFullException.class, () -> {
             matchService.joinMatch(1L, 20L, joinMatchRequest);
         });
 
-        assertEquals("Match is already full", exception.getMessage());
+        assertEquals("Match with ID: 1 is already full", exception.getMessage());
         verify(matchRepository, times(1)).findById(1L);
         verify(matchRepository, never()).save(any(MatchEntity.class));
     }
@@ -327,7 +326,7 @@ class MatchServiceTest {
         when(matchRepository.findById(1L)).thenReturn(Optional.empty());
 
         // When & Then
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+        MatchNotFoundException exception = assertThrows(MatchNotFoundException.class, () -> {
             matchService.getMatch(1L);
         });
 

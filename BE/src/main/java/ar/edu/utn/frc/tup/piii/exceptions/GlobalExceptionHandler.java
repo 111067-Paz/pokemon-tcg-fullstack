@@ -41,6 +41,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
+    @ExceptionHandler(MatchNotFoundException.class)
+    public ResponseEntity<ErrorApi> handleMatchNotFound(MatchNotFoundException exception) {
+        log.warn("Match not found: {}", exception.getMessage());
+        ErrorApi errorResponse = ErrorApi.builder()
+                .timestamp(LocalDateTime.now().format(FORMATTER))
+                .status(HttpStatus.NOT_FOUND.value())
+                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .message(exception.getMessage())
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    @ExceptionHandler({MatchNotJoinableException.class, MatchAlreadyFullException.class, PlayerAlreadyInMatchException.class})
+    public ResponseEntity<ErrorApi> handleMatchConflict(RuntimeException exception) {
+        log.warn("Match conflict: {}", exception.getMessage());
+        ErrorApi errorResponse = ErrorApi.builder()
+                .timestamp(LocalDateTime.now().format(FORMATTER))
+                .status(HttpStatus.CONFLICT.value())
+                .error(HttpStatus.CONFLICT.getReasonPhrase())
+                .message(exception.getMessage())
+                .build();
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
     @ExceptionHandler(DeckValidationException.class)
     public ResponseEntity<ErrorApi> handleDeckValidation(DeckValidationException exception) {
         log.warn("Deck validation error: {}", exception.getMessage());
@@ -107,7 +131,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "La cuenta está desactivada.");
     }
 
-    // ── Concurrencia y Optimistic Locking ──────────────────────────────
+    // ── Concurrency y Optimistic Locking ──────────────────────────────
 
     @ExceptionHandler(ConcurrentActionException.class)
     public ResponseEntity<Map<String, Object>> handleConcurrentAction(ConcurrentActionException ex) {
@@ -123,7 +147,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "Concurrent action detected. Please retry.");
     }
 
-    // ── ÚNICO MANEJADOR GENÉRICO ──────────────────────────────────────
+    // ── ONLY GENERIC MANAGER ──────────────────────────────────────
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {

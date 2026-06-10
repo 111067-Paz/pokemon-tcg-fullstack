@@ -1,10 +1,14 @@
 package ar.edu.utn.frc.tup.piii.controllers;
 
 import ar.edu.utn.frc.tup.piii.dtos.CreateMatchRequest;
+import ar.edu.utn.frc.tup.piii.dtos.GameLogEntryDTO;
 import ar.edu.utn.frc.tup.piii.dtos.JoinMatchRequest;
 import ar.edu.utn.frc.tup.piii.dtos.MatchDTO;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
+import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
+import ar.edu.utn.frc.tup.piii.exceptions.PlayerAlreadyInMatchException;
+import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,11 +36,14 @@ class MatchControllerTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private GameLogService gameLogService;
+
     private MatchController matchController;
 
     @BeforeEach
     void setUp() {
-        matchController = new MatchController(matchService, userService);
+        matchController = new MatchController(matchService, userService, gameLogService);
     }
 
     @Test
@@ -88,5 +96,70 @@ class MatchControllerTest {
         );
 
         assertEquals("Authenticated user is required to manage matches.", exception.getMessage());
+    }
+
+    @Test
+    void getMatchEvents_shouldReturnGameLogEntries() {
+        Long matchId = 1L;
+        MatchDTO matchDTO = new MatchDTO(
+                matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, null, null
+        );
+        GameLogEntryDTO logEntry1 = new GameLogEntryDTO(
+                1L, matchId, 1, GameActionType.DRAW_CARD, 100L, "{}", "Drew a card", LocalDateTime.now()
+        );
+        GameLogEntryDTO logEntry2 = new GameLogEntryDTO(
+                2L, matchId, 1, GameActionType.PLAY_BASIC_POKEMON, 100L, "{}", "Played Basic Pokemon", LocalDateTime.now()
+        );
+        List<GameLogEntryDTO> expectedLogs = List.of(logEntry1, logEntry2);
+
+        when(matchService.getMatch(matchId)).thenReturn(matchDTO);
+        when(gameLogService.getLogsForMatch(matchId)).thenReturn(expectedLogs);
+
+        List<GameLogEntryDTO> result = matchController.getMatchEvents(matchId).getBody();
+
+        assertEquals(expectedLogs, result);
+        assertEquals(2, result.size());
+        verify(matchService).getMatch(matchId);
+        verify(gameLogService).getLogsForMatch(matchId);
+    }
+
+    @Test
+    void getMatchEvents_shouldReturnEmptyListWhenNoLogsExist() {
+        Long matchId = 1L;
+        MatchDTO matchDTO = new MatchDTO(
+                matchId, MatchStatus.SETUP, null, null, null, null, 100L, null, null, null
+        );
+
+        when(matchService.getMatch(matchId)).thenReturn(matchDTO);
+        when(gameLogService.getLogsForMatch(matchId)).thenReturn(List.of());
+
+        List<GameLogEntryDTO> result = matchController.getMatchEvents(matchId).getBody();
+
+        assertEquals(0, result.size());
+        verify(matchService).getMatch(matchId);
+        verify(gameLogService).getLogsForMatch(matchId);
+    }
+
+    @Test
+    void joinMatch_shouldThrowExceptionWhenPlayer1TriesToJoinOwnMatch() {
+        UserDetails userDetails = mock(UserDetails.class);
+        JoinMatchRequest request = new JoinMatchRequest(200L);
+        Long matchId = 1L;
+        Long player1Id = 10L;
+
+        when(userDetails.getUsername()).thenReturn("player@example.com");
+        when(userService.findByEmail("player@example.com"))
+                .thenReturn(new UserDTO(player1Id, "player", "player@example.com", true, LocalDateTime.now()));
+        when(matchService.joinMatch(matchId, player1Id, request))
+                .thenThrow(new PlayerAlreadyInMatchException(player1Id, matchId));
+
+        PlayerAlreadyInMatchException exception = assertThrows(
+                PlayerAlreadyInMatchException.class,
+                () -> matchController.joinMatch(matchId, userDetails, request)
+        );
+
+        assertEquals("Player with ID: 10 is already in match with ID: 1", exception.getMessage());
+        verify(userService).findByEmail("player@example.com");
+        verify(matchService).joinMatch(matchId, player1Id, request);
     }
 }

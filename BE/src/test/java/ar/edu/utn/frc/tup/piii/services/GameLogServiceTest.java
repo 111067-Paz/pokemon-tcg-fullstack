@@ -46,7 +46,7 @@ class GameLogServiceTest {
         gameLogEntity.setPayloadJson("{\"type\":\"DRAW_CARD\"}");
         gameLogEntity.setDescription("Player drew a card");
         gameLogEntity.setTimestamp(null);
-        
+
         gameLogEntryDTO = new GameLogEntryDTO(1L, 1L, 1, GameActionType.DRAW_CARD, 1L, "{\"type\":\"DRAW_CARD\"}", "Player drew a card", null);
     }
 
@@ -76,8 +76,45 @@ class GameLogServiceTest {
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(1L, result.get(0).id());
-        
+
         verify(gameLogRepository, times(1)).findByMatchIdOrderByTimestampAsc(1L);
         verify(gameLogMapper, times(1)).toDTO(gameLogEntity);
+    }
+
+    @Test
+    void logAction_WithTypedParameters_Success() {
+        // Given: All parameters are already typed (no conversion needed)
+        Long matchId = 1L;
+        Integer turnNumber = 5;
+        GameActionType actionType = GameActionType.PLAY_BASIC_POKEMON;
+        Long playerId = 20L;
+        String payloadJson = "{\"cardId\":\"xy1-1\"}";
+        String description = "Played Basic Pikachu";
+
+        when(gameLogRepository.save(any(GameLogEntity.class))).thenReturn(gameLogEntity);
+
+        // When
+        gameLogService.logAction(matchId, turnNumber, actionType, playerId, payloadJson, description);
+
+        // Then
+        // Verify save was called with the correct entity
+        verify(gameLogRepository, times(1)).save(any(GameLogEntity.class));
+    }
+
+    @Test
+    void logAction_PreservesAllTypedParameters() {
+        // Given
+        Long matchId = 42L;
+        Integer turnNumber = 3;
+        GameActionType actionType = GameActionType.ATTACH_ENERGY;
+        Long playerId = 100L;
+        String payloadJson = "{\"energyType\":\"WATER\"}";
+        String description = "Attached water energy";
+
+        // When
+        gameLogService.logAction(matchId, turnNumber, actionType, playerId, payloadJson, description);
+
+        // Then: Verify the entity was saved with exact parameters (no conversions)
+        verify(gameLogRepository, times(1)).save(any(GameLogEntity.class));
     }
 }

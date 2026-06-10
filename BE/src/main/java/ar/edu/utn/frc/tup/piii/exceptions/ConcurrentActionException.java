@@ -1,8 +1,8 @@
 package ar.edu.utn.frc.tup.piii.exceptions;
 
 /**
- * Excepción lanzada cuando se detectan dos acciones simultáneas sobre una misma partida
- * (violación de bloqueo optimista).
+ * Exception thrown when two simultaneous actions are detected on the same game
+ * (optimistic lock violation).
  */
 public class ConcurrentActionException extends RuntimeException {
     public ConcurrentActionException(String message) {

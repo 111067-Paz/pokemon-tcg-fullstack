@@ -8,8 +8,7 @@ import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
-import ar.edu.utn.frc.tup.piii.exceptions.DeckAccessDeniedException;
-import ar.edu.utn.frc.tup.piii.exceptions.DeckValidationException;
+import ar.edu.utn.frc.tup.piii.exceptions.*;
 import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
 import ar.edu.utn.frc.tup.piii.services.DeckService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
@@ -64,14 +63,18 @@ public class MatchServiceImpl implements MatchService {
     @Override
     public MatchDTO joinMatch(Long matchId, Long userId, JoinMatchRequest request) {
         MatchEntity matchEntity = matchRepository.findById(matchId)
-                .orElseThrow(() -> new IllegalArgumentException("Match not found with ID: " + matchId));
+                .orElseThrow(() -> new MatchNotFoundException(matchId));
+
+        if (matchEntity.getPlayer1() != null && Objects.equals(matchEntity.getPlayer1().getId(), userId)) {
+            throw new PlayerAlreadyInMatchException(userId, matchId);
+        }
 
         if (matchEntity.getStatus() != MatchStatus.WAITING) {
-            throw new IllegalStateException("Match is not available to join");
+            throw new MatchNotJoinableException(matchId);
         }
 
         if (matchEntity.getPlayer2() != null) {
-            throw new IllegalStateException("Match is already full");
+            throw new MatchAlreadyFullException(matchId);
         }
 
         User player = userService.getEntityById(userId);
@@ -93,7 +96,7 @@ public class MatchServiceImpl implements MatchService {
     @Override
     public MatchDTO getMatch(Long matchId) {
         MatchEntity matchEntity = matchRepository.findById(matchId)
-                .orElseThrow(() -> new IllegalArgumentException("Match not found with ID: " + matchId));
+                .orElseThrow(() -> new MatchNotFoundException(matchId));
         return matchMapper.toDTO(matchEntity);
     }
 

@@ -60,23 +60,23 @@ class GlobalExceptionHandlerTest {
     assertEquals(403, response.getStatusCode().value());
   }
 
-    @Test
-    void handleCardNotFound_shouldReturn404() {
-        CardNotFoundException ex = new CardNotFoundException("xy1-999");
-        ResponseEntity<Map<String, Object>> response = handler.handleCardNotFound(ex);
+  @Test
+  void handleCardNotFound_shouldReturn404() {
+    CardNotFoundException ex = new CardNotFoundException("xy1-999");
+    ResponseEntity<Map<String, Object>> response = handler.handleCardNotFound(ex);
 
-        assertEquals(404, response.getStatusCode().value());
-        assertTrue(response.getBody().get("message").toString().contains("xy1-999"));
-    }
+    assertEquals(404, response.getStatusCode().value());
+    assertTrue(response.getBody().get("message").toString().contains("xy1-999"));
+  }
 
-    @Test
-    void handleCardNotInDeck_shouldReturn404() {
-        CardNotInDeckException ex = new CardNotInDeckException("xy1-1", 10L);
-        ResponseEntity<Map<String, Object>> response = handler.handleCardNotInDeck(ex);
+  @Test
+  void handleCardNotInDeck_shouldReturn404() {
+    CardNotInDeckException ex = new CardNotInDeckException("xy1-1", 10L);
+    ResponseEntity<Map<String, Object>> response = handler.handleCardNotInDeck(ex);
 
-        assertEquals(404, response.getStatusCode().value());
-        assertTrue(response.getBody().get("message").toString().contains("xy1-1"));
-    }
+    assertEquals(404, response.getStatusCode().value());
+    assertTrue(response.getBody().get("message").toString().contains("xy1-1"));
+  }
 
   @Test
   void handleInvalidCredentials_shouldReturn401() {
@@ -206,5 +206,78 @@ class GlobalExceptionHandlerTest {
 
     assertEquals(409, response.getStatusCode().value());
     assertEquals("Concurrent action detected. Please retry.", response.getBody().get("message"));
+  }
+
+  @Test
+  @DisplayName("handleMatchNotFound returns 404 with error payload")
+  void handleMatchNotFound_shouldReturn404() {
+    // GIVEN
+    MatchNotFoundException exception = new MatchNotFoundException(999L);
+
+    // WHEN
+    ResponseEntity<ErrorApi> response = handler.handleMatchNotFound(exception);
+
+    // THEN
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertNotNull(response.getBody());
+    assertEquals(HttpStatus.NOT_FOUND.value(), response.getBody().getStatus());
+    assertEquals("Not Found", response.getBody().getError());
+    assertTrue(response.getBody().getMessage().contains("999"));
+    assertNotNull(response.getBody().getTimestamp());
+  }
+
+  @Test
+  @DisplayName("handleMatchNotJoinableException returns 409 with error payload")
+  void handleMatchNotJoinable_shouldReturn409() {
+    // GIVEN
+    MatchNotJoinableException exception = new MatchNotJoinableException(123L);
+
+    // WHEN
+    ResponseEntity<ErrorApi> response = handler.handleMatchConflict(exception);
+
+    // THEN
+    assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+    assertNotNull(response.getBody());
+    assertEquals(HttpStatus.CONFLICT.value(), response.getBody().getStatus());
+    assertEquals("Conflict", response.getBody().getError());
+    assertTrue(response.getBody().getMessage().contains("123"));
+    assertNotNull(response.getBody().getTimestamp());
+  }
+
+  @Test
+  @DisplayName("handleMatchAlreadyFullException returns 409 with error payload")
+  void handleMatchAlreadyFull_shouldReturn409() {
+    // GIVEN
+    MatchAlreadyFullException exception = new MatchAlreadyFullException(456L);
+
+    // WHEN
+    ResponseEntity<ErrorApi> response = handler.handleMatchConflict(exception);
+
+    // THEN
+    assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+    assertNotNull(response.getBody());
+    assertEquals(HttpStatus.CONFLICT.value(), response.getBody().getStatus());
+    assertEquals("Conflict", response.getBody().getError());
+    assertTrue(response.getBody().getMessage().contains("456"));
+    assertNotNull(response.getBody().getTimestamp());
+  }
+
+  @Test
+  @DisplayName("handlePlayerAlreadyInMatchException returns 409 with error payload")
+  void handlePlayerAlreadyInMatch_shouldReturn409() {
+    // GIVEN
+    PlayerAlreadyInMatchException exception = new PlayerAlreadyInMatchException(100L, 200L);
+
+    // WHEN
+    ResponseEntity<ErrorApi> response = handler.handleMatchConflict(exception);
+
+    // THEN
+    assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+    assertNotNull(response.getBody());
+    assertEquals(HttpStatus.CONFLICT.value(), response.getBody().getStatus());
+    assertEquals("Conflict", response.getBody().getError());
+    assertTrue(response.getBody().getMessage().contains("100"));
+    assertTrue(response.getBody().getMessage().contains("200"));
+    assertNotNull(response.getBody().getTimestamp());
   }
 }
