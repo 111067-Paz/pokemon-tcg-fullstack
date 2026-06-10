@@ -27,7 +27,7 @@ describe('GameStateService', () => {
   it('should register coin flip result', () => {
     service.triggerCoinFlip('HEADS');
     expect(service.gameState().coinFlipResult).toBe('HEADS');
-    expect(service.gameState().currentPlayerId).toBe(service.myPlayerId);
+    expect(service.gameState().currentPlayerId).toBe(service.myPlayerId());
   });
 
   it('should draw a starting hand with 7 cards', () => {

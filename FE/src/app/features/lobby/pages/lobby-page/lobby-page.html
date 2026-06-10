@@ -1,0 +1,161 @@
+<main class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 text-slate-100 font-sans">
+  <!-- Reconnection overlay block -->
+  @if (connectionState().status === 'reconnecting') {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-void/80 backdrop-blur-sm">
+      <div class="flex flex-col items-center rounded-2xl border border-vibrant-amber/40 bg-glass-navy/90 p-8 shadow-2xl">
+        <div class="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-vibrant-amber border-t-transparent"></div>
+        <h2 class="font-outfit text-2xl font-bold text-slate-100">Reconnecting...</h2>
+        <p class="mt-2 text-slate-400">Connection to server lost. Retrying...</p>
+      </div>
+    </div>
+  }
+
+  <!-- Error banner -->
+  @if (errorMessage()) {
+    <div role="alert" class="mb-6 rounded-xl border border-crimson-laser/40 bg-crimson-laser/10 px-4 py-3 text-sm text-crimson-laser">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Loading overlay indicator -->
+  @if (isLoading()) {
+    <div class="mb-4 flex items-center gap-2 text-sm text-cyber-indigo">
+      <span class="animate-pulse">●</span> Processing...
+    </div>
+  }
+
+  <header class="mb-8">
+    <h1 class="font-outfit font-extrabold text-4xl tracking-tight">Game Lobby</h1>
+    <p class="mt-1 text-slate-400">Mock mode — fully functional locally</p>
+  </header>
+
+  <!-- Connection Status Panel -->
+  <section aria-labelledby="status-heading" class="mb-8 rounded-2xl border border-white/10 bg-glass-navy/70 p-6">
+    <h2 id="status-heading" class="font-outfit text-xl font-semibold mb-4 flex items-center gap-2">
+      Connection Status
+      <span class="inline-block h-2 w-2 rounded-full"
+            [class.bg-neon-emerald]="connectionState().status === 'connected'"
+            [class.bg-vibrant-amber]="connectionState().status === 'connecting' || connectionState().status === 'reconnecting'"
+            [class.bg-crimson-laser]="connectionState().status === 'error' || connectionState().status === 'disconnected'">
+      </span>
+    </h2>
+    <div class="font-mono text-sm text-slate-300">
+      Status: <span class="font-semibold">{{ connectionState().status }}</span>
+      @if (connectionState().currentRoomId) {
+        <span class="ml-4">Room: {{ connectionState().currentRoomId }}</span>
+      }
+    </div>
+    @if (connectionState().lastError) {
+      <p class="mt-2 text-crimson-laser text-sm">{{ connectionState().lastError }}</p>
+    }
+  </section>
+
+  <!-- Create Room -->
+  <section aria-labelledby="create-heading" class="mb-8 rounded-2xl border border-white/10 bg-glass-navy/70 p-6">
+    <h2 id="create-heading" class="font-outfit text-xl font-semibold mb-4">Create New Room</h2>
+
+    <div class="flex flex-col sm:flex-row gap-3">
+      <label class="flex-1">
+        <span class="block text-sm text-slate-400 mb-1">Room name</span>
+        <input
+          type="text"
+          class="w-full rounded-lg border border-white/10 bg-void px-4 py-2.5 text-sm placeholder:text-slate-500 focus:border-cyber-indigo focus:outline-none"
+          placeholder="My awesome room"
+          [value]="newRoomName()"
+          (input)="newRoomName.set($any($event.target).value)">
+      </label>
+
+      <label class="w-48">
+        <span class="block text-sm text-slate-400 mb-1">Deck</span>
+        <select
+          class="w-full rounded-lg border border-white/10 bg-void px-4 py-2.5 text-sm focus:border-cyber-indigo focus:outline-none"
+          [value]="selectedDeckId()"
+          (change)="selectedDeckId.set($any($event.target).value)">
+          <option value="deck-001">Starter Deck</option>
+          <option value="deck-002">Competitive Deck</option>
+        </select>
+      </label>
+
+      <div class="flex items-end">
+        <button type="button"
+                class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 transition-all disabled:opacity-50"
+                (click)="createRoom()"
+                [disabled]="!newRoomName().trim()">
+          Create Room
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Available Rooms -->
+  <section aria-labelledby="rooms-heading" class="mb-8">
+    <h2 id="rooms-heading" class="font-outfit text-xl font-semibold mb-4">Available Rooms</h2>
+
+    @if (rooms().length === 0) {
+      <div class="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-glass-navy/70 p-12 text-center shadow-lg">
+        <span class="mb-4 text-4xl" aria-hidden="true">📭</span>
+        <h3 class="font-outfit text-xl font-bold text-slate-100">No rooms available</h3>
+        <p class="mt-2 max-w-sm text-slate-400 text-sm">There are currently no matches waiting. Be the first to create a room and invite your friends!</p>
+      </div>
+    } @else {
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (room of rooms(); track room.id) {
+          <li>
+            <article class="rounded-2xl border border-white/10 bg-glass-navy/70 p-6 hover:border-cyber-indigo/40 transition-colors">
+              <header class="flex justify-between items-start mb-3">
+                <div>
+                  <h3 class="font-outfit font-semibold text-lg">{{ room.name }}</h3>
+                  <p class="text-xs text-slate-500 font-mono">{{ room.id }}</p>
+                </div>
+                <span class="text-xs px-2 py-0.5 rounded bg-white/5 text-neon-emerald">{{ room.status }}</span>
+              </header>
+
+              <div class="text-sm text-slate-300 mb-4">
+                {{ room.players.length }} / {{ room.maxPlayers }} players
+              </div>
+
+              <button type="button"
+                      class="w-full btn-primary text-sm py-2"
+                      (click)="joinRoom(room.id)"
+                      [disabled]="connectionState().status === 'connected'">
+                Join Room
+              </button>
+            </article>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <!-- Current Room -->
+  @if (currentRoom()) {
+    <section aria-labelledby="current-room-heading" class="rounded-2xl border border-cyber-indigo/40 bg-glass-navy/70 p-6">
+      <h2 id="current-room-heading" class="font-outfit text-xl font-semibold mb-4 flex items-center gap-2">
+        Current Room — {{ currentRoom()!.name }}
+      </h2>
+
+      <ul class="mb-6 space-y-2">
+        @for (player of currentRoom()!.players; track player.id) {
+          <li class="flex items-center justify-between rounded-lg bg-void/60 px-4 py-3 text-sm">
+            <span>{{ player.username }} <span class="text-slate-500 font-mono text-xs">({{ player.deckId }})</span></span>
+            <span [class.text-neon-emerald]="player.isReady" [class.text-vibrant-amber]="!player.isReady">
+              {{ player.isReady ? 'READY' : 'NOT READY' }}
+            </span>
+          </li>
+        }
+      </ul>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class="btn-primary" (click)="toggleReady()">
+          Toggle Ready
+        </button>
+        <button type="button" class="btn-ghost" (click)="leaveRoom()">
+          Leave Room
+        </button>
+        <button type="button" class="btn-ghost" (click)="reconnect()">
+          Reconnect
+        </button>
+      </div>
+    </section>
+  }
+</main>

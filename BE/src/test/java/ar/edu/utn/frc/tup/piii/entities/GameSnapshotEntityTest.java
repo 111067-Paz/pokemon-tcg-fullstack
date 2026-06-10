@@ -19,7 +19,6 @@ class GameSnapshotEntityTest {
         assertNull(entity.getMatchId());
         assertNull(entity.getSnapshotData());
         assertNull(entity.getTimestamp());
-        assertEquals(0, entity.getVersion());
     }
 
     @Test
@@ -29,10 +28,9 @@ class GameSnapshotEntityTest {
         Long matchId = 100L;
         String snapshotData = "{\"gameState\":\"test\"}";
         LocalDateTime timestamp = LocalDateTime.of(2024, 1, 15, 10, 30, 0);
-        int version = 1;
 
         // When
-        GameSnapshotEntity entity = new GameSnapshotEntity(id, matchId, snapshotData, timestamp, version);
+        GameSnapshotEntity entity = new GameSnapshotEntity(id, matchId, snapshotData, timestamp);
 
         // Then
         assertNotNull(entity);
@@ -40,7 +38,6 @@ class GameSnapshotEntityTest {
         assertEquals(matchId, entity.getMatchId());
         assertEquals(snapshotData, entity.getSnapshotData());
         assertEquals(timestamp, entity.getTimestamp());
-        assertEquals(version, entity.getVersion());
     }
 
     @Test
@@ -96,27 +93,13 @@ class GameSnapshotEntityTest {
     }
 
     @Test
-    void shouldSetAndGetVersion() {
-        // Given
-        GameSnapshotEntity entity = new GameSnapshotEntity();
-        int expectedVersion = 5;
-
-        // When
-        entity.setVersion(expectedVersion);
-
-        // Then
-        assertEquals(expectedVersion, entity.getVersion());
-    }
-
-    @Test
     void shouldHaveCorrectToString() {
         // Given
         GameSnapshotEntity entity = new GameSnapshotEntity(
             1L,
             100L,
             "{\"turn\":1}",
-            LocalDateTime.of(2024, 1, 1, 12, 0, 0),
-            1
+            LocalDateTime.of(2024, 1, 1, 12, 0, 0)
         );
 
         // When
@@ -131,10 +114,10 @@ class GameSnapshotEntityTest {
     void shouldCompareEqualsByReference() {
         // Given
         GameSnapshotEntity entity1 = new GameSnapshotEntity(
-            1L, 100L, "{\"test\":true}", null, 1
+            1L, 100L, "{\"test\":true}", null
         );
         GameSnapshotEntity entity2 = new GameSnapshotEntity(
-            1L, 100L, "{\"test\":true}", null, 1
+            1L, 100L, "{\"test\":true}", null
         );
         GameSnapshotEntity entity3 = entity1;
 

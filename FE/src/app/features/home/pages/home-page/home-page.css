@@ -1,4 +1,6 @@
-/* 🌌 Fondo Cósmico base */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+/* 🌌 Cosmic Base Background */
 .home-container {
   --mouse-x: 0;
   --mouse-y: 0;
@@ -7,7 +9,7 @@
   width: 100%;
 }
 
-/* 🌌 AURORA BOREAL DE FONDO (Plasma Ondulante) */
+/* 🌌 BACKGROUND AURORA BOREALIS (Wavy Plasma) */
 .aurora-container {
   mix-blend-mode: screen;
   filter: blur(80px);
@@ -96,7 +98,7 @@
   }
 }
 
-/* 🎮 CAPAS DE PARALAJE INTERACTIVO CON EL MOUSE */
+/* 🎮 INTERACTIVE MOUSE PARALLAX LAYERS */
 .star-layer-far {
   translate: calc(var(--mouse-x) * -15px) calc(var(--mouse-y) * -15px);
   transition: translate 0.7s cubic-bezier(0.15, 0.85, 0.2, 1);
@@ -115,7 +117,7 @@
   will-change: translate;
 }
 
-/* 🌀 GALAXY ROTATIVA (Efecto Espiral Lento) */
+/* 🌀 ROTATING GALAXY (Slow Spiral Effect) */
 @keyframes spin-slow {
   0% {
     transform: rotate(0deg);
@@ -130,7 +132,7 @@
   transform-origin: center center;
 }
 
-/* ✨ Estilo y Brillo de las Estrellas (Neon Stars) */
+/* ✨ Star Style and Brightness (Neon Stars) */
 .star {
   background-color: #ffffff;
   border-radius: 50%;
@@ -157,7 +159,7 @@
               0 0 8px rgba(255, 255, 255, 0.8);
 }
 
-/* 🌌 Capa 3D 3: Estrellas Bokeh en Primer Plano (Efecto Cine) */
+/* 🌌 3D Layer 3: Foreground Bokeh Stars (Cinema Effect) */
 .star-bokeh {
   background-color: rgba(255, 255, 255, 0.15);
   border-radius: 50%;
@@ -181,7 +183,7 @@
   animation: float-bokeh 14s ease-in-out infinite;
 }
 
-/* ✨ Animación de Estrellas Parpadeantes */
+/* ✨ Twinkling Stars Animation */
 @keyframes twinkle {
   0%, 100% {
     opacity: 0.45;
@@ -197,7 +199,7 @@
   animation: twinkle 3s ease-in-out infinite;
 }
 
-/* 🌠 Estrellas Fugaces en 3D (Shooting Stars) */
+/* 🌠 3D Shooting Stars */
 .shooting-star {
   position: absolute;
   height: 1px;
@@ -231,7 +233,7 @@
   animation: shoot 10s linear infinite;
 }
 
-/* 🌀 Animaciones de Pulsación de la Nebulosa */
+/* 🌀 Nebula Pulse Animations */
 @keyframes pulse-nebula {
   0%, 100% {
     transform: scale(1);
@@ -252,7 +254,7 @@
   animation-delay: 2s;
 }
 
-/* 🔥 EFECTO AURORA FIRE */
+/* 🔥 AURORA FIRE EFFECT */
 @keyframes aura-fire-yveltal {
   0% {
     filter: drop-shadow(0 -1px 4px rgba(255, 245, 230, 0.95))
@@ -407,7 +409,7 @@
   }
 }
 
-/* 👾 CONTENEDOR DE POKÉMONS DE ESQUINA (REPOSO Y ENFOQUE EN HOVER) */
+/* 👾 CORNER POKÉMON CONTAINER (RESTING AND FOCUS ON HOVER) */
 .pokemon-corner-container {
   opacity: 0.45;
   filter: brightness(0.85) saturate(0.9) contrast(1.05);
@@ -421,7 +423,7 @@
   filter: brightness(1.02) saturate(1) contrast(1);
 }
 
-/* 🦅 Flotado Suave e Independiente de Pokémon PNGs */
+/* 🦅 Smooth and Independent Floating of Pokémon PNGs */
 @keyframes float-slow {
   0%, 100% {
     transform: translateY(0) translateX(-24px);
@@ -440,7 +442,7 @@
   }
 }
 
-/* Media query helpers para corregir traslación en pantallas lg */
+/* Media query helpers to correct translation on lg screens */
 @media (min-width: 1024px) {
   @keyframes float-slow {
     0%, 100% {
@@ -469,7 +471,7 @@
   animation: float-slow-delayed 8s ease-in-out infinite;
 }
 
-/* 🎨 Título Logo-  Titanio y Acero Oscuro */
+/* 🎨 Logo Title - Titanium and Dark Steel */
 .logo-title {
   font-size: 4rem;
   letter-spacing: 0.25em;
@@ -489,7 +491,7 @@
   }
 }
 
-/* 🪟 Efecto Glassmorphism Reforzado */
+/* 🪟 Reinforced Glassmorphism Effect */
 .welcome-card {
   background: rgba(22, 28, 45, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -497,7 +499,7 @@
   -webkit-backdrop-filter: blur(25px);
 }
 
-/* 🔮 Animaciones de Flotado Micro-Interactivos (Iconos/Badges) */
+/* 🔮 Micro-Interactive Floating Animations (Icons/Badges) */
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
@@ -541,7 +543,7 @@
   }
 }
 
-/* 🛡️ Insignia Hexagonal */
+/* 🛡️ Hexagonal Badge */
 .neon-hexagon {
   background: rgba(22, 28, 45, 0.85);
   border: 1px solid rgba(99, 102, 241, 0.35);
@@ -549,14 +551,14 @@
   filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.4));
 }
 
-/* 🚀 Botones de Acción Especiales con Halo de Neón */
+/* 🚀 Special Action Buttons with Neon Halo */
 .action-btn {
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(10px);
   cursor: pointer;
 }
 
-/* Botón Iniciar Sesión (Púrpura / Magenta) */
+/* Login Button (Purple / Magenta) */
 .btn-login {
   border-color: rgba(168, 85, 247, 0.3);
   box-shadow: 0 4px 20px rgba(168, 85, 247, 0.1);
@@ -569,7 +571,7 @@
   transform: translateY(-3px);
 }
 
-/* Botón Crear Cuenta  */
+/* Register Button */
 .btn-register {
   border-color: rgba(99, 102, 241, 0.3);
   box-shadow: 0 4px 20px rgba(99, 102, 241, 0.1);
@@ -582,7 +584,7 @@
   transform: translateY(-3px);
 }
 
-/* ♿ ACCESIBILIDAD Y FOCO VISIBLE (A11y WCAG 2.4.7) */
+/* ♿ ACCESIBILITY AND VISIBLE FOCUS (A11y WCAG 2.4.7) */
 .action-btn:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
@@ -598,5 +600,317 @@
   border-color: rgba(99, 102, 241, 0.85);
   box-shadow: 0 0 25px rgba(99, 102, 241, 0.55);
 }
+
+/* ==========================================================================
+   INTRO OVERLAY
+   ========================================================================== */
+
+/* Font family utility */
+.font-press-start {
+  font-family: 'Press Start 2P', monospace, system-ui;
+}
+
+/* Retro Intro Overlay Container */
+.retro-intro-overlay {
+  background-color: #03000a; /* Deep void black */
+  opacity: 1;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.retro-intro-overlay.fade-out {
+  opacity: 0;
+  transform: scale(1.05); /* Smooth expanding transition */
+  pointer-events: none;
+}
+
+.crt-screen {
+  pointer-events: none;
+  z-index: 5;
+}
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+}
+
+.crt-glitch {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 16, 16, 0.1);
+  opacity: 0.15;
+  animation: crt-flicker 0.15s infinite;
+}
+
+.crt-glow {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.8),
+              inset 0 0 40px rgba(168, 85, 247, 0.15);
+}
+
+@keyframes crt-flicker {
+  0% { opacity: 0.18; }
+  50% { opacity: 0.14; }
+  100% { opacity: 0.22; }
+}
+
+/* Skip Button style */
+.skip-btn {
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5),
+              inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.skip-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2),
+              inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/* 💫 Laser Scene */
+.laser-scene {
+  pointer-events: none;
+  z-index: 2;
+}
+
+.retro-laser {
+  position: absolute;
+  width: 150%;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #06b6d4, #a855f7, #ec4899, #ffffff, transparent);
+  transform: rotate(-15deg) translateY(-200px) scaleX(0);
+  filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.8));
+  animation: laser-sweep 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation-delay: 1s;
+}
+
+.retro-laser-sparkle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 20px 8px #ffffff,
+              0 0 40px 16px #06b6d4;
+  opacity: 0;
+  transform: translate(-100px, -100px);
+  animation: sparkle-sweep 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation-delay: 0.5s;
+}
+
+@keyframes laser-sweep {
+  0% {
+    transform: rotate(-15deg) translate(-100%, -100px) scaleX(0.1);
+  }
+  35% {
+    transform: rotate(-15deg) translate(0%, 0) scaleX(1);
+  }
+  70% {
+    transform: rotate(-15deg) translate(100%, 100px) scaleX(0.1);
+  }
+  100% {
+    transform: rotate(-15deg) translate(120%, 120px) scaleX(0);
+  }
+}
+
+@keyframes sparkle-sweep {
+  0% {
+    opacity: 0;
+    transform: translate(-50vw, -15vw);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translate(50vw, 15vw);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(60vw, 18vw);
+  }
+}
+
+/* Screen Flash Overlay (Transitions Star Sweep -> Logo) */
+.scene-flash {
+  position: absolute;
+  inset: 0;
+  background-color: #fafafa;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  animation: screen-flash-anim 2s ease-out forwards;
+  animation-delay: 1.6s;
+}
+
+@keyframes screen-flash-anim {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Content Animations */
+.retro-content {
+  text-align: center;
+}
+
+.gameboy-logo-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fade-reveal 0.6s ease-out forwards;
+  animation-delay: 0.2s;
+}
+
+.gameboy-text {
+  font-size: 14px;
+  color: #64748b; /* Sleek slate */
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.gameboy-subtitle {
+  font-size: 8px;
+  color: #475569;
+  letter-spacing: 2px;
+}
+
+.intro-logo-glow {
+  opacity: 0;
+  transform: scale(0.9);
+  animation: logo-reveal-glow 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation-delay: 1.8s;
+  will-change: transform, opacity;
+}
+
+.retro-game-title {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(to right, #00f0ff, #ff007f, #ffffff, #00f0ff);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5),
+               0 0 30px rgba(255, 0, 127, 0.3);
+  animation: text-flow-rainbow 5s linear infinite;
+}
+
+@keyframes text-flow-rainbow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.retro-footer {
+  opacity: 0;
+  animation: fade-reveal 0.8s ease-out forwards;
+  animation-delay: 2.8s;
+}
+
+.retro-company {
+  font-size: 10px;
+  color: #06b6d4; /* Neon Cyan */
+  letter-spacing: 2px;
+  text-shadow: 0 0 6px rgba(6, 182, 212, 0.4);
+}
+
+.retro-license {
+  font-size: 7px;
+  color: #475569;
+  letter-spacing: 1.5px;
+}
+
+@keyframes fade-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes logo-reveal-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  10% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.press-start-wrapper {
+  opacity: 0;
+  animation: fade-reveal 0.8s ease-out forwards;
+  animation-delay: 2.8s; /* Shows up after the logo is revealed */
+}
+
+.press-start-text {
+  font-size: 16px;
+  color: #ff007f; /* Retro Pink */
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(255, 0, 127, 0.7),
+               0 0 20px rgba(255, 0, 127, 0.4);
+  animation: retro-blink 1.2s step-end infinite;
+}
+
+@keyframes retro-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.mute-toggle-btn {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4),
+              inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+}
+
+.mute-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.mute-toggle-btn:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.85);
+  outline-offset: 4px;
+}
+
+
+
 
 

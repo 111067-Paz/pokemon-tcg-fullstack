@@ -12,7 +12,7 @@ export class CardService {
   private readonly apiUrl = '/api/cards';
 
   /**
-   * Obtiene la lista de cartas del catálogo filtradas de forma segura desde el backend.
+   * Safely retrieves the filtered card list of the catalog from the backend.
    */
   getCards(filters: CardFilters): Observable<Card[]> {
     let params = new HttpParams();
@@ -39,21 +39,22 @@ export class CardService {
     }
 
     return this.http.get<Card[]>(this.apiUrl, { params }).pipe(
-      catchError(error => this.handleError('Error al cargar catálogo de cartas', error))
+      catchError(error => this.handleError('Error loading card catalog', error))
     );
   }
 
   /**
-   * Obtiene los detalles específicos de una carta por su ID.
+   * Retrieves specific card details by ID.
    */
   getCardById(id: string): Observable<Card> {
     return this.http.get<Card>(`${this.apiUrl}/${id}`).pipe(
-      catchError(error => this.handleError(`Error al cargar la carta ${id}`, error))
+      catchError(error => this.handleError(`Error loading card ${id}`, error))
     );
   }
 
   private handleError(message: string, error: any): Observable<never> {
     console.error(`${message}:`, error);
-    return throwError(() => new Error(`${message}. Por favor, intente de nuevo.`));
+    return throwError(() => new Error(`${message}. Please try again.`));
   }
 }
+

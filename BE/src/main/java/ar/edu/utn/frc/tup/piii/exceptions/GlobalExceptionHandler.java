@@ -80,6 +80,11 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
+    @ExceptionHandler(CardNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleCardNotFound(CardNotFoundException ex) {
+        return error(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
     @ExceptionHandler(CardNotInDeckException.class)
     public ResponseEntity<Map<String, Object>> handleCardNotInDeck(CardNotInDeckException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -102,6 +107,22 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "La cuenta está desactivada.");
     }
 
+    // ── Concurrencia y Optimistic Locking ──────────────────────────────
+
+    @ExceptionHandler(ConcurrentActionException.class)
+    public ResponseEntity<Map<String, Object>> handleConcurrentAction(ConcurrentActionException ex) {
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler({
+            jakarta.persistence.OptimisticLockException.class,
+            org.springframework.orm.ObjectOptimisticLockingFailureException.class
+    })
+    public ResponseEntity<Map<String, Object>> handleOptimisticLock(Exception ex) {
+        log.warn("Optimistic lock failure detected: {}", ex.getMessage());
+        return error(HttpStatus.CONFLICT, "Concurrent action detected. Please retry.");
+    }
+
     // ── ÚNICO MANEJADOR GENÉRICO ──────────────────────────────────────
 
     @ExceptionHandler(Exception.class)
@@ -109,6 +130,41 @@ public class GlobalExceptionHandler {
         log.error("Unexpected error", ex);
         return error(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Error interno del servidor. Intentá de nuevo más tarde.");
+    }
+
+    // ── Validation Errors Handler ─────────────────────────────────────
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidationExceptions(
+            org.springframework.web.bind.MethodArgumentNotValidException ex) {
+
+        java.util.List<Map<String, String>> fieldErrors = ex.getBindingResult()
+                .getFieldErrors().stream()
+                .map(error -> Map.of(
+                        "field", error.getField(),
+                        "code", resolveValidationCode(error.getCode())
+                )).toList();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "timestamp", LocalDateTime.now().toString(),
+                "status",    HttpStatus.BAD_REQUEST.value(),
+                "error",     HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "message",   "Validation failed for request payload",
+                "errors",    fieldErrors
+        ));
+    }
+
+    private String resolveValidationCode(String constraintCode) {
+        if (constraintCode == null) return "VALIDATION_ERROR";
+        return switch (constraintCode) {
+            case "NotBlank"       -> "NOT_BLANK";
+            case "NotNull"        -> "NOT_NULL";
+            case "Email"          -> "INVALID_EMAIL";
+            case "Positive"       -> "POSITIVE";
+            case "PositiveOrZero" -> "POSITIVE_OR_ZERO";
+            case "Size"           -> "INVALID_SIZE";
+            default               -> "VALIDATION_ERROR";
+        };
     }
 
     // ── Helper ───────────────────────────────────────────────────────

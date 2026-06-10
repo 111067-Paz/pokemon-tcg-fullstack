@@ -1,34 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  /* 🎨 Colores de Marca Personalizados */
-  --color-void: #0b0f19;           /* Fondo principal oscuro */
-  --color-glass-navy: #161c2d;     /* Fondo de contenedores esmerilados */
-  --color-dark-panel: #030712;     /* Fondos oscuros de tablas/código */
+  /* 🎨 Custom Brand Colors */
+  --color-void: #0b0f19;           /* Dark main background */
+  --color-glass-navy: #161c2d;     /* Frosted containers background */
+  --color-dark-panel: #030712;     /* Dark table/code backgrounds */
 
-  --color-cyber-indigo: #6366f1;   /* Indigo - Color de acción principal */
-  --color-electric-purple: #a855f7;/* Purple - Color secundario / turnos */
-  --color-primary: #6366f1;        /* Mapeado primario */
-  --color-secondary: #a855f7;      /* Mapeado secundario */
+  --color-cyber-indigo: #6366f1;   /* Indigo - Primary action color */
+  --color-electric-purple: #a855f7;/* Purple - Secondary / turns color */
+  --color-primary: #6366f1;        /* Primary mapping */
+  --color-secondary: #a855f7;      /* Secondary mapping */
 
-  /* Estados de Reglas y Alertas */
-  --color-neon-emerald: #10b981;   /* Verde éxito */
-  --color-vibrant-amber: #f59e0b;  /* Naranja advertencia */
-  --color-crimson-laser: #ef4444;  /* Rojo error / daño crítico */
+  /* Rule and Alert States */
+  --color-neon-emerald: #10b981;   /* Success green */
+  --color-vibrant-amber: #f59e0b;  /* Warning orange */
+  --color-crimson-laser: #ef4444;  /* Error / critical damage red */
 
-  /* 🌌 Sombras con Halo de Neón (Glows) */
+  /* 🌌 Neon Halo Shadows (Glows) */
   --shadow-indigo-glow: 0 4px 15px rgba(99, 102, 241, 0.4);
   --shadow-purple-glow: 0 4px 15px rgba(168, 85, 247, 0.4);
   --shadow-emerald-glow: 0 4px 15px rgba(16, 185, 129, 0.3);
   --shadow-crimson-glow: 0 4px 15px rgba(239, 68, 68, 0.3);
 
-  /* 🔤 Fuentes del Sistema */
+  /* 🔤 System Fonts */
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-outfit: 'Outfit', sans-serif;
   --font-mono: 'Fira Code', monospace;
 }
 
-/* Reseteo y Estilos Globales Premium */
+/* Premium Global Reset and Styles */
 body {
   background-color: var(--color-void);
   color: #f1f5f9; /* slate-100 */
@@ -38,7 +38,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Personalización de la barra de desplazamiento */
+/* Scrollbar Customization */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -58,7 +58,7 @@ body {
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* 🖲️ Estilos de Formulario y Accesibilidad Globales (A11y WCAG 2.4.7) */
+/* 🖲️ Global Form and Accessibility Styles (A11y WCAG 2.4.7) */
 .form-input:focus {
   box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
   outline: none;

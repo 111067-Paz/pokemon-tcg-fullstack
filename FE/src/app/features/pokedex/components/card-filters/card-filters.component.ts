@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Input, OnInit, QueryList, ViewChildren, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CardFilters } from '../../domain/card.model';
@@ -7,7 +8,7 @@ import { CardFilters } from '../../domain/card.model';
 @Component({
   selector: 'app-card-filters',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, NgClass],
   templateUrl: './card-filters.component.html',
   styleUrl: './card-filters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,10 +21,10 @@ export class CardFiltersComponent implements OnInit {
 
   @Input() totalCards = 0;
 
-  // Output based on Signals
+  // Signal-based outputs
   readonly filtersChanged = output<CardFilters>();
 
-  // Reactive signals to control opening custom dropdowns
+  // Reactive signals to control the opening of Custom Dropdowns
   readonly isSupertypeDropdownOpen = signal<boolean>(false);
   readonly isEnergyDropdownOpen = signal<boolean>(false);
   readonly isStageDropdownOpen = signal<boolean>(false);
@@ -38,7 +39,7 @@ export class CardFiltersComponent implements OnInit {
   @ViewChildren('energyOption') energyOptions!: QueryList<ElementRef<HTMLButtonElement>>;
   @ViewChildren('stageOption') stageOptions!: QueryList<ElementRef<HTMLButtonElement>>;
 
-  // Reactive Form Definition
+  // Reactive Form definition
   readonly filterForm = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
     supertype: new FormControl('', { nonNullable: true }),
@@ -46,28 +47,28 @@ export class CardFiltersComponent implements OnInit {
     stage: new FormControl('', { nonNullable: true })
   });
 
-  // List of supported supertypes
+  // Supported Supertypes list
   readonly supertypes = [
     { label: 'Pokémon', value: 'POKEMON' },
     { label: 'Trainer', value: 'TRAINER' },
     { label: 'Energy', value: 'ENERGY' }
   ];
 
-  // List of energy types supported by the XY1 set
+  // Supported energy types list for the XY1 set
   readonly energyTypes: string[] = [
     'Colorless', 'Darkness', 'Dragon', 'Fairy', 'Fighting',
     'Fire', 'Grass', 'Lightning', 'Metal', 'Psychic', 'Water'
   ];
 
-  // List of supported stages
+  // Supported stages list
   readonly stages: string[] = ['Basic', 'Stage 1', 'Stage 2', 'EX', 'Mega'];
 
   ngOnInit(): void {
-    // Reactive subscription with debounce to avoid saturating the server with HTTP requests
+    // Reactive listener with debounce to avoid saturating the server with HTTP requests
     this.filterForm.valueChanges.pipe(
       debounceTime(300),
       distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
-      takeUntilDestroyed(this.destroyRef) // Cleanup infinite subscription
+      takeUntilDestroyed(this.destroyRef) // Infinite subscription cleanup
     ).subscribe(values => {
       this.filtersChanged.emit(values as CardFilters);
     });
@@ -137,7 +138,7 @@ export class CardFiltersComponent implements OnInit {
   onSupertypeKeydown(event: KeyboardEvent): void {
     this.handleDropdownKeydown(
       event,
-      this.supertypes.length + 1, // +1 for "Any Card" option
+      this.supertypes.length + 1, // +1 for the "Any Card" option
       this.focusedSupertypeIndex,
       (i) => this.focusSupertypeOption(i),
       () => this.isSupertypeDropdownOpen.set(false)

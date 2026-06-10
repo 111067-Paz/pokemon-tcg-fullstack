@@ -18,11 +18,13 @@ import java.util.stream.Collectors;
 @Service
 public class GameLogServiceImpl implements GameLogService {
 
-    @Autowired
-    private GameLogRepository gameLogRepository;
+    private final GameLogRepository gameLogRepository;
+    private final GameLogMapper gameLogMapper;
 
-    @Autowired
-    private GameLogMapper gameLogMapper;
+    public GameLogServiceImpl(GameLogRepository gameLogRepository, GameLogMapper gameLogMapper) {
+        this.gameLogRepository = gameLogRepository;
+        this.gameLogMapper = gameLogMapper;
+    }
 
     @Override
     public void logAction(Long matchId, String actionType, String playerId, String description) {

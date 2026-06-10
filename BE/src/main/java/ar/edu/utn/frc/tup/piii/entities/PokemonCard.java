@@ -15,6 +15,9 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +48,7 @@ public class PokemonCard extends Card {
      * Energy type of the Pokemon (e.g. FIRE, WATER, GRASS).
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "pokemon_type")
+    @Column(name = "pokemon_type", columnDefinition = "varchar(20)")
     private EnergyType pokemonType;
 
     /**
@@ -94,11 +97,13 @@ public class PokemonCard extends Card {
      * List of attacks this Pokemon has.
      */
     @OneToMany(mappedBy = "pokemonCard", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<Attack> attacks;
 
     /**
      * List of abilities this Pokemon has.
      */
     @OneToMany(mappedBy = "pokemonCard", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<Ability> abilities;
 }

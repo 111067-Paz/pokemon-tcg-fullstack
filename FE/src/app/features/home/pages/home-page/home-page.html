@@ -1,4 +1,76 @@
+@if (showIntro()) {
+  <div class="retro-intro-overlay fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none overflow-hidden cursor-pointer"
+       [class.fade-out]="isIntroFading()"
+       (click)="skipIntro()">
+    <!-- CRT TV Screen Simulation -->
+    <div class="crt-screen absolute inset-0">
+      <div class="crt-scanlines"></div>
+      <div class="crt-glitch"></div>
+      <div class="crt-glow"></div>
+    </div>
+
+    <!-- Skip Button (Premium Glassmorphic) -->
+    <button (click)="skipIntro(); $event.stopPropagation()" class="skip-btn absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 backdrop-blur-md bg-white/5 text-white/60 hover:text-white hover:border-white/20 transition-all font-mono text-xs uppercase tracking-widest">
+      <span>Skip Intro</span>
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.25V18a2.25 2.25 0 0 0 2.25 2.25h13.5A2.25 2.25 0 0 0 21 18V8.25m-18 0V6a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 6v2.25m-18 0h18M5.25 6h.008v.008H5.25V6ZM7.5 6h.008v.008H7.5V6Zm2.25 0h.008v.008H9.25V6Z" />
+      </svg>
+    </button>
+
+    <!-- Star Sweep / Laser Scene (Game Freak style) -->
+    <div class="laser-scene absolute inset-0 flex items-center justify-center overflow-hidden">
+      <div class="retro-laser"></div>
+      <div class="retro-laser-sparkle"></div>
+    </div>
+
+    <!-- Flash Overlay for transitioning scene -->
+    <div class="scene-flash"></div>
+
+    <!-- Game Boy / Pokémon TCG Title Screen Content -->
+    <div class="retro-content z-10 flex flex-col items-center gap-10">
+      <!-- Upper Logo -->
+      <div class="gameboy-logo-wrapper">
+        <span class="gameboy-text font-press-start">UTN-PRESENTS</span>
+        <span class="gameboy-subtitle font-press-start">PIII™</span>
+      </div>
+
+      <!-- Main Logo Title -->
+      <div class="intro-logo-glow">
+        <h2 class="retro-game-title font-press-start">POKEMON TCG</h2>
+      </div>
+
+      <!-- Press Start blinking text -->
+      <div class="press-start-wrapper">
+        <span class="press-start-text font-press-start">PRESS START</span>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="retro-footer flex flex-col items-center gap-2">
+        <span class="retro-company font-press-start">PIII-GROUP19</span>
+        <span class="retro-license font-press-start">© 2026 POKEMON LEAGUE</span>
+      </div>
+    </div>
+  </div>
+}
+
 <main class="home-container min-h-screen flex flex-col justify-between items-center py-8 px-4 gap-y-8 select-none relative overflow-hidden bg-void" role="main">
+
+  <!-- 🎵 BGM MUTE CONTROL TOGGLE -->
+  @if (!showIntro()) {
+    <button (click)="toggleMute()" 
+            class="mute-toggle-btn absolute top-6 right-6 z-40 flex items-center justify-center p-3 rounded-2xl border border-white/10 backdrop-blur-md bg-white/5 text-white/50 hover:text-white hover:border-white/20 transition-all shadow-indigo-glow"
+            [attr.aria-label]="isMuted() ? 'Unmute BGM' : 'Mute BGM'">
+      @if (isMuted()) {
+        <svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+        </svg>
+      } @else {
+        <svg class="w-5 h-5 text-cyan-400 animate-pulse-slow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+        </svg>
+      }
+    </button>
+  }
 
   <!-- 🌌 GALAXY NEBULA EFFECT WITH GRADIENTS -->
   <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden flex items-center justify-center">
@@ -11,14 +83,14 @@
     <!-- Central Purple -->
     <div class="absolute w-[80vw] h-[80vw] rounded-full bg-radial from-[#a855f7]/8 via-transparent to-transparent blur-3xl"></div>
 
-    <!-- 🌌 BACKGROUND AURORA BOREALIS (Waving Plasma) -->
+    <!-- 🌌 BACKGROUND AURORA BOREALIS (Plasma Wave) -->
     <div class="aurora-container absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-15 select-none" aria-hidden="true">
       <div class="aurora-wave aurora-wave-1"></div>
       <div class="aurora-wave aurora-wave-2"></div>
       <div class="aurora-wave aurora-wave-3"></div>
     </div>
 
-    <!-- 🌌 3D STAR LAYER 1: Far Background (Small, fixed, and sharp stars) -->
+    <!-- 🌌 3D STAR LAYER 1: Far Background (Small, fixed, sharp stars) -->
     <div class="star-layer-far absolute inset-0 opacity-70 z-0">
       <div class="star star-sm absolute top-[12%] left-[28%] w-1 h-1 animate-twinkle"></div>
       <div class="star star-sm absolute top-[35%] left-[82%] w-1 h-1 animate-twinkle" style="animation-delay: 1.5s;"></div>
@@ -43,7 +115,7 @@
       <div class="shooting-star absolute top-[5%] left-[70%] animate-shooting" style="animation-delay: 9s;"></div>
     </div>
 
-    <!-- 🌌 3D STAR LAYER 2: Mid Plane (Spiral Rotating Galaxy) -->
+    <!-- 🌌 3D STAR LAYER 2: Midground (Spiral Rotating Galaxy) -->
     <div class="star-layer-mid absolute w-[140vw] h-[140vw] max-w-[1400px] max-h-[1400px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.05)_0%,rgba(168,85,247,0.02)_40%,transparent_70%)] animate-spin-slow flex items-center justify-center z-10">
       <div class="star star-md absolute top-[15%] left-[25%] w-1.5 h-1.5 animate-twinkle"></div>
       <div class="star star-lg absolute top-[20%] left-[70%] w-2 h-2 animate-twinkle" style="animation-delay: 1.2s;"></div>
@@ -100,17 +172,17 @@
     </h1>
   </header>
 
-  <!-- Central Welcome Panel (Glassmorphism + Holograms) -->
+  <!-- Central Welcome Panel (Glassmorphic + Holographic) -->
   <section class="w-full max-w-xl lg:max-w-2xl z-20 flex flex-col items-center justify-center my-auto px-4 pointer-events-none" aria-labelledby="welcome-heading">
     <div class="relative w-full pointer-events-auto">
-      <!-- Floating Decoration: Left Hexagonal Shield -->
+      <!-- Floating Decoration: Hexagonal Shield Left -->
       <div aria-hidden="true" class="absolute -left-12 top-1/2 -translate-y-1/2 hidden xl:flex items-center justify-center w-14 h-16 neon-hexagon shadow-indigo-glow animate-float z-30">
         <svg class="w-8 h-8 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.617 3.062L12 21.75l-7.383-6.688A3.75 3.75 0 0 1 3 12c0-1.268.63-2.39 1.617-3.062L12 2.25l7.383 6.688A3.75 3.75 0 0 1 21 12Z" />
         </svg>
       </div>
 
-      <!-- Floating Decoration: Right Energy Badges -->
+      <!-- Floating Decoration: Energy Badges Right -->
       <div aria-hidden="true" class="absolute -right-12 top-1/3 hidden xl:flex flex-col gap-6 z-30">
         <!-- Lightning Badge (Electric) -->
         <div class="w-12 h-12 rounded-full bg-[#161c2d]/90 border border-yellow-500/30 flex items-center justify-center shadow-emerald-glow animate-float-delayed" style="box-shadow: 0 0 15px rgba(234, 179, 8, 0.4);">
@@ -137,14 +209,14 @@
           </svg>
         </div>
 
-        <!-- Holographic Silhouette: Mew (Right) -->
+        <!-- Holographic Silhouette: (Right) -->
         <div aria-hidden="true" class="absolute right-4 bottom-8 w-24 h-24 opacity-15 hover:opacity-50 transition-opacity duration-500 pointer-events-none hidden sm:block">
           <svg class="w-full h-full text-pink-400 filter drop-shadow-[0_0_8px_rgba(244,114,182,0.5)]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
             <path d="M40 50 C38 45, 35 45, 30 46 M70 46 C65 45, 62 45, 60 50 M45 42 C48 35, 52 35, 55 42 M35 46 L20 30 C30 35, 35 42, 35 46 M65 46 L80 30 C70 35, 65 42, 65 46 M30 55 C30 80, 70 80, 70 55 M42 62 C45 68, 55 68, 58 62 M20 60 C10 65, 8 72, 8 82 M80 60 C90 65, 92 72, 92 82 M50 78 C52 82, 53 85, 55 90" stroke-linecap="round"/>
           </svg>
         </div>
 
-        <!-- Neon Pulsating Pokéball Icon -->
+        <!-- Pulsating Neon Pokeball Icon -->
         <div aria-hidden="true" class="pokeball-glow mb-6 relative flex items-center justify-center animate-pulse-slow">
           <!-- Pokéball SVG -->
           <svg class="w-24 h-24 filter drop-shadow-[0_0_12px_rgba(168,85,247,0.6)]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -162,7 +234,7 @@
           </svg>
         </div>
 
-        <!-- Welcome Text -->
+        <!-- Welcome Texts -->
         <h2 id="welcome-heading" class="welcome-text font-outfit text-2xl md:text-3xl font-extrabold text-slate-100 tracking-wider mb-2">
           WELCOME TO THE POKÉMON LEAGUE
         </h2>
@@ -198,11 +270,11 @@
         </svg>
       </button>
 
-      <!-- Create Account (Cyber Indigo Glow) -->
+      <!-- Register (Cyber Indigo Glow) -->
       <button
         (click)="openRegisterModal()"
         class="action-btn btn-register w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all duration-300 relative group animate-fade-in"
-        aria-label="Register and create new trainer account"
+        aria-label="Register and create a new trainer account"
         id="register-button">
         <div class="flex items-center gap-4">
           <div class="btn-icon-wrapper rounded-xl p-2 bg-cyber-indigo/10 border border-cyber-indigo/20 group-hover:bg-cyber-indigo/20">
@@ -211,8 +283,8 @@
             </svg>
           </div>
           <div class="text-left">
-            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-indigo-300 transition-colors">CREATE ACCOUNT</span>
-            <span class="block text-[10px] font-mono text-cyber-indigo uppercase tracking-widest">Begin your journey</span>
+            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-indigo-300 transition-colors">REGISTER</span>
+            <span class="block text-[10px] font-mono text-cyber-indigo uppercase tracking-widest">Start your journey</span>
           </div>
         </div>
         <svg class="w-5 h-5 text-cyber-indigo transform group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -229,7 +301,7 @@
 
   </footer>
 
-  <!-- 🌌 Foreground Bokeh Layer (Large, blurry and floating particles) -->
+  <!-- 🌌 3D STAR LAYER 3: Foreground Bokeh (Large, blurry, floating particles) -->
   <div aria-hidden="true" class="star-layer-bokeh absolute inset-0 z-30 pointer-events-none opacity-40">
     <div class="star star-bokeh absolute top-[15%] left-[8%] w-5 h-5 animate-bokeh" style="animation-delay: 0s;"></div>
     <div class="star star-bokeh absolute top-[68%] left-[85%] w-6 h-6 animate-bokeh" style="animation-delay: 2.5s;"></div>
@@ -239,33 +311,11 @@
 </main>
 
 <!-- Log In Modal -->
-<app-modal [isOpen]="isLoginOpen()" title="LOG IN" (close)="closeLoginModal()">
-  <div class="flex flex-col items-center justify-center p-6 text-center gap-4">
-    <p class="text-xs text-slate-400 font-sans">
-      The Log In form will be integrated in this space by Lucho.
-    </p>
-    <!-- TODO: Integrate <app-login-form> component or Lucho's final form -->
-    <div class="w-full h-40 border border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center bg-slate-950/30 gap-2">
-      <svg class="w-8 h-8 text-slate-600 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-      </svg>
-      <span class="text-xs text-slate-500 font-mono font-bold">[LoginForm Stub]</span>
-    </div>
-  </div>
+<app-modal [isOpen]="isLoginOpen()" title="ACCEDER A LA LIGA" (close)="closeLoginModal()">
+  <app-login [embedded]="true" [isLoginMode]="true"></app-login>
 </app-modal>
 
-<!-- Create Account Modal -->
-<app-modal [isOpen]="isRegisterOpen()" title="CREATE ACCOUNT" (close)="closeRegisterModal()">
-  <div class="flex flex-col items-center justify-center p-6 text-center gap-4">
-    <p class="text-xs text-slate-400 font-sans">
-      The Create Account form will be integrated in this space by Lucho.
-    </p>
-    <!-- TODO: Integrate <app-register-form> component or Lucho's final form -->
-    <div class="w-full h-40 border border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center bg-slate-950/30 gap-2">
-      <svg class="w-8 h-8 text-slate-600 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
-      </svg>
-      <span class="text-xs text-slate-500 font-mono font-bold">[RegisterForm Stub]</span>
-    </div>
-  </div>
+<!-- Register Modal -->
+<app-modal [isOpen]="isRegisterOpen()" title="REGISTRAR ENTRENADOR" (close)="closeRegisterModal()">
+  <app-login [embedded]="true" [isLoginMode]="false"></app-login>
 </app-modal>

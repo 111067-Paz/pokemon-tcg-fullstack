@@ -138,10 +138,18 @@ class CardSpecificationsTest {
         when(criteriaBuilder.treat(cardRoot, PokemonCard.class)).thenReturn(treatedPokemonRoot);
 
         Path<Object> stagePath = mock(Path.class);
-        when(treatedPokemonRoot.get("stage")).thenReturn(stagePath);
-        when(criteriaBuilder.equal(stagePath, PokemonStage.BASIC)).thenReturn(mockPredicate);
+        Path<Object> isExPath = mock(Path.class);
+        Path<Object> isMegaPath = mock(Path.class);
 
-        when(criteriaBuilder.and(any(), any())).thenReturn(mockPredicate);
+        when(treatedPokemonRoot.get("stage")).thenReturn(stagePath);
+        when(treatedPokemonRoot.get("isEx")).thenReturn(isExPath);
+        when(treatedPokemonRoot.get("isMega")).thenReturn(isMegaPath);
+
+        when(criteriaBuilder.equal(stagePath, PokemonStage.BASIC)).thenReturn(mockPredicate);
+        when(criteriaBuilder.equal(isExPath, false)).thenReturn(mockPredicate);
+        when(criteriaBuilder.equal(isMegaPath, false)).thenReturn(mockPredicate);
+
+        when(criteriaBuilder.and(any(), any(), any(), any())).thenReturn(mockPredicate);
 
         Specification<Card> specification = CardSpecifications.hasStage(PokemonStage.BASIC);
         Predicate result = specification.toPredicate(cardRoot, criteriaQuery, criteriaBuilder);
@@ -149,6 +157,8 @@ class CardSpecificationsTest {
         assertNotNull(result);
         verify(criteriaBuilder).equal(typeExpression, PokemonCard.class);
         verify(treatedPokemonRoot).get("stage");
+        verify(treatedPokemonRoot).get("isEx");
+        verify(treatedPokemonRoot).get("isMega");
     }
 
     @Test

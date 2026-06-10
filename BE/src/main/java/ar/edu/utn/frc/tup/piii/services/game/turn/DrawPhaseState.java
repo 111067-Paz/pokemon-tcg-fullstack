@@ -1,30 +1,56 @@
 package ar.edu.utn.frc.tup.piii.services.game.turn;
 
-import ar.edu.utn.frc.tup.piii.services.game.GameState;
-import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 
 public class DrawPhaseState implements TurnPhaseState {
 
     @Override
-    public void onEnter(GameState state) {
-        Long activePlayerId = state.getActivePlayerId();
-        if (activePlayerId != null) {
-            PlayerState activePlayer = state.getPlayer1State().getUserId().equals(activePlayerId) ? state.getPlayer1State() : state.getPlayer2State();
-            // Actually new PlayerState doesn't have drawCard() so let's just make sure we don't call it if it doesn't exist, wait, the file states `drawCard()` wasn't added effectively since I added it to the old model!
-            if (!activePlayer.getDeck().isEmpty()) {
-                activePlayer.getHand().add(activePlayer.getDeck().poll());
-            }
-        }
+    public boolean canDraw() {
+        return true;
     }
 
     @Override
-    public TurnPhaseState nextPhase() {
-        // La siguiente fase es la fase principal.
-        return new MainPhaseState();
+    public boolean canPlayBasicPokemon() {
+        return false;
     }
 
     @Override
-    public String getPhaseName() {
-        return "DRAW_PHASE";
+    public boolean canEvolve() {
+        return false;
+    }
+
+    @Override
+    public boolean canAttachEnergy() {
+        return false;
+    }
+
+    @Override
+    public boolean canPlayTrainer() {
+        return false;
+    }
+
+    @Override
+    public boolean canRetreat() {
+        return false;
+    }
+
+    @Override
+    public boolean canUseAbility() {
+        return false;
+    }
+
+    @Override
+    public boolean canAttack() {
+        return false;
+    }
+
+    @Override
+    public boolean canEndTurn() {
+        return false;
+    }
+
+    @Override
+    public TurnPhase getPhase() {
+        return TurnPhase.DRAW;
     }
 }

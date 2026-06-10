@@ -19,6 +19,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,6 +67,7 @@ public class Attack {
     @CollectionTable(name = "attack_energy_costs",
             joinColumns = @JoinColumn(name = "attack_id"))
     @Column(name = "energy_type")
+    @Fetch(FetchMode.SUBSELECT)
     private List<EnergyType> energyCost;
 
     /**

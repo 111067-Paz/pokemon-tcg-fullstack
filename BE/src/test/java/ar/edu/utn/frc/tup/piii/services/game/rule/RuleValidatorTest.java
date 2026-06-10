@@ -1,0 +1,572 @@
+package ar.edu.utn.frc.tup.piii.services.game.rule;
+
+import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
+import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
+import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
+import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
+import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
+import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
+import ar.edu.utn.frc.tup.piii.services.game.*;
+import ar.edu.utn.frc.tup.piii.services.game.action.*;
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class RuleValidatorTest {
+
+    @Mock
+    private TurnManager turnManager;
+
+    @Mock
+    private TurnPhaseState turnPhaseState;
+
+    @InjectMocks
+    private RuleValidator ruleValidator;
+
+    private GameState gameState;
+    private PlayerState player1;
+    private PlayerState player2;
+    private TurnFlags turnFlags;
+    private final Long p1Id = 1L;
+    private final Long p2Id = 2L;
+
+    @BeforeEach
+    void setUp() {
+        player1 = new PlayerState();
+        player1.setUserId(p1Id);
+        player1.setHand(new ArrayList<>());
+        player1.setDeck(new ArrayDeque<>());
+        player1.setDiscardPile(new ArrayList<>());
+        player1.setPrizeCards(new ArrayList<>());
+        player1.setBench(new ArrayList<>());
+
+        player2 = new PlayerState();
+        player2.setUserId(p2Id);
+        player2.setHand(new ArrayList<>());
+        player2.setDeck(new ArrayDeque<>());
+        player2.setDiscardPile(new ArrayList<>());
+        player2.setPrizeCards(new ArrayList<>());
+        player2.setBench(new ArrayList<>());
+
+        turnFlags = new TurnFlags();
+
+        gameState = new GameState();
+        gameState.setMatchId(100L);
+        gameState.setPlayer1State(player1);
+        gameState.setPlayer2State(player2);
+        gameState.setActivePlayerId(p1Id);
+        gameState.setTurnFlags(turnFlags);
+        gameState.setTurnPhase(TurnPhase.MAIN);
+        gameState.setFirstTurnOfGame(false);
+        gameState.setTurnNumber(2);
+    }
+
+    @Test
+    void validateAction_NotYourTurn() {
+        gameState.setActivePlayerId(p2Id); // P2's turn, but P1 attempts action
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DrawCard());
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.NOT_YOUR_TURN, result.errorCode());
+    }
+
+    @Test
+    void validateAction_WrongPhase() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canDraw()).thenReturn(false);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DrawCard());
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateDrawCard_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canDraw()).thenReturn(true);
+
+        CardDTO cardDef = CardDTO.builder().name("Energy").supertype(CardSupertype.ENERGY).build();
+        player1.getDeck().push(new CardInstance(UUID.randomUUID(), cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DrawCard());
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateDrawCard_DeckEmpty() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canDraw()).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DrawCard());
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.DECK_EMPTY, result.errorCode());
+    }
+
+    @Test
+    void validateDrawCard_AlreadyDrawn() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canDraw()).thenReturn(true);
+
+        CardDTO cardDef = CardDTO.builder().name("Energy").supertype(CardSupertype.ENERGY).build();
+        player1.getDeck().push(new CardInstance(UUID.randomUUID(), cardDef));
+        turnFlags.setHasDrawn(true); // Already drawn
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DrawCard());
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validatePlayBasicPokemon_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayBasicPokemon()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Pikachu")
+                .supertype(CardSupertype.POKEMON)
+                .subtypes(List.of("Basic"))
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayBasicPokemon(cardId.toString()));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validatePlayBasicPokemon_NotInHand() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayBasicPokemon()).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayBasicPokemon(UUID.randomUUID().toString()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validatePlayBasicPokemon_NotAPokemon() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayBasicPokemon()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayBasicPokemon(cardId.toString()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validatePlayBasicPokemon_NotBasic() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayBasicPokemon()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .subtypes(List.of("Stage 1"))
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayBasicPokemon(cardId.toString()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validatePlayBasicPokemon_BenchFull() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayBasicPokemon()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Pikachu")
+                .supertype(CardSupertype.POKEMON)
+                .subtypes(List.of("Basic"))
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        for (int i = 0; i < 5; i++) {
+            player1.getBench().add(new PokemonInPlay());
+        }
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayBasicPokemon(cardId.toString()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.BENCH_FULL, result.errorCode());
+    }
+
+    @Test
+    void validateAttachEnergy_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttachEnergy()).thenReturn(true);
+
+        UUID energyId = UUID.randomUUID();
+        CardDTO energyDef = CardDTO.builder().name("Fire Energy").supertype(CardSupertype.ENERGY).build();
+        player1.getHand().add(new CardInstance(energyId, energyDef));
+
+        UUID activeId = UUID.randomUUID();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(activeId);
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Active").build()));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new AttachEnergy(energyId.toString(), (long) activeId.hashCode()));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateAttachEnergy_AlreadyAttached() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttachEnergy()).thenReturn(true);
+        turnFlags.setHasAttachedEnergy(true); // Flag set
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new AttachEnergy(UUID.randomUUID().toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.ALREADY_ATTACHED_ENERGY, result.errorCode());
+    }
+
+    @Test
+    void validateAttachEnergy_NotInHand() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttachEnergy()).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new AttachEnergy(UUID.randomUUID().toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateAttachEnergy_NotEnergyCard() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttachEnergy()).thenReturn(true);
+
+        UUID energyId = UUID.randomUUID();
+        CardDTO energyDef = CardDTO.builder().name("Pikachu").supertype(CardSupertype.POKEMON).build();
+        player1.getHand().add(new CardInstance(energyId, energyDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new AttachEnergy(energyId.toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateAttachEnergy_TargetNotInPlay() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttachEnergy()).thenReturn(true);
+
+        UUID energyId = UUID.randomUUID();
+        CardDTO energyDef = CardDTO.builder().name("Fire Energy").supertype(CardSupertype.ENERGY).build();
+        player1.getHand().add(new CardInstance(energyId, energyDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new AttachEnergy(energyId.toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validatePlayTrainer_ItemSuccess() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validatePlayTrainer_SupporterLimitReached() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+        turnFlags.setHasPlayedSupporter(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Shauna")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.SUPPORTER)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlaySupporter(cardId.toString()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.ALREADY_PLAYED_SUPPORTER, result.errorCode());
+    }
+
+    @Test
+    void validateRetreat_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canRetreat()).thenReturn(true);
+
+        CardDTO activeDef = CardDTO.builder().name("Pikachu").retreatCost(1).build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+        
+        UUID energyId = UUID.randomUUID();
+        CardInstance energyInstance = new CardInstance(energyId, CardDTO.builder().name("Water Energy").supertype(CardSupertype.ENERGY).build());
+        activePip.setAttachedEnergies(new ArrayList<>(List.of(energyInstance)));
+        player1.setActivePokemon(activePip);
+
+        UUID benchId = UUID.randomUUID();
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(benchId);
+        player1.getBench().add(benchPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Retreat(0L));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateRetreat_Asleep() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canRetreat()).thenReturn(true);
+
+        CardDTO activeDef = CardDTO.builder().name("Pikachu").retreatCost(0).build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>(List.of(SpecialCondition.ASLEEP))); // ASLEEP
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Retreat(0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateDeclareAttack_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttack()).thenReturn(true);
+
+        AttackDTO attack = new AttackDTO(1L, "Thunder Shock", 30, List.of(EnergyType.COLORLESS), "");
+        CardDTO activeDef = CardDTO.builder()
+                .name("Pikachu")
+                .attacks(List.of(attack))
+                .build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+        
+        CardInstance energyInstance = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Energy").energyType(EnergyType.FIRE).build());
+        activePip.setAttachedEnergies(List.of(energyInstance));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DeclareAttack(0));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateDeclareAttack_InsufficientEnergy() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttack()).thenReturn(true);
+
+        AttackDTO attack = new AttackDTO(1L, "Thunder", 100, List.of(EnergyType.LIGHTNING, EnergyType.LIGHTNING), "");
+        CardDTO activeDef = CardDTO.builder()
+                .name("Pikachu")
+                .attacks(List.of(attack))
+                .build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+        
+        CardInstance energyInstance = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Energy").energyType(EnergyType.LIGHTNING).build());
+        activePip.setAttachedEnergies(List.of(energyInstance)); // Only 1 lightning energy, requires 2
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DeclareAttack(0));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.INSUFFICIENT_ENERGY, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        targetPip.setTurnEnteredPlay(1);
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateEvolve_NotInHand() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(UUID.randomUUID().toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_NotPokemon() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Super Potion")
+                .supertype(CardSupertype.TRAINER)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_BasicPokemon() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Pikachu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.BASIC)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_TargetNotInPlay() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), 999L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_FirstTurnOfGame() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+        gameState.setFirstTurnOfGame(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.CANNOT_EVOLVE_FIRST_TURN, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_PlacedThisTurn() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Pikachu")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        targetPip.setTurnEnteredPlay(2);
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.CANNOT_EVOLVE_YET, result.errorCode());
+    }
+
+    @Test
+    void validateEvolve_EvolvesFromMismatch() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEvolve()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .stage(PokemonStage.STAGE_1)
+                .evolvesFrom("Charmander")
+                .build();
+        player1.getHand().add(new CardInstance(cardId, cardDef));
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        targetPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        targetPip.setTurnEnteredPlay(1);
+        player1.setActivePokemon(targetPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+}

@@ -19,3 +19,22 @@ article:hover {
   filter: brightness(1.15);
   box-shadow: 0 4px 12px rgba(99, 102, 241, 0.5);
 }
+
+/* ♿ ACCESIBILIDAD Y FOCO VISIBLE (WAI-ARIA WCAG 2.4.7) */
+:host {
+  display: block;
+  outline: none;
+}
+
+:host:focus-visible {
+  outline: 2px solid var(--color-cyber-indigo);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+}
+
+:host:focus-visible article {
+  transform: translateY(-4px) scale(1.01);
+  border-color: rgba(99, 102, 241, 0.6);
+  box-shadow: var(--shadow-indigo-glow);
+}
+

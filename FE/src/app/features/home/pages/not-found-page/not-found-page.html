@@ -8,7 +8,7 @@
     <!-- Purple/Indigo Nebula -->
     <div class="absolute -right-1/4 -top-1/4 w-3/4 h-3/4 rounded-full bg-radial from-[#6366f1]/10 via-transparent to-transparent blur-3xl animate-pulse-nebula-delayed"></div>
     
-    <!-- 3D Star Parallax Layer -->
+    <!-- 3D Star Layer Parallax -->
     <div class="star-layer-far absolute inset-0 opacity-50 z-0">
       <div class="star star-sm absolute top-[15%] left-[25%] w-1 h-1 animate-twinkle"></div>
       <div class="star star-sm absolute top-[40%] left-[80%] w-1 h-1 animate-twinkle" style="animation-delay: 1.2s;"></div>
@@ -27,24 +27,24 @@
   <!-- Central Panel (Glitch and Rotom-Dex) -->
   <section class="w-full max-w-lg z-10 flex flex-col items-center justify-center my-auto text-center px-4 pointer-events-auto" aria-labelledby="error-heading">
     
-    <!-- Themed 404 Graphic (4 [Pokéball] 4) -->
+    <!-- Thematic 404 Graphic (4 [Pokeball] 4) -->
     <div class="brand-404-container mb-8 relative flex items-center justify-center gap-4 pointer-events-none select-none z-10">
       
       <!-- Left Number 4 -->
       <span class="text-7xl sm:text-8xl font-outfit font-black tracking-tighter text-[#a855f7]/95 drop-shadow-[0_0_12px_rgba(168,85,247,0.5)] animate-pulse-slow">4</span>
       
-      <!-- Central Pokéball (Replaces the "0") -->
+      <!-- Central Pokeball (Replaces "0") -->
       <div class="pokeball-404-wrapper relative flex items-center justify-center animate-float pointer-events-auto">
         <div class="absolute inset-0 bg-[#a855f7]/15 rounded-full blur-xl animate-pulse"></div>
         <svg aria-hidden="true" class="w-20 h-20 sm:w-24 sm:h-24 filter drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] pokeball-svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
-          <!-- Pokéball outer border -->
+          <!-- Pokeball Outer Border -->
           <circle cx="50" cy="50" r="45" stroke="url(#pokeball-grad-404)"/>
-          <!-- Pokéball division lines -->
+          <!-- Pokeball Division Lines -->
           <line x1="5" y1="50" x2="40" y2="50" stroke="url(#pokeball-grad-404)"/>
           <line x1="60" y1="50" x2="95" y2="50" stroke="url(#pokeball-grad-404)"/>
-          <!-- Outer Central Button -->
+          <!-- Central Button Outer -->
           <circle cx="50" cy="50" r="10" stroke="url(#pokeball-grad-404)"/>
-          <!-- Inner Central Button (Pulsating Neon) -->
+          <!-- Central Button Inner (Neon Pulsating) -->
           <circle cx="50" cy="50" r="4" fill="currentColor" class="text-pink-500 animate-pulse"/>
           <defs>
             <linearGradient id="pokeball-grad-404" x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse">
@@ -59,7 +59,7 @@
       <span class="text-7xl sm:text-8xl font-outfit font-black tracking-tighter text-[#a855f7]/95 drop-shadow-[0_0_12px_rgba(168,85,247,0.5)] animate-pulse-slow">4</span>
     </div>
 
-    <!-- Error Text -->
+    <!-- Error Texts -->
     <h1 id="error-heading" class="font-outfit text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-wider mb-3 uppercase glitch-text" data-text="LOST ZONE">
       LOST ZONE
     </h1>
@@ -67,13 +67,13 @@
       The card or route you are looking for does not belong to this deck or has been banished to the server's Lost Zone!
     </p>
 
-    <!-- Immediate Return Button -->
+    <!-- Immediate return button -->
     <button 
       type="button" 
-      (click)="goHome()" 
+      (click)="goBack()" 
       class="h-12 px-8 font-outfit font-bold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-xl shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 cursor-pointer"
-      aria-label="Return to the home page">
-      RETURN TO HOME
+      aria-label="Go back to the previous page">
+      GO BACK
     </button>
   </section>
 
@@ -86,7 +86,7 @@
         <polyline points="12 6 12 12 16 14" />
       </svg>
       <span class="text-xs font-mono text-slate-500 tracking-wide">
-        Redirecting automatically in <strong class="text-electric-purple font-black">{{ countdown() }}</strong> seconds...
+        Automatic redirection in <strong class="text-electric-purple font-black">{{ countdown() }}</strong> seconds...
       </span>
     </div>
     <span class="text-[9px] font-mono tracking-widest text-slate-600 mt-2">V1.0 - DIAGNOSTICS MODULE</span>

@@ -114,7 +114,12 @@ public final class CardSpecifications {
                         )
                 );
             } else {
-                return criteriaBuilder.and(isPokemon, matchesStage);
+                return criteriaBuilder.and(
+                        isPokemon,
+                        matchesStage,
+                        criteriaBuilder.equal(pokemonPath.get("isEx"), false),
+                        criteriaBuilder.equal(pokemonPath.get("isMega"), false)
+                );
             }
         };
     }

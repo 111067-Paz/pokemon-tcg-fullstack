@@ -1,0 +1,60 @@
+<main class="min-h-screen bg-void text-slate-100 flex flex-col relative overflow-hidden font-sans">
+  
+  <!-- Aurora Borealis Gradient Background (Subtle) -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-cyber-indigo/20 blur-[120px] rounded-full mix-blend-screen"></div>
+    <div class="absolute top-[60%] -right-[10%] w-[40%] h-[60%] bg-electric-purple/10 blur-[150px] rounded-full mix-blend-screen"></div>
+  </div>
+
+  <!-- Header Semántico -->
+  <header class="w-full max-w-[1440px] mx-auto px-6 py-6 flex items-center justify-between z-10 relative">
+    
+    <!-- Logo / Brand -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyber-indigo to-electric-purple shadow-indigo-glow flex items-center justify-center">
+        <span class="text-white font-black text-xl tracking-tighter">TCG</span>
+      </div>
+      <h1 class="font-outfit font-black text-2xl hidden sm:block tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-100 to-slate-400">
+        Pokémon Arena
+      </h1>
+    </div>
+
+    <!-- User Profile & Actions -->
+    <div class="flex items-center gap-4">
+      <div class="text-right hidden sm:block">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Welcome back,</p>
+        <p class="font-outfit font-bold text-lg leading-tight text-white">
+          {{ currentPlayer()?.username || 'Trainer' }}
+        </p>
+      </div>
+      
+      <!-- Avatar Placeholder -->
+      <div class="w-12 h-12 rounded-full border-2 border-white/10 bg-glass-navy overflow-hidden flex items-center justify-center">
+        <span class="text-xl">👤</span>
+      </div>
+
+      <!-- Logout Button Accesible -->
+      <button 
+        type="button" 
+        (click)="logout()"
+        class="ml-2 p-2 rounded-lg text-slate-400 hover:text-crimson-laser hover:bg-crimson-laser/10 transition-colors focus:outline-none focus:ring-2 focus:ring-crimson-laser"
+        aria-label="Cerrar sesión"
+        title="Cerrar sesión"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Carousel Section -->
+  <section class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center z-10 relative" aria-labelledby="dashboard-title">
+    <h2 id="dashboard-title" class="sr-only">Menú Principal de Juego</h2>
+    
+    <div class="w-full -mt-10">
+      <app-carousel></app-carousel>
+    </div>
+  </section>
+  
+</main>

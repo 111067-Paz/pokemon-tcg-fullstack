@@ -9,7 +9,7 @@ import { Card } from '../../domain/card.model';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CardDetailComponent {
-  // Inputs basados en Signals
+  // Signal-based inputs
   readonly card = input.required<Card>();
 
   /**
@@ -18,17 +18,17 @@ export class CardDetailComponent {
    */
   readonly displayEffectText = computed<string | null>(() => {
     const cardData = this.card();
-    
+
     if (cardData.effectText) {
       return cardData.effectText;
     }
 
     if (cardData.supertype === 'ENERGY') {
       if (cardData.name === 'Double Colorless Energy') {
-        return 'Double Colorless Energy proporciona 2 Energías Incoloras (C) a la vez. (No cuenta como Energía Básica).';
+        return 'Double Colorless Energy provides 2 Colorless Energy (C) at once. (Does not count as a Basic Energy).';
       }
       if (cardData.name === 'Rainbow Energy') {
-        return 'Esta carta proporciona Energía de cualquier tipo, pero solo 1 Energía a la vez. (No cuenta como Energía Básica). Cuando unas esta carta de tu mano a 1 de tus Pokémon, pon 1 contador de daño (10 de daño) en ese Pokémon.';
+        return 'This card provides Energy of any type, but only 1 Energy at a time. (Does not count as a Basic Energy). When you attach this card from your hand to 1 of your Pokémon, put 1 damage counter (10 damage) on that Pokémon.';
       }
     }
 

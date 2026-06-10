@@ -31,17 +31,17 @@ import java.util.stream.Collectors;
 @Service
 public class MatchServiceImpl implements MatchService {
 
-    @Autowired
-    private MatchRepository matchRepository;
+    private final MatchRepository matchRepository;
+    private final MatchMapper matchMapper;
+    private final UserService userService;
+    private final DeckService deckService;
 
-    @Autowired
-    private MatchMapper matchMapper;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private DeckService deckService;
+    public MatchServiceImpl(MatchRepository matchRepository, MatchMapper matchMapper, UserService userService, DeckService deckService) {
+        this.matchRepository = matchRepository;
+        this.matchMapper = matchMapper;
+        this.userService = userService;
+        this.deckService = deckService;
+    }
 
     @Override
     public MatchDTO createMatch(Long userId, CreateMatchRequest request) {

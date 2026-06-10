@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-not-found-page',
@@ -13,11 +14,12 @@ import { Router } from '@angular/router';
 })
 export class NotFoundPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
-  // Interval ID for cleanup when the component is destroyed
+  // Interval ID for cleanup upon component destruction
   private intervalId?: any;
 
-  // Reactive countdown for automatic redirection
+  // Reactive countdown counter for automatic redirection
   readonly countdown = signal(15);
 
   ngOnInit(): void {
@@ -39,7 +41,7 @@ export class NotFoundPage implements OnInit, OnDestroy {
     }
   }
 
-  // 3D Interactivity: Track mouse for background parallax effect
+  // 3D interactivity: Mouse tracking for background parallax effect
   onMouseMove(event: MouseEvent): void {
     const x = (event.clientX / window.innerWidth) - 0.5;
     const y = (event.clientY / window.innerHeight) - 0.5;
@@ -49,5 +51,9 @@ export class NotFoundPage implements OnInit, OnDestroy {
 
   goHome(): void {
     this.router.navigate(['/']);
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }

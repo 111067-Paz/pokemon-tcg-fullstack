@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { GameState, CardDTO, PokemonState, TurnFlags, MatchStatus, TurnPhase } from '../models/game.model';
 import { CardService } from '../../pokedex/data-access/card.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 // Mock of realistic XY1 cards
 const XY1_CARDS: CardDTO[] = [
@@ -97,9 +98,13 @@ const INITIAL_TURN_FLAGS: TurnFlags = {
 })
 export class GameStateService {
   private readonly cardService = inject(CardService);
+  private readonly authService = inject(AuthService);
 
-  // Id fijo del propio jugador para verificar "Your Turn"
-  readonly myPlayerId = 'player-1';
+  // Dynamic player ID derived from the authenticated trainer session
+  readonly myPlayerId = computed(() => {
+    const user = this.authService.currentPlayer();
+    return user ? user.userId.toString() : 'player-1';
+  });
 
   // Señal para controlar la carta en zoom detallado
   readonly zoomedCard = signal<CardDTO | null>(null);
@@ -157,7 +162,7 @@ export class GameStateService {
 
   // Señales Computadas Útiles
   readonly isMyTurn = computed(() => {
-    return this.gameState().status === 'ACTIVE' && this.gameState().currentPlayerId === this.myPlayerId;
+    return this.gameState().status === 'ACTIVE' && this.gameState().currentPlayerId === this.myPlayerId();
   });
 
   readonly currentPhase = computed(() => this.gameState().phase);
@@ -167,6 +172,19 @@ export class GameStateService {
   private timerInterval?: any;
 
   constructor() {
+    // Dynamically initialize the local player info based on the authenticated session
+    const user = this.authService.currentPlayer();
+    if (user) {
+      this.gameState.update(state => ({
+        ...state,
+        player: {
+          ...state.player,
+          id: user.userId.toString(),
+          name: user.username
+        }
+      }));
+    }
+    
     this.startCountdown();
     this.loadRealCards();
   }
@@ -203,7 +221,7 @@ export class GameStateService {
     this.gameState.update(state => ({
       ...state,
       coinFlipResult: result,
-      currentPlayerId: result === 'HEADS' ? this.myPlayerId : state.opponent.id
+      currentPlayerId: result === 'HEADS' ? this.myPlayerId() : state.opponent.id
     }));
   }
 
@@ -469,7 +487,7 @@ export class GameStateService {
       const oBench = state.opponent.bench.map(p => revealPokemon(p));
 
       // Determine starter player based on coin flip result
-      const starterId = state.coinFlipResult === 'HEADS' ? this.myPlayerId : state.opponent.id;
+      const starterId = state.coinFlipResult === 'HEADS' ? this.myPlayerId() : state.opponent.id;
 
       return {
         ...state,
@@ -477,7 +495,7 @@ export class GameStateService {
         phase: 'DRAW',
         currentPlayerId: starterId,
         turnNumber: 1,
-        turnFlags: starterId === this.myPlayerId ? { ...INITIAL_TURN_FLAGS, canDrawCard: true } : { ...INITIAL_TURN_FLAGS, canDrawCard: false },
+        turnFlags: starterId === this.myPlayerId() ? { ...INITIAL_TURN_FLAGS, canDrawCard: true } : { ...INITIAL_TURN_FLAGS, canDrawCard: false },
         player: { ...state.player, active: pActive, bench: pBench },
         opponent: { ...state.opponent, active: oActive, bench: oBench }
       };
@@ -545,8 +563,8 @@ export class GameStateService {
   // Cambiar Turno
   switchTurn(): void {
     this.gameState.update(state => {
-      const nextPlayerId = state.currentPlayerId === this.myPlayerId ? state.opponent.id : this.myPlayerId;
-      const isNextMyTurn = nextPlayerId === this.myPlayerId;
+      const nextPlayerId = state.currentPlayerId === this.myPlayerId() ? state.opponent.id : this.myPlayerId();
+      const isNextMyTurn = nextPlayerId === this.myPlayerId();
 
       return {
         ...state,

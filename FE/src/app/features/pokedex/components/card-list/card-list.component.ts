@@ -10,11 +10,11 @@ import { Card } from '../../domain/card.model';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CardListComponent {
-  // Inputs basados en Signals
+  // Signal-based inputs
   readonly cards = input.required<Card[]>();
   readonly layout = input<'pokedex' | 'compact'>('pokedex');
 
-  // Outputs basados en Signals
+  // Signal-based outputs
   readonly cardSelected = output<Card>();
 
   onViewCardDetails(card: Card): void {

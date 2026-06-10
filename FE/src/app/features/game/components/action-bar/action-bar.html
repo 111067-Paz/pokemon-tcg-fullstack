@@ -3,8 +3,9 @@
   <!-- Left Column: Back to Lobby & Game Phase Indicator -->
   <div class="flex items-center gap-3 shrink-0">
     <!-- Back to Lobby Button -->
-    <a 
-      routerLink="/"
+    <button 
+      type="button"
+      (click)="leaveGame()"
       class="h-9 px-3 border border-white/8 text-slate-300 bg-white/3 hover:bg-white/5 hover:text-white rounded-lg flex items-center justify-center gap-1.5 transition-all text-xs font-outfit font-bold cursor-pointer"
       title="Back to Lobby"
     >
@@ -12,7 +13,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
       </svg>
       Lobby
-    </a>
+    </button>
 
     <!-- Setup/Active Game Phase Badge -->
     @if (gameState().status === 'SETUP') {

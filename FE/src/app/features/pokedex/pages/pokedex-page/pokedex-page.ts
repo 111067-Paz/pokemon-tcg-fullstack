@@ -6,6 +6,7 @@ import { CardListComponent } from '../../components/card-list/card-list.componen
 import { CardDetailComponent } from '../../components/card-detail/card-detail.component';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { Card, CardFilters } from '../../domain/card.model';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-pokedex-page',
@@ -24,25 +25,36 @@ import { Card, CardFilters } from '../../domain/card.model';
   }
 })
 export class PokedexPage {
+  // 1. Dependency Injections
   private readonly cardService = inject(CardService);
+  private readonly location = inject(Location);
 
-  // Reference to the child filters component to perform reactive reset
+  // 2. ViewChild / ViewChildren references
   @ViewChild(CardFiltersComponent) cardFiltersComponent?: CardFiltersComponent;
 
-  // 1. Signal to store the active search filters
+  // 3. State & Signals (internal state)
   readonly filters = signal<CardFilters>({ name: '', supertype: '', type: '', stage: '' });
 
   // Reactive signal to determine if the "Back to Top" button should be displayed
   readonly showScrollToTop = signal(false);
+  readonly selectedCard = signal<Card | null>(null);
 
-  // Reactive computed signal to check if there are any active search filters
+  // 4. Computed Signals & Resources
   readonly hasActiveFilters = computed(() => {
     const f = this.filters();
     return !!(f.name || f.supertype || f.type || f.stage);
   });
 
+  readonly isModalOpen = computed(() => this.selectedCard() !== null);
+
+  readonly cardsResource = resource({
+    params: () => this.filters(),
+    loader: ({ params }) => firstValueFrom(this.cardService.getCards(params))
+  });
+
+  // 5. Constructor
   constructor() {
-    // Reactively block/unblock the main body scroll when opening/closing the modal
+    // Lock/unlock body scroll reactively when opening/closing the modal
     effect(() => {
       if (this.isModalOpen()) {
         document.body.style.overflow = 'hidden';
@@ -51,18 +63,6 @@ export class PokedexPage {
       }
     });
   }
-
-  // 2. Signal for the actively selected card (controls the detail modal)
-  readonly selectedCard = signal<Card | null>(null);
-
-  // 3. Computed signal for reactive modal visibility
-  readonly isModalOpen = computed(() => this.selectedCard() !== null);
-
-  // 4. Angular reactive resource to load cards from the API
-  readonly cardsResource = resource({
-    params: () => this.filters(),
-    loader: ({ params }) => firstValueFrom(this.cardService.getCards(params))
-  });
 
   onFiltersChanged(newFilters: CardFilters): void {
     this.filters.set(newFilters);
@@ -90,5 +90,9 @@ export class PokedexPage {
       top: 0,
       behavior: 'smooth'
     });
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }

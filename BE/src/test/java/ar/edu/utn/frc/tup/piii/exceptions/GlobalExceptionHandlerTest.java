@@ -60,14 +60,23 @@ class GlobalExceptionHandlerTest {
     assertEquals(403, response.getStatusCode().value());
   }
 
-  @Test
-  void handleCardNotInDeck_shouldReturn404() {
-    CardNotInDeckException ex = new CardNotInDeckException("xy1-1", 10L);
-    ResponseEntity<Map<String, Object>> response = handler.handleCardNotInDeck(ex);
+    @Test
+    void handleCardNotFound_shouldReturn404() {
+        CardNotFoundException ex = new CardNotFoundException("xy1-999");
+        ResponseEntity<Map<String, Object>> response = handler.handleCardNotFound(ex);
 
-    assertEquals(404, response.getStatusCode().value());
-    assertTrue(response.getBody().get("message").toString().contains("xy1-1"));
-  }
+        assertEquals(404, response.getStatusCode().value());
+        assertTrue(response.getBody().get("message").toString().contains("xy1-999"));
+    }
+
+    @Test
+    void handleCardNotInDeck_shouldReturn404() {
+        CardNotInDeckException ex = new CardNotInDeckException("xy1-1", 10L);
+        ResponseEntity<Map<String, Object>> response = handler.handleCardNotInDeck(ex);
+
+        assertEquals(404, response.getStatusCode().value());
+        assertTrue(response.getBody().get("message").toString().contains("xy1-1"));
+    }
 
   @Test
   void handleInvalidCredentials_shouldReturn401() {
@@ -181,4 +190,21 @@ class GlobalExceptionHandlerTest {
     assertNotNull(response.getBody().getTimestamp());
   }
 
+  @Test
+  void handleConcurrentAction_shouldReturn409() {
+    ConcurrentActionException ex = new ConcurrentActionException("Match is locked by another action");
+    ResponseEntity<Map<String, Object>> response = handler.handleConcurrentAction(ex);
+
+    assertEquals(409, response.getStatusCode().value());
+    assertEquals("Match is locked by another action", response.getBody().get("message"));
+  }
+
+  @Test
+  void handleOptimisticLock_shouldReturn409() {
+    jakarta.persistence.OptimisticLockException ex = new jakarta.persistence.OptimisticLockException("Lock failed");
+    ResponseEntity<Map<String, Object>> response = handler.handleOptimisticLock(ex);
+
+    assertEquals(409, response.getStatusCode().value());
+    assertEquals("Concurrent action detected. Please retry.", response.getBody().get("message"));
+  }
 }
