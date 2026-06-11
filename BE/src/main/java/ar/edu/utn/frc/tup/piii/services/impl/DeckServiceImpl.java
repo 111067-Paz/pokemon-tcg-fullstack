@@ -138,8 +138,9 @@ public class DeckServiceImpl implements DeckService {
             deck.setDescription(request.description());
         }
         if (request.cards() != null) {
-            deckCardRepository.deleteAllByDeck(deck);
-            deck.getCards().clear();
+            // Map request cardApiId to quantity
+            Map<String, Integer> requestQuantities = new HashMap<>();
+            request.cards().forEach(c -> requestQuantities.put(c.cardApiId(), c.quantity()));
 
             List<String> apiIds = request.cards().stream()
                     .map(DeckCardRequest::cardApiId)
@@ -152,16 +153,46 @@ public class DeckServiceImpl implements DeckService {
                 cardMap.put(c.getId().toString(), c);
             });
 
-            List<DeckCard> deckCardsToSave = new ArrayList<>();
-            for (DeckCardRequest cardReq : request.cards()) {
-                Card card = cardMap.get(cardReq.cardApiId());
-                if (card == null) {
-                    throw new CardNotFoundException(cardReq.cardApiId());
+            // Incremental update of existing DeckCards to avoid unique constraint and row mismatch issues
+            List<DeckCard> toRemove = new ArrayList<>();
+            for (DeckCard existingDc : new ArrayList<>(deck.getCards())) {
+                String existingApiId = existingDc.getCard() != null ? existingDc.getCard().getApiId() : existingDc.getCardApiId();
+                String existingUuid = existingDc.getCard() != null ? existingDc.getCard().getId().toString() : "";
+
+                String matchedKey = null;
+                if (requestQuantities.containsKey(existingApiId)) {
+                    matchedKey = existingApiId;
+                } else if (requestQuantities.containsKey(existingUuid)) {
+                    matchedKey = existingUuid;
                 }
-                DeckCard dc = deck.addCard(card, cardReq.quantity());
-                deckCardsToSave.add(dc);
+
+                if (matchedKey != null) {
+                    // Update quantity of existing card relationship
+                    existingDc.setQuantity(requestQuantities.get(matchedKey));
+                    requestQuantities.remove(matchedKey); // Remove so we don't add it as new card
+                } else {
+                    // Mark relationship for removal
+                    toRemove.add(existingDc);
+                }
             }
-            deckCardRepository.saveAll(deckCardsToSave);
+
+            // Remove relationships that are no longer present
+            for (DeckCard dc : toRemove) {
+                deck.getCards().remove(dc);
+                dc.setDeck(null);
+                deckCardRepository.delete(dc);
+            }
+            deckCardRepository.flush(); // Force DELETEs to run before any inserts or updates
+
+            // Insert only newly added card relationships
+            for (Map.Entry<String, Integer> entry : requestQuantities.entrySet()) {
+                Card card = cardMap.get(entry.getKey());
+                if (card == null) {
+                    throw new CardNotFoundException(entry.getKey());
+                }
+                deck.addCard(card, entry.getValue());
+            }
+
             // Al cambiar cartas requiere re-validación — Member 3 la ejecuta
             deck.setValid(false);
         }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, computed, resource, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, resource, linkedSignal, effect } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -70,7 +70,8 @@ export class DeckBuilderComponent {
   readonly selectedDetailCard = signal<Card | null>(null);
   readonly isDetailModalOpen = computed(() => this.selectedDetailCard() !== null);
   readonly isSaving = signal(false);
-  readonly isValidating = signal(false);
+  readonly saveError = signal<string | null>(null);
+  readonly saveSuccess = signal<boolean>(false);
 
   // linkedSignal: Sychronizes with the server-loaded mazo,
   // and enables sychronous cancel/discard changes.
@@ -93,17 +94,106 @@ export class DeckBuilderComponent {
     return this.editableCards().reduce((sum: number, card: EditableDeckCard) => sum + card.quantity, 0);
   });
 
-  readonly aceSpecCount = computed(() => {
-    return this.editableCards()
-      .filter((c: EditableDeckCard) => c.subtypes.some((s: string) => s.toLowerCase().replace(/[^a-z]/g, '') === 'acespec'))
-      .reduce((sum: number, card: EditableDeckCard) => sum + card.quantity, 0);
-  });
 
   readonly basicPokemonCount = computed(() => {
     return this.editableCards()
       .filter((c: EditableDeckCard) => c.supertype === 'POKEMON' && c.subtypes.some((s: string) => s.toLowerCase() === 'basic'))
       .reduce((sum: number, card: EditableDeckCard) => sum + card.quantity, 0);
   });
+
+  // Detect unsaved changes by comparing current cards in memory with saved resource cards
+  readonly hasUnsavedChanges = computed(() => {
+    const originalDeck = this.deckResource.value();
+    if (!originalDeck) return false;
+    const originalCards = originalDeck.cards || [];
+    const currentCards = this.editableCards();
+
+    if (originalCards.length !== currentCards.length) return true;
+
+    for (const current of currentCards) {
+      const original = originalCards.find(c => c.cardApiId === current.cardApiId);
+      if (!original || original.quantity !== current.quantity) return true;
+    }
+    return false;
+  });
+
+  // Real-time client-side validation rules
+  readonly localValidationErrors = computed<string[]>(() => {
+    const errors: string[] = [];
+    const cards = this.editableCards();
+
+    // 1. Total count
+    const total = this.totalCardsCount();
+    if (total !== 60) {
+      errors.push(`The deck must contain exactly 60 cards. Current count: ${total}.`);
+    }
+
+    // 2. At least one Basic Pokemon
+    const basicCount = this.basicPokemonCount();
+    if (basicCount < 1) {
+      errors.push('The deck must contain at least 1 Basic Pokémon.');
+    }
+
+
+    // 4. Max 4 copies by card name (excluding Basic Energy)
+    const countsByName: { [name: string]: number } = {};
+    for (const card of cards) {
+      const isBasicEnergy = card.supertype === 'ENERGY' && card.subtypes.some(s => s.toLowerCase() === 'basic');
+      if (isBasicEnergy) {
+        continue;
+      }
+      countsByName[card.cardName] = (countsByName[card.cardName] || 0) + card.quantity;
+    }
+
+    for (const [name, count] of Object.entries(countsByName)) {
+      if (count > 4) {
+        errors.push(`Card "${name}" exceeds the 4-copy limit. Current count: ${count}.`);
+      }
+    }
+
+    return errors;
+  });
+
+  // Counts of cards in the deck by card name, to check copy limits
+  readonly cardCopiesByName = computed<{ [name: string]: number }>(() => {
+    const counts: { [name: string]: number } = {};
+    for (const card of this.editableCards()) {
+      const isBasicEnergy = card.supertype === 'ENERGY' && card.subtypes.some(s => s.toLowerCase() === 'basic');
+      if (isBasicEnergy) continue;
+      counts[card.cardName] = (counts[card.cardName] || 0) + card.quantity;
+    }
+    return counts;
+  });
+
+
+  // Determines if a card can be added (blocks addition if limit reached)
+  canAddCard(card: Card | EditableDeckCard): boolean {
+    // Check total limit (max 60 cards in the deck)
+    if (this.totalCardsCount() >= 60) {
+      return false;
+    }
+
+    const supertype = card.supertype;
+    const subtypes = card.subtypes || [];
+    const name = 'cardName' in card ? card.cardName : card.name;
+
+    const isBasicEnergy = supertype === 'ENERGY' && subtypes.some(s => s.toLowerCase() === 'basic');
+    if (isBasicEnergy) return true;
+
+    // Check 4 copies limit
+    const currentCount = this.cardCopiesByName()[name] || 0;
+    if (currentCount >= 4) return false;
+
+    return true;
+  }
+
+  /**
+   * Returns how many copies of the card are currently selected in the deck.
+   */
+  getSelectedQuantity(card: Card): number {
+    const matched = this.editableCards().find(c => c.cardApiId === card.apiId || c.cardApiId === card.id);
+    return matched ? matched.quantity : 0;
+  }
 
   constructor() {
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -126,39 +216,23 @@ export class DeckBuilderComponent {
 
   /**
    * Adds a card from the catalog search list to the current editable deck.
-   * Enforces rules (e.g. max 4 copies per card except basic energy).
+   * Rules are validated reactively in real-time.
    */
   addCard(card: Card): void {
-    this.editableCards.update((cards: EditableDeckCard[]) => {
-      const existingIndex = cards.findIndex(c => c.cardApiId === card.id || c.cardApiId === card.apiId);
+    if (!this.canAddCard(card)) {
+      return; // Block addition if copy limit is reached (standard = 4, Ace Spec = 1 overall)
+    }
 
-      // Verification of rules in the frontend
+    this.editableCards.update((cards: EditableDeckCard[]) => {
+      const existingIndex = cards.findIndex(c => c.cardApiId === card.apiId || c.cardApiId === card.id);
+
       if (existingIndex > -1) {
         const existing = cards[existingIndex];
-        const isBasicEnergy = card.supertype === 'ENERGY' && card.subtypes.some((s: string) => s.toLowerCase() === 'basic');
-
-        // Max 4 copies rule (except basic energy)
-        if (existing.quantity >= 4 && !isBasicEnergy) {
-          alert(`¡Límite alcanzado! No puedes agregar más de 4 copias de "${card.name}" en tu mazo.`);
-          return cards;
-        }
-
         existing.quantity += 1;
         return [...cards];
       } else {
-        // Check Ace Spec card count rule (max 1 Ace Spec card in the deck)
-        const isAceSpec = card.subtypes.some((s: string) => s.toLowerCase().replace(/[^a-z]/g, '') === 'acespec');
-        if (isAceSpec) {
-          const currentAceSpecs = cards.filter(c => c.subtypes.some(s => s.toLowerCase().replace(/[^a-z]/g, '') === 'acespec'))
-                                       .reduce((sum: number, c: EditableDeckCard) => sum + c.quantity, 0);
-          if (currentAceSpecs >= 1) {
-            alert('¡Regla Ace Spec! Tu mazo solo puede contener como máximo 1 carta de tipo Ace Spec.');
-            return cards;
-          }
-        }
-
         return [...cards, {
-          cardApiId: card.id || card.apiId || '',
+          cardApiId: card.apiId || card.id || '',
           cardName: card.name,
           imageUrlSmall: card.imageUrlSmall,
           supertype: card.supertype,
@@ -168,8 +242,10 @@ export class DeckBuilderComponent {
       }
     });
 
-    // Reset validation state since deck changed
+    // Reset validation and save states since deck changed
     this.isValidated.set(false);
+    this.saveError.set(null);
+    this.saveSuccess.set(false);
   }
 
   /**
@@ -204,8 +280,10 @@ export class DeckBuilderComponent {
       return cards;
     });
 
-    // Reset validation state since deck changed
+    // Reset validation and save states since deck changed
     this.isValidated.set(false);
+    this.saveError.set(null);
+    this.saveSuccess.set(false);
   }
 
   /**
@@ -230,7 +308,7 @@ export class DeckBuilderComponent {
   }
 
   /**
-   * Saves the current deck cards to the database.
+   * Saves the current deck cards to the database and triggers backend validation.
    */
   async onSaveClick(): Promise<void> {
     const owner = this.ownerId();
@@ -239,6 +317,8 @@ export class DeckBuilderComponent {
     if (!owner || !id || !originalDeck) return;
 
     this.isSaving.set(true);
+    this.saveError.set(null);
+    this.saveSuccess.set(false);
 
     const cardsPayload: DeckCardRequest[] = this.editableCards().map((c: EditableDeckCard) => ({
       cardApiId: c.cardApiId,
@@ -247,6 +327,7 @@ export class DeckBuilderComponent {
     }));
 
     try {
+      // 1. Update the deck on the server
       await firstValueFrom(
         this.deckService.update(id, owner, {
           name: originalDeck.name,
@@ -254,33 +335,30 @@ export class DeckBuilderComponent {
           cards: cardsPayload
         })
       );
-      this.isSaving.set(false);
-      alert('¡Mazo guardado correctamente!');
-      this.deckResource.reload(); // Reload resource
-    } catch (err) {
-      console.error('Error saving deck:', err);
-      this.isSaving.set(false);
-      alert('No se pudo guardar el mazo. Verifique las reglas del juego.');
-    }
-  }
 
-  /**
-   * Triggers the backend validation process using Member 3's API validation.
-   */
-  async onValidateClick(): Promise<void> {
-    const id = this.deckId();
-    if (!id) return;
-
-    this.isValidating.set(true);
-    try {
-      const result = await firstValueFrom(this.deckService.validate(id));
-      this.validationErrors.set(result.errors || []);
+      // 2. Validate the deck immediately after saving
+      const validationResult = await firstValueFrom(this.deckService.validate(id));
+      this.validationErrors.set(validationResult.errors || []);
       this.isValidated.set(true);
-      this.isValidating.set(false);
-    } catch (err) {
-      console.error('Error validating deck:', err);
-      this.isValidating.set(false);
-      alert('No se pudo realizar la validación del mazo con el servidor.');
+      this.isSaving.set(false);
+
+      if (validationResult.valid) {
+        this.saveSuccess.set(true);
+      } else {
+        this.saveSuccess.set(false);
+      }
+
+      this.deckResource.reload(); // Reload resource to refresh headers (Válido / Borrador)
+    } catch (err: any) {
+      console.error('Error saving or validating deck:', err);
+      this.isSaving.set(false);
+      
+      // Extract detailed error message from response
+      let errMsg = 'Could not save the deck. Please check the game rules.';
+      if (err?.message) {
+        errMsg = err.message;
+      }
+      this.saveError.set(errMsg);
     }
   }
 }

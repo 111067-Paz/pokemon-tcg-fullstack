@@ -29,7 +29,6 @@ public class DeckValidatorService {
 
     private static final int MAX_DECK_SIZE = 60;
     private static final int MAX_COPY_LIMIT = 4;
-    private static final int MAX_ACE_SPEC_CARDS = 1;
 
     private final DeckRepository deckRepository;
 
@@ -41,7 +40,7 @@ public class DeckValidatorService {
      */
     @Transactional
     public DeckValidationResult validate(Long deckId) {
-        Deck deck = deckRepository.findById(deckId)
+        Deck deck = deckRepository.findByIdWithCards(deckId)
                 .orElseThrow(() -> new DeckValidationException("Deck with id " + deckId + " was not found."));
 
         List<DeckCard> deckCards = deck.getCards() == null ? List.of() : deck.getCards();
@@ -49,7 +48,6 @@ public class DeckValidatorService {
 
         checkExactly60Cards(deckCards).ifPresent(errors::add);
         errors.addAll(checkMaxFourCopiesErrors(deckCards));
-        checkMaxOneAceSpec(deckCards).ifPresent(errors::add);
         checkAtLeastOneBasicPokemon(deckCards).ifPresent(errors::add);
 
         deck.setValid(errors.isEmpty());
@@ -89,16 +87,6 @@ public class DeckValidatorService {
      * @param deckCards deck cards
      * @return error message when invalid
      */
-    public Optional<String> checkMaxOneAceSpec(List<DeckCard> deckCards) {
-        long aceSpecCount = deckCards.stream()
-                .filter(this::isAceSpecCard)
-                .mapToLong(this::quantityOf)
-                .sum();
-        if (aceSpecCount > MAX_ACE_SPEC_CARDS) {
-            return Optional.of("Deck cannot contain more than 1 Ace Spec card.");
-        }
-        return Optional.empty();
-    }
 
     /**
      * Checks that the deck contains at least one Basic Pokemon.
@@ -144,11 +132,6 @@ public class DeckValidatorService {
         return deckCard == null ? 0 : Math.max(deckCard.getQuantity(), 0);
     }
 
-    private boolean isAceSpecCard(DeckCard deckCard) {
-        Card card = deckCard.getCard();
-        return card instanceof TrainerCard trainerCard
-                && trainerCard.getTrainerSubtype() == TrainerSubtype.ACE_SPEC;
-    }
 
     private boolean isBasicPokemonCard(DeckCard deckCard) {
         Card card = deckCard.getCard();

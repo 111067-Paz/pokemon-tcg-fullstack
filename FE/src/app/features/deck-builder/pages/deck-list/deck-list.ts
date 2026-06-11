@@ -28,6 +28,13 @@ export class DeckListComponent {
   readonly newDeckDesc = signal('');
   readonly isCreating = signal(false);
 
+  // Delete modal signals
+  readonly isDeleteModalOpen = signal(false);
+  readonly deckIdToDelete = signal<number | null>(null);
+  readonly deckNameToDelete = signal<string>('');
+  readonly isDeleting = signal(false);
+  readonly deleteError = signal<string | null>(null);
+
   // Load decks reactively using the new Angular Resource API
   readonly decksResource = resource({
     params: () => this.ownerId(),
@@ -88,22 +95,41 @@ export class DeckListComponent {
     }
   }
 
-  async handleDeleteDeck(deckId: number, event: Event): Promise<void> {
+  handleDeleteDeck(deck: DeckSummaryDTO, event: Event): void {
     // Prevent navigating to the editor when clicking delete
     event.stopPropagation();
+    this.deckIdToDelete.set(deck.id);
+    this.deckNameToDelete.set(deck.name);
+    this.deleteError.set(null);
+    this.isDeleteModalOpen.set(true);
+  }
 
+  onCloseDeleteModal(): void {
+    this.isDeleteModalOpen.set(false);
+    this.deckIdToDelete.set(null);
+    this.deckNameToDelete.set('');
+    this.deleteError.set(null);
+  }
+
+  async confirmDeleteDeck(): Promise<void> {
+    const deckId = this.deckIdToDelete();
     const owner = this.ownerId();
-    if (!owner) return;
+    if (!deckId || !owner) return;
 
-    if (confirm('¿Estás seguro de que deseas eliminar este mazo? Esta acción no se puede deshacer.')) {
-      try {
-        await firstValueFrom(this.deckService.delete(deckId, owner));
-        // Reload decks resource automatically
-        this.decksResource.reload();
-      } catch (err) {
-        console.error('Error deleting deck:', err);
-        alert('No se pudo eliminar el mazo. Intente de nuevo.');
-      }
+    this.isDeleting.set(true);
+    this.deleteError.set(null);
+
+    try {
+      await firstValueFrom(this.deckService.delete(deckId, owner));
+      this.decksResource.reload();
+      this.isDeleteModalOpen.set(false);
+      this.deckIdToDelete.set(null);
+      this.deckNameToDelete.set('');
+    } catch (err) {
+      console.error('Error deleting deck:', err);
+      this.deleteError.set('Could not delete the deck. Please try again.');
+    } finally {
+      this.isDeleting.set(false);
     }
   }
 

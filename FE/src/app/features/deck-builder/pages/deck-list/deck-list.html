@@ -140,7 +140,7 @@
                   <!-- Danger button inside accessible container -->
                   <button
                     type="button"
-                    (click)="handleDeleteDeck(deck.id, $event)"
+                    (click)="handleDeleteDeck(deck, $event)"
                     aria-label="Eliminar mazo"
                     class="h-7 w-7 text-xs text-slate-400 border border-transparent rounded-lg hover:text-crimson-laser hover:border-crimson-laser/20 hover:bg-crimson-laser/5 flex items-center justify-center transition-all cursor-pointer"
                   >
@@ -220,6 +220,59 @@
           <span>Creando...</span>
         } @else {
           <span>Crear Mazo</span>
+        }
+      </button>
+    </div>
+  </app-modal>
+
+  <!-- WAI-ARIA Modal for Deleting Deck -->
+  <app-modal
+    [isOpen]="isDeleteModalOpen()"
+    title="Delete Deck"
+    (close)="onCloseDeleteModal()"
+  >
+    <div class="space-y-4">
+      <p class="text-sm text-slate-300 font-sans leading-relaxed">
+        Are you sure you want to delete the deck <strong class="text-white">"{{ deckNameToDelete() }}"</strong>? This action cannot be undone.
+      </p>
+
+      @if (deleteError()) {
+        <div class="bg-crimson-laser/5 border border-crimson-laser/30 p-3 rounded-xl text-xs text-crimson-laser flex items-start gap-2 shadow-crimson-glow">
+          <span class="text-base leading-none">⚠️</span>
+          <div>
+            <strong class="font-outfit text-[12px] block">Error</strong>
+            <span class="text-[11px] text-slate-300 mt-0.5 block leading-relaxed">
+              {{ deleteError() }}
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Modal Actions Projection -->
+    <div modal-actions class="flex justify-end gap-2">
+      <button
+        type="button"
+        (click)="onCloseDeleteModal()"
+        [disabled]="isDeleting()"
+        class="h-9 px-4 font-outfit font-semibold text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all cursor-pointer"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        (click)="confirmDeleteDeck()"
+        [disabled]="isDeleting()"
+        class="h-9 px-4 font-outfit font-semibold text-xs text-white bg-crimson-laser rounded-lg shadow-crimson-glow hover:brightness-110 active:translate-y-0 transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer flex items-center gap-1.5"
+      >
+        @if (isDeleting()) {
+          <svg class="animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span>Deleting...</span>
+        } @else {
+          <span>Delete Deck</span>
         }
       </button>
     </div>
