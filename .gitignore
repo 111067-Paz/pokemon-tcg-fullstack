@@ -4,6 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 BE/htmlReport
+FE/docs/devDocs
 
 ### STS ###
 .apt_generated
@@ -34,3 +35,9 @@ build/
 .vscode/
 
 .idea/
+.atl/
+BE/docs/api_doc/swagger.json
+docs\api_doc\
+
+BE/docs/devDocs
+BE/docs/task_plan_ptm4.md

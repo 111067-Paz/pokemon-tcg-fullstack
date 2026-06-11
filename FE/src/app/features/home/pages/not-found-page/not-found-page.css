@@ -1,0 +1,238 @@
+/* 🌌 Error Container with Cosmic Background */
+.not-found-container {
+  --mouse-x: 0;
+  --mouse-y: 0;
+  background-color: var(--color-void);
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Parallax Star Layer */
+.star-layer-far {
+  translate: calc(var(--mouse-x) * -20px) calc(var(--mouse-y) * -20px);
+  transition: translate 0.8s cubic-bezier(0.1, 0.9, 0.2, 1);
+  will-change: translate;
+}
+
+/* ✨ Universe Animations */
+@keyframes pulse-nebula {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+.animate-pulse-nebula {
+  animation: pulse-nebula 10s ease-in-out infinite alternate;
+}
+
+.animate-pulse-nebula-delayed {
+  animation: pulse-nebula 12s ease-in-out infinite alternate;
+  animation-delay: 2.5s;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.star {
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #ffffff,
+              0 0 12px rgba(168, 85, 247, 0.4);
+}
+
+/* 👾 Rotom Floating */
+.animate-float {
+  animation: float-rotom 5s ease-in-out infinite;
+}
+
+@keyframes float-rotom {
+  0%, 100% {
+    transform: translateY(0);
+    filter: drop-shadow(0 0 15px rgba(168, 85, 247, 0.4));
+  }
+  50% {
+    transform: translateY(-10px);
+    filter: drop-shadow(0 0 25px rgba(236, 72, 153, 0.6));
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.08);
+  }
+}
+
+/* 🔮 404 Poké Ball */
+.pokeball-404-wrapper {
+  transform-origin: center center;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.4s ease;
+}
+
+.pokeball-404-wrapper:hover {
+  transform: scale(1.15) rotate(20deg);
+  filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.85));
+}
+
+.pokeball-svg {
+  will-change: filter, transform;
+}
+
+/* 📡 Glitch for Main Title */
+.glitch-text {
+  position: relative;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.glitch-text::before {
+  left: 2px;
+  text-shadow: -2px 0 #ff00c1;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim-1 5s infinite linear alternate-reverse;
+}
+
+.glitch-text::after {
+  left: -2px;
+  text-shadow: -2px 0 #00fff9, 0 2px 3px rgba(0,0,0,0.3);
+  clip: rect(85px, 450px, 140px, 0);
+  animation: glitch-anim-2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim-1 {
+  0% {
+    clip: rect(15px, 9999px, 66px, 0);
+    transform: skew(0.2deg);
+  }
+  10% {
+    clip: rect(34px, 9999px, 55px, 0);
+    transform: skew(0.5deg);
+  }
+  20% {
+    clip: rect(70px, 9999px, 105px, 0);
+    transform: skew(-0.3deg);
+  }
+  30% {
+    clip: rect(12px, 9999px, 85px, 0);
+    transform: skew(0.8deg);
+  }
+  40% {
+    clip: rect(95px, 9999px, 130px, 0);
+    transform: skew(-0.1deg);
+  }
+  50% {
+    clip: rect(40px, 9999px, 75px, 0);
+    transform: skew(0.4deg);
+  }
+  60% {
+    clip: rect(80px, 9999px, 115px, 0);
+    transform: skew(-0.6deg);
+  }
+  70% {
+    clip: rect(25px, 9999px, 60px, 0);
+    transform: skew(0.3deg);
+  }
+  80% {
+    clip: rect(110px, 9999px, 135px, 0);
+    transform: skew(-0.2deg);
+  }
+  90% {
+    clip: rect(50px, 9999px, 90px, 0);
+    transform: skew(0.7deg);
+  }
+  100% {
+    clip: rect(15px, 9999px, 66px, 0);
+    transform: skew(0deg);
+  }
+}
+
+@keyframes glitch-anim-2 {
+  0% {
+    clip: rect(65px, 9999px, 115px, 0);
+    transform: skew(-0.3deg);
+  }
+  10% {
+    clip: rect(10px, 9999px, 50px, 0);
+    transform: skew(0.2deg);
+  }
+  20% {
+    clip: rect(85px, 9999px, 130px, 0);
+    transform: skew(0.6deg);
+  }
+  30% {
+    clip: rect(40px, 9999px, 75px, 0);
+    transform: skew(-0.5deg);
+  }
+  40% {
+    clip: rect(120px, 9999px, 140px, 0);
+    transform: skew(0.1deg);
+  }
+  50% {
+    clip: rect(15px, 9999px, 55px, 0);
+    transform: skew(-0.4deg);
+  }
+  60% {
+    clip: rect(95px, 9999px, 110px, 0);
+    transform: skew(0.8deg);
+  }
+  70% {
+    clip: rect(50px, 9999px, 85px, 0);
+    transform: skew(-0.2deg);
+  }
+  80% {
+    clip: rect(30px, 9999px, 70px, 0);
+    transform: skew(0.3deg);
+  }
+  90% {
+    clip: rect(100px, 9999px, 125px, 0);
+    transform: skew(-0.7deg);
+  }
+  100% {
+    clip: rect(65px, 9999px, 115px, 0);
+    transform: skew(0deg);
+  }
+}
+
+/* ♿ ACCESSIBILITY AND VISIBLE FOCUS (A11y WCAG 2.4.7) */
+.not-found-container button:focus-visible {
+  outline: 2px solid var(--color-cyber-indigo);
+  outline-offset: 4px;
+  box-shadow: 0 0 25px rgba(99, 102, 241, 0.7);
+  transform: translateY(-3px);
+}
+

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon TCG Backend - Resumen de Responsabilidades</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            font-style: italic;
+        }
+        
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .member-card {
+            display: block;
+            text-decoration: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            filter: brightness(1.1);
+        }
+        
+        .member-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .member-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .member-role {
+            font-size: 0.95em;
+            opacity: 0.95;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+        
+        .member-person {
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        .responsibility {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .responsibility h3 {
+            color: #764ba2;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .responsibility p {
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        
+        .sdd {
+            background: white;
+            border-left: 3px solid #667eea;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+        
+        .sdd h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        
+        .sdd-item {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+            color: #555;
+            font-size: 0.9em;
+        }
+        
+        .sdd-item:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .correction-badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+            border-radius: 4px;
+            padding: 1px 7px;
+            font-size: 0.78em;
+            font-weight: bold;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .correction-note {
+            background: #e8f5e9;
+            border-left: 3px solid #43a047;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.88em;
+            color: #2e7d32;
+        }
+        
+        .matrix-section {
+            margin-top: 40px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .merge-order {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        
+        .merge-order h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .merge-list {
+            list-style: none;
+            padding: 0;
+            counter-reset: item;
+        }
+        
+        .merge-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #555;
+        }
+        
+        .merge-list li:before {
+            content: counter(item);
+            counter-increment: item;
+            position: absolute;
+            left: 0;
+            background: #667eea;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .shared-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 30px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .shared-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #764ba2;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            white-space: pre;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .print-button {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .print-button button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s ease;
+        }
+        
+        .print-button button:hover {
+            transform: scale(1.05);
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .print-button {
+                display: none;
+            }
+            .member-card {
+                page-break-inside: avoid;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            .member-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="print-button">
+            <button onclick="window.print()">🖨️ Imprimir o Descargar como PDF</button>
+        </div>
+        
+        <header>
+            <h1>Pokémon TCG — Backend Model</h1>
+            <p class="subtitle">Resumen de Responsabilidades por Miembro</p>
+            <p class="subtitle">TPI — Programación III | Spring Boot 3.x | Java 21</p>
+        </header>
+        
+        <!-- Tarjetas de miembros -->
+        <div class="member-grid">
+            <a href="#member-1" class="member-card">
+                <div class="member-number">1</div>
+                <div class="member-name">Card Catalog + API Cache</div>
+                <div class="member-role">Gestionar catálogo de cartas</div>
+                <div class="member-person">👤 luciano paz</div>
+            </a>
+            <a href="#member-2" class="member-card">
+                <div class="member-number">2</div>
+                <div class="member-name">Player + Deck Base</div>
+                <div class="member-role">Crear usuarios y mazos</div>
+                <div class="member-person">👤 lucho</div>
+            </a>
+            <a href="#member-3" class="member-card">
+                <div class="member-number">3</div>
+                <div class="member-name">Deck Validator</div>
+                <div class="member-role">Validar mazos</div>
+                <div class="member-person">👤 clari</div>
+            </a>
+            <a href="#member-4" class="member-card">
+                <div class="member-number">4</div>
+                <div class="member-name">Match Management + Persistence</div>
+                <div class="member-role">Gestionar partidas</div>
+                <div class="member-person">👤 lucas</div>
+            </a>
+            <a href="#member-5" class="member-card">
+                <div class="member-number">5</div>
+                <div class="member-name">Game Setup</div>
+                <div class="member-role">Inicializar partidas</div>
+                <div class="member-person">👤 tomi</div>
+            </a>
+            <a href="#member-6" class="member-card">
+                <div class="member-number">6</div>
+                <div class="member-name">Turn Engine + Basic Actions</div>
+                <div class="member-role">Lógica de turnos</div>
+                <div class="member-person">👤 charli</div>
+            </a>
+            <a href="#member-7" class="member-card">
+                <div class="member-number">7</div>
+                <div class="member-name">Combat Rules Engine</div>
+                <div class="member-role">Resolver ataques</div>
+                <div class="member-person">👤 damian</div>
+            </a>
+        </div>
+        
+        <!-- Detalles de cada miembro -->
+        <div class="section">
+            <h2>Descripción Detallada</h2>
+            
+            <!-- Member 1 -->
+            <div id="member-1" class="responsibility">
+                <h3>MEMBER 1 — Card Catalog + API Cache (luciano paz)</h3>
+                <p><strong>Responsabilidad:</strong> Gestionar catálogo de cartas y caché de la API externa</p>
+                <p>Implementa la conexión con <code>pokemontcg.io</code> para importar las 146 cartas del set XY1. Define las entidades base <code>Card</code>, <code>PokemonCard</code>, <code>EnergyCard</code>, <code>TrainerCard</code> con sus enumeraciones. Persiste las cartas en BD y proporciona endpoints para buscarlas y filtrarlas. Al iniciar la aplicación, si la tabla está vacía, importa automáticamente.</p>
+                <div class="sdd">
+                    <h4>📋 Software Design Document (SDD)</h4>
+                    <div class="sdd-item"><strong>Enums:</strong> CardSupertype, PokemonStage, EnergyType, TrainerSubtype</div>
+                    <div class="sdd-item">
+                        <strong>Entities:</strong> Card (abstract, <strong>SINGLE_TABLE</strong> con <code>dtype</code> discriminator — NO TABLE_PER_CLASS), PokemonCard, EnergyCard, TrainerCard, Attack, Ability
+                        <div class="correction-note">✅ SINGLE_TABLE evita UNION queries en PostgreSQL para búsquedas cruzadas por nombre.</div>
+                    </div>
+                    <div class="sdd-item"><strong>Repository:</strong> CardRepository — queries sobre una sola tabla, sin UNION</div>
+                    <div class="sdd-item"><strong>Service:</strong> CardCacheService (loadCardsFromApi, findAll, findById)</div>
+                    <div class="sdd-item"><strong>Controller:</strong> CardController (POST /api/cards/import/{setCode}, GET /api/cards, GET /api/cards/{id})</div>
+                    <div class="sdd-item"><strong>External:</strong> PokemonTcgApiClient — única clase autorizada a llamar a pokemontcg.io</div>
+                    <div class="sdd-item"><strong>Startup:</strong> ApplicationStartupRunner — si cards table está vacía → importa xy1 automáticamente</div>
+                    <div class="sdd-item"><strong>⚠️ NO toca:</strong> Deck, DeckCard, User, Match, ni nada del motor de juego</div>
+                </div>
+            </div>
+            
+            <!-- Member 2 -->
+            <div id="member-2" class="responsibility">
+                <h3>MEMBER 2 — Player + Deck Base (lucho)</h3>
+                <p><strong>Responsabilidad:</strong> Crear usuarios y estructura base de mazos</p>
+                <p>Implementa registro de jugadores y la construcción de mazos. Define <code>User</code>, <code>Deck</code> y <code>DeckCard</code>. Proporciona CRUD completo para usuarios y mazos, sin validación de reglas (eso es tarea de Member 3). <strong>Importante: <code>Deck.deckCards</code> usa <code>List&lt;DeckCard&gt;</code> — correcto para persistencia. El <code>Deque</code> para el mazo en juego lo usa Member 5 en <code>PlayerState</code>, no acá.</strong></p>
+                <div class="sdd">
+                    <h4>📋 Software Design Document (SDD)</h4>
+                    <div class="sdd-item"><strong>Entities:</strong> User, Deck (List&lt;DeckCard&gt; — correcto para BD), DeckCard</div>
+                    <div class="sdd-item"><strong>Repositories:</strong> UserRepository, DeckRepository, DeckCardRepository</div>
+                    <div class="sdd-item"><strong>Services:</strong> UserService (CRUD), DeckService (CRUD)</div>
+                    <div class="sdd-item"><strong>Controllers:</strong> UserController (/api/players), DeckController (/api/decks/*)</div>
+                    <div class="sdd-item"><strong>DTOs:</strong> CreateUserRequest, UserDTO, DeckRequest, DeckResponse, DeckSummaryDTO, DeckCardDTO</div>
+                    <div class="correction-note">✅ Deck en BD usa List&lt;DeckCard&gt; — no hay semántica de pila aquí. El Deque vive en PlayerState (Member 5).</div>
+                </div>
+            </div>
+            
+            <!-- Member 3 -->
+            <div id="member-3" class="responsibility">
+                <h3>MEMBER 3 — Deck Validator (clari)</h3>
+                <p><strong>Responsabilidad:</strong> Validar que los mazos cumplan con las reglas oficiales del TCG</p>
+                <p>Implementa toda la lógica de validación de mazos: 60 cartas exactas, máximo 4 copias por nombre (excepto energías básicas sin límite), máximo 1 Ace Spec, al menos 1 Pokémon básico. Retorna errores descriptivos y accionables (RNF-06).</p>
+                <div class="sdd">
+                    <h4>📋 Software Design Document (SDD)</h4>
+                    <div class="sdd-item"><strong>Service:</strong> DeckValidatorService en <code>validators/</code> — aislado del CRUD</div>
+                    <div class="sdd-item"><strong>Methods:</strong> validate(), checkExactly60Cards(), checkMaxFourCopies(), checkMaxOneAceSpec(), checkAtLeastOneBasicPokemon()</div>
+                    <div class="sdd-item"><strong>DTO:</strong> DeckValidationResult (valid: boolean, errors: List&lt;String&gt;)</div>
+                    <div class="sdd-item"><strong>Endpoint:</strong> GET /api/decks/{deckId}/validate (agregado a DeckController de Member 2)</div>
+                    <div class="sdd-item"><strong>Errores esperados:</strong> "Deck must contain exactly 60 cards. Current count: N." | "Card 'X' exceeds the 4-copy limit." | "Deck cannot contain more than 1 Ace Spec card." | "Deck must contain at least 1 Basic Pokemon."</div>
+                </div>
+            </div>
+            
+            <!-- Member 4 -->
+            <div id="member-4" class="responsibility">
+                <h3>MEMBER 4 — Match Management + Persistence (lucas)</h3>
+                <p><strong>Responsabilidad:</strong> Gestionar partidas y persistencia del historial del juego</p>
+                <p>Implementa la creación de partidas (lobby), unirse a partidas y el logging inmutable del historial. Define <code>Match</code>, <code>GameLog</code> y <code>GameSnapshot</code> para persistir el estado completo tras cada acción. Fundamental para recuperación ante desconexiones (RF-05, RF-06).</p>
+                <div class="sdd">
+                    <h4>📋 Software Design Document (SDD)</h4>
+                    <div class="sdd-item">
+                        <strong>Entity Match:</strong> con <code>@Version int version</code> (optimistic locking) y <code>updatedAt</code>
+                        <div class="correction-note">✅ <code>@Version</code> solo en <strong>Match</strong>. En cada acción, MatchPlayService actualiza <code>updatedAt</code> y hace save() en Match, disparando el lock. Si dos requests llegan simultáneos → OptimisticLockException → ConcurrentActionException (HTTP 409).</div>
+                    </div>
+                    <div class="sdd-item">
+                        <strong>Entity GameSnapshot:</strong> <strong>sin @Version</strong> — es append-only (solo INSERT, nunca UPDATE)
+                        <div class="correction-note">✅ @Version en JPA solo funciona en UPDATE, no en INSERT. GameSnapshot es historial inmutable — no se modifica, se inserta uno nuevo tras cada acción.</div>
+                    </div>
+                    <div class="sdd-item"><strong>Entity GameLog:</strong> inmutable, registra cada acción con turnNumber, playerId, actionType, payload JSON, description, timestamp</div>
+                    <div class="sdd-item"><strong>Repositories:</strong> MatchRepository, GameLogRepository, GameSnapshotRepository</div>
+                    <div class="sdd-item"><strong>Services:</strong> MatchService, GameLogService, GamePersistenceService (crítica para RF-05)</div>
+                    <div class="sdd-item"><strong>Controller:</strong> MatchController (/api/matches/*, /api/matches/{id}/join)</div>
+                    <div class="sdd-item"><strong>DTOs:</strong> CreateMatchRequest, JoinMatchRequest, MatchDTO, LobbyMatchDTO, GameLogEntryDTO</div>
+                    <div class="sdd-item"><strong>Exception:</strong> ConcurrentActionException (HTTP 409) — cuando @Version detecta colisión simultánea</div>
+                </div>
+            </div>
+            
+            <!-- Member 5 -->
+            <div id="member-5" class="responsibility">
+                <h3>MEMBER 5 — Game Setup (tomi)</h3>
+                <p><strong>Responsabilidad:</strong> Inicializar partidas y configurar el estado inicial del juego</p>
+                <p>Define las clases en-memoria del juego (<code>GameState</code>, <code>PlayerState</code>, <code>PokemonInPlay</code>, <code>TurnFlags</code>) y la lógica de setup: barajar mazos, mulligan, distribución de premios y sorteo para primer jugador. <strong>Estas clases NO son JPA entities — viven en memoria durante la partida y se persisten como JSON en GameSnapshot.</strong></p>
+                <div class="sdd">
+                    <h4>📋 Software Design Document (SDD)</h4>
+                    <div class="sdd-item"><strong>In-memory Classes:</strong> GameState, PlayerState, PokemonInPlay, TurnFlags</div>
+                    <div class="sdd-item">
+                        <strong>PlayerState.deck:</strong> <code>Deque&lt;CardDTO&gt;</code> implementado con <code>ArrayDeque</code>
+                        <div class="correction-note">✅ Deque en lugar de List para el mazo en juego. GameSetupService expande el Deck persistido (List&lt;DeckCard&gt; de Member 2) en 60 objetos individuales, los mezcla con Collections.shuffle() y los mete en un ArrayDeque. poll() = robar del tope O(1), push() = colocar encima O(1). Nota: Deque es preferido sobre Stack por la propia JavaDoc oficial de Java — Stack hereda de Vector (legacy, sincronizado innecesariamente).</div>
+                    </div>
+                    <div class="sdd-item"><strong>Services:</strong> GameSetupService, MulliganService, CoinFlipService</div>
+                    <div class="sdd-item"><strong>Controller:</strong> GameStateController con endpoints de setup (/api/game/{matchId}/setup/*)</div>
+                    <div class="sdd-item"><strong>Key Methods:</strong> setupGame(), processMulligan(), flip(), separatePrizeCards(), shuffleDeck()</div>
+                    <div class="sdd-item"><strong>⚠️ El módulo game NO depende de repositorios, WebSockets ni APIs externas</strong></div>
+                </div>
+            </div>
+            
+            <!-- Member 6 -->
+            <div id="member-6" class="responsibility">
+                <h3>MEMBER 6 — Turn Engine + Basic Actions (charli)</h3>
+                <p><strong>Responsabilidad:</strong> Implementar la lógica de turnos, acciones básicas y el GameEngine</p>
+                <p>Define todas las acciones posibles del juego, el validador de reglas (<code>RuleValidator</code> con cobertura &gt;90%), el motor de turnos con <strong>State pattern</strong> y el <strong>GameEngine como núcleo funcional puro</strong>. También implementa <code>MatchPlayService</code> como shell imperativo que orquesta I/O.</p>
+                <div class="sdd">
+                    <h4>📋 Software Design Document (SDD)</h4>
+                    <div class="sdd-item"><strong>Actions:</strong> GameAction (sealed interface) con un record por cada tipo de acción</div>
+                    <div class="sdd-item">
+                        <strong>Polymorphic DTOs:</strong> GameActionRequest abstracta con <code>@JsonTypeInfo</code> + <code>@JsonSubTypes</code> — sin Map&lt;String, Object&gt;
+                        <div class="correction-note">✅ Tipado estricto vía polimorfismo Jackson. Cada acción tiene su propia clase (DrawCardRequest, AttachEnergyRequest, etc.) en dtos/game/action/. Swagger documenta correctamente cada tipo.</div>
+                    </div>
+                    <div class="sdd-item"><strong>State Pattern:</strong> TurnPhaseState interface con DrawPhaseState, MainPhaseState, AttackPhaseState, BetweenTurnsPhaseState — RuleValidator delega a la fase actual, sin switch sobre TurnPhase enum</div>
+                    <div class="sdd-item"><strong>Strategy Pattern:</strong> CardEffectStrategy interface (HealStrategy, SearchDeckStrategy, DrawCardsStrategy, etc.) resuelta por CardEffectStrategyResolver</div>
+                    <div class="sdd-item"><strong>Dispatcher:</strong> GameActionDispatcher delega efectos de cartas a CardEffectStrategyResolver — sin switch sobre nombres de cartas</div>
+                    <div class="sdd-item"><strong>Turn Management:</strong> TurnManager — startTurn(), endTurn(), currentPhaseState()</div>
+                    <div class="sdd-item"><strong>Validation:</strong> RuleValidator — delega a TurnPhaseState actual (&gt;90% coverage obligatorio)</div>
+                    <div class="sdd-item">
+                        <strong>GameEngine:</strong> <code>@Component</code> — núcleo funcional puro
+                        <div class="correction-note">✅ GameEngine.processAction(currentState, playerId, action) recibe estado, calcula nuevo estado y lo retorna. NO persiste, NO llama repositorios, NO conoce WebSockets. 100% testeable sin mocks de infraestructura.</div>
+                    </div>
+                    <div class="sdd-item">
+                        <strong>MatchPlayService:</strong> <code>@Service</code> — shell imperativo (Functional Core / Imperative Shell pattern)
+                        <div class="correction-note">✅ MatchPlayService es quien hace la "orquestación sucia": carga snapshot de BD → llama GameEngine → actualiza Match.updatedAt (dispara @Version) → guarda snapshot → loguea evento → publica por WebSocket. Separación limpia de responsabilidades.</div>
+                    </div>
+                    <div class="sdd-item"><strong>WebSocket:</strong> GameWebSocketController (@MessageMapping) → delega a MatchPlayService</div>
+                </div>
+            </div>
+            
+            <!-- Member 7 -->
+            <div id="member-7" class="responsibility">
+                <h3>MEMBER 7 — Combat Rules Engine (damian)</h3>
+                <p><strong>Responsabilidad:</strong> Resolver ataques y condiciones especiales con precisión exacta</p>
+                <p>Implementa la cadena de <strong>10 pasos</strong> de resolución de ataques (Chain of Responsibility), cálculo de daño (&gt;90% coverage), condiciones especiales, knockouts y condiciones de victoria. <strong>El "corazón" del juego.</strong></p>
+                <div class="sdd">
+                    <h4>📋 Software Design Document (SDD)</h4>
+                    <div class="sdd-item">
+                        <strong>Attack Chain — 10 pasos exactos (RF-01c):</strong>
+                        <div class="correction-note">
+                            ✅ Paso 1: EnergyValidationHandler | Paso 2: ConfusionCheckHandler | Paso 3: SelectionHandler | Paso 4: PreAttackHandler | Paso 5: ModifierHandler | Paso 6: DamageCalculationHandler | Paso 7: PostDamageHandler | Paso 8: KnockoutCheckHandler | Paso 9: VictoryCheckHandler | Paso 10: EndTurnHandler
+                        </div>
+                    </div>
+                    <div class="sdd-item">
+                        <strong>DamageCalculator</strong> (&gt;90% coverage) — orden exacto:
+                        <div class="correction-note">✅ 1. Daño base → 2. Mods atacante → 3. Debilidad ×2 → 4. Resistencia −20 → 5. Mods defensor → 6. Mínimo 0 (aplicado AL FINAL, después de todos los modificadores)</div>
+                    </div>
+                    <div class="sdd-item"><strong>KnockoutService:</strong> detecta y procesa knockouts — 1 premio normal, 2 premios si es EX (RF-02)</div>
+                    <div class="sdd-item">
+                        <strong>StatusEffectManager</strong> (&gt;90% coverage) — orden fijo entre turnos:
+                        <div class="correction-note">✅ POISONED → BURNED → ASLEEP → PARALYZED (RF-01e). ASLEEP/CONFUSED/PARALYZED mutuamente excluyentes. BURNED y POISONED coexisten con cualquier condición.</div>
+                    </div>
+                    <div class="sdd-item"><strong>VictoryConditionChecker:</strong> PRIZES | KNOCKOUT_NO_BENCH | DECK_OUT | SUDDEN_DEATH (RF-01f)</div>
+                    <div class="sdd-item"><strong>BetweenTurnsProcessor:</strong> orquesta todo el procesamiento entre turnos en orden fijo</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- GameEngine compartido -->
+        <div class="shared-section">
+            <h3>🎮 Arquitectura Functional Core / Imperative Shell</h3>
+            <p><strong>Patrón aplicado:</strong> Separación entre núcleo funcional puro y shell imperativo</p>
+            <p>Esta separación hace que el GameEngine sea 100% testeable unitariamente sin mockear infraestructura:</p>
+            <div class="code-block">
+// IMPERATIVE SHELL — MatchPlayService (Member 6)
+MatchPlayService.handleAction(matchId, playerId, request):
+  1. Mapea request → GameAction (sealed interface tipado)
+  2. Carga GameState desde último snapshot JSON (GamePersistenceService)
+  3. Llama a GameEngine.processAction() ← núcleo puro
+  4. Si success:
+     a. match.setUpdatedAt(now()) → dispara @Version bump en Match
+     b. matchRepository.save(match) → OptimisticLockException si colisión
+     c. gamePersistenceService.saveSnapshot() → INSERT nuevo GameSnapshot
+     d. gameLogService.log() → INSERT inmutable en GameLog
+     e. webSocketEventPublisher.publish() → STOMP a ambos jugadores
+  5. Retorna GameResult
+
+// FUNCTIONAL CORE — GameEngine (Member 6)
+GameEngine.processAction(currentState, playerId, action):
+  1. ruleValidator.validateAction() → delega a TurnPhaseState actual
+  2. Si inválido: retorna GameResult(success=false) — sin cambiar nada
+  3. gameActionDispatcher.dispatch() → aplica acción al estado
+     └→ cardEffectStrategyResolver.resolve(card).execute() si es Trainer/Ability
+  4. victoryConditionChecker.check()
+  5. Retorna GameResult(success=true, updatedState, events)
+  ⚠️ NUNCA llama repositorios, WebSockets ni APIs externas</div>
+            <p><strong>Regla de oro:</strong> El GameEngine recibe un estado y devuelve un resultado. No sabe que existe una base de datos.</p>
+        </div>
+        
+        <!-- Matriz de dependencias -->
+        <div class="section">
+            <h2>Matriz de Dependencias</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Persona</th>
+                        <th>Requiere</th>
+                        <th>Bloqueado por</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1</strong></td>
+                        <td>luciano paz</td>
+                        <td>Nada</td>
+                        <td>Nada — puede empezar hoy</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2</strong></td>
+                        <td>lucho</td>
+                        <td>Nada</td>
+                        <td>Nada — puede empezar hoy (paralelo con 1)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3</strong></td>
+                        <td>clari</td>
+                        <td>Member 2 (Deck) + Member 1 (Card)</td>
+                        <td>Member 2</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4</strong></td>
+                        <td>lucas</td>
+                        <td>Member 2 (User, Deck)</td>
+                        <td>Member 2</td>
+                    </tr>
+                    <tr>
+                        <td><strong>5</strong></td>
+                        <td>tomi</td>
+                        <td>Member 4 (Match) + enums de todos</td>
+                        <td>Member 4</td>
+                    </tr>
+                    <tr>
+                        <td><strong>6</strong></td>
+                        <td>charli</td>
+                        <td>Member 5 (GameState)</td>
+                        <td>Member 5</td>
+                    </tr>
+                    <tr>
+                        <td><strong>7</strong></td>
+                        <td>damian</td>
+                        <td>Member 5 (modelos), Member 6 (cadena de ataque)</td>
+                        <td>Member 5</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Orden de merge -->
+        <div class="section">
+            <h2>Orden de Merge Recomendado</h2>
+            <div class="merge-order">
+                <h4>📦 Secuencia de Integración</h4>
+                <ul class="merge-list">
+                    <li><strong>feature/card-catalog-cache</strong> (Member 1 — luciano paz)</li>
+                    <li><strong>feature/player-deck-base</strong> (Member 2 — lucho) [paralelo con 1]</li>
+                    <li><strong>feature/deck-validator</strong> (Member 3 — clari)</li>
+                    <li><strong>feature/match-management</strong> (Member 4 — lucas)</li>
+                    <li><strong>feature/game-setup</strong> (Member 5 — tomi)</li>
+                    <li><strong>feature/turn-engine-actions</strong> (Member 6 — charli)</li>
+                    <li><strong>feature/combat-rules-engine</strong> (Member 7 — damian)</li>
+                </ul>
+            </div>
+            
+            <div class="merge-order">
+                <h4>⚡ Posibilidades de Trabajo en Paralelo</h4>
+                <ul class="merge-list">
+                    <li><strong>Members 1 + 2</strong> (luciano paz + lucho) son completamente independientes entre sí</li>
+                    <li><strong>Member 4</strong> (lucas) puede iniciar estructura de Match sin esperar Deck completo</li>
+                    <li><strong>Member 5</strong> (tomi) puede definir GameState/PlayerState/PokemonInPlay en paralelo</li>
+                    <li><strong>Member 6</strong> (charli) puede definir enums, TurnPhaseState y GameEngine vacíos mientras espera GameState</li>
+                    <li><strong>Member 7</strong> (damian) puede implementar DamageCalculator y StatusEffectManager en total aislamiento — sin dependencias externas</li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Pokémon TCG Backend — TPI Programación III | Spring Boot 3.x | Java 21 | PostgreSQL</p>
+            <p>WebSockets (STOMP) · JUnit · Mockito · JaCoCo | Functional Core / Imperative Shell</p>
+        </footer>
+    </div>
+</body>
+</html>

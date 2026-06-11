@@ -48,9 +48,7 @@ El flujo de pantallas guía al usuario desde su registro inicial hasta el fragor
 
 Para organizar el desarrollo del frontend de forma simétrica a nuestro backend y garantizar que **ningún integrante se pise código con otro**, hemos estructurado las responsabilidades visuales en **6 áreas independientes**. 
 
-A continuación se muestra el **Dashboard Técnico de UI por Miembros** que delimita visualmente el alcance de cada uno:
-
-![Mapa de UI por Miembro](/C:/Users/Luciano Paz/.gemini/antigravity/brain/f6195a17-4e3d-49fc-b4b4-8c3810070524/ui_member_map_1779925839927.png)
+A continuación se presenta la distribución detallada:
 
 ---
 

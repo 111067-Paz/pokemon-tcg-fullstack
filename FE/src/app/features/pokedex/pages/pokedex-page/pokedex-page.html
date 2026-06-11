@@ -1,8 +1,131 @@
-<main class="pokedex-page">
-  <h1>Feature de ejemplo</h1>
-  <p>
-    La carpeta <code>features/pokedex</code> fue creada exclusivamente como referencia de
-    estructura feature-driven. Debe eliminarse y reemplazarse por las features reales del
-    proyecto.
-  </p>
+<main id="main-content" class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+
+  <!-- Simple Back Button -->
+  <div class="w-full flex items-center py-1" role="navigation">
+    <button 
+      type="button" 
+      (click)="goBack()" 
+      class="flex items-center gap-1.5 text-sm font-outfit text-slate-400 hover:text-white transition-all cursor-pointer"
+      aria-label="Go back to the previous page"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Go Back
+    </button>
+  </div>
+
+  <!-- Semantic Header -->
+  <header class="border-b border-white/8 pb-6 mb-4 flex flex-col gap-2">
+    <h1 class="font-outfit font-black text-4xl tracking-tight text-slate-100 bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
+      Pokémon TCG — Pokedex XY1
+    </h1>
+    <p class="text-sm text-slate-400 font-sans">
+      Complete card catalog.
+    </p>
+  </header>
+
+  <!-- Reactive Filters with Sticky behavior -->
+  <div class="sticky top-0 z-30 py-2 transition-all duration-300">
+    <app-card-filters 
+      [totalCards]="cardsResource.value()?.length || 0" 
+      (filtersChanged)="onFiltersChanged($event)"
+    ></app-card-filters>
+  </div>
+
+  <!-- Main Content Body (Sets stacking context under z-10 to not interfere with dropdown z-40) -->
+  <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
+
+    @if (cardsResource.isLoading()) {
+      <!-- Skeleton Grid (Skeleton Shimmer Loader) of High Quality and Premium UI/UX -->
+      <div class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-busy="true" role="status">
+        <p class="sr-only">Loading cards from catalog…</p>
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+          <div class="aspect-[2.5/3.5] w-full rounded-xl border border-white/5 bg-glass-navy relative overflow-hidden flex flex-col justify-between p-3.5 gap-3 shadow-lg">
+            <!-- Shimmer effect overlay (reflective shine crossing the card) -->
+            <div class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer z-20"></div>
+
+            <!-- Skeleton Header -->
+            <div class="flex justify-between items-center w-full">
+              <div class="flex flex-col gap-1.5 w-2/3">
+                <div class="h-4 bg-white/10 rounded w-full"></div>
+                <div class="h-2.5 bg-white/5 rounded w-1/2"></div>
+              </div>
+              <div class="h-4 bg-white/10 rounded w-1/5"></div>
+            </div>
+
+            <!-- Card Center (Ghost illustration) -->
+            <div class="flex-1 bg-white/5 rounded-lg flex items-center justify-center p-4">
+              <div class="w-full h-full bg-white/5 rounded-md"></div>
+            </div>
+
+            <!-- Skeleton Footer with simulated button -->
+            <div class="flex flex-col gap-2.5 w-full mt-2">
+              <div class="h-3 bg-white/5 rounded w-3/4"></div>
+              <div class="h-8 bg-white/10 rounded-md w-full"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (cardsResource.error()) {
+      <!-- Error State -->
+      <div class="flex flex-col items-center justify-center py-16 gap-3 text-center" role="alert">
+        <span class="text-3xl" aria-hidden="true">⚠️</span>
+        <h2 class="font-outfit text-lg font-bold text-crimson-laser">Error loading cards</h2>
+        <p class="text-sm text-slate-400 max-w-md font-sans">
+          We could not communicate with the server. Please verify your connection or reload the page.
+        </p>
+      </div>
+    } @else {
+      <!-- Display Semantic Grid -->
+      @if (cardsResource.value(); as cards) {
+
+        @if (cards.length > 0) {
+          <app-card-list
+            [cards]="cards"
+            (cardSelected)="onCardSelected($event)"
+          ></app-card-list>
+        } @else {
+          <!-- Empty State -->
+          <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="status">
+            <span class="text-4xl" aria-hidden="true">🔍</span>
+            <h2 class="font-outfit text-lg font-bold text-slate-300">No cards match</h2>
+            <p class="text-sm text-slate-500 max-w-sm font-sans">
+              Try clearing or changing the search filters by name or energy.
+            </p>
+          </div>
+        }
+      }
+    }
+  </section>
+
+  <!-- Shared Accessible Modal for Card Detail -->
+  <app-modal
+    [isOpen]="isModalOpen()"
+    [title]="selectedCard()?.name || ''"
+    (close)="onCloseModal()"
+  >
+    @if (selectedCard()) {
+      <!-- Synchronous injection of Dumb detail component -->
+      <app-card-detail [card]="selectedCard()!"></app-card-detail>
+    }
+  </app-modal>
+
+  <!-- Floating 'Back to Top' Button with Reactive Micro-animation -->
+  <button
+    type="button"
+    (click)="scrollToTop()"
+    class="fixed bottom-8 right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-slate-900/90 text-slate-100 shadow-2xl border border-white/10 backdrop-blur-md transition-all duration-300 hover:bg-slate-800 hover:scale-110 active:scale-95 cursor-pointer"
+    [class.opacity-100]="showScrollToTop()"
+    [class.translate-y-0]="showScrollToTop()"
+    [class.opacity-0]="!showScrollToTop()"
+    [class.translate-y-10]="!showScrollToTop()"
+    [class.pointer-events-none]="!showScrollToTop()"
+    aria-label="Scroll back to top"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 animate-bounce">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+    </svg>
+  </button>
+
 </main>

@@ -1,0 +1,165 @@
+@if (isOpen()) {
+  <!-- Backdrop Overlay (Dark translucent background with blur effect) -->
+  <div class="fixed inset-0 bg-void/85 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    
+    <!-- Semantic Modal Container max-w-4xl -->
+    <section 
+      #modalContainer
+      role="dialog" 
+      aria-modal="true" 
+      [attr.aria-labelledby]="titleId" 
+      tabindex="-1"
+      class="w-full max-w-4xl bg-glass-navy/95 border border-white/8 rounded-2xl shadow-purple-glow flex flex-col overflow-hidden max-h-[90vh]"
+    >
+      
+      <!-- Modal Header -->
+      <header class="px-6 py-4 border-b border-white/8 bg-void/40 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl" aria-hidden="true">🃏</span>
+          <h2 [id]="titleId" class="font-outfit text-xl text-slate-100 font-extrabold tracking-tight">
+            Mulligan Phase - Board Preparation
+          </h2>
+        </div>
+        <div class="flex gap-4 text-xs font-mono text-slate-400">
+          <div>Your Mulligans: <span class="text-vibrant-amber font-bold">{{ gameState().mulligansCount.player }}</span></div>
+          <div class="border-l border-white/10 pl-4">Opponent Mulligans: <span class="text-electric-purple font-bold">{{ gameState().mulligansCount.opponent }}</span></div>
+        </div>
+      </header>
+
+      <!-- Modal Body -->
+      <article class="p-6 overflow-y-auto flex-1 flex flex-col gap-6">
+
+        <!-- CASE 1: Player has no Basic Pokémon in hand and must declare Mulligan -->
+        @if (myHandHasNoBasics()) {
+          <div class="p-4 bg-crimson-laser/10 border border-crimson-laser/30 rounded-xl flex items-start gap-3" role="alert">
+            <span class="text-xl mt-0.5" aria-hidden="true">⚠️</span>
+            <div>
+              <h3 class="font-outfit font-bold text-sm text-crimson-laser">Invalid Starting Hand: Mandatory Mulligan</h3>
+              <p class="text-xs text-slate-400 mt-1">
+                You do not have any Basic Pokémon in your starting hand of 7 cards. You must reveal your hand to the opponent, shuffle it back into your deck, and draw a new hand. The opponent will be allowed to draw an extra card.
+              </p>
+            </div>
+          </div>
+
+          <!-- Grid of revealed hand cards without Basics -->
+          <div>
+            <h4 class="font-outfit text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Your Revealed Starting Hand:</h4>
+            <ul class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-4 list-none p-0 m-0">
+              @for (card of gameState().player.hand; track $index) {
+                <li class="w-full">
+                  <article class="aspect-[2.5/3.5] w-full rounded-lg overflow-hidden border border-white/5 bg-void/50 flex flex-col justify-between p-1.5 shadow-md relative group">
+                    <img 
+                      [src]="card.imageUrl" 
+                      [alt]="card.name"
+                      class="w-full h-full object-contain rounded-md"
+                    />
+                    <div class="absolute inset-0 bg-void/70 opacity-0 group-hover:opacity-100 flex items-center justify-center p-2 text-center transition-opacity text-[10px] text-slate-200">
+                      {{ card.name }} ({{ card.supertype }})
+                    </div>
+                  </article>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="flex justify-center mt-4">
+            <button 
+              type="button"
+              (click)="resetHand()"
+              class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all duration-200 cursor-pointer"
+            >
+              Reveal Hand, Shuffle and Draw New Hand
+            </button>
+          </div>
+
+        <!-- CASE 2: Opponent had a Mulligan and the player can draw extra cards -->
+        } @else if (opponentHasMulligan()) {
+          <div class="p-4 bg-neon-emerald/10 border border-neon-emerald/30 rounded-xl flex items-start gap-3" role="status">
+            <span class="text-xl mt-0.5" aria-hidden="true">🎉</span>
+            <div>
+              <h3 class="font-outfit font-bold text-sm text-neon-emerald">Mulligan Compensation from Opponent</h3>
+              <p class="text-xs text-slate-400 mt-1">
+                The opponent did not draw any Basic Pokémon and declared a Mulligan. You can choose to draw up to <strong>{{ gameState().mulliganExtraDraws }}</strong> additional card(s) to grow your hand, or pass if you do not wish to thin your deck.
+              </p>
+            </div>
+          </div>
+
+          <!-- Opponent's revealed cards -->
+          <div>
+            <h4 class="font-outfit text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Opponent's Revealed Hand:</h4>
+            <ul class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 list-none p-0 m-0">
+              @for (card of gameState().mulliganRevealedCards; track $index) {
+                <li class="w-full">
+                  <article class="aspect-[2.5/3.5] w-full rounded-lg overflow-hidden border border-white/5 bg-void/50 flex flex-col justify-between p-1.5 shadow-md">
+                    <img 
+                      [src]="card.imageUrl" 
+                      [alt]="card.name"
+                      class="w-full h-full object-contain rounded-md"
+                    />
+                  </article>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <!-- Successive interactive drawing of cards -->
+          <div class="mt-4 border-t border-white/5 pt-5 flex flex-col items-center gap-4">
+            <div class="text-center">
+              <span class="font-mono text-2xl font-bold text-slate-100">
+                Remaining compensation draws: {{ gameState().mulliganExtraDraws }}
+              </span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+              <button 
+                type="button"
+                (click)="drawExtraCard()"
+                [disabled]="gameState().mulliganExtraDraws <= 0"
+                class="h-11 px-5 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-neon-emerald to-emerald-600 rounded-lg shadow-emerald-glow hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer flex items-center gap-2"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Draw 1 Extra Card
+              </button>
+              
+              <button 
+                type="button"
+                (click)="confirmDone()"
+                class="h-11 px-5 font-outfit font-semibold text-sm text-slate-300 bg-transparent border border-white/10 rounded-lg hover:bg-white/5 hover:text-white transition-all duration-200 cursor-pointer"
+              >
+                Keep Current Hand and Close
+              </button>
+            </div>
+          </div>
+
+        <!-- CASE 3: Both players have valid starting hands, ready to play -->
+        } @else {
+          <div class="flex flex-col items-center justify-center py-12 text-center gap-4">
+            <div class="text-5xl animate-bounce" aria-hidden="true">👍</div>
+            <h3 class="font-outfit font-bold text-lg text-slate-200">Starting Hands Ready!</h3>
+            <p class="text-xs text-slate-400 max-w-md">
+              Both players have a valid starting hand containing at least one Basic Pokémon. You can close this modal to proceed with active and bench Pokémon placement.
+            </p>
+            <button 
+              type="button"
+              (click)="confirmDone()"
+              class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer mt-4"
+            >
+              Close and Continue
+            </button>
+          </div>
+        }
+
+      </article>
+
+      <!-- Modal Footer -->
+      <footer class="px-6 py-4 border-t border-white/8 bg-void/40 flex justify-end">
+        <p class="text-[10px] font-mono text-slate-500">
+          XY Rule: 1 Basic Pokémon required in a 7-card starting hand.
+        </p>
+      </footer>
+
+    </section>
+  </div>
+}

@@ -1,0 +1,25 @@
+<ul 
+  aria-label="Pokémon card list"
+  class="grid gap-6 list-none p-0 m-0"
+  [class.grid-cols-2]="layout() === 'pokedex'"
+  [class.sm:grid-cols-3]="layout() === 'pokedex'"
+  [class.md:grid-cols-4]="layout() === 'pokedex'"
+  [class.lg:grid-cols-5]="layout() === 'pokedex'"
+  [class.grid-cols-3]="layout() === 'compact'"
+  [class.sm:grid-cols-4]="layout() === 'compact'"
+  [class.md:grid-cols-6]="layout() === 'compact'"
+  [class.lg:grid-cols-8]="layout() === 'compact'"
+>
+  
+  @for (card of cards(); track card.id) {
+    <!-- Each iterated item is an <li> to maintain strict semantic structure -->
+    <li class="w-full">
+      <app-card-item 
+        [card]="card" 
+        [layout]="layout()"
+        (viewDetails)="onViewCardDetails($event)"
+      ></app-card-item>
+    </li>
+  }
+  
+</ul>
