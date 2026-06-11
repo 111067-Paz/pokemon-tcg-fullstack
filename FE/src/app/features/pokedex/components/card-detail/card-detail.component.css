@@ -1,0 +1,11 @@
+/* Custom table and figure styles */
+figure {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.02) 0%, rgba(3, 7, 18, 0.3) 100%);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+table th {
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}

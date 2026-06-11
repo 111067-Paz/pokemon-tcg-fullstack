@@ -1,1 +1,75 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+@theme {
+  /* 🎨 Custom Brand Colors */
+  --color-void: #0b0f19;           /* Dark main background */
+  --color-glass-navy: #161c2d;     /* Frosted containers background */
+  --color-dark-panel: #030712;     /* Dark table/code backgrounds */
+
+  --color-cyber-indigo: #6366f1;   /* Indigo - Primary action color */
+  --color-electric-purple: #a855f7;/* Purple - Secondary / turns color */
+  --color-primary: #6366f1;        /* Primary mapping */
+  --color-secondary: #a855f7;      /* Secondary mapping */
+
+  /* Rule and Alert States */
+  --color-neon-emerald: #10b981;   /* Success green */
+  --color-vibrant-amber: #f59e0b;  /* Warning orange */
+  --color-crimson-laser: #ef4444;  /* Error / critical damage red */
+
+  /* 🌌 Neon Halo Shadows (Glows) */
+  --shadow-indigo-glow: 0 4px 15px rgba(99, 102, 241, 0.4);
+  --shadow-purple-glow: 0 4px 15px rgba(168, 85, 247, 0.4);
+  --shadow-emerald-glow: 0 4px 15px rgba(16, 185, 129, 0.3);
+  --shadow-crimson-glow: 0 4px 15px rgba(239, 68, 68, 0.3);
+
+  /* 🔤 System Fonts */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-outfit: 'Outfit', sans-serif;
+  --font-mono: 'Fira Code', monospace;
+}
+
+/* Premium Global Reset and Styles */
+body {
+  background-color: var(--color-void);
+  color: #f1f5f9; /* slate-100 */
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  border: 2px solid var(--color-void);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 🖲️ Global Form and Accessibility Styles (A11y WCAG 2.4.7) */
+.form-input:focus {
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
+  outline: none;
+}
+
+.form-input:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.active\:scale-98:active {
+  transform: scale(0.98);
+}

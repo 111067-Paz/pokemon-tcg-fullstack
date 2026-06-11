@@ -1,0 +1,59 @@
+<div class="coin-container flex flex-col items-center justify-center py-8 px-4 text-center">
+  
+  <!-- 3D space for the coin -->
+  <div class="coin-wrapper" aria-hidden="true">
+    <div class="coin" [class]="animationClass()">
+      
+      <!-- Side 1: HEADS (CoinHeads.png) -->
+      <div class="side heads flex flex-col items-center justify-center rounded-full overflow-hidden shadow-indigo-glow bg-void">
+        <img ngSrc="CoinHeads.png" width="140" height="140" alt="Heads" priority />
+      </div>
+
+      <!-- Side 2: TAILS (CoinTails.png) -->
+      <div class="side tails flex flex-col items-center justify-center rounded-full overflow-hidden shadow-purple-glow bg-void">
+        <img ngSrc="CoinTails.png" width="140" height="140" alt="Tails" priority />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Accessible textual feedback -->
+  <div class="mt-8 min-h-[48px] flex flex-col items-center justify-center gap-4" role="status" aria-live="polite">
+    @if (isFlipping()) {
+      <p class="font-outfit text-slate-300 font-bold text-sm tracking-wide animate-pulse">
+        Flipping the coin in the air...
+      </p>
+    } @else {
+      @switch (currentFace()) {
+        @case ('HEADS') {
+          <p class="font-outfit text-neon-emerald font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(16,185,129,0.3)]">
+            IT'S HEADS!
+          </p>
+          <p class="text-xs text-slate-400 font-sans mt-1">You start playing the first turn of the match.</p>
+        }
+        @case ('TAILS') {
+          <p class="font-outfit text-vibrant-amber font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]">
+            IT'S TAILS!
+          </p>
+          <p class="text-xs text-slate-400 font-sans mt-1">The opponent will play the first turn.</p>
+        }
+        @default {
+          <p class="font-outfit text-slate-400 text-xs tracking-wide">
+            Preparing coin flip...
+          </p>
+        }
+      }
+
+      @if (currentFace() !== 'NONE') {
+        <button 
+          type="button"
+          (click)="continue.emit()"
+          class="mt-4 h-10 px-6 font-outfit font-bold text-xs text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 transition-all duration-200 cursor-pointer animate-fade-in"
+        >
+          Continue
+        </button>
+      }
+    }
+  </div>
+
+</div>
