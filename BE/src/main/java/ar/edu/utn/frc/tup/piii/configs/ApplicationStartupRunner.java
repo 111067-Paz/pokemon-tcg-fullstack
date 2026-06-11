@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.entities.PokemonCard;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
 import ar.edu.utn.frc.tup.piii.services.CardCacheService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -39,6 +40,7 @@ public class ApplicationStartupRunner implements ApplicationRunner {
     private static final String DEFAULT_SET = "xy1";
 
     @Override
+    @Transactional
     public void run(ApplicationArguments args) {
         try {
             if (cardCacheService.isCacheEmpty()) {
