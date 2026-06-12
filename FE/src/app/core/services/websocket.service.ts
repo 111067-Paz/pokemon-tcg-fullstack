@@ -1,5 +1,5 @@
 import { Injectable, inject, signal, WritableSignal } from '@angular/core';
-import { Client } from '@stomp/stompjs';
+import { Client, IFrame, IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { GameState } from '../../features/game/models/game.model';
 import { AuthService } from './auth.service';
@@ -44,7 +44,7 @@ export class WebsocketService {
       heartbeatOutgoing: 4000
     });
 
-    this.client.onConnect = (frame) => {
+    this.client.onConnect = (frame: IFrame) => {
       console.log('[WebSocket] Connected to STOMP broker:', frame);
       this.isConnected.set(true);
       this.isReconnecting.set(false);
@@ -65,7 +65,7 @@ export class WebsocketService {
       this.activeTopicSubscriptions.clear();
     };
 
-    this.client.onStompError = (frame) => {
+    this.client.onStompError = (frame: IFrame) => {
       console.error('[WebSocket] STOMP Protocol Error:', frame);
       this.isConnected.set(false);
     };
@@ -131,7 +131,7 @@ export class WebsocketService {
 
   private registerTopicSubscription(destination: string, callback: (event: any) => void): any {
     if (!this.client) return null;
-    const sub = this.client.subscribe(destination, (message) => {
+    const sub = this.client.subscribe(destination, (message: IMessage) => {
       try {
         const event = JSON.parse(message.body);
         callback(event);
@@ -152,7 +152,7 @@ export class WebsocketService {
     // 1. Subscribe to public events (logs, animations)
     this.currentSubscriptionPublic = this.client.subscribe(
       `/topic/matches/${matchId}`,
-      (message) => {
+      (message: IMessage) => {
         try {
           const event = JSON.parse(message.body);
           console.log('[WebSocket Public Event]', event);
@@ -165,7 +165,7 @@ export class WebsocketService {
     // 2. Subscribe to private secure views (GameState)
     this.currentSubscriptionPrivate = this.client.subscribe(
       `/queue/matches/${matchId}/players/${playerId}`,
-      (message) => {
+      (message: IMessage) => {
         try {
           const state = JSON.parse(message.body) as GameState;
           console.log('[WebSocket Private GameState]', state);
