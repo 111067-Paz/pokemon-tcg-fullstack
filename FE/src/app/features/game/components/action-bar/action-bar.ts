@@ -1,17 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { GameStateService } from '../../services/game-state.service';
-import { TurnPhase } from '../../models/game.model';
 
 @Component({
   selector: 'app-action-bar',
+  standalone: true,
   imports: [],
   templateUrl: './action-bar.html',
   styleUrl: './action-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ActionBarComponent {
-  private readonly router = inject(Router);
   readonly gameStateService = inject(GameStateService);
 
   // Derived reactive signals
@@ -56,9 +54,5 @@ export class ActionBarComponent {
   // Developer quick testing simulation methods
   simulateToggleTurn(): void {
     this.gameStateService.switchTurn();
-  }
-
-  leaveGame(): void {
-    this.router.navigate(['/lobby']);
   }
 }

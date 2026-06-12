@@ -1,0 +1,123 @@
+<header class="w-full bg-glass-navy/30 border-b border-white/8 backdrop-blur-md px-6 py-4 flex items-center justify-between z-30 select-none" role="banner">
+  <!-- Left Column: Dynamic Module Title -->
+  <div class="flex items-center gap-3">
+    <div class="w-1.5 h-6 rounded-full bg-gradient-to-b from-cyber-indigo to-electric-purple"></div>
+    <h1 class="font-outfit font-black text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-100 to-slate-400">
+      {{ pageTitle() }}
+    </h1>
+  </div>
+
+  <!-- Right Column: Status & Session Profile -->
+  <div class="flex items-center gap-6">
+    
+    <!-- 🟢 Server Status LED Widget -->
+    <div class="flex items-center gap-2" [attr.aria-label]="'Server status: ' + connectionState().status">
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+              [class.bg-neon-emerald]="connectionState().status === 'connected'"
+              [class.bg-vibrant-amber]="connectionState().status === 'connecting' || connectionState().status === 'reconnecting'"
+              [class.bg-crimson-laser]="connectionState().status === 'error' || connectionState().status === 'disconnected'">
+        </span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5"
+              [class.bg-neon-emerald]="connectionState().status === 'connected'"
+              [class.bg-vibrant-amber]="connectionState().status === 'connecting' || connectionState().status === 'reconnecting'"
+              [class.bg-crimson-laser]="connectionState().status === 'error' || connectionState().status === 'disconnected'">
+        </span>
+      </span>
+      <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        {{ connectionState().status === 'connected' ? 'ONLINE' : (connectionState().status === 'disconnected' ? 'OFFLINE' : 'SYNCING') }}
+      </span>
+    </div>
+
+    <!-- 🏆 Trainer Rank Badge -->
+    <span class="px-2.5 py-1 rounded-md text-[10px] font-outfit font-semibold uppercase tracking-wider bg-gradient-to-r from-cyber-indigo/20 to-electric-purple/20 border border-cyber-indigo/30 text-slate-200 shadow-indigo-glow flex items-center gap-1.5 select-none">
+      <span class="text-xs leading-none">🏆</span>
+      {{ trainerRank() }}
+    </span>
+
+    <!-- 👤 Trainer Profile Info -->
+    <div class="flex items-center gap-3">
+      <div class="text-right hidden md:block">
+        <p class="font-outfit font-bold text-sm text-slate-100 leading-tight">
+          {{ currentPlayer()?.username || 'Trainer' }}
+        </p>
+        <p class="text-[10px] text-slate-500 font-sans leading-none mt-0.5">
+          {{ currentPlayer()?.email || 'offline@tcg.arena' }}
+        </p>
+      </div>
+
+      <!-- Clickable Avatar with Neon Border -->
+      <button 
+        type="button"
+        (click)="openAvatarModal()"
+        class="avatar-ring relative w-10 h-10 rounded-full border border-white/10 bg-glass-navy/90 flex items-center justify-center overflow-hidden hover:scale-105 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-indigo cursor-pointer"
+        aria-label="Change trainer avatar"
+        title="Change Trainer Avatar"
+      >
+        <img 
+          [src]="selectedAvatar()" 
+          [alt]="currentPlayer()?.username || 'Trainer Avatar'" 
+          class="w-full h-full object-cover rounded-full"
+        />
+      </button>
+    </div>
+
+  </div>
+</header>
+
+<!-- ================= CHOOSE AVATAR MODAL ================= -->
+<app-modal
+  [isOpen]="isAvatarModalOpen()"
+  title="Select Trainer Avatar"
+  (close)="closeAvatarModal()"
+>
+  <div class="flex flex-col gap-5 font-sans">
+    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+      Choose a Pokémon or Trainer avatar to represent your profile on the battlefield and in the header:
+    </p>
+
+    <!-- Responsive Grid Catalog -->
+    <ul class="grid grid-cols-4 gap-4 list-none p-0 m-0" role="listbox" aria-label="Trainer avatars list">
+      @for (avatar of avatars; track avatar.id) {
+        <li>
+          <button
+            type="button"
+            (click)="selectAvatar(avatar.path)"
+            class="w-full aspect-square rounded-xl border flex flex-col items-center justify-center p-2 gap-1.5 transition-all duration-200 cursor-pointer group hover:-translate-y-0.5"
+            [class.border-cyber-indigo]="selectedAvatar() === avatar.path"
+            [class.bg-cyber-indigo/10]="selectedAvatar() === avatar.path"
+            [class.shadow-indigo-glow]="selectedAvatar() === avatar.path"
+            [class.border-white/8]="selectedAvatar() === avatar.path ? false : true"
+            [class.bg-white/3]="selectedAvatar() === avatar.path ? false : true"
+            [class.hover:border-cyber-indigo/40]="selectedAvatar() === avatar.path ? false : true"
+            [class.hover:bg-white/5]="selectedAvatar() === avatar.path ? false : true"
+            [attr.aria-selected]="selectedAvatar() === avatar.path"
+            role="option"
+          >
+            <!-- Avatar Preview Image -->
+            <div class="w-12 h-12 rounded-full overflow-hidden border border-white/5 bg-dark-panel flex items-center justify-center shrink-0">
+              <img 
+                [src]="avatar.path" 
+                [alt]="avatar.name" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
+              />
+            </div>
+            <!-- Avatar Name -->
+            <span class="text-[9px] font-outfit font-bold text-slate-400 group-hover:text-slate-200 transition-colors truncate w-full text-center">
+              {{ avatar.name }}
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+  <div modal-actions class="flex justify-end w-full">
+    <button
+      type="button"
+      class="h-10 px-5 font-outfit font-semibold text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all duration-200 cursor-pointer"
+      (click)="closeAvatarModal()"
+    >
+      Cancel
+    </button>
+  </div>
+</app-modal>

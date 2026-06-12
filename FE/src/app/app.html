@@ -1,1 +1,15 @@
-<router-outlet></router-outlet>
+@if (showNavbar()) {
+  <div class="flex min-h-screen bg-void">
+    <app-navbar></app-navbar>
+    <div class="flex-1 overflow-x-hidden relative flex flex-col">
+      @if (!isInGame()) {
+        <app-header></app-header>
+      }
+      <div class="flex-1 flex flex-col overflow-y-auto">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+} @else {
+  <router-outlet></router-outlet>
+}

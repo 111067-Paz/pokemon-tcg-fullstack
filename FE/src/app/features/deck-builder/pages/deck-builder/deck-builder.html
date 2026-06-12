@@ -1,32 +1,27 @@
 <main class="min-h-screen bg-void text-slate-100 flex flex-col">
-  <!-- Nav Header -->
-  <nav class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between border-b border-white/8 bg-glass-navy/20 backdrop-blur-md sticky top-0 z-30">
-    <div class="flex items-center gap-2">
-      <button
-        type="button"
-        (click)="onCancelClick()"
-        class="h-8 w-8 text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/5 hover:text-slate-100 transition-all cursor-pointer flex items-center justify-center"
-        aria-label="Go back to my decks"
-      >
-        ⬅️
-      </button>
-      <span class="font-outfit font-extrabold text-lg tracking-tight bg-gradient-to-r from-cyber-indigo to-electric-purple bg-clip-text text-transparent">
-        Deck Builder: {{ deckResource.value()?.name }}
-      </span>
-    </div>
-
-    <!-- Active Owner Display -->
+  <!-- Simple Back & Deck Status Info Bar (A11y & Visual Consistency) -->
+  <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between border-b border-white/5 mb-2" role="navigation">
+    <button 
+      type="button" 
+      (click)="onCancelClick()" 
+      class="flex items-center gap-1.5 text-sm font-outfit text-slate-400 hover:text-white transition-all cursor-pointer"
+      aria-label="Go back to my decks"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Back to Decks
+    </button>
     <div class="flex items-center gap-4 text-xs font-sans">
-      <span class="text-slate-400">Trainer: <strong class="text-slate-200">{{ player()?.username }}</strong></span>
+      <span class="text-slate-400">Deck: <strong class="text-slate-200">{{ deckResource.value()?.name }}</strong></span>
       <span class="text-slate-600">|</span>
-      <!-- Validation Status badge -->
       @if (deckResource.value()?.isValid) {
         <span class="px-2 py-0.5 text-[10px] font-bold font-mono tracking-wider text-neon-emerald border border-neon-emerald/30 bg-neon-emerald/5 rounded shadow-emerald-glow uppercase">Valid</span>
       } @else {
         <span class="px-2 py-0.5 text-[10px] font-bold font-mono tracking-wider text-vibrant-amber border border-vibrant-amber/20 bg-vibrant-amber/5 rounded uppercase">Draft</span>
       }
     </div>
-  </nav>
+  </div>
 
   <!-- Split Screen Layout -->
   <div class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
