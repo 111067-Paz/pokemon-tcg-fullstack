@@ -176,7 +176,7 @@
           
           @if (basicPokemonsInHand().length > 0) {
             <ul class="grid grid-cols-3 gap-2 list-none p-0 m-0">
-              @for (card of basicPokemonsInHand(); track card.id) {
+              @for (card of basicPokemonsInHand(); track $index) {
                 <li>
                   <article 
                     (click)="toggleCardSelection(card.id)"
@@ -245,7 +245,7 @@
             <div class="mt-2 border-t border-white/5 pt-3">
               <span class="text-[10px] font-mono text-slate-500 uppercase block mb-2">Other cards in hand (Hidden):</span>
               <ul class="flex flex-wrap gap-2 list-none p-0 m-0 opacity-50">
-                @for (c of otherCardsInHand(); track c.id) {
+                @for (c of otherCardsInHand(); track $index) {
                   <li class="w-10 aspect-[2.5/3.5] border border-white/5 bg-void rounded flex items-center justify-center text-[8px] text-slate-500 text-center p-0.5 font-mono">
                     {{ c.name.substring(0, 5) }}
                   </li>

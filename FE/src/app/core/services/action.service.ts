@@ -82,9 +82,9 @@ export interface SelectActivePokemonRequest extends BaseActionRequest {
   isFromBench: boolean;    // true si se promueve desde banca (tras un K.O.), false si se coloca de la mano (setup inicial)
 }
 
-export type GameActionRequest = 
-  | AttachEnergyRequest 
-  | PlayBasicPokemonRequest 
+export type GameActionRequest =
+  | AttachEnergyRequest
+  | PlayBasicPokemonRequest
   | EndTurnRequest
   | DeclareAttackRequest
   | DrawCardRequest
@@ -104,15 +104,68 @@ export type GameActionRequest =
 export class ActionService {
   private wsService = inject(WebsocketService);
 
-  dispatch(matchId: string, action: GameActionRequest): void {
+  dispatch(matchId: string, action: any): void {
     if (!this.wsService.isConnected()) {
       console.warn('[ActionService] Cannot dispatch action: WebSocket is disconnected');
       return;
     }
 
-    // TODO: (Phase 5+) Send action via STOMP to the backend
-    // this.wsService.stompClient.send(`/app/matches/${matchId}/actions`, {}, JSON.stringify(action));
-    
-    console.log(`[ActionService Mock] Action sent to match ${matchId}:`, action);
+    // Transform actions to match backend DTO field names and types
+    let payload = { ...action };
+
+    if (action.type === 'PLAY_BASIC_POKEMON') {
+      // Backend expects: cardId (UUID)
+      payload = {
+        type: 'PLAY_BASIC_POKEMON',
+        cardId: action.pokemonCardId
+      };
+    } else if (action.type === 'ATTACH_ENERGY') {
+      // Backend expects: energyCardId (UUID), targetPokemonId (Long)
+      payload = {
+        type: 'ATTACH_ENERGY',
+        energyCardId: action.energyCardId,
+        targetPokemonId: this.getJavaUuidHashCode(action.pokemonId)
+      };
+    } else if (action.type === 'DECLARE_ATTACK') {
+      payload = {
+        type: 'DECLARE_ATTACK',
+        attackIndex: action.attackIndex
+      };
+    } else if (action.type === 'END_TURN') {
+      payload = {
+        type: 'END_TURN'
+      };
+    } else if (action.type === 'DRAW_CARD') {
+      payload = {
+        type: 'DRAW_CARD'
+      };
+    } else if (action.type === 'RETREAT') {
+      payload = {
+        type: 'RETREAT',
+        replacementPokemonId: this.getJavaUuidHashCode(action.replacementPokemonId)
+      };
+    }
+
+    this.wsService.send(`/app/matches/${matchId}/actions`, payload);
+    console.log(`[ActionService] Action dispatched to match ${matchId}:`, payload);
+  }
+
+  private getJavaUuidHashCode(uuidStr: string): number {
+    const hex = uuidStr.replace(/-/g, '');
+    if (hex.length !== 32) return 0;
+
+    const mostSigHex = hex.substring(0, 16);
+    const leastSigHex = hex.substring(16, 32);
+
+    const mostSig = BigInt('0x' + mostSigHex);
+    const leastSig = BigInt('0x' + leastSigHex);
+
+    const hilo = mostSig ^ leastSig;
+
+    const high32 = Number(hilo >> 32n) & 0xffffffff;
+    const low32 = Number(hilo & 0xffffffffn) & 0xffffffff;
+
+    const hash = high32 ^ low32;
+    return (hash << 0);
   }
 }

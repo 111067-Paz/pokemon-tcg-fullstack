@@ -21,9 +21,6 @@ class ApplicationStartupRunnerTest {
   private CardCacheService cardCacheService;
 
   @Mock
-  private CardRepository cardRepository;
-
-  @Mock
   private ApplicationArguments applicationArguments;
 
   @InjectMocks
@@ -33,13 +30,13 @@ class ApplicationStartupRunnerTest {
   @DisplayName("run: imports default set when cache is empty")
   void run_repositoryEmpty_importsDefaultSet() {
     // GIVEN
-    when(cardCacheService.isCacheEmpty()).thenReturn(true);
+    when(cardCacheService.isSetIncomplete("xy1", 146)).thenReturn(true);
 
     // WHEN
     startupRunner.run(applicationArguments);
 
     // THEN
-    verify(cardCacheService, times(1)).isCacheEmpty();
+    verify(cardCacheService, times(1)).isSetIncomplete("xy1", 146);
     verify(cardCacheService, times(1)).loadCardsFromApi("xy1");
   }
 
@@ -47,29 +44,27 @@ class ApplicationStartupRunnerTest {
   @DisplayName("run: skips import when cache is not empty")
   void run_repositoryNotEmpty_skipsImport() {
     // GIVEN
-    when(cardCacheService.isCacheEmpty()).thenReturn(false);
-    when(cardRepository.findAll()).thenReturn(List.of());
+    when(cardCacheService.isSetIncomplete("xy1", 146)).thenReturn(false);
 
     // WHEN
     startupRunner.run(applicationArguments);
 
     // THEN
-    verify(cardCacheService, times(1)).isCacheEmpty();
+    verify(cardCacheService, times(1)).isSetIncomplete("xy1", 146);
     verify(cardCacheService, never()).loadCardsFromApi(anyString());
-    verify(cardRepository, times(1)).findAll();
   }
 
   @Test
   @DisplayName("run: handles exception without propagating")
   void run_exceptionHandled_noThrow() {
     // GIVEN
-    when(cardCacheService.isCacheEmpty()).thenThrow(new RuntimeException("DB error"));
+    when(cardCacheService.isSetIncomplete("xy1", 146)).thenThrow(new RuntimeException("DB error"));
 
     // WHEN
     startupRunner.run(applicationArguments);
 
     // THEN
-    verify(cardCacheService, times(1)).isCacheEmpty();
+    verify(cardCacheService, times(1)).isSetIncomplete("xy1", 146);
     verify(cardCacheService, never()).loadCardsFromApi(anyString());
   }
 }

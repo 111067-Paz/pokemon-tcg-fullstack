@@ -52,7 +52,7 @@ class MatchEntityTest {
 
         // When
         MatchEntity entity = new MatchEntity(
-            1L, MatchStatus.WAITING, player1, player2, deck1, deck2, createdAt, updatedAt, version
+            1L, MatchStatus.WAITING, player1, player2, deck1, deck2, createdAt, updatedAt, version, false, false
         );
 
         // Then
@@ -220,10 +220,10 @@ class MatchEntityTest {
         Deck deck1 = createDeck(100L, "deck1", player1);
 
         MatchEntity entity1 = new MatchEntity(
-            1L, MatchStatus.WAITING, player1, null, deck1, null, null, null, 1
+            1L, MatchStatus.WAITING, player1, null, deck1, null, null, null, 1, false, false
         );
         MatchEntity entity2 = new MatchEntity(
-            1L, MatchStatus.WAITING, player1, null, deck1, null, null, null, 1
+            1L, MatchStatus.WAITING, player1, null, deck1, null, null, null, 1, false, false
         );
         MatchEntity entity3 = entity1;
 

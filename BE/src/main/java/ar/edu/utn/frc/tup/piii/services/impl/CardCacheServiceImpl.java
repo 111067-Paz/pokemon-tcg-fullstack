@@ -63,6 +63,11 @@ public class CardCacheServiceImpl implements CardCacheService {
         return cardRepository.count() == 0;
     }
 
+    @Override
+    public boolean isSetIncomplete(String setCode, int expectedCount) {
+        return cardRepository.findBySetCode(setCode).size() < expectedCount;
+    }
+
     /**
      * Load cards from Pokemon TCG API for a specific set.
      * Skips cards that already exist in the database.

@@ -29,8 +29,8 @@ public class ApplicationStartupRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         try {
-            if (cardCacheService.isCacheEmpty()) {
-                log.info("Cards table is empty. Importing set {}...", DEFAULT_SET);
+            if (cardCacheService.isSetIncomplete(DEFAULT_SET, 146)) {
+                log.info("Cards table is incomplete for set {}. Importing set {}...", DEFAULT_SET, DEFAULT_SET);
                 cardCacheService.loadCardsFromApi(DEFAULT_SET);
                 log.info("Import complete.");
             } else {

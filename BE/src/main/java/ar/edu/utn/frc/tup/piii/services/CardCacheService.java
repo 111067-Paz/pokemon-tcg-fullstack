@@ -11,12 +11,16 @@ import java.util.UUID;
  */
 public interface CardCacheService {
 
-    /**
-     * Check if the card cache database is empty.
-     *
-     * @return true if there are no cards in the database, false otherwise
-     */
     boolean isCacheEmpty();
+
+    /**
+     * Check if the card cache database for a specific set is incomplete.
+     *
+     * @param setCode the set code to check
+     * @param expectedCount the expected card count
+     * @return true if the set is incomplete, false otherwise
+     */
+    boolean isSetIncomplete(String setCode, int expectedCount);
 
     /**
      * Load cards from Pokemon TCG API for a specific set.

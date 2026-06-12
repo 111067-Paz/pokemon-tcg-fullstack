@@ -1,3 +1,4 @@
+import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   Room,
@@ -5,6 +6,8 @@ import {
   LobbyAction,
   ConnectionState
 } from './lobby.models';
+
+export const LOBBY_TRANSPORT = new InjectionToken<LobbyTransport>('LobbyTransport');
 
 /**
  * Transport abstraction for lobby operations.

@@ -1,16 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { GameStateService } from '../../services/game-state.service';
+import { TurnPhase } from '../../models/game.model';
+import { ActionService } from '../../../../core/services/action.service';
+import { WebsocketService } from '../../../../core/services/websocket.service';
 
 @Component({
   selector: 'app-action-bar',
-  standalone: true,
   imports: [],
   templateUrl: './action-bar.html',
   styleUrl: './action-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ActionBarComponent {
+  private readonly router = inject(Router);
   readonly gameStateService = inject(GameStateService);
+  private readonly wsService = inject(WebsocketService);
+  private readonly actionService = inject(ActionService);
 
   // Derived reactive signals
   readonly gameState = this.gameStateService.gameState;
@@ -26,21 +32,78 @@ export class ActionBarComponent {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   });
 
-  // Bridge methods delegating to GameStateService
+  // Bridge methods delegating to GameStateService or dispatching to backend
   drawCard(): void {
-    this.gameStateService.executeDrawCard();
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DRAW_CARD',
+        playerId: this.gameState().player.id
+      });
+    } else {
+      this.gameStateService.executeDrawCard();
+    }
   }
 
   attachEnergy(): void {
-    this.gameStateService.executeAttachEnergy();
+    if (this.wsService.isConnected()) {
+      const energyCard = this.gameState().player.hand.find(c => c.supertype === 'Energy');
+      const active = this.gameState().player.active;
+      if (energyCard && active) {
+        this.actionService.dispatch(this.gameState().matchId, {
+          type: 'ATTACH_ENERGY',
+          playerId: this.gameState().player.id,
+          pokemonId: active.uuid,
+          energyCardId: energyCard.id
+        });
+      } else {
+        alert('No energy card in hand or no active Pokemon.');
+      }
+    } else {
+      this.gameStateService.executeAttachEnergy();
+    }
   }
 
   retreat(): void {
-    this.gameStateService.executeRetreat();
+    if (this.wsService.isConnected()) {
+      const bench = this.gameState().player.bench.filter(p => p !== null);
+      if (bench.length === 0) {
+        alert('You do not have any Pokémon on the Bench to retreat.');
+        return;
+      }
+
+      let target = bench[0];
+      if (bench.length > 1) {
+        const names = bench.map((p, idx) => `${idx + 1}: ${p.card.name}`).join('\n');
+        const choice = prompt(`Select the Bench Pokémon slot to promote (1-${bench.length}):\n${names}`);
+        if (choice === null) return; // User cancelled
+        const num = parseInt(choice, 10);
+        if (isNaN(num) || num < 1 || num > bench.length) {
+          alert('Invalid slot selected.');
+          return;
+        }
+        target = bench[num - 1];
+      }
+
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'RETREAT',
+        playerId: this.gameState().player.id,
+        replacementPokemonId: target.uuid
+      });
+    } else {
+      this.gameStateService.executeRetreat();
+    }
   }
 
   attack(): void {
-    this.gameStateService.executeAttack();
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DECLARE_ATTACK',
+        playerId: this.gameState().player.id,
+        attackIndex: 0
+      });
+    } else {
+      this.gameStateService.executeAttack();
+    }
   }
 
   nextPhase(): void {
@@ -48,7 +111,14 @@ export class ActionBarComponent {
   }
 
   endTurn(): void {
-    this.gameStateService.switchTurn();
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'END_TURN',
+        playerId: this.gameState().player.id
+      });
+    } else {
+      this.gameStateService.switchTurn();
+    }
   }
 
   // Developer quick testing simulation methods

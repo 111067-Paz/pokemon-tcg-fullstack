@@ -50,4 +50,12 @@ public interface MatchService {
      * @return list of available matches
      */
     List<LobbyMatchDTO> getAvailableMatches();
+
+    /**
+     * Delete an empty match (cancel match creation).
+     *
+     * @param matchId the match ID
+     * @param userId the authenticated user ID (host)
+     */
+    void deleteMatch(Long matchId, Long userId);
 }

@@ -24,6 +24,7 @@ public class GameState {
     private CardInstance stadiumCard;
     private TurnFlags turnFlags = new TurnFlags();
     private boolean isFirstTurnOfGame;
+    private String coinFlipResult;
 
     public List<PokemonInPlay> getActivePokemonsInPlay() {
         List<PokemonInPlay> actives = new ArrayList<>();

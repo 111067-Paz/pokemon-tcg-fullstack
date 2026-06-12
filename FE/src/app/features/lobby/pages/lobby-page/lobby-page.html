@@ -1,4 +1,52 @@
 <main class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 text-slate-100 font-sans">
+  <!-- Nav Header -->
+  <nav class="w-full mb-8 flex items-center justify-between border-b border-white/8 pb-4 bg-transparent sticky top-0 z-30">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyber-indigo to-electric-purple flex items-center justify-center font-outfit font-extrabold text-sm shadow-indigo-glow text-white">
+        LB
+      </div>
+      <span class="font-outfit font-extrabold text-lg tracking-tight bg-gradient-to-r from-cyber-indigo to-electric-purple bg-clip-text text-transparent">
+        Lobby de Partidas
+      </span>
+    </div>
+
+    <!-- Navigation actions -->
+    <div class="flex items-center gap-3">
+      <a
+        href="/dashboard"
+        class="h-9 px-4 flex items-center font-outfit font-medium text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all cursor-pointer decoration-none"
+      >
+        🎮 Arena
+      </a>
+      <a
+        href="/decks"
+        class="h-9 px-4 flex items-center font-outfit font-medium text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all cursor-pointer decoration-none"
+      >
+        🎴 Deck Builder
+      </a>
+      <a
+        href="/pokedex"
+        class="h-9 px-4 flex items-center font-outfit font-medium text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all cursor-pointer decoration-none"
+      >
+        📖 Catálogo (Pokedex)
+      </a>
+
+      <div class="hidden sm:flex flex-col items-end text-xs font-sans">
+        <span class="text-slate-300 font-semibold">{{ player()?.username }}</span>
+        <span class="text-slate-500 text-[10px]">{{ player()?.email }}</span>
+      </div>
+
+      <button
+        type="button"
+        (click)="onLogoutClick()"
+        aria-label="Cerrar sesión"
+        class="h-9 px-3 font-outfit font-medium text-xs text-crimson-laser bg-transparent border border-crimson-laser/20 rounded-lg hover:bg-crimson-laser/5 hover:border-crimson-laser/40 transition-all cursor-pointer"
+      >
+        🚪 Salir
+      </button>
+    </div>
+  </nav>
+
   <!-- Reconnection overlay block -->
   @if (connectionState().status === 'reconnecting') {
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-void/80 backdrop-blur-sm">
@@ -23,10 +71,6 @@
       <span class="animate-pulse">●</span> Processing...
     </div>
   }
-
-  <div class="mb-6">
-    <p class="text-slate-400 text-xs sm:text-sm font-sans">Mock mode — fully functional locally</p>
-  </div>
 
   <!-- Connection Status Panel -->
   <section aria-labelledby="status-heading" class="mb-8 rounded-2xl border border-white/10 bg-glass-navy/70 p-6">
@@ -70,8 +114,12 @@
           class="w-full rounded-lg border border-white/10 bg-void px-4 py-2.5 text-sm focus:border-cyber-indigo focus:outline-none"
           [value]="selectedDeckId()"
           (change)="selectedDeckId.set($any($event.target).value)">
-          <option value="deck-001">Starter Deck</option>
-          <option value="deck-002">Competitive Deck</option>
+          @for (deck of myDecks(); track deck.id) {
+            <option [value]="deck.id">{{ deck.name }} ({{ deck.totalCards }} cards)</option>
+          }
+          @if (myDecks().length === 0) {
+            <option value="">No decks found</option>
+          }
         </select>
       </label>
 
