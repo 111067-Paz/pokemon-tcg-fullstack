@@ -41,6 +41,9 @@ class MatchServiceTest {
     @Mock
     private DeckService deckService;
 
+    @Mock
+    private org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
+
     @InjectMocks
     private MatchServiceImpl matchService;
 
@@ -62,7 +65,7 @@ class MatchServiceTest {
         matchEntity.setDeck1(null);
         matchEntity.setDeck2(null);
 
-        matchDTO = new MatchDTO(1L, MatchStatus.WAITING, null, null, null, null, 1L, null, null, null);
+        matchDTO = new MatchDTO(1L, MatchStatus.WAITING, null, null, null, null, 1L, null, false, false, null, null);
     }
 
     @Test
@@ -277,7 +280,7 @@ class MatchServiceTest {
         matchWithPlayer1.setDeck2(null);
 
         MatchDTO setupDTO = new MatchDTO(
-            1L, MatchStatus.SETUP, 10L, "player1", 20L, "player2", 1L, 2L, null, null
+            1L, MatchStatus.SETUP, 10L, "player1", 20L, "player2", 1L, 2L, false, false, null, null
         );
 
         when(userService.getEntityById(20L)).thenReturn(joiningPlayer);
@@ -339,7 +342,7 @@ class MatchServiceTest {
         // Given
         List<MatchEntity> availableMatches = List.of(matchEntity);
         LobbyMatchDTO lobbyDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, null, null, null);
-        when(matchRepository.findAvailableMatches()).thenReturn(availableMatches);
+        when(matchRepository.findAvailableMatches(any(java.time.LocalDateTime.class))).thenReturn(availableMatches);
         when(matchMapper.toLobbyDTO(matchEntity)).thenReturn(lobbyDTO);
 
         // When
@@ -350,7 +353,7 @@ class MatchServiceTest {
         assertEquals(1, result.size());
         assertEquals(1L, result.get(0).id());
 
-        verify(matchRepository, times(1)).findAvailableMatches();
+        verify(matchRepository, times(1)).findAvailableMatches(any(java.time.LocalDateTime.class));
         verify(matchMapper, times(1)).toLobbyDTO(matchEntity);
     }
 }

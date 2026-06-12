@@ -1,19 +1,7 @@
 <div class="w-full px-6 py-2 flex items-center justify-between gap-4 bg-glass-navy/60 backdrop-blur-md shrink-0 relative min-h-[52px]">
   
-  <!-- Left Column: Back to Lobby & Game Phase Indicator -->
+  <!-- Left Column: Game Phase Indicator -->
   <div class="flex items-center gap-3 shrink-0">
-    <!-- Back to Lobby Button -->
-    <button 
-      type="button"
-      (click)="leaveGame()"
-      class="h-9 px-3 border border-white/8 text-slate-300 bg-white/3 hover:bg-white/5 hover:text-white rounded-lg flex items-center justify-center gap-1.5 transition-all text-xs font-outfit font-bold cursor-pointer"
-      title="Back to Lobby"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-      </svg>
-      Lobby
-    </button>
 
     <!-- Setup/Active Game Phase Badge -->
     @if (gameState().status === 'SETUP') {

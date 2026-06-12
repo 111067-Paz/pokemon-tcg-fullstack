@@ -30,7 +30,9 @@ public class GameStateService {
             state.getTurnPhase(),
             mapToPlayerView(myState),
             mapToOpponentView(opponentState),
-            state.isFirstTurnOfGame()
+            state.isFirstTurnOfGame(),
+            state.getCoinFlipResult(),
+            state.getTurnFlags()
         );
     }
 

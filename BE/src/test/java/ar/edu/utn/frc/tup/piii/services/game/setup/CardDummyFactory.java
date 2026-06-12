@@ -28,11 +28,15 @@ public class CardDummyFactory {
     }
 
     public static CardDTO createBasicPokemon(String name) {
-        return createCard(name, CardSupertype.POKEMON, List.of("Basic"));
+        CardDTO card = createCard(name, CardSupertype.POKEMON, List.of("Basic"));
+        card.setHp(60);
+        return card;
     }
 
     public static CardDTO createStage1Pokemon(String name) {
-        return createCard(name, CardSupertype.POKEMON, List.of("Stage 1"));
+        CardDTO card = createCard(name, CardSupertype.POKEMON, List.of("Stage 1"));
+        card.setHp(90);
+        return card;
     }
 
     public static CardDTO createEnergyCard(String name) {

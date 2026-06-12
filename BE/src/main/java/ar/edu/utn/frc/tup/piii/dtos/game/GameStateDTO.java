@@ -2,6 +2,7 @@ package ar.edu.utn.frc.tup.piii.dtos.game;
 
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
+import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
 
 public record GameStateDTO(
     Long matchId,
@@ -11,5 +12,7 @@ public record GameStateDTO(
     TurnPhase turnPhase,
     PlayerViewDTO myView,
     OpponentViewDTO opponentView,
-    boolean isFirstTurnOfGame
+    boolean isFirstTurnOfGame,
+    String coinFlipResult,
+    TurnFlags turnFlags
 ) {}

@@ -46,18 +46,20 @@ class GameSetupServiceTest {
 
         assertNotNull(result);
         assertEquals(matchId, result.getMatchId());
-        assertEquals(GameStatus.SETUP, result.getStatus());
+        assertEquals(GameStatus.ACTIVE, result.getStatus());
         assertEquals(p1Id, result.getActivePlayerId()); // Heads means p1 starts
         
         // Check Player 1
         assertEquals(p1Id, result.getPlayer1State().getUserId());
-        assertEquals(7, result.getPlayer1State().getHand().size());
+        assertNotNull(result.getPlayer1State().getActivePokemon());
+        assertEquals(6, result.getPlayer1State().getHand().size());
         assertEquals(6, result.getPlayer1State().getPrizeCards().size());
         assertEquals(47, result.getPlayer1State().getDeck().size()); // 60 - 7 - 6 = 47
 
         // Check Player 2
         assertEquals(p2Id, result.getPlayer2State().getUserId());
-        assertEquals(7, result.getPlayer2State().getHand().size());
+        assertNotNull(result.getPlayer2State().getActivePokemon());
+        assertEquals(6, result.getPlayer2State().getHand().size());
         assertEquals(6, result.getPlayer2State().getPrizeCards().size());
         assertEquals(47, result.getPlayer2State().getDeck().size());
 

@@ -138,6 +138,20 @@ public class MatchController {
         return ResponseEntity.ok(logs);
     }
 
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Cancel / Delete match", description = "Deletes a match if only the host is in it")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Match deleted successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request or match has a second player"),
+            @ApiResponse(responseCode = "404", description = "Match not found")
+    })
+    public ResponseEntity<Void> deleteMatch(@PathVariable Long id,
+                                            @AuthenticationPrincipal UserDetails userDetails) {
+        Long userId = resolveAuthenticatedUserId(userDetails);
+        matchService.deleteMatch(id, userId);
+        return ResponseEntity.noContent().build();
+    }
+
     private Long resolveAuthenticatedUserId(UserDetails userDetails) {
         if (userDetails == null) {
             throw new IllegalArgumentException("Authenticated user is required to manage matches.");

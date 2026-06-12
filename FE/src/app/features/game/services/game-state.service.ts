@@ -2,6 +2,7 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { GameState, CardDTO, PokemonState, TurnFlags, MatchStatus, TurnPhase } from '../models/game.model';
 import { CardService } from '../../pokedex/data-access/card.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { WebsocketService } from '../../../core/services/websocket.service';
 
 // Mock of realistic XY1 cards
 const XY1_CARDS: CardDTO[] = [
@@ -99,6 +100,7 @@ const INITIAL_TURN_FLAGS: TurnFlags = {
 export class GameStateService {
   private readonly cardService = inject(CardService);
   private readonly authService = inject(AuthService);
+  private readonly wsService = inject(WebsocketService);
 
   // Dynamic player ID derived from the authenticated trainer session
   readonly myPlayerId = computed(() => {
@@ -717,13 +719,25 @@ export class GameStateService {
         this.gameState.update(state => {
           if (state.timeRemaining <= 1) {
             // Time limit reached, force end of turn
-            setTimeout(() => {
-              this.switchTurn();
-            }, 0);
-            return {
-              ...state,
-              timeRemaining: 120
-            };
+            if (this.wsService.isConnected()) {
+              if (this.isMyTurn()) {
+                this.wsService.send(`/app/matches/${state.matchId}/actions`, {
+                  type: 'END_TURN'
+                });
+              }
+              return {
+                ...state,
+                timeRemaining: 120
+              };
+            } else {
+              setTimeout(() => {
+                this.switchTurn();
+              }, 0);
+              return {
+                ...state,
+                timeRemaining: 120
+              };
+            }
           }
           return {
             ...state,

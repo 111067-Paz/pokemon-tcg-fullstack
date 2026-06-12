@@ -1,0 +1,38 @@
+.active-tab {
+  color: var(--color-cyber-indigo) !important;
+  background-color: rgba(99, 102, 241, 0.08);
+  box-shadow: var(--shadow-indigo-glow), inset 0 0 10px rgba(99, 102, 241, 0.1);
+  border-left: 3px solid var(--color-cyber-indigo);
+  border-radius: 0 0.75rem 0.75rem 0;
+}
+
+/* Pokéball logo hover rotation effect */
+.pokeball-logo-wrapper svg:hover {
+  transform: rotate(20deg) scale(1.05);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.pokeball-logo-wrapper svg {
+  transition: transform 0.3s ease;
+}
+
+/* Tooltip visibility handling */
+.nav-link:hover .tooltip {
+  opacity: 1;
+}
+
+/* Subtle pulse animation for outer logo ring */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.03);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s infinite ease-in-out;
+}

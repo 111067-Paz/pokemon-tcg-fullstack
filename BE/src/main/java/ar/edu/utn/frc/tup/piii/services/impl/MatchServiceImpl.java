@@ -15,9 +15,11 @@ import ar.edu.utn.frc.tup.piii.services.MatchService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
 import ar.edu.utn.frc.tup.piii.mappers.MatchMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -34,12 +36,16 @@ public class MatchServiceImpl implements MatchService {
     private final MatchMapper matchMapper;
     private final UserService userService;
     private final DeckService deckService;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public MatchServiceImpl(MatchRepository matchRepository, MatchMapper matchMapper, UserService userService, DeckService deckService) {
+    public MatchServiceImpl(MatchRepository matchRepository, MatchMapper matchMapper,
+                            UserService userService, DeckService deckService,
+                            SimpMessagingTemplate messagingTemplate) {
         this.matchRepository = matchRepository;
         this.matchMapper = matchMapper;
         this.userService = userService;
         this.deckService = deckService;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @Override
@@ -84,12 +90,21 @@ public class MatchServiceImpl implements MatchService {
 
         matchEntity.setPlayer2(player);
         matchEntity.setDeck2(deck);
-
-        if (matchEntity.getPlayer1() != null && matchEntity.getPlayer2() != null) {
-            matchEntity.setStatus(MatchStatus.SETUP);
-        }
+        // Transition to SETUP: both players are in the match, waiting for both to signal ready
+        matchEntity.setStatus(MatchStatus.SETUP);
 
         MatchEntity savedEntity = matchRepository.save(matchEntity);
+
+        // Broadcast PLAYER_JOINED so Player 1's lobby updates in real time (no polling delay)
+        java.util.Map<String, Object> joinedEventMap = new java.util.LinkedHashMap<>();
+        joinedEventMap.put("type", "PLAYER_JOINED");
+        joinedEventMap.put("matchId", matchId);
+        joinedEventMap.put("player2Id", userId);
+        joinedEventMap.put("player2Username", player.getUsername());
+        joinedEventMap.put("status", MatchStatus.SETUP.name());
+        Object joinedEvent = joinedEventMap;
+        messagingTemplate.convertAndSend("/topic/matches/" + matchId, joinedEvent);
+
         return matchMapper.toDTO(savedEntity);
     }
 
@@ -102,9 +117,26 @@ public class MatchServiceImpl implements MatchService {
 
     @Override
     public List<LobbyMatchDTO> getAvailableMatches() {
-        return matchRepository.findAvailableMatches().stream()
+        java.time.LocalDateTime cutoff = java.time.LocalDateTime.now().minusHours(1);
+        return matchRepository.findAvailableMatches(cutoff).stream()
                 .map(matchMapper::toLobbyDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public void deleteMatch(Long matchId, Long userId) {
+        MatchEntity matchEntity = matchRepository.findById(matchId)
+                .orElseThrow(() -> new MatchNotFoundException(matchId));
+
+        if (!Objects.equals(matchEntity.getPlayer1().getId(), userId)) {
+            throw new DeckAccessDeniedException(matchId);
+        }
+
+        if (matchEntity.getPlayer2() != null) {
+            throw new MatchNotJoinableException(matchId);
+        }
+
+        matchRepository.delete(matchEntity);
     }
 
     private void verifyDeckOwnership(Deck deck, Long userId) {

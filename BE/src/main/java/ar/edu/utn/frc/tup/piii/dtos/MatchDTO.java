@@ -18,6 +18,8 @@ public record MatchDTO(
     String player2Username,
     Long deck1Id,
     Long deck2Id,
+    boolean player1Ready,
+    boolean player2Ready,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {

@@ -28,7 +28,6 @@ public class GameSnapshotEntity {
     @Column(name = "match_id", nullable = false)
     private Long matchId;
 
-    @Lob
     @Column(nullable = false, columnDefinition = "TEXT")
     private String snapshotData;
 
