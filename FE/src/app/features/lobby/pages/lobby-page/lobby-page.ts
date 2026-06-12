@@ -2,8 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LobbyMockService } from '../../data-access/lobby-mock.service';
+import { LOBBY_TRANSPORT } from '../../models/lobby.transport';
 import { Room, ConnectionState } from '../../models/lobby.models';
+import { DeckService, DeckSummaryDTO } from '../../../../core/services/deck.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-lobby-page',
@@ -14,8 +16,13 @@ import { Room, ConnectionState } from '../../models/lobby.models';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LobbyPage {
-  private readonly lobbyService = inject(LobbyMockService);
+  private readonly lobbyService = inject(LOBBY_TRANSPORT);
   private readonly router = inject(Router);
+  private readonly deckService = inject(DeckService);
+  private readonly authService = inject(AuthService);
+
+  // Active player info
+  readonly player = computed(() => this.authService.currentPlayer());
 
   // Reactive state from mock service
   rooms = signal<Room[]>([]);
@@ -23,9 +30,12 @@ export class LobbyPage {
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
 
+  // User decks list
+  myDecks = signal<DeckSummaryDTO[]>([]);
+
   // Form models
   newRoomName = signal('');
-  selectedDeckId = signal('deck-001'); // TODO: Replace with real deck selector from Member 2
+  selectedDeckId = signal('');
   joinRoomId = signal('');
 
   // Current room derived
@@ -39,6 +49,23 @@ export class LobbyPage {
     // Subscribe once and push into signals
     this.lobbyService.rooms$.subscribe(rooms => this.rooms.set(rooms));
     this.lobbyService.connectionState$.subscribe(state => this.connectionState.set(state));
+
+    // Load player's decks
+    const player = this.authService.currentPlayer();
+    if (player) {
+      this.deckService.findAllByOwner(player.userId).subscribe({
+        next: (decks) => {
+          this.myDecks.set(decks);
+          if (decks.length > 0) {
+            this.selectedDeckId.set(String(decks[0].id));
+          }
+        },
+        error: (err) => {
+          console.error('Failed to load user decks', err);
+          this.errorMessage.set('Error al cargar tus mazos. Por favor, recargá.');
+        }
+      });
+    }
 
     // Reactive effect: Navigate to the Game Arena when the room status matches gameplay
     effect(() => {
@@ -118,5 +145,10 @@ export class LobbyPage {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  onLogoutClick(): void {
+    this.authService.logout();
+    this.router.navigate(['/home']);
   }
 }

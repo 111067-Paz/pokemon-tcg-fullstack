@@ -339,7 +339,7 @@ class MatchServiceTest {
         // Given
         List<MatchEntity> availableMatches = List.of(matchEntity);
         LobbyMatchDTO lobbyDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, null, null, null);
-        when(matchRepository.findAvailableMatches()).thenReturn(availableMatches);
+        when(matchRepository.findAvailableMatches(any(java.time.LocalDateTime.class))).thenReturn(availableMatches);
         when(matchMapper.toLobbyDTO(matchEntity)).thenReturn(lobbyDTO);
 
         // When
@@ -350,7 +350,7 @@ class MatchServiceTest {
         assertEquals(1, result.size());
         assertEquals(1L, result.get(0).id());
 
-        verify(matchRepository, times(1)).findAvailableMatches();
+        verify(matchRepository, times(1)).findAvailableMatches(any(java.time.LocalDateTime.class));
         verify(matchMapper, times(1)).toLobbyDTO(matchEntity);
     }
 }

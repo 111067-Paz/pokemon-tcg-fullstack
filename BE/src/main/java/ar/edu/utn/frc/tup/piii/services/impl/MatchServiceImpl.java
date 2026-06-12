@@ -102,9 +102,26 @@ public class MatchServiceImpl implements MatchService {
 
     @Override
     public List<LobbyMatchDTO> getAvailableMatches() {
-        return matchRepository.findAvailableMatches().stream()
+        java.time.LocalDateTime cutoff = java.time.LocalDateTime.now().minusHours(1);
+        return matchRepository.findAvailableMatches(cutoff).stream()
                 .map(matchMapper::toLobbyDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public void deleteMatch(Long matchId, Long userId) {
+        MatchEntity matchEntity = matchRepository.findById(matchId)
+                .orElseThrow(() -> new MatchNotFoundException(matchId));
+
+        if (!Objects.equals(matchEntity.getPlayer1().getId(), userId)) {
+            throw new DeckAccessDeniedException(matchId);
+        }
+
+        if (matchEntity.getPlayer2() != null) {
+            throw new MatchNotJoinableException(matchId);
+        }
+
+        matchRepository.delete(matchEntity);
     }
 
     private void verifyDeckOwnership(Deck deck, Long userId) {

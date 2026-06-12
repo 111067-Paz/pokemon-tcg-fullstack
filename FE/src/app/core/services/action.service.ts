@@ -110,9 +110,7 @@ export class ActionService {
       return;
     }
 
-    // TODO: (Phase 5+) Send action via STOMP to the backend
-    // this.wsService.stompClient.send(`/app/matches/${matchId}/actions`, {}, JSON.stringify(action));
-    
-    console.log(`[ActionService Mock] Action sent to match ${matchId}:`, action);
+    this.wsService.send(`/app/matches/${matchId}/actions`, action);
+    console.log(`[ActionService] Action dispatched to match ${matchId}:`, action);
   }
 }
