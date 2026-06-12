@@ -64,4 +64,10 @@ public class MatchEntity {
 
     @Version
     private int version;
+
+    @Column(nullable = false)
+    private boolean player1Ready = false;
+
+    @Column(nullable = false)
+    private boolean player2Ready = false;
 }

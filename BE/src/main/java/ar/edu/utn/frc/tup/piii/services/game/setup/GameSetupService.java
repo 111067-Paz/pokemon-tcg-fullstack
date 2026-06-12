@@ -1,11 +1,13 @@
 package ar.edu.utn.frc.tup.piii.services.game.setup;
 
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -62,14 +64,47 @@ public class GameSetupService {
         separatePrizeCards(player1);
         separatePrizeCards(player2);
 
-        // 5. Determine Starting Player (RF-01a)
-        if (coinFlipService.flip() == ar.edu.utn.frc.tup.piii.enums.CoinFlipResult.HEADS) {
+        // 5. Auto-promote active Pokemon for both players to start ACTIVE
+        promoteFirstBasicToActive(player1, gameState.getTurnNumber());
+        promoteFirstBasicToActive(player2, gameState.getTurnNumber());
+
+        // 6. Transition state status to ACTIVE
+        gameState.setStatus(GameStatus.ACTIVE);
+
+        // 7. Determine Starting Player (RF-01a)
+        ar.edu.utn.frc.tup.piii.enums.CoinFlipResult flipResult = coinFlipService.flip();
+        gameState.setCoinFlipResult(flipResult.name());
+        if (flipResult == ar.edu.utn.frc.tup.piii.enums.CoinFlipResult.HEADS) {
             gameState.setActivePlayerId(p1Id);
         } else {
             gameState.setActivePlayerId(p2Id);
         }
 
         return gameState;
+    }
+
+    private void promoteFirstBasicToActive(PlayerState player, int turnEntered) {
+        CardInstance basicPokemon = player.getHand().stream()
+                .filter(card -> card.getCardDefinition() != null &&
+                        CardSupertype.POKEMON == card.getCardDefinition().getSupertype() &&
+                        card.getCardDefinition().getSubtypes() != null &&
+                        card.getCardDefinition().getSubtypes().stream().anyMatch(s -> "Basic".equalsIgnoreCase(s)))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Player hand has no Basic Pokemon after Mulligan!"));
+
+        player.getHand().remove(basicPokemon);
+
+        PokemonInPlay pip = new PokemonInPlay();
+        pip.setInPlayId(UUID.randomUUID());
+        pip.setBaseCard(basicPokemon);
+        pip.setCurrentHp(basicPokemon.getCardDefinition().getHp() != null ? basicPokemon.getCardDefinition().getHp() : 60);
+        pip.setDamageCounters(0);
+        pip.setAttachedEnergies(new ArrayList<>());
+        pip.setConditions(new java.util.HashSet<>());
+        pip.setTurnEnteredPlay(turnEntered);
+        pip.setActive(true);
+
+        player.setActivePokemon(pip);
     }
 
     private PlayerState createPlayerState(Long userId, List<CardDTO> deckContent) {

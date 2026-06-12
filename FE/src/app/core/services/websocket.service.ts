@@ -1,5 +1,5 @@
 import { Injectable, inject, signal, WritableSignal } from '@angular/core';
-import { Client } from '@stomp/stompjs';
+import { Client, IFrame, IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { GameState } from '../../features/game/models/game.model';
 import { AuthService } from './auth.service';
@@ -24,6 +24,10 @@ export class WebsocketService {
   private activeMatchId?: string;
   private activePlayerId?: string;
 
+  // Pending generic topic subscriptions to restore after reconnect
+  private pendingTopicSubscriptions: { destination: string; callback: (msg: any) => void }[] = [];
+  private activeTopicSubscriptions: Map<string, any> = new Map();
+
   connect(): void {
     if (this.client?.active) {
       return;
@@ -40,7 +44,7 @@ export class WebsocketService {
       heartbeatOutgoing: 4000
     });
 
-    this.client.onConnect = (frame) => {
+    this.client.onConnect = (frame: IFrame) => {
       console.log('[WebSocket] Connected to STOMP broker:', frame);
       this.isConnected.set(true);
       this.isReconnecting.set(false);
@@ -48,14 +52,20 @@ export class WebsocketService {
       if (this.activeMatchId && this.activePlayerId) {
         this.subscribeToMatchChannels(this.activeMatchId, this.activePlayerId);
       }
+
+      // Re-subscribe to any pending generic topic subscriptions
+      this.pendingTopicSubscriptions.forEach(({ destination, callback }) => {
+        this.registerTopicSubscription(destination, callback);
+      });
     };
 
     this.client.onDisconnect = () => {
       console.log('[WebSocket] Disconnected from STOMP broker');
       this.isConnected.set(false);
+      this.activeTopicSubscriptions.clear();
     };
 
-    this.client.onStompError = (frame) => {
+    this.client.onStompError = (frame: IFrame) => {
       console.error('[WebSocket] STOMP Protocol Error:', frame);
       this.isConnected.set(false);
     };
@@ -70,6 +80,9 @@ export class WebsocketService {
 
   disconnect(): void {
     this.unsubscribe();
+    this.activeTopicSubscriptions.forEach(sub => sub?.unsubscribe());
+    this.activeTopicSubscriptions.clear();
+    this.pendingTopicSubscriptions = [];
     if (this.client) {
       this.client.deactivate();
       this.client = undefined;
@@ -87,6 +100,50 @@ export class WebsocketService {
     }
   }
 
+  /**
+   * Subscribe to a generic STOMP topic. Returns a subscription object with
+   * an unsubscribe() method. If not yet connected, queues the subscription
+   * for when the connection is established.
+   */
+  subscribeToTopic(destination: string, callback: (event: any) => void): { unsubscribe: () => void } {
+    // Store in pending list so we can restore on reconnect
+    const entry = { destination, callback };
+    this.pendingTopicSubscriptions.push(entry);
+
+    const stompSub = this.isConnected() && this.client
+      ? this.registerTopicSubscription(destination, callback)
+      : null;
+
+    return {
+      unsubscribe: () => {
+        // Remove from pending list
+        const idx = this.pendingTopicSubscriptions.indexOf(entry);
+        if (idx !== -1) this.pendingTopicSubscriptions.splice(idx, 1);
+        // Unsubscribe active STOMP sub
+        const activeSub = this.activeTopicSubscriptions.get(destination);
+        if (activeSub) {
+          activeSub.unsubscribe();
+          this.activeTopicSubscriptions.delete(destination);
+        }
+      }
+    };
+  }
+
+  private registerTopicSubscription(destination: string, callback: (event: any) => void): any {
+    if (!this.client) return null;
+    const sub = this.client.subscribe(destination, (message: IMessage) => {
+      try {
+        const event = JSON.parse(message.body);
+        callback(event);
+      } catch (e) {
+        console.error('[WebSocket] Failed to parse topic message', e);
+      }
+    });
+    this.activeTopicSubscriptions.set(destination, sub);
+    console.log(`[WebSocket] Subscribed to topic: ${destination}`);
+    return sub;
+  }
+
   private subscribeToMatchChannels(matchId: string, playerId: string): void {
     this.unsubscribe();
 
@@ -95,7 +152,7 @@ export class WebsocketService {
     // 1. Subscribe to public events (logs, animations)
     this.currentSubscriptionPublic = this.client.subscribe(
       `/topic/matches/${matchId}`,
-      (message) => {
+      (message: IMessage) => {
         try {
           const event = JSON.parse(message.body);
           console.log('[WebSocket Public Event]', event);
@@ -108,7 +165,7 @@ export class WebsocketService {
     // 2. Subscribe to private secure views (GameState)
     this.currentSubscriptionPrivate = this.client.subscribe(
       `/queue/matches/${matchId}/players/${playerId}`,
-      (message) => {
+      (message: IMessage) => {
         try {
           const state = JSON.parse(message.body) as GameState;
           console.log('[WebSocket Private GameState]', state);

@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subscription, interval, firstValueFrom } from 'rxjs';
-import { startWith, switchMap, filter, tap } from 'rxjs/operators';
+import { startWith, switchMap, tap } from 'rxjs/operators';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Room, Player, ConnectionState } from '../models/lobby.models';
@@ -38,21 +38,19 @@ export class LobbyWebSocketService implements LobbyTransport {
   readonly connectionState$: Observable<ConnectionState> = this.connectionSubject.asObservable();
 
   private pollingSubscription?: Subscription;
-  private wsStateSubscription?: Subscription;
+  private lobbyTopicSubscription?: any;
 
   constructor() {
     this.startPollingRooms();
-    this.listenToWebsocketStatus();
   }
 
   private startPollingRooms(): void {
-    // Poll rooms list every 5 seconds.
-    // If the user is in a room, we also fetch the details of that specific room to keep players synced.
+    // Poll rooms list every 5 seconds as a fallback for missed events
     this.pollingSubscription = interval(5000).pipe(
       startWith(0),
       switchMap(async () => {
         const currentRoomId = this.connectionSubject.value.currentRoomId;
-        
+
         // 1. Fetch available matches
         let availableMatches: any[] = [];
         try {
@@ -61,14 +59,13 @@ export class LobbyWebSocketService implements LobbyTransport {
           console.error('[Lobby] Failed to fetch available rooms', e);
         }
 
-        // 2. Fetch active match details if present
+        // 2. Fetch active match details if in a room
         let activeMatch: any = null;
         if (currentRoomId) {
           try {
             activeMatch = await firstValueFrom(this.http.get<any>(`${this.apiPrefix}/${currentRoomId}`, this.getHeaders()));
           } catch (e) {
             console.error('[Lobby] Failed to fetch active room details', e);
-            // If the room no longer exists, leave it cleanly
             this.leaveRoom(currentRoomId);
           }
         }
@@ -82,7 +79,7 @@ export class LobbyWebSocketService implements LobbyTransport {
         if (result.activeMatch) {
           rooms.push(this.mapMatchToRoom(result.activeMatch));
         }
-        
+
         result.availableMatches.forEach(m => {
           if (!result.activeMatch || String(m.id) !== String(result.activeMatch.id)) {
             rooms.push(this.mapLobbyMatchToRoom(m));
@@ -97,33 +94,99 @@ export class LobbyWebSocketService implements LobbyTransport {
     });
   }
 
-  private listenToWebsocketStatus(): void {
-    // Listen to WebsocketService connection changes
-    // If the websocket receives a GameState, we can update our connection state
-    this.wsStateSubscription = toObservable(this.wsService.gameState).subscribe(state => {
-      if (state && state.matchId) {
-        const currentRoomId = String(state.matchId);
-        const currentPlayer = this.authService.currentPlayer();
-        
-        // If the game has started, we want to ensure we align lobby status
-        const currentRooms = this.roomsSubject.value;
-        const matchIndex = currentRooms.findIndex(r => r.id === currentRoomId);
-        if (matchIndex !== -1) {
-          const updatedRooms = [...currentRooms];
-          updatedRooms[matchIndex] = {
-            ...updatedRooms[matchIndex],
-            status: state.status
-          };
-          this.roomsSubject.next(updatedRooms);
-        }
+  /**
+   * Subscribes to the public match topic to receive real-time lobby events
+   * (PLAYER_JOINED, PLAYER_READY). This ensures the lobby updates instantly
+   * without waiting for the polling interval.
+   */
+  private subscribeToLobbyTopic(matchId: string): void {
+    // Unsubscribe from any previous lobby topic subscription
+    if (this.lobbyTopicSubscription) {
+      this.lobbyTopicSubscription.unsubscribe();
+      this.lobbyTopicSubscription = undefined;
+    }
 
-        this.connectionSubject.next({
-          status: 'connected',
-          currentRoomId: currentRoomId,
-          currentPlayerId: currentPlayer ? String(currentPlayer.userId) : undefined
-        });
+    if (!this.wsService.isConnected()) {
+      // Retry once connected — the WS service will call subscribeToMatch which triggers onConnect
+      console.log('[Lobby] WS not yet connected; lobby topic will be subscribed after connection');
+      return;
+    }
+
+    this.lobbyTopicSubscription = this.wsService.subscribeToTopic(
+      `/topic/matches/${matchId}`,
+      (event: any) => {
+        console.log('[Lobby] Public topic event:', event);
+        this.handleLobbyEvent(matchId, event);
       }
-    });
+    );
+  }
+
+  /**
+   * Handles incoming real-time lobby events from the backend.
+   */
+  private handleLobbyEvent(matchId: string, event: any): void {
+    if (!event || !event.type) return;
+
+    const currentRooms = this.roomsSubject.value;
+    const roomIndex = currentRooms.findIndex(r => r.id === matchId);
+
+    if (event.type === 'PLAYER_JOINED') {
+      // Player 2 joined — add them to the room and update status
+      if (roomIndex !== -1) {
+        const updatedRooms = [...currentRooms];
+        const updatedRoom = { ...updatedRooms[roomIndex] };
+
+        // Add player 2 if not already there
+        const player2Exists = updatedRoom.players.some(p => String(p.id) === String(event.player2Id));
+        if (!player2Exists && event.player2Username) {
+          updatedRoom.players = [
+            ...updatedRoom.players,
+            {
+              id: String(event.player2Id),
+              username: event.player2Username,
+              deckId: '',
+              isReady: false,
+              joinedAt: new Date()
+            }
+          ];
+        }
+        updatedRoom.status = event.status ?? 'SETUP';
+        updatedRooms[roomIndex] = updatedRoom;
+        this.roomsSubject.next(updatedRooms);
+      } else {
+        // Room not in list yet — trigger refresh
+        this.triggerImmediateRefresh();
+      }
+    }
+
+    if (event.type === 'PLAYER_READY') {
+      // Update ready status for each player in the room
+      if (roomIndex !== -1) {
+        const updatedRooms = [...currentRooms];
+        const updatedRoom = { ...updatedRooms[roomIndex] };
+
+        // Fetch current user to determine which player is which
+        const currentPlayer = this.authService.currentPlayer();
+        const currentRoomId = this.connectionSubject.value.currentRoomId;
+        const currentPlayerId = this.connectionSubject.value.currentPlayerId;
+
+        updatedRoom.players = updatedRoom.players.map((p, idx) => ({
+          ...p,
+          isReady: idx === 0 ? event.player1Ready : event.player2Ready
+        }));
+        updatedRooms[roomIndex] = updatedRoom;
+        this.roomsSubject.next(updatedRooms);
+      }
+    }
+
+    if (event.type === 'GAME_STARTED' || (event.status === 'ACTIVE')) {
+      // Update room status to ACTIVE — the lobby redirect effect will trigger navigation
+      if (roomIndex !== -1) {
+        const updatedRooms = [...currentRooms];
+        updatedRooms[roomIndex] = { ...updatedRooms[roomIndex], status: 'ACTIVE' };
+        this.roomsSubject.next(updatedRooms);
+      }
+    }
   }
 
   async createRoom(name: string, deckId: string): Promise<Room> {
@@ -140,21 +203,25 @@ export class LobbyWebSocketService implements LobbyTransport {
     );
 
     const room = this.mapMatchToRoom(serverMatch);
-    
-    // Connect to WebSocket and subscribe to this match
+
+    // Connect WebSocket and subscribe to the match for game actions
     this.wsService.connect();
     this.wsService.subscribeToMatch(room.id, String(currentPlayer.userId));
 
-    // Update connection state
+    // Update connection state immediately — not 'disconnected'
     this.connectionSubject.next({
       status: 'connected',
       currentRoomId: room.id,
       currentPlayerId: String(currentPlayer.userId)
     });
 
+    // Subscribe to the public lobby topic for real-time PLAYER_JOINED events
+    // Small delay to ensure WS is connected before subscribing
+    setTimeout(() => this.subscribeToLobbyTopic(room.id), 500);
+
     // Add this room to our list
     this.roomsSubject.next([room, ...this.roomsSubject.value]);
-    
+
     // Trigger immediate refresh to synchronize with server state
     await this.triggerImmediateRefresh();
 
@@ -176,15 +243,19 @@ export class LobbyWebSocketService implements LobbyTransport {
 
     const room = this.mapMatchToRoom(serverMatch);
 
-    // Connect to WebSocket and subscribe to this match
+    // Connect WebSocket and subscribe to the match
     this.wsService.connect();
     this.wsService.subscribeToMatch(room.id, String(currentPlayer.userId));
 
+    // Update connection state immediately
     this.connectionSubject.next({
       status: 'connected',
       currentRoomId: room.id,
       currentPlayerId: String(currentPlayer.userId)
     });
+
+    // Subscribe to lobby topic for real-time ready events
+    setTimeout(() => this.subscribeToLobbyTopic(room.id), 500);
 
     // Add or update this room in our list
     this.roomsSubject.next([room, ...this.roomsSubject.value.filter(r => r.id !== room.id)]);
@@ -198,11 +269,11 @@ export class LobbyWebSocketService implements LobbyTransport {
   async leaveRoom(roomId: string): Promise<void> {
     const currentRoom = this.roomsSubject.value.find(r => r.id === roomId);
     const currentPlayer = this.authService.currentPlayer();
-    
+
     if (currentRoom && currentPlayer) {
       const isHost = currentRoom.hostId === String(currentPlayer.userId);
       const isAlone = currentRoom.players.length <= 1;
-      
+
       if (isHost && isAlone) {
         try {
           await firstValueFrom(
@@ -215,38 +286,34 @@ export class LobbyWebSocketService implements LobbyTransport {
       }
     }
 
+    if (this.lobbyTopicSubscription) {
+      this.lobbyTopicSubscription.unsubscribe();
+      this.lobbyTopicSubscription = undefined;
+    }
+
     this.wsService.disconnect();
     this.connectionSubject.next({
       status: 'disconnected'
     });
 
-    // Trigger immediate refresh to update room list on UI
     await this.triggerImmediateRefresh();
   }
 
   async setReady(roomId: string, isReady: boolean): Promise<void> {
-    const currentPlayer = this.authService.currentPlayer();
-    if (!currentPlayer) return;
-
-    // Call REST endpoint to toggle ready status on backend
-    const url = `/api/game/${roomId}/setup/ready?playerId=${currentPlayer.userId}`;
+    // POST to the backend which uses the JWT token to identify the player
+    const url = `/api/game/${roomId}/setup/ready`;
     await firstValueFrom(this.http.post<void>(url, {}, this.getHeaders()));
-
-    console.log(`[Lobby] Set ready = ${isReady} for player ${currentPlayer.userId} in match ${roomId}`);
+    console.log(`[Lobby] Set ready for room ${roomId}`);
   }
 
   async reconnect(roomId: string, playerId: string): Promise<Room> {
-    // 1. Fetch current match details from REST API
     const serverMatch = await firstValueFrom(
       this.http.get<any>(`${this.apiPrefix}/${roomId}`, this.getHeaders())
     );
     const room = this.mapMatchToRoom(serverMatch);
 
-    // 2. Connect to WebSocket
     this.wsService.connect();
     this.wsService.subscribeToMatch(roomId, playerId);
-
-    // 3. Dispatch the reconnect frame over STOMP
     this.wsService.send(`/app/matches/${roomId}/reconnect`, {});
 
     this.connectionSubject.next({
@@ -255,20 +322,22 @@ export class LobbyWebSocketService implements LobbyTransport {
       currentPlayerId: playerId
     });
 
+    setTimeout(() => this.subscribeToLobbyTopic(roomId), 500);
+
     return room;
   }
 
   disconnect(): void {
+    if (this.lobbyTopicSubscription) {
+      this.lobbyTopicSubscription.unsubscribe();
+      this.lobbyTopicSubscription = undefined;
+    }
     this.wsService.disconnect();
     this.connectionSubject.next({
       status: 'disconnected'
     });
-
     if (this.pollingSubscription) {
       this.pollingSubscription.unsubscribe();
-    }
-    if (this.wsStateSubscription) {
-      this.wsStateSubscription.unsubscribe();
     }
   }
 
@@ -279,7 +348,7 @@ export class LobbyWebSocketService implements LobbyTransport {
         id: String(match.player1Id),
         username: match.player1Username || `Player ${match.player1Id}`,
         deckId: String(match.deck1Id || ''),
-        isReady: true, // Handled by backend match status
+        isReady: match.player1Ready ?? false,
         joinedAt: new Date(match.createdAt)
       });
     }
@@ -288,7 +357,7 @@ export class LobbyWebSocketService implements LobbyTransport {
         id: String(match.player2Id),
         username: match.player2Username || `Player ${match.player2Id}`,
         deckId: String(match.deck2Id || ''),
-        isReady: true,
+        isReady: match.player2Ready ?? false,
         joinedAt: new Date(match.updatedAt)
       });
     }
@@ -327,8 +396,7 @@ export class LobbyWebSocketService implements LobbyTransport {
 
   private async triggerImmediateRefresh(): Promise<void> {
     const currentRoomId = this.connectionSubject.value.currentRoomId;
-    
-    // 1. Fetch available matches
+
     let availableMatches: any[] = [];
     try {
       availableMatches = await firstValueFrom(this.http.get<any[]>(this.apiPrefix, this.getHeaders()));
@@ -336,7 +404,6 @@ export class LobbyWebSocketService implements LobbyTransport {
       console.error('[Lobby] Immediate refresh failed to fetch available rooms', e);
     }
 
-    // 2. Fetch active match details if present
     let activeMatch: any = null;
     if (currentRoomId) {
       try {
@@ -350,7 +417,7 @@ export class LobbyWebSocketService implements LobbyTransport {
     if (activeMatch) {
       rooms.push(this.mapMatchToRoom(activeMatch));
     }
-    
+
     availableMatches.forEach(m => {
       if (!activeMatch || String(m.id) !== String(activeMatch.id)) {
         rooms.push(this.mapLobbyMatchToRoom(m));

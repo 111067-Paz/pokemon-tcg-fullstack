@@ -1,0 +1,126 @@
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
+import { Router, NavigationEnd, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { LobbyMockService } from '../../../features/lobby/data-access/lobby-mock.service';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs/operators';
+import { ModalComponent } from '../modal/modal';
+
+interface NavItem {
+  label: string;
+  route: string;
+  ariaLabel: string;
+}
+
+@Component({
+  selector: 'app-navbar',
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive, ModalComponent],
+  templateUrl: './navbar.html',
+  styleUrl: './navbar.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class NavbarComponent {
+  private readonly authService = inject(AuthService);
+  private readonly lobbyService = inject(LobbyMockService);
+  private readonly router = inject(Router);
+
+  // Track the current URL reactively
+  readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      map((event: any) => event.urlAfterRedirects || event.url)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  // Check if we are inside a game route
+  readonly isInGame = computed(() => {
+    const url = this.currentUrl();
+    return url.includes('/game/');
+  });
+
+  // Modal confirmation states
+  readonly isConfirmModal1Open = signal(false);
+  readonly isConfirmModal2Open = signal(false);
+  readonly isLogoutConfirm1Open = signal(false);
+  readonly isLogoutConfirm2Open = signal(false);
+
+  // Normal navigation items
+  readonly navItems: NavItem[] = [
+    {
+      label: 'Home',
+      route: '/dashboard',
+      ariaLabel: 'Go to Dashboard'
+    },
+    {
+      label: 'Pokedex',
+      route: '/pokedex',
+      ariaLabel: 'Go to Card Catalog'
+    },
+    {
+      label: 'Decks',
+      route: '/decks',
+      ariaLabel: 'Go to Deck Builder'
+    },
+    {
+      label: 'Lobby',
+      route: '/lobby',
+      ariaLabel: 'Go to Match Lobby'
+    }
+  ];
+
+  onExitClick(): void {
+    if (this.isInGame()) {
+      this.isConfirmModal1Open.set(true); // FIX: properly set signal to true
+    } else {
+      this.router.navigate(['/lobby']);
+    }
+  }
+
+  isConfirmOpen(modalNumber: number): boolean {
+    if (modalNumber === 1) return this.isConfirmModal1Open();
+    if (modalNumber === 2) return this.isConfirmModal2Open();
+    return false;
+  }
+
+  confirmExit1(): void {
+    this.isConfirmModal1Open.set(false);
+    this.isConfirmModal2Open.set(true);
+  }
+
+  async confirmExit2(): Promise<void> {
+    this.isConfirmModal2Open.set(false);
+
+    // Extract matchId/roomId from current URL to leave room properly
+    const url = this.currentUrl();
+    const parts = url.split('/');
+    const gameIdx = parts.indexOf('game');
+    const matchId = gameIdx !== -1 && gameIdx + 1 < parts.length ? parts[gameIdx + 1] : null;
+
+    if (matchId) {
+      try {
+        await this.lobbyService.leaveRoom(matchId);
+      } catch (err) {
+        console.error('Error leaving room:', err);
+      }
+    }
+
+    this.router.navigate(['/lobby']);
+  }
+
+  onLogoutClick(): void {
+    this.isLogoutConfirm1Open.set(true);
+  }
+
+  confirmLogout1(): void {
+    this.isLogoutConfirm1Open.set(false);
+    this.isLogoutConfirm2Open.set(true);
+  }
+
+  confirmLogout2(): void {
+    this.isLogoutConfirm2Open.set(false);
+    this.authService.logout();
+    this.router.navigate(['/home']);
+  }
+}

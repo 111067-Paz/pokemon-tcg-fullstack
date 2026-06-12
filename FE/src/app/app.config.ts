@@ -12,6 +12,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withFetch()),
-    { provide: LOBBY_TRANSPORT, useClass: LobbyWebSocketService }
+    { provide: LOBBY_TRANSPORT, useExisting: LobbyWebSocketService }
   ]
 };

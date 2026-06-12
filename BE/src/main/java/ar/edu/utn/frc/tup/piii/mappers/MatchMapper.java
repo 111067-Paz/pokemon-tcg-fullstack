@@ -30,6 +30,8 @@ public class MatchMapper {
                 entity.getPlayer2() != null ? entity.getPlayer2().getUsername() : null,
                 entity.getDeck1() != null ? entity.getDeck1().getId() : null,
                 entity.getDeck2() != null ? entity.getDeck2().getId() : null,
+                entity.isPlayer1Ready(),
+                entity.isPlayer2Ready(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );

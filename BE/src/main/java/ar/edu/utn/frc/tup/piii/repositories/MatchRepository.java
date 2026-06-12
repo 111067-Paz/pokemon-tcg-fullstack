@@ -26,7 +26,8 @@ public interface MatchRepository extends JpaRepository<MatchEntity, Long> {
     List<MatchEntity> findByStatus(MatchStatus status);
 
     /**
-     * Find matches where player2 is null (available to join).
+     * Find matches where player2 is null (available to join) and created after cutoff.
+     * @param cutoff the time cutoff
      * @return list of available matches
      */
     @Query("SELECT m FROM MatchEntity m WHERE m.player2 IS NULL AND m.status = 'WAITING' AND m.createdAt >= :cutoff")

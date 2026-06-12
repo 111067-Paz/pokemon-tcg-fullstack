@@ -1,0 +1,23 @@
+/* Glow styles for the connection status LED */
+.bg-neon-emerald {
+  box-shadow: 0 0 8px var(--color-neon-emerald);
+}
+
+.bg-vibrant-amber {
+  box-shadow: 0 0 8px var(--color-vibrant-amber);
+}
+
+.bg-crimson-laser {
+  box-shadow: 0 0 8px var(--color-crimson-laser);
+}
+
+/* Avatar profile picture neon ring glow on hover */
+.avatar-ring:hover {
+  box-shadow: var(--shadow-indigo-glow);
+  border-color: var(--color-cyber-indigo);
+}
+
+/* Base style resets for proper height alignment */
+header {
+  height: 4.5rem; /* fixed 72px header height */
+}

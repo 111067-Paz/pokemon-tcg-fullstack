@@ -51,7 +51,7 @@ class MatchControllerTest {
         UserDetails userDetails = mock(UserDetails.class);
         CreateMatchRequest request = new CreateMatchRequest(100L);
         MatchDTO expected = new MatchDTO(
-                1L, MatchStatus.WAITING, null, null, null, null, 100L, null, null, null
+                1L, MatchStatus.WAITING, null, null, null, null, 100L, null, false, false, null, null
         );
 
         when(userDetails.getUsername()).thenReturn("player@example.com");
@@ -71,7 +71,7 @@ class MatchControllerTest {
         UserDetails userDetails = mock(UserDetails.class);
         JoinMatchRequest request = new JoinMatchRequest(200L);
         MatchDTO expected = new MatchDTO(
-                1L, MatchStatus.WAITING, null, null, null, null, 100L, 200L, null, null
+                1L, MatchStatus.WAITING, null, null, null, null, 100L, 200L, false, false, null, null
         );
 
         when(userDetails.getUsername()).thenReturn("player@example.com");
@@ -102,7 +102,7 @@ class MatchControllerTest {
     void getMatchEvents_shouldReturnGameLogEntries() {
         Long matchId = 1L;
         MatchDTO matchDTO = new MatchDTO(
-                matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, null, null
+                matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, false, false, null, null
         );
         GameLogEntryDTO logEntry1 = new GameLogEntryDTO(
                 1L, matchId, 1, GameActionType.DRAW_CARD, 100L, "{}", "Drew a card", LocalDateTime.now()
@@ -127,7 +127,7 @@ class MatchControllerTest {
     void getMatchEvents_shouldReturnEmptyListWhenNoLogsExist() {
         Long matchId = 1L;
         MatchDTO matchDTO = new MatchDTO(
-                matchId, MatchStatus.SETUP, null, null, null, null, 100L, null, null, null
+                matchId, MatchStatus.SETUP, null, null, null, null, 100L, null, false, false, null, null
         );
 
         when(matchService.getMatch(matchId)).thenReturn(matchDTO);

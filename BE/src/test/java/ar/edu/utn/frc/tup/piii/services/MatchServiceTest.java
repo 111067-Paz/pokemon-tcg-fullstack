@@ -41,6 +41,9 @@ class MatchServiceTest {
     @Mock
     private DeckService deckService;
 
+    @Mock
+    private org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
+
     @InjectMocks
     private MatchServiceImpl matchService;
 
@@ -62,7 +65,7 @@ class MatchServiceTest {
         matchEntity.setDeck1(null);
         matchEntity.setDeck2(null);
 
-        matchDTO = new MatchDTO(1L, MatchStatus.WAITING, null, null, null, null, 1L, null, null, null);
+        matchDTO = new MatchDTO(1L, MatchStatus.WAITING, null, null, null, null, 1L, null, false, false, null, null);
     }
 
     @Test
@@ -277,7 +280,7 @@ class MatchServiceTest {
         matchWithPlayer1.setDeck2(null);
 
         MatchDTO setupDTO = new MatchDTO(
-            1L, MatchStatus.SETUP, 10L, "player1", 20L, "player2", 1L, 2L, null, null
+            1L, MatchStatus.SETUP, 10L, "player1", 20L, "player2", 1L, 2L, false, false, null, null
         );
 
         when(userService.getEntityById(20L)).thenReturn(joiningPlayer);

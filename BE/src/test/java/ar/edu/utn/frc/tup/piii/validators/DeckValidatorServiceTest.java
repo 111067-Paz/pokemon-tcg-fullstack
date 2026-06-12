@@ -37,7 +37,7 @@ class DeckValidatorServiceTest {
     @Test
     void validate_shouldReturnValidResult_whenDeckMeetsAllRules() {
         Deck deck = deckWithCards(validCardList());
-        when(deckRepository.findById(1L)).thenReturn(Optional.of(deck));
+        when(deckRepository.findByIdWithCards(1L)).thenReturn(Optional.of(deck));
         when(deckRepository.save(any(Deck.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         DeckValidationResult result = deckValidatorService.validate(1L);
@@ -54,7 +54,7 @@ class DeckValidatorServiceTest {
         cards.add(deckCard(basicPokemonCard("bulbasaur"), 1));
         cards.add(deckCard(basicEnergyCard(), 58));
         Deck deck = deckWithCards(cards);
-        when(deckRepository.findById(1L)).thenReturn(Optional.of(deck));
+        when(deckRepository.findByIdWithCards(1L)).thenReturn(Optional.of(deck));
         when(deckRepository.save(any(Deck.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         DeckValidationResult result = deckValidatorService.validate(1L);
@@ -70,7 +70,7 @@ class DeckValidatorServiceTest {
         cards.add(deckCard(pokemonCard("pikachu", PokemonStage.BASIC), 5));
         cards.addAll(fillUntilSixty(cards, basicEnergyCard()));
         Deck deck = deckWithCards(cards);
-        when(deckRepository.findById(1L)).thenReturn(Optional.of(deck));
+        when(deckRepository.findByIdWithCards(1L)).thenReturn(Optional.of(deck));
         when(deckRepository.save(any(Deck.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         DeckValidationResult result = deckValidatorService.validate(1L);
@@ -84,7 +84,7 @@ class DeckValidatorServiceTest {
         cards.add(deckCard(basicEnergyCard(), 10));
         cards.addAll(fillUntilSixty(cards, basicPokemonCard("bulbasaur")));
         Deck deck = deckWithCards(cards);
-        when(deckRepository.findById(1L)).thenReturn(Optional.of(deck));
+        when(deckRepository.findByIdWithCards(1L)).thenReturn(Optional.of(deck));
         when(deckRepository.save(any(Deck.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         DeckValidationResult result = deckValidatorService.validate(1L);
@@ -100,7 +100,7 @@ class DeckValidatorServiceTest {
         cards.add(deckCard(trainerCard("item-card", TrainerSubtype.ITEM), 1));
         cards.addAll(fillUntilSixty(cards, basicEnergyCard()));
         Deck deck = deckWithCards(cards);
-        when(deckRepository.findById(1L)).thenReturn(Optional.of(deck));
+        when(deckRepository.findByIdWithCards(1L)).thenReturn(Optional.of(deck));
         when(deckRepository.save(any(Deck.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         DeckValidationResult result = deckValidatorService.validate(1L);
@@ -110,7 +110,7 @@ class DeckValidatorServiceTest {
 
     @Test
     void validate_shouldThrowDeckValidationException_whenDeckDoesNotExist() {
-        when(deckRepository.findById(999L)).thenReturn(Optional.empty());
+        when(deckRepository.findByIdWithCards(999L)).thenReturn(Optional.empty());
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> deckValidatorService.validate(999L))
                 .isInstanceOf(DeckValidationException.class)

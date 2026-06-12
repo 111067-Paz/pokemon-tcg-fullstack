@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LOBBY_TRANSPORT } from '../../models/lobby.transport';
+import {LOBBY_TRANSPORT} from '../../models/lobby.transport';
 import { Room, ConnectionState } from '../../models/lobby.models';
 import { DeckService, DeckSummaryDTO } from '../../../../core/services/deck.service';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -67,11 +66,11 @@ export class LobbyPage {
       });
     }
 
-    // Reactive effect: Navigate to the Game Arena when the room status matches gameplay
+    // Reactive effect: Navigate to the Game Arena only when the match is fully ACTIVE
     effect(() => {
       const room = this.currentRoom();
-      if (room && (room.status === 'SETUP' || room.status === 'ACTIVE')) {
-        console.log(`[Lobby Effect] Room status is SETUP/ACTIVE. Redirecting to game for match: ${room.id}`);
+      if (room && room.status === 'ACTIVE') {
+        console.log(`[Lobby Effect] Room status is ACTIVE. Redirecting to game for match: ${room.id}`);
         this.router.navigate(['/game', room.id]);
       }
     });
