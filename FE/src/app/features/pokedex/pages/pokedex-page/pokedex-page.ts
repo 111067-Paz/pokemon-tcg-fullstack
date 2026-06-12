@@ -6,7 +6,6 @@ import { CardListComponent } from '../../components/card-list/card-list.componen
 import { CardDetailComponent } from '../../components/card-detail/card-detail.component';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { Card, CardFilters } from '../../domain/card.model';
-import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-pokedex-page',
@@ -25,9 +24,7 @@ import { Location } from '@angular/common';
   }
 })
 export class PokedexPage {
-  // 1. Dependency Injections
   private readonly cardService = inject(CardService);
-  private readonly location = inject(Location);
 
   // 2. ViewChild / ViewChildren references
   @ViewChild(CardFiltersComponent) cardFiltersComponent?: CardFiltersComponent;
@@ -90,9 +87,5 @@ export class PokedexPage {
       top: 0,
       behavior: 'smooth'
     });
-  }
-
-  goBack(): void {
-    this.location.back();
   }
 }
