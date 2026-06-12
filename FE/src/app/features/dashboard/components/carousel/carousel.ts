@@ -1,16 +1,17 @@
-import { Component, computed, signal, inject } from '@angular/core';
+import { Component, signal, inject, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
-export interface CarouselItem {
+export interface MenuItem {
   id: string;
   title: string;
   subtitle: string;
-  icon: string;
   route: string;
-  colorClass: string;
-  shadowClass: string;
-  imageUrl: string;
+  activeBorderClass: string;
+  activeIconContainerClass: string;
+  activeIconColorClass: string;
+  activeButtonClass: string;
+  activeTitleClass: string;
 }
 
 @Component({
@@ -20,47 +21,71 @@ export interface CarouselItem {
   templateUrl: './carousel.html',
   styleUrls: ['./carousel.css']
 })
-export class CarouselComponent {
+export class CarouselComponent implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
 
-  // Data
-  readonly items = signal<CarouselItem[]>([
+  @ViewChild('carouselSection') carouselSection?: ElementRef<HTMLElement>;
+  private wheelListener?: (e: WheelEvent) => void;
+
+  // Cooldown throttling parameters for scroll wheel navigation
+  private lastWheelTime = 0;
+  private readonly wheelCooldown = 400; // milliseconds
+
+  // Menu items matched exactly to the mockup with their custom color theme configurations
+  readonly items = signal<MenuItem[]>([
     {
       id: 'pokedex',
       title: 'Pokédex',
-      subtitle: 'Explore the XY1 card catalog',
-      icon: '📖',
+      subtitle: 'Explore the 146 cards from the XY1 set',
       route: '/pokedex',
-      colorClass: 'text-neon-emerald',
-      shadowClass: 'shadow-emerald-glow',
-      imageUrl: 'assets/pokedex-bg.jpg'
+      activeBorderClass: 'border-neon-emerald/40 shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:border-neon-emerald/60 hover:shadow-[0_0_35px_rgba(16,185,129,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
+      activeIconContainerClass: 'border-neon-emerald/40 bg-neon-emerald/10 shadow-[0_0_12px_rgba(16,185,129,0.2)]',
+      activeIconColorClass: 'text-neon-emerald',
+      activeButtonClass: 'bg-gradient-to-r from-neon-emerald to-emerald-600 text-white shadow-emerald-glow hover:scale-105 hover:-translate-y-0.5 active:translate-y-0 active:scale-98',
+      activeTitleClass: 'text-neon-emerald'
     },
     {
       id: 'play',
       title: 'Play Match',
-      subtitle: 'Join the arena and battle',
-      icon: '⚔️',
+      subtitle: 'Enter the arena and battle other trainers',
       route: '/lobby',
-      colorClass: 'text-cyber-indigo',
-      shadowClass: 'shadow-indigo-glow',
-      imageUrl: 'assets/arena-bg.jpg'
+      activeBorderClass: 'border-cyber-indigo/40 shadow-[0_0_20px_rgba(99,102,241,0.15)] hover:border-cyber-indigo/60 hover:shadow-[0_0_35px_rgba(99,102,241,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
+      activeIconContainerClass: 'border-cyber-indigo/40 bg-cyber-indigo/10 shadow-[0_0_12px_rgba(99,102,241,0.2)]',
+      activeIconColorClass: 'text-cyber-indigo',
+      activeButtonClass: 'bg-gradient-to-r from-cyber-indigo to-electric-purple text-white shadow-indigo-glow hover:scale-105 hover:-translate-y-0.5 active:translate-y-0 active:scale-98',
+      activeTitleClass: 'text-cyber-indigo'
     },
     {
       id: 'decks',
       title: 'My Decks',
-      subtitle: 'Build and manage your decks',
-      icon: '🃏',
+      subtitle: 'Build and manage your custom decks',
       route: '/decks',
-      colorClass: 'text-electric-purple',
-      shadowClass: 'shadow-purple-glow',
-      imageUrl: 'assets/decks-bg.jpg'
+      activeBorderClass: 'border-electric-purple/40 shadow-[0_0_20px_rgba(168,85,247,0.15)] hover:border-electric-purple/60 hover:shadow-[0_0_35px_rgba(16,185,129,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
+      activeIconContainerClass: 'border-electric-purple/40 bg-electric-purple/10 shadow-[0_0_12px_rgba(168,85,247,0.2)]',
+      activeIconColorClass: 'text-electric-purple',
+      activeButtonClass: 'bg-gradient-to-r from-electric-purple to-cyber-indigo text-white shadow-purple-glow hover:scale-105 hover:-translate-y-0.5 active:translate-y-0 active:scale-98',
+      activeTitleClass: 'text-electric-purple'
     }
   ]);
 
   // State
-  readonly activeIndex = signal(1); // Default to center (Play Match)
+  readonly activeIndex = signal(1); // Default to center card (Play Match)
 
-  // Methods
+  ngAfterViewInit(): void {
+    const el = this.carouselSection?.nativeElement;
+    if (el) {
+      this.wheelListener = (e: WheelEvent) => this.handleWheel(e);
+      el.addEventListener('wheel', this.wheelListener, { passive: false });
+    }
+  }
+
+  ngOnDestroy(): void {
+    const el = this.carouselSection?.nativeElement;
+    if (el && this.wheelListener) {
+      el.removeEventListener('wheel', this.wheelListener);
+    }
+  }
+
   next(): void {
     this.activeIndex.update(index => 
       index === this.items().length - 1 ? 0 : index + 1
@@ -75,10 +100,10 @@ export class CarouselComponent {
 
   select(index: number): void {
     if (this.activeIndex() === index) {
-      // If clicking the active card, navigate to the route
+      // Navigate to route when active card is clicked/pressed Enter
       this.router.navigate([this.items()[index].route]);
     } else {
-      // Otherwise, bring it to the front
+      // Bring clicked card to the front
       this.activeIndex.set(index);
     }
   }
@@ -91,34 +116,53 @@ export class CarouselComponent {
     }
   }
 
-  // 3D Math Logic
+  /**
+   * Throttled scroll wheel navigation handler (prevents default page scroll)
+   */
+  handleWheel(event: WheelEvent): void {
+    event.preventDefault();
+
+    const now = Date.now();
+    if (now - this.lastWheelTime < this.wheelCooldown) {
+      return;
+    }
+    this.lastWheelTime = now;
+
+    if (event.deltaY > 0) {
+      this.next();
+    } else if (event.deltaY < 0) {
+      this.prev();
+    }
+  }
+
+  // Responsive 3D Math Logic utilizing CSS Variables
   getTransform(index: number): string {
     const active = this.activeIndex();
     const length = this.items().length;
     
-    // Distancia relativa (-1, 0, 1)
+    // Relative distance (-1, 0, 1)
     let diff = index - active;
     
-    // Ajustar para carrusel infinito (si hay 3 elementos, -2 es en realidad +1)
+    // Adjust for infinite loop (since there are 3 items)
     if (diff < -1) diff += length;
     if (diff > 1) diff -= length;
 
-    // Si es el activo
+    // Active card
     if (diff === 0) {
-      return 'translateX(0) translateZ(50px) scale(1.05)';
+      return 'translateX(0) translateZ(var(--active-z)) scale(1.05)';
     }
 
-    // Si está a la izquierda
+    // Left card
     if (diff === -1) {
-      return 'translateX(-150px) translateZ(-100px) rotateY(15deg) scale(0.85)';
+      return 'translateX(calc(-1 * var(--offset-x))) translateZ(var(--side-z)) rotateY(12deg) scale(0.85)';
     }
 
-    // Si está a la derecha
+    // Right card
     if (diff === 1) {
-      return 'translateX(150px) translateZ(-100px) rotateY(-15deg) scale(0.85)';
+      return 'translateX(var(--offset-x)) translateZ(var(--side-z)) rotateY(-12deg) scale(0.85)';
     }
 
-    // Oculto atrás
+    // Hidden behind
     return 'translateZ(-300px) scale(0.5)';
   }
 
@@ -130,7 +174,7 @@ export class CarouselComponent {
     if (diff > 1) diff = length - diff;
 
     if (diff === 0) return '1';
-    if (diff === 1) return '0.5';
+    if (diff === 1) return '0.55';
     return '0';
   }
 }
