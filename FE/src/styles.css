@@ -8,6 +8,7 @@
 
   --color-cyber-indigo: #6366f1;   /* Indigo - Primary action color */
   --color-electric-purple: #a855f7;/* Purple - Secondary / turns color */
+  --color-neon-pink: #ff4da6;      /* Pink - My Decks color */
   --color-primary: #6366f1;        /* Primary mapping */
   --color-secondary: #a855f7;      /* Secondary mapping */
 
@@ -19,6 +20,7 @@
   /* 🌌 Neon Halo Shadows (Glows) */
   --shadow-indigo-glow: 0 4px 15px rgba(99, 102, 241, 0.4);
   --shadow-purple-glow: 0 4px 15px rgba(168, 85, 247, 0.4);
+  --shadow-pink-glow: 0 4px 15px rgba(255, 77, 166, 0.4);
   --shadow-emerald-glow: 0 4px 15px rgba(16, 185, 129, 0.3);
   --shadow-crimson-glow: 0 4px 15px rgba(239, 68, 68, 0.3);
 

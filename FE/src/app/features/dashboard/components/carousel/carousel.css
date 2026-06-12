@@ -36,11 +36,27 @@ section[aria-roledescription="carousel"] {
   overflow: visible;
 }
 
-/* Base responsive 3D variables */
+/* Base responsive 3D variables & card size variables */
 :host {
   --offset-x: 200px;
   --active-z: 40px;
   --side-z: -110px;
+  
+  --card-width: 300px;
+  --card-height: 280px;
+  --carousel-height: 400px;
+  --card-padding: 1.5rem;
+  
+  --icon-container-size: 3.5rem;
+  --icon-margin: 1rem;
+  --icon-size: 1.75rem;
+  
+  --title-font-size: 1.25rem;
+  --title-margin: 0.5rem;
+  --subtitle-font-size: 0.875rem;
+  
+  --button-padding: 0.5rem 1.25rem;
+  --button-font-size: 0.875rem;
 }
 
 @media (min-width: 768px) {
@@ -48,6 +64,15 @@ section[aria-roledescription="carousel"] {
     --offset-x: 240px;
     --active-z: 50px;
     --side-z: -95px;
+    --card-width: 330px;
+    --card-height: 300px;
+    --carousel-height: 420px;
+    --card-padding: 1.75rem;
+    --icon-container-size: 4rem;
+    --icon-margin: 1.25rem;
+    --icon-size: 2rem;
+    --title-font-size: 1.5rem;
+    --subtitle-font-size: 0.875rem;
   }
 }
 
@@ -56,7 +81,90 @@ section[aria-roledescription="carousel"] {
     --offset-x: 280px;
     --active-z: 60px;
     --side-z: -80px;
+    --card-width: 350px;
+    --card-height: 320px;
+    --carousel-height: 440px;
+    --card-padding: 2rem;
+    --icon-container-size: 4rem;
+    --icon-margin: 1.25rem;
+    --icon-size: 2rem;
+    --title-font-size: 1.5rem;
+    --subtitle-font-size: 0.875rem;
   }
+}
+
+/* Responsive height overrides (prevents vertical scrolling in landscape/short screen sizes) */
+@media (max-height: 580px) {
+  :host {
+    --carousel-height: 290px !important;
+    --card-height: 240px !important;
+    --card-width: 260px !important;
+    --offset-x: 180px !important;
+    --card-padding: 1rem !important;
+    --icon-container-size: 3rem !important;
+    --icon-margin: 0.5rem !important;
+    --icon-size: 1.5rem !important;
+    --title-font-size: 1.15rem !important;
+    --title-margin: 0.25rem !important;
+    --subtitle-font-size: 0.75rem !important;
+    --button-padding: 0.35rem 1rem !important;
+    --button-font-size: 0.75rem !important;
+  }
+}
+
+@media (max-height: 480px) {
+  :host {
+    --carousel-height: 230px !important;
+    --card-height: 190px !important;
+    --card-width: 230px !important;
+    --offset-x: 150px !important;
+    --card-padding: 0.75rem !important;
+    --icon-container-size: 2.5rem !important;
+    --icon-margin: 0.25rem !important;
+    --icon-size: 1.25rem !important;
+    --title-font-size: 1rem !important;
+    --title-margin: 0.15rem !important;
+    --subtitle-font-size: 0.7rem !important;
+    --button-padding: 0.25rem 0.75rem !important;
+    --button-font-size: 0.7rem !important;
+  }
+}
+
+/* Styled Carousel Classes linked to CSS Variables */
+.carousel-section {
+  height: var(--carousel-height);
+}
+
+.carousel-card {
+  width: var(--card-width);
+  height: var(--card-height);
+  padding: var(--card-padding);
+}
+
+.carousel-card-icon {
+  width: var(--icon-container-size);
+  height: var(--icon-container-size);
+  margin-bottom: var(--icon-margin);
+}
+
+.carousel-card-icon svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.carousel-card-title {
+  font-size: var(--title-font-size);
+  margin-bottom: var(--title-margin);
+  line-height: 1.2;
+}
+
+.carousel-card-subtitle {
+  font-size: var(--subtitle-font-size);
+}
+
+.carousel-card-button {
+  padding: var(--button-padding);
+  font-size: var(--button-font-size);
 }
 
 /* Animations */

@@ -60,11 +60,11 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
       title: 'My Decks',
       subtitle: 'Build and manage your custom decks',
       route: '/decks',
-      activeBorderClass: 'border-electric-purple/40 shadow-[0_0_20px_rgba(168,85,247,0.15)] hover:border-electric-purple/60 hover:shadow-[0_0_35px_rgba(16,185,129,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
-      activeIconContainerClass: 'border-electric-purple/40 bg-electric-purple/10 shadow-[0_0_12px_rgba(168,85,247,0.2)]',
-      activeIconColorClass: 'text-electric-purple',
-      activeButtonClass: 'bg-gradient-to-r from-electric-purple to-cyber-indigo text-white shadow-purple-glow hover:scale-105 hover:-translate-y-0.5 active:translate-y-0 active:scale-98',
-      activeTitleClass: 'text-electric-purple'
+      activeBorderClass: 'border-neon-pink/40 shadow-[0_0_20px_rgba(255,77,166,0.15)] hover:border-neon-pink/60 hover:shadow-[0_0_35px_rgba(255,77,166,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
+      activeIconContainerClass: 'border-neon-pink/40 bg-neon-pink/10 shadow-[0_0_12px_rgba(255,77,166,0.2)]',
+      activeIconColorClass: 'text-neon-pink',
+      activeButtonClass: 'bg-gradient-to-r from-neon-pink to-cyber-indigo text-white shadow-pink-glow hover:scale-105 hover:-translate-y-0.5 active:translate-y-0 active:scale-98',
+      activeTitleClass: 'text-neon-pink'
     }
   ]);
 
