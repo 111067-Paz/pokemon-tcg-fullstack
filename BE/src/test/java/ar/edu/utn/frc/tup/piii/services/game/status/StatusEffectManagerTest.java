@@ -111,12 +111,12 @@ class StatusEffectManagerTest {
     }
 
     @Test
-    void processBetweenTurns_shouldApplyBurnDamageAndClearIfHeads() {
+    void processBetweenTurns_shouldNotApplyBurnDamageAndPersistIfHeads() {
         attacker.applyCondition(SpecialCondition.BURNED);
         when(coinFlipper.flipCoin()).thenReturn(true); // Heads for burn
         statusEffectManager.processBetweenTurns(attacker);
-        assertEquals(2, attacker.getDamageCounters());
-        assertFalse(attacker.getConditions().contains(SpecialCondition.BURNED));
+        assertEquals(0, attacker.getDamageCounters());
+        assertTrue(attacker.getConditions().contains(SpecialCondition.BURNED));
     }
 
     @Test
