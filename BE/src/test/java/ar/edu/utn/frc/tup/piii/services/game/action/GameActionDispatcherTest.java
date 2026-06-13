@@ -1,25 +1,35 @@
 package ar.edu.utn.frc.tup.piii.services.game.action;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
+import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategy;
 import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
+import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackChainBuilder;
+import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackHandler;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
-import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
-import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
-import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GameActionDispatcherTest {
@@ -30,33 +40,103 @@ class GameActionDispatcherTest {
     @Mock
     private CardEffectStrategy cardEffectStrategy;
 
+    @Mock
+    private TurnManager turnManager;
+
+    @Mock
+    private AttackChainBuilder attackChainBuilder;
+
     @InjectMocks
     private GameActionDispatcher gameActionDispatcher;
 
+    private GameState state;
+    private PlayerState player1;
+    private PlayerState player2;
+    private final Long p1Id = 1L;
+    private final Long p2Id = 2L;
+
+    @BeforeEach
+    void setUp() {
+        state = new GameState();
+        player1 = new PlayerState();
+        player1.setUserId(p1Id);
+        player2 = new PlayerState();
+        player2.setUserId(p2Id);
+        state.setPlayer1State(player1);
+        state.setPlayer2State(player2);
+    }
+
     @Test
-    void dispatch_shouldResolveAndExecuteStrategy() {
-        GameState state = new GameState();
+    void dispatch_shouldResolveAndExecuteStrategyLegacy() {
         CardDTO card = CardDTO.builder().name("Potion").build();
-        Long playerId = 1L;
         UUID targetId = UUID.randomUUID();
 
         when(cardEffectStrategyResolver.resolve(card)).thenReturn(cardEffectStrategy);
 
-        gameActionDispatcher.dispatch(state, playerId, card, targetId);
+        gameActionDispatcher.dispatch(state, p1Id, card, targetId);
 
         verify(cardEffectStrategyResolver).resolve(card);
-        verify(cardEffectStrategy).execute(state, playerId, card, targetId);
+        verify(cardEffectStrategy).execute(state, p1Id, card, targetId);
+    }
+
+    @Test
+    void dispatch_DrawCard_inDrawPhase() {
+        state.setTurnPhase(TurnPhase.DRAW);
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Energy").build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getDeck().add(cardInstance);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new DrawCard());
+
+        assertTrue(player1.getHand().contains(cardInstance));
+        assertTrue(player1.getDeck().isEmpty());
+        assertTrue(state.getTurnFlags().isHasDrawn());
+        verify(turnManager).advancePhase(state, TurnPhase.MAIN);
+        assertEquals(2, events.size());
+        assertEquals("DRAW_CARD", events.get(0).getType());
+        assertEquals("PHASE_CHANGED", events.get(1).getType());
+    }
+
+    @Test
+    void dispatch_DrawCard_inMainPhase() {
+        state.setTurnPhase(TurnPhase.MAIN);
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Energy").build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getDeck().add(cardInstance);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new DrawCard());
+
+        assertTrue(player1.getHand().contains(cardInstance));
+        verify(turnManager, never()).advancePhase(any(), any());
+        assertEquals(1, events.size());
+        assertEquals("DRAW_CARD", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_PlayBasicPokemon() {
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Squirtle").hp(60).build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getHand().add(cardInstance);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new PlayBasicPokemon(cardId.toString()));
+
+        assertTrue(player1.getHand().isEmpty());
+        assertEquals(1, player1.getBench().size());
+        PokemonInPlay pip = player1.getBench().get(0);
+        assertEquals(cardInstance, pip.getBaseCard());
+        assertEquals(60, pip.getCurrentHp());
+        assertEquals(0, pip.getDamageCounters());
+        assertFalse(pip.isActive());
+        assertEquals(1, events.size());
+        assertEquals("PLAY_BASIC_POKEMON", events.get(0).getType());
     }
 
     @Test
     void dispatch_EvolvePokemon() {
-        GameState state = new GameState();
-        state.setTurnNumber(1);
-
-        PlayerState p1 = new PlayerState();
-        p1.setUserId(1L);
-        state.setPlayer1State(p1);
-
+        state.setTurnNumber(3);
         UUID cardId = UUID.randomUUID();
         CardDTO cardDef = CardDTO.builder()
                 .name("Raichu")
@@ -64,34 +144,185 @@ class GameActionDispatcherTest {
                 .evolvesFrom("Pikachu")
                 .build();
         CardInstance cardInstance = new CardInstance(cardId, cardDef);
-        p1.getHand().add(cardInstance);
+        player1.getHand().add(cardInstance);
 
         PokemonInPlay activePip = new PokemonInPlay();
         activePip.setInPlayId(UUID.randomUUID());
-        activePip.setConditions(new java.util.HashSet<>(List.of(ar.edu.utn.frc.tup.piii.enums.SpecialCondition.POISONED)));
+        activePip.setConditions(new HashSet<>(List.of(SpecialCondition.POISONED)));
         activePip.setDamageCounters(2);
         activePip.setCurrentHp(40);
         activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
-        p1.setActivePokemon(activePip);
+        player1.setActivePokemon(activePip);
 
-        EvolvePokemon evolveAction = new EvolvePokemon(cardId.toString(), (long) activePip.getInPlayId().hashCode());
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new EvolvePokemon(cardId.toString(), (long) activePip.getInPlayId().hashCode()));
 
-        var events = gameActionDispatcher.dispatch(state, 1L, evolveAction);
-
-        // Verify card was removed from hand
-        assertTrue(p1.getHand().isEmpty());
-
-        // Verify base card evolved
+        assertTrue(player1.getHand().isEmpty());
         assertEquals("Raichu", activePip.getBaseCard().getCardDefinition().getName());
-
-        // Verify conditions cleared
         assertTrue(activePip.getConditions().isEmpty());
-
-        // Verify HP updated (90 - 20 = 70)
         assertEquals(70, activePip.getCurrentHp());
-
-        // Verify events recorded
+        assertEquals(3, activePip.getTurnEnteredPlay());
         assertEquals(1, events.size());
         assertEquals("EVOLVE_POKEMON", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_AttachEnergy() {
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Lightning Energy").supertype(CardSupertype.ENERGY).build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getHand().add(cardInstance);
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        player1.setActivePokemon(activePip);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new AttachEnergy(cardId.toString(), (long) activePip.getInPlayId().hashCode()));
+
+        assertTrue(player1.getHand().isEmpty());
+        assertTrue(activePip.getAttachedEnergies().contains(cardInstance));
+        assertTrue(state.getTurnFlags().isHasAttachedEnergy());
+        assertEquals(1, events.size());
+        assertEquals("ATTACH_ENERGY", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_Retreat() {
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setConditions(new HashSet<>(List.of(SpecialCondition.BURNED)));
+        activePip.setActive(true);
+        activePip.setAttachedEnergies(new ArrayList<>());
+        CardDTO activeDef = CardDTO.builder().name("Squirtle").retreatCost(1).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        player1.setActivePokemon(activePip);
+
+        CardInstance energy = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Water Energy").build());
+        activePip.getAttachedEnergies().add(energy);
+
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(UUID.randomUUID());
+        benchPip.setActive(false);
+        benchPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Bulbasaur").build()));
+        player1.getBench().add(benchPip);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new Retreat((long) benchPip.getInPlayId().hashCode()));
+
+        assertTrue(activePip.getConditions().isEmpty());
+        assertFalse(activePip.isActive());
+        assertTrue(activePip.getAttachedEnergies().isEmpty());
+        assertTrue(player1.getDiscardPile().contains(energy));
+        assertTrue(player1.getBench().contains(activePip));
+        assertFalse(player1.getBench().contains(benchPip));
+        assertEquals(benchPip, player1.getActivePokemon());
+        assertTrue(benchPip.isActive());
+        assertTrue(state.getTurnFlags().isHasRetreated());
+        assertEquals(1, events.size());
+        assertEquals("RETREAT_POKEMON", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_PlayItem() {
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Super Potion").supertype(CardSupertype.TRAINER).build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getHand().add(cardInstance);
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        player1.setActivePokemon(activePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new PlayItem(cardId.toString(), (long) activePip.getInPlayId().hashCode()));
+
+        assertTrue(player1.getHand().isEmpty());
+        assertTrue(player1.getDiscardPile().contains(cardInstance));
+        verify(cardEffectStrategy).execute(state, p1Id, cardDef, activePip.getInPlayId());
+        assertEquals(1, events.size());
+        assertEquals("PLAY_ITEM", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_PlaySupporter() {
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Professor Sycamore").supertype(CardSupertype.TRAINER).build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getHand().add(cardInstance);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new PlaySupporter(cardId.toString()));
+
+        assertTrue(player1.getHand().isEmpty());
+        assertTrue(player1.getDiscardPile().contains(cardInstance));
+        assertTrue(state.getTurnFlags().isHasPlayedSupporter());
+        verify(cardEffectStrategy).execute(state, p1Id, cardDef, null);
+        assertEquals(1, events.size());
+        assertEquals("PLAY_SUPPORTER", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_PlayStadium() {
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Viridian Forest").supertype(CardSupertype.TRAINER).build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getHand().add(cardInstance);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new PlayStadium(cardId.toString()));
+
+        assertTrue(player1.getHand().isEmpty());
+        assertEquals(cardInstance, state.getStadiumCard());
+        assertTrue(state.getTurnFlags().isHasPlayedStadium());
+        assertEquals(1, events.size());
+        assertEquals("PLAY_STADIUM", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_AttachTool() {
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Muscle Band").supertype(CardSupertype.TRAINER).build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getHand().add(cardInstance);
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        player1.setActivePokemon(activePip);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new AttachTool(cardId.toString(), (long) activePip.getInPlayId().hashCode()));
+
+        assertTrue(player1.getHand().isEmpty());
+        assertEquals(cardInstance, activePip.getAttachedTool());
+        assertEquals(1, events.size());
+        assertEquals("ATTACH_TOOL", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_DeclareAttack() {
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        AttackDTO attack = AttackDTO.builder().name("Thunderbolt").baseDamage(30).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").attacks(List.of(attack)).build()));
+        player1.setActivePokemon(activePip);
+
+        AttackHandler attackHandler = mock(AttackHandler.class);
+        when(attackChainBuilder.buildChain()).thenReturn(attackHandler);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new DeclareAttack(0));
+
+        verify(attackHandler).process(any());
+        assertEquals(1, events.size());
+        assertEquals("ATTACK_RESOLVED", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_EndTurn() {
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new EndTurn());
+
+        verify(turnManager).endTurn(state);
+        assertEquals(1, events.size());
+        assertEquals("TURN_ENDED", events.get(0).getType());
     }
 }

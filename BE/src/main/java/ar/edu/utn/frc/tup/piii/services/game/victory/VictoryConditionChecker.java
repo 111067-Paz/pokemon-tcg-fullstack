@@ -50,7 +50,7 @@ public class VictoryConditionChecker {
 
         return state.getTurnPhase() == ar.edu.utn.frc.tup.piii.enums.TurnPhase.DRAW 
                 && isActivePlayerDeckEmpty 
-                && !activeId.equals(opponent.getUserId());
+                && activeId.equals(opponent.getUserId());
     }
 
     private Optional<VictoryResult> checkSuddenDeath(boolean p1Wins, boolean p2Wins, GameState state, 
