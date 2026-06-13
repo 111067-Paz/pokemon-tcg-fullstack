@@ -72,6 +72,24 @@ public class GameActionDispatcher {
                     events.add(new GameEvent("PLAY_BASIC_POKEMON", "Player placed Basic Pokemon on Bench: " + pip.getBaseCard().getCardDefinition().getName(), playerId));
                 }
             }
+            case EvolvePokemon evolve -> {
+                Optional<CardInstance> handCard = findCardInHand(player, evolve.cardId());
+                Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, evolve.targetPokemonId());
+                if (handCard.isPresent() && targetOpt.isPresent()) {
+                    CardInstance evolutionInstance = handCard.get();
+                    PokemonInPlay target = targetOpt.get();
+
+                    player.getHand().remove(evolutionInstance);
+                    target.setBaseCard(evolutionInstance);
+                    target.getConditions().clear();
+
+                    int maxHp = evolutionInstance.getCardDefinition().getHp();
+                    target.setCurrentHp(Math.max(0, maxHp - (target.getDamageCounters() * 10)));
+                    target.setTurnEnteredPlay(state.getTurnNumber());
+
+                    events.add(new GameEvent("EVOLVE_POKEMON", "Evolved " + evolutionInstance.getCardDefinition().getEvolvesFrom() + " into " + evolutionInstance.getCardDefinition().getName(), playerId));
+                }
+            }
             case AttachEnergy attach -> {
                 Optional<CardInstance> handCard = findCardInHand(player, attach.energyCardId());
                 Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, attach.targetPokemonId());
