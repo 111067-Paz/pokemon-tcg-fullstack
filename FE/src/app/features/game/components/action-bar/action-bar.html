@@ -84,10 +84,11 @@
         [class.to-electric-purple]="isMyTurn()"
         [class.text-white]="isMyTurn()"
         [class.shadow-indigo-glow]="isMyTurn()"
-        [class.bg-white/5]="!isMyTurn()"
         [class.border]="!isMyTurn()"
-        [class.border-white/5]="!isMyTurn()"
         [class.text-slate-400]="!isMyTurn()"
+        [ngClass]="{
+          'bg-white/5 border-white/5': !isMyTurn()
+        }"
       >
         {{ isMyTurn() ? 'YOUR TURN' : 'OPPONENT\'S TURN' }}
       </div>
@@ -95,10 +96,10 @@
       <!-- Turn Timer -->
       <div 
         class="px-2.5 py-1 rounded-full bg-dark-panel border flex items-center gap-1.5 font-mono text-xs shadow-inner"
-        [class.border-crimson-laser/30]="gameState().timeRemaining < 30"
-        [class.text-crimson-laser]="gameState().timeRemaining < 30"
-        [class.border-white/5]="gameState().timeRemaining >= 30"
-        [class.text-slate-300]="gameState().timeRemaining >= 30"
+        [ngClass]="{
+          'border-crimson-laser/30 text-crimson-laser': gameState().timeRemaining < 30,
+          'border-white/5 text-slate-300': gameState().timeRemaining >= 30
+        }"
         aria-label="Time remaining"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5" [class.animate-pulse]="gameState().timeRemaining < 30">

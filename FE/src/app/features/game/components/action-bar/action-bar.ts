@@ -4,10 +4,11 @@ import { GameStateService } from '../../services/game-state.service';
 import { TurnPhase } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
 import { WebsocketService } from '../../../../core/services/websocket.service';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-action-bar',
-  imports: [],
+  imports: [NgClass],
   templateUrl: './action-bar.html',
   styleUrl: './action-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush

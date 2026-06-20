@@ -15,13 +15,16 @@ import { SetupArenaComponent } from '../../components/setup/setup-arena';
 import { BattleArenaComponent } from '../../components/battle-arena/battle-arena';
 import { CoinFlipComponent } from '../../components/coin-flip/coin-flip';
 
+import { NgClass } from '@angular/common';
+
 @Component({
   selector: 'app-board-page',
   imports: [
     ActionBarComponent,
     SetupArenaComponent,
     BattleArenaComponent,
-    CoinFlipComponent
+    CoinFlipComponent,
+    NgClass
   ],
   templateUrl: './board-page.html',
   styleUrl: './board-page.css',

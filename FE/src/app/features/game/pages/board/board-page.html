@@ -32,9 +32,11 @@
         type="button"
         (click)="toggleLog()"
         [class.text-cyan-400]="isLogOpen()"
-        [class.border-cyan-400/40]="isLogOpen()"
-        [class.bg-cyan-950/20]="isLogOpen()"
         [class.shadow-cyan-glow]="isLogOpen()"
+        [ngClass]="{
+          'border-cyan-400/40': isLogOpen(),
+          'bg-cyan-950/20': isLogOpen()
+        }"
         class="h-10 w-10 rounded-full bg-glass-navy/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 hover:shadow-cyan-glow transition-all duration-300 cursor-pointer"
         title="Show/Hide Match Logs"
         aria-label="Match Logs"
@@ -50,9 +52,11 @@
         type="button"
         (click)="toggleChat()"
         [class.text-electric-purple]="isChatOpen()"
-        [class.border-electric-purple/40]="isChatOpen()"
-        [class.bg-electric-purple/20]="isChatOpen()"
         [class.shadow-purple-glow]="isChatOpen()"
+        [ngClass]="{
+          'border-electric-purple/40': isChatOpen(),
+          'bg-electric-purple/20': isChatOpen()
+        }"
         class="h-10 w-10 rounded-full bg-glass-navy/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-electric-purple hover:border-electric-purple/50 hover:shadow-purple-glow transition-all duration-300 cursor-pointer"
         title="Show/Hide Match Chat"
         aria-label="Match Chat"
@@ -69,8 +73,10 @@
     <!-- Panel 1: Registro de Partida (Logs) -->
     @if (isLogOpen()) {
       <div 
-        [class.right-[368px]]="isChatOpen()"
-        [class.right-16]="!isChatOpen()"
+        [ngClass]="{
+          'right-[368px]': isChatOpen(),
+          'right-16': !isChatOpen()
+        }"
         class="fixed top-20 bottom-4 w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 transition-all duration-300 animate-fade-in"
       >
         <header class="px-5 py-4 border-b border-white/8 flex items-center justify-between bg-void/40 shrink-0">
