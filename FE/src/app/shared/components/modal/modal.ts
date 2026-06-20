@@ -31,6 +31,8 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   readonly isOpen = input.required<boolean>();
   readonly title = input<string>('');
   readonly close = output<void>();
+  readonly closeOnBackdropClick = input<boolean>(true);
+  readonly closeOnEscape = input<boolean>(true);
 
   // 3. Properties & State
   readonly titleId = `modal-title-${crypto.randomUUID().substring(0, 8)}`;
@@ -75,7 +77,7 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
 
   // Captures the Escape key accessibly to close the modal
   onEscapePressed(): void {
-    if (this.isOpen()) {
+    if (this.closeOnEscape() && this.isOpen()) {
       this.close.emit();
     }
   }
@@ -109,6 +111,7 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   }
 
   onBackdropClick(event: MouseEvent): void {
+    if (!this.closeOnBackdropClick()) return;
     // Close only if click is on the background overlay, not on the container
     if ((event.target as HTMLElement).classList.contains('modal-backdrop')) {
       this.close.emit();

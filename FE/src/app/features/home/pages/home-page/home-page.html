@@ -311,11 +311,11 @@
 </main>
 
 <!-- Log In Modal -->
-<app-modal [isOpen]="isLoginOpen()" title="ACCEDER A LA LIGA" (close)="closeLoginModal()">
+<app-modal [isOpen]="isLoginOpen()" title="ACCEDER A LA LIGA" [closeOnBackdropClick]="false" [closeOnEscape]="false" (close)="closeLoginModal()">
   <app-login [embedded]="true" [isLoginMode]="true"></app-login>
 </app-modal>
 
 <!-- Register Modal -->
-<app-modal [isOpen]="isRegisterOpen()" title="REGISTRAR ENTRENADOR" (close)="closeRegisterModal()">
+<app-modal [isOpen]="isRegisterOpen()" title="REGISTRAR ENTRENADOR" [closeOnBackdropClick]="false" [closeOnEscape]="false" (close)="closeRegisterModal()">
   <app-login [embedded]="true" [isLoginMode]="false"></app-login>
 </app-modal>

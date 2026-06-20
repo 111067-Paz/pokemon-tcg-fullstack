@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameStateService } from '../../services/game-state.service';
 import { TurnPhase } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
 import { WebsocketService } from '../../../../core/services/websocket.service';
+import { AlertService } from '../../../../core/services/alert.service';
 import { NgClass } from '@angular/common';
 
 @Component({
@@ -18,12 +19,16 @@ export class ActionBarComponent {
   readonly gameStateService = inject(GameStateService);
   private readonly wsService = inject(WebsocketService);
   private readonly actionService = inject(ActionService);
+  private readonly alertService = inject(AlertService);
 
   // Derived reactive signals
   readonly gameState = this.gameStateService.gameState;
   readonly isMyTurn = this.gameStateService.isMyTurn;
   readonly currentPhase = this.gameStateService.currentPhase;
   readonly setupStep = this.gameStateService.setupStep;
+
+  // Retreat output event
+  readonly openRetreat = output<any[]>();
 
   // Time formatting: mm:ss
   readonly formattedTime = computed(() => {
@@ -57,7 +62,7 @@ export class ActionBarComponent {
           energyCardId: energyCard.id
         });
       } else {
-        alert('No energy card in hand or no active Pokemon.');
+        this.alertService.showWarning('No energy card in hand or no active Pokémon.', 'ENERGY ATTACHMENT');
       }
     } else {
       this.gameStateService.executeAttachEnergy();
@@ -68,31 +73,27 @@ export class ActionBarComponent {
     if (this.wsService.isConnected()) {
       const bench = this.gameState().player.bench.filter(p => p !== null);
       if (bench.length === 0) {
-        alert('You do not have any Pokémon on the Bench to retreat.');
+        this.alertService.showWarning('You do not have any Pokémon on the Bench to retreat.', 'RETREAT FAILED');
         return;
       }
 
-      let target = bench[0];
-      if (bench.length > 1) {
-        const names = bench.map((p, idx) => `${idx + 1}: ${p.card.name}`).join('\n');
-        const choice = prompt(`Select the Bench Pokémon slot to promote (1-${bench.length}):\n${names}`);
-        if (choice === null) return; // User cancelled
-        const num = parseInt(choice, 10);
-        if (isNaN(num) || num < 1 || num > bench.length) {
-          alert('Invalid slot selected.');
-          return;
-        }
-        target = bench[num - 1];
+      if (bench.length === 1) {
+        this.selectRetreatTarget(bench[0]);
+      } else {
+        // Emit output event to open the modal in the parent component
+        this.openRetreat.emit(bench);
       }
-
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'RETREAT',
-        playerId: this.gameState().player.id,
-        replacementPokemonId: target.uuid
-      });
     } else {
       this.gameStateService.executeRetreat();
     }
+  }
+
+  selectRetreatTarget(target: any): void {
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'RETREAT',
+      playerId: this.gameState().player.id,
+      replacementPokemonId: target.uuid
+    });
   }
 
   attack(): void {

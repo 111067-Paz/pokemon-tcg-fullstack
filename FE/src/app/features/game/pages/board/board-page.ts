@@ -10,12 +10,14 @@ import { GameStateService } from '../../services/game-state.service';
 import { WebsocketService } from '../../../../core/services/websocket.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ActionService } from '../../../../core/services/action.service';
+import { AlertService } from '../../../../core/services/alert.service';
 import { ActionBarComponent } from '../../components/action-bar/action-bar';
 import { SetupArenaComponent } from '../../components/setup/setup-arena';
 import { BattleArenaComponent } from '../../components/battle-arena/battle-arena';
 import { CoinFlipComponent } from '../../components/coin-flip/coin-flip';
 
 import { NgClass } from '@angular/common';
+import { ModalComponent } from '../../../../shared/components/modal/modal';
 
 @Component({
   selector: 'app-board-page',
@@ -24,6 +26,7 @@ import { NgClass } from '@angular/common';
     SetupArenaComponent,
     BattleArenaComponent,
     CoinFlipComponent,
+    ModalComponent,
     NgClass
   ],
   templateUrl: './board-page.html',
@@ -35,6 +38,7 @@ export class BoardPage implements OnInit {
   private readonly wsService = inject(WebsocketService);
   private readonly authService = inject(AuthService);
   private readonly actionService = inject(ActionService);
+  private readonly alertService = inject(AlertService);
   private readonly http = inject(HttpClient);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -51,6 +55,16 @@ export class BoardPage implements OnInit {
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
+
+  // Trainer target selection states
+  readonly isTrainerTargetOpen = signal(false);
+  readonly trainerTargetTitle = signal('');
+  readonly trainerTargetOptions = signal<any[]>([]);
+  readonly pendingTrainerCard = signal<any | null>(null);
+
+  // Retreat selection states
+  readonly isRetreatSelectionOpen = signal(false);
+  readonly availableBenchPokemon = signal<any[]>([]);
 
   // Sincronización de animación de moneda
   readonly showStartAnimation = signal<boolean>(true);
@@ -111,7 +125,7 @@ export class BoardPage implements OnInit {
         // Subscribe to public match topic for events (like INVALID_ACTION)
         const publicTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}`, (event: any) => {
           if (event && event.type === 'INVALID_ACTION' && String(event.playerId) === playerId) {
-            alert(event.message);
+            this.alertService.showError(event.message, 'INVALID ACTION');
           }
         });
         this.destroyRef.onDestroy(() => {
@@ -313,7 +327,7 @@ export class BoardPage implements OnInit {
     const firstEmptyIndex = bench.findIndex(s => s === null);
     
     if (firstEmptyIndex === -1) {
-      alert('Tu banca está llena.');
+      this.alertService.showWarning('Your bench is full.', 'BENCH FULL');
       return;
     }
 
@@ -336,7 +350,7 @@ export class BoardPage implements OnInit {
     const active = this.gameState().player.active;
 
     if (!active) {
-      alert('No hay Pokémon activo.');
+      this.alertService.showWarning('There is no active Pokémon.', 'NO ACTIVE POKEMON');
       return;
     }
 
@@ -405,38 +419,80 @@ export class BoardPage implements OnInit {
     const matchId = this.gameState().matchId;
     const playerId = this.gameState().player.id;
 
-    let targetId: string | undefined = undefined;
     const nameLower = card.name.toLowerCase();
     const isSelfTargetingCard = nameLower === 'potion' || nameLower === 'max elixir' ||
                                 nameLower === 'cassius' || nameLower === 'casio' ||
                                 nameLower === 'evosoda' || nameLower === 'malla evolutiva';
-    if (isSelfTargetingCard) {
-      const active = this.gameState().player.active;
-      const bench = this.gameState().player.bench.filter(p => p !== null);
-      if (bench.length === 0) {
-        targetId = active?.uuid;
-      } else {
-        const options = [`1: Activo (${active ? active.card.name : 'Ninguno'})`].concat(
-          bench.map((p, idx) => `${idx + 2}: Banca (${p.card.name})`)
-        ).join('\n');
-        const choice = prompt(`Selecciona el objetivo para ${card.name}:\n${options}`);
-        if (choice === null) return;
-        const num = parseInt(choice, 10);
-        if (num === 1) {
-          targetId = active?.uuid;
-        } else if (num >= 2 && num <= bench.length + 1) {
-          targetId = bench[num - 2].uuid;
-        } else {
-          alert('Selección inválida.');
-          return;
-        }
+    const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
+    const isToolCard = subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool');
+
+    const active = this.gameState().player.active;
+    const bench = this.gameState().player.bench.filter(p => p !== null);
+
+    // Determine if we need to select a target from multiple choices
+    if ((isSelfTargetingCard || isToolCard) && bench.length > 0) {
+      const options: any[] = [];
+      if (active) {
+        options.push({
+          uuid: active.uuid,
+          name: active.card.name,
+          imageUrlSmall: active.card.imageUrlSmall,
+          hp: active.card.hp,
+          damageCounters: active.damageCounters,
+          type: 'Active'
+        });
       }
+      bench.forEach(p => {
+        options.push({
+          uuid: p.uuid,
+          name: p.card.name,
+          imageUrlSmall: p.card.imageUrlSmall,
+          hp: p.card.hp,
+          damageCounters: p.damageCounters,
+          type: 'Bench'
+        });
+      });
+
+      this.pendingTrainerCard.set(card);
+      this.trainerTargetTitle.set(`SELECT TARGET FOR ${card.name.toUpperCase()}`);
+      this.trainerTargetOptions.set(options);
+      this.isTrainerTargetOpen.set(true);
+      this.gameStateService.closeZoom();
+      return;
     }
 
-    if (nameLower === 'team flare grunt' || nameLower === 'recluta del team flare') {
+    // Default target resolution (no choice needed or not self-targeting/tool)
+    let targetId: string | undefined = undefined;
+    if (isSelfTargetingCard || isToolCard) {
+      targetId = active?.uuid;
+    } else if (nameLower === 'team flare grunt' || nameLower === 'recluta del team flare') {
       const opponentActive = this.gameState().opponent.active;
       targetId = opponentActive?.uuid;
     }
+
+    this.executeTrainerCardPlay(card, targetId);
+    this.gameStateService.closeZoom();
+  }
+
+  closeTrainerTargetSelection(): void {
+    this.isTrainerTargetOpen.set(false);
+    this.pendingTrainerCard.set(null);
+  }
+
+  selectTrainerTarget(targetUuid: string): void {
+    const card = this.pendingTrainerCard();
+    if (!card) return;
+
+    this.isTrainerTargetOpen.set(false);
+    this.pendingTrainerCard.set(null);
+    this.gameStateService.closeZoom();
+
+    this.executeTrainerCardPlay(card, targetUuid);
+  }
+
+  private executeTrainerCardPlay(card: any, targetId: string | undefined): void {
+    const matchId = this.gameState().matchId;
+    const playerId = this.gameState().player.id;
 
     if (this.wsService.isConnected()) {
       const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
@@ -461,24 +517,6 @@ export class BoardPage implements OnInit {
           stadiumCardId: card.id
         });
       } else if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
-        if (!targetId) {
-          const active = this.gameState().player.active;
-          const bench = this.gameState().player.bench.filter(p => p !== null);
-          const options = [`1: Activo (${active ? active.card.name : 'Ninguno'})`].concat(
-            bench.map((p, idx) => `${idx + 2}: Banca (${p.card.name})`)
-          ).join('\n');
-          const choice = prompt(`Selecciona a qué Pokémon unir la herramienta ${card.name}:\n${options}`);
-          if (choice === null) return;
-          const num = parseInt(choice, 10);
-          if (num === 1) {
-            targetId = active?.uuid;
-          } else if (num >= 2 && num <= bench.length + 1) {
-            targetId = bench[num - 2].uuid;
-          } else {
-            alert('Selección inválida.');
-            return;
-          }
-        }
         this.actionService.dispatch(matchId, {
           type: 'ATTACH_TOOL',
           playerId: playerId,
@@ -499,6 +537,23 @@ export class BoardPage implements OnInit {
         };
       });
     }
-    this.gameStateService.closeZoom();
+  }
+
+  openRetreatSelection(bench: any[]): void {
+    this.availableBenchPokemon.set(bench);
+    this.isRetreatSelectionOpen.set(true);
+  }
+
+  closeRetreatSelection(): void {
+    this.isRetreatSelectionOpen.set(false);
+  }
+
+  selectRetreatTarget(target: any): void {
+    this.isRetreatSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'RETREAT',
+      playerId: this.gameState().player.id,
+      replacementPokemonId: target.uuid
+    });
   }
 }
