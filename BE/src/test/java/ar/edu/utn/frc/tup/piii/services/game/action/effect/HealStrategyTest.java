@@ -120,6 +120,12 @@ class HealStrategyTest {
     }
 
     @Test
+    void supports_shouldReturnTrue_forSuperPotion() {
+        CardDTO card = CardDTO.builder().name("Super Potion").build();
+        assertThat(healStrategy.supports(card)).isTrue();
+    }
+
+    @Test
     void execute_shouldDoNothing_whenTargetHasNoDamage() {
         GameState state = new GameState();
         PlayerState player = new PlayerState();
@@ -143,5 +149,69 @@ class HealStrategyTest {
 
         assertThat(activePokemon.getDamageCounters()).isEqualTo(0);
         assertThat(activePokemon.getCurrentHp()).isEqualTo(60);
+    }
+
+    @Test
+    void execute_shouldHeal60AndDiscardEnergy_forSuperPotion() {
+        GameState state = new GameState();
+        PlayerState player = new PlayerState();
+        player.setUserId(1L);
+        state.setPlayer1State(player);
+        state.setPlayer2State(new PlayerState());
+
+        CardDTO pokemonDef = CardDTO.builder().hp(100).build();
+        UUID targetId = UUID.randomUUID();
+        CardInstance baseCard = new CardInstance(UUID.randomUUID(), pokemonDef);
+        PokemonInPlay activePokemon = new PokemonInPlay();
+        activePokemon.setInPlayId(targetId);
+        activePokemon.setBaseCard(baseCard);
+        activePokemon.setCurrentHp(30);
+        activePokemon.setDamageCounters(7); // 70 damage
+        
+        // Attach an energy card to discard
+        CardInstance energyCard = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Water Energy").build());
+        activePokemon.getAttachedEnergies().add(energyCard);
+        
+        player.setActivePokemon(activePokemon);
+
+        CardDTO superPotionCard = CardDTO.builder().name("Super Potion").build();
+
+        healStrategy.execute(state, 1L, superPotionCard, targetId);
+
+        // 70 - 60 = 10 damage (1 counter), HP should be 90 (30 + 60)
+        assertThat(activePokemon.getDamageCounters()).isEqualTo(1);
+        assertThat(activePokemon.getCurrentHp()).isEqualTo(90);
+        
+        // Energy should be discarded
+        assertThat(activePokemon.getAttachedEnergies()).isEmpty();
+        assertThat(player.getDiscardPile()).containsExactly(energyCard);
+    }
+
+    @Test
+    void execute_shouldHeal60ButNotDiscardEnergy_whenNoEnergyAttached_forSuperPotion() {
+        GameState state = new GameState();
+        PlayerState player = new PlayerState();
+        player.setUserId(1L);
+        state.setPlayer1State(player);
+        state.setPlayer2State(new PlayerState());
+
+        CardDTO pokemonDef = CardDTO.builder().hp(100).build();
+        UUID targetId = UUID.randomUUID();
+        CardInstance baseCard = new CardInstance(UUID.randomUUID(), pokemonDef);
+        PokemonInPlay activePokemon = new PokemonInPlay();
+        activePokemon.setInPlayId(targetId);
+        activePokemon.setBaseCard(baseCard);
+        activePokemon.setCurrentHp(30);
+        activePokemon.setDamageCounters(7); // 70 damage
+        player.setActivePokemon(activePokemon);
+
+        CardDTO superPotionCard = CardDTO.builder().name("Super Potion").build();
+
+        healStrategy.execute(state, 1L, superPotionCard, targetId);
+
+        assertThat(activePokemon.getDamageCounters()).isEqualTo(1);
+        assertThat(activePokemon.getCurrentHp()).isEqualTo(90);
+        assertThat(activePokemon.getAttachedEnergies()).isEmpty();
+        assertThat(player.getDiscardPile()).isEmpty();
     }
 }

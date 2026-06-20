@@ -144,6 +144,28 @@ export class ActionService {
         type: 'RETREAT',
         replacementPokemonId: this.getJavaUuidHashCode(action.replacementPokemonId)
       };
+    } else if (action.type === 'PLAY_ITEM') {
+      payload = {
+        type: 'PLAY_ITEM',
+        cardId: action.itemCardId,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
+      };
+    } else if (action.type === 'PLAY_SUPPORTER') {
+      payload = {
+        type: 'PLAY_SUPPORTER',
+        cardId: action.supporterCardId
+      };
+    } else if (action.type === 'PLAY_STADIUM') {
+      payload = {
+        type: 'PLAY_STADIUM',
+        cardId: action.stadiumCardId
+      };
+    } else if (action.type === 'ATTACH_TOOL') {
+      payload = {
+        type: 'ATTACH_TOOL',
+        cardId: action.toolCardId,
+        targetPokemonId: this.getJavaUuidHashCode(action.targetPokemonId)
+      };
     }
 
     this.wsService.send(`/app/matches/${matchId}/actions`, payload);

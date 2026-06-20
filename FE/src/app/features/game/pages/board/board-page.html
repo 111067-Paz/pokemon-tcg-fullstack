@@ -258,6 +258,17 @@
                   Unir Energía al Activo (Attach to Active)
                 </button>
               }
+              <!-- If Trainer: Play Trainer -->
+              @if (card.supertype === 'Trainer') {
+                <button 
+                  type="button"
+                  [disabled]="!gameState().turnFlags.canPlayTrainer"
+                  (click)="playTrainerCard(card)"
+                  class="w-full py-2 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
+                >
+                  Jugar Entrenador (Play Trainer)
+                </button>
+              }
             }
             @if (isCardOnBench(card.id)) {
               <button 

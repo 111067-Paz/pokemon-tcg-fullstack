@@ -400,4 +400,97 @@ export class BoardPage implements OnInit {
     }
     this.gameStateService.closeZoom();
   }
+
+  playTrainerCard(card: any): void {
+    const matchId = this.gameState().matchId;
+    const playerId = this.gameState().player.id;
+
+    let targetId: string | undefined = undefined;
+    const nameLower = card.name.toLowerCase();
+    if (nameLower === 'potion' || nameLower === 'max elixir') {
+      const active = this.gameState().player.active;
+      const bench = this.gameState().player.bench.filter(p => p !== null);
+      if (bench.length === 0) {
+        targetId = active?.uuid;
+      } else {
+        const options = [`1: Activo (${active ? active.card.name : 'Ninguno'})`].concat(
+          bench.map((p, idx) => `${idx + 2}: Banca (${p.card.name})`)
+        ).join('\n');
+        const choice = prompt(`Selecciona el objetivo para ${card.name}:\n${options}`);
+        if (choice === null) return;
+        const num = parseInt(choice, 10);
+        if (num === 1) {
+          targetId = active?.uuid;
+        } else if (num >= 2 && num <= bench.length + 1) {
+          targetId = bench[num - 2].uuid;
+        } else {
+          alert('Selección inválida.');
+          return;
+        }
+      }
+    }
+
+    if (this.wsService.isConnected()) {
+      const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
+      if (subtypesLower.includes('item')) {
+        this.actionService.dispatch(matchId, {
+          type: 'PLAY_ITEM',
+          playerId: playerId,
+          itemCardId: card.id,
+          targetPokemonId: targetId
+        });
+      } else if (subtypesLower.includes('supporter')) {
+        this.actionService.dispatch(matchId, {
+          type: 'PLAY_SUPPORTER',
+          playerId: playerId,
+          supporterCardId: card.id,
+          targetPokemonId: targetId
+        });
+      } else if (subtypesLower.includes('stadium')) {
+        this.actionService.dispatch(matchId, {
+          type: 'PLAY_STADIUM',
+          playerId: playerId,
+          stadiumCardId: card.id
+        });
+      } else if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+        if (!targetId) {
+          const active = this.gameState().player.active;
+          const bench = this.gameState().player.bench.filter(p => p !== null);
+          const options = [`1: Activo (${active ? active.card.name : 'Ninguno'})`].concat(
+            bench.map((p, idx) => `${idx + 2}: Banca (${p.card.name})`)
+          ).join('\n');
+          const choice = prompt(`Selecciona a qué Pokémon unir la herramienta ${card.name}:\n${options}`);
+          if (choice === null) return;
+          const num = parseInt(choice, 10);
+          if (num === 1) {
+            targetId = active?.uuid;
+          } else if (num >= 2 && num <= bench.length + 1) {
+            targetId = bench[num - 2].uuid;
+          } else {
+            alert('Selección inválida.');
+            return;
+          }
+        }
+        this.actionService.dispatch(matchId, {
+          type: 'ATTACH_TOOL',
+          playerId: playerId,
+          toolCardId: card.id,
+          targetPokemonId: targetId
+        });
+      }
+    } else {
+      // Modo offline: simplemente removemos la carta de la mano
+      this.gameState.update(state => {
+        const newHand = state.player.hand.filter(c => c.id !== card.id);
+        return {
+          ...state,
+          player: {
+            ...state.player,
+            hand: newHand
+          }
+        };
+      });
+    }
+    this.gameStateService.closeZoom();
+  }
 }

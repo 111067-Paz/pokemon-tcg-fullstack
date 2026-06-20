@@ -140,6 +140,14 @@ public class GameActionDispatcher {
                             .map(PokemonInPlay::getInPlayId)
                             .orElse(null);
 
+                    if (targetUuid == null && play.targetPokemonId() != null) {
+                        targetUuid = player.getDiscardPile().stream()
+                                .filter(c -> c.getInstanceId() != null && (long) c.getInstanceId().hashCode() == play.targetPokemonId())
+                                .map(CardInstance::getInstanceId)
+                                .findFirst()
+                                .orElse(null);
+                    }
+
                     // Execute strategy
                     cardEffectStrategyResolver.resolve(instance.getCardDefinition())
                             .execute(state, playerId, instance.getCardDefinition(), targetUuid);

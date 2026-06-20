@@ -123,4 +123,72 @@ class GameActionDispatcherTest {
         assertFalse(state.getTurnFlags().isHasRetreated());
         assertTrue(player.getBench().isEmpty());
     }
+
+    @Test
+    void dispatch_PlayItem_WithTargetInDiscardPile() {
+        GameState state = new GameState();
+        Long playerId = 1L;
+        PlayerState player = new PlayerState();
+        player.setUserId(playerId);
+        player.setHand(new ArrayList<>());
+        player.setDiscardPile(new ArrayList<>());
+        
+        UUID itemInstanceId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder().name("Max Revive").build();
+        CardInstance itemInstance = new CardInstance(itemInstanceId, itemDef);
+        player.getHand().add(itemInstance);
+        
+        UUID targetInstanceId = UUID.randomUUID();
+        CardDTO targetDef = CardDTO.builder().name("Pikachu").build();
+        CardInstance targetInstance = new CardInstance(targetInstanceId, targetDef);
+        player.getDiscardPile().add(targetInstance);
+        
+        state.setPlayer1State(player);
+        
+        PlayItem playAction = new PlayItem(itemInstanceId.toString(), (long) targetInstanceId.hashCode());
+        
+        when(cardEffectStrategyResolver.resolve(itemDef)).thenReturn(cardEffectStrategy);
+        
+        gameActionDispatcher.dispatch(state, playerId, playAction);
+        
+        verify(cardEffectStrategyResolver).resolve(itemDef);
+        verify(cardEffectStrategy).execute(state, playerId, itemDef, targetInstanceId);
+        
+        assertFalse(player.getHand().contains(itemInstance));
+        assertTrue(player.getDiscardPile().contains(itemInstance));
+    }
+
+    @Test
+    void dispatch_PlayItem_WithTargetInPlay() {
+        GameState state = new GameState();
+        Long playerId = 1L;
+        PlayerState player = new PlayerState();
+        player.setUserId(playerId);
+        player.setHand(new ArrayList<>());
+        player.setBench(new ArrayList<>());
+        player.setDiscardPile(new ArrayList<>());
+        
+        UUID itemInstanceId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder().name("Potion").build();
+        CardInstance itemInstance = new CardInstance(itemInstanceId, itemDef);
+        player.getHand().add(itemInstance);
+        
+        UUID targetInPlayId = UUID.randomUUID();
+        CardDTO targetDef = CardDTO.builder().name("Charmander").build();
+        PokemonInPlay targetPokemon = new PokemonInPlay();
+        targetPokemon.setInPlayId(targetInPlayId);
+        targetPokemon.setBaseCard(new CardInstance(UUID.randomUUID(), targetDef));
+        player.getBench().add(targetPokemon);
+        
+        state.setPlayer1State(player);
+        
+        PlayItem playAction = new PlayItem(itemInstanceId.toString(), (long) targetInPlayId.hashCode());
+        
+        when(cardEffectStrategyResolver.resolve(itemDef)).thenReturn(cardEffectStrategy);
+        
+        gameActionDispatcher.dispatch(state, playerId, playAction);
+        
+        verify(cardEffectStrategyResolver).resolve(itemDef);
+        verify(cardEffectStrategy).execute(state, playerId, itemDef, targetInPlayId);
+    }
 }
