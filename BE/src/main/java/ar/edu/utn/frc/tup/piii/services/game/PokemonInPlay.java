@@ -22,6 +22,7 @@ public class PokemonInPlay {
     private int damageCounters;
     private List<CardInstance> attachedEnergies = new ArrayList<>();
     private CardInstance attachedTool;
+    private List<CardInstance> preEvolutions = new ArrayList<>();
     private Set<SpecialCondition> conditions = new HashSet<>();
     private int turnEnteredPlay;
     private boolean isActive;

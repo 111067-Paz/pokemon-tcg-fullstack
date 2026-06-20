@@ -80,7 +80,7 @@ class GameDomainModelsTest {
         assertEquals(1, pip.getTurnEnteredPlay());
         assertTrue(pip.isActive());
 
-        PokemonInPlay pip2 = new PokemonInPlay(inPlayId, null, 60, 0, new ArrayList<>(), null, new HashSet<>(), 1, true);
+        PokemonInPlay pip2 = new PokemonInPlay(inPlayId, null, 60, 0, new ArrayList<>(), null, new ArrayList<>(), new HashSet<>(), 1, true);
         assertEquals(pip, pip2);
         assertEquals(pip.hashCode(), pip2.hashCode());
         assertNotNull(pip.toString());

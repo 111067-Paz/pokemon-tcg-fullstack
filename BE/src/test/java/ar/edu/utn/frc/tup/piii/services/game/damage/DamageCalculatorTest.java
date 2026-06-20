@@ -1,5 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.damage;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
@@ -84,6 +86,46 @@ class DamageCalculatorTest {
         assertEquals(0, attackContext.getCalculatedDamage());
         assertEquals(0, defender.getDamageCounters());
     }
+
+    @Test
+    void calculate_shouldApplyMuscleBandBonus() {
+        CardDTO toolDef = CardDTO.builder().name("Muscle Band").build();
+        attacker.setAttachedTool(new CardInstance(UUID.randomUUID(), toolDef));
+
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 20);
+        damageCalculator.calculate(attackContext);
+
+        assertEquals(40, attackContext.getCalculatedDamage());
+        assertEquals(4, defender.getDamageCounters());
+    }
+
+    @Test
+    void calculate_shouldApplyHardCharmReduction() {
+        CardDTO toolDef = CardDTO.builder().name("Hard Charm").build();
+        defender.setAttachedTool(new CardInstance(UUID.randomUUID(), toolDef));
+
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 30);
+        damageCalculator.calculate(attackContext);
+
+        assertEquals(10, attackContext.getCalculatedDamage());
+        assertEquals(1, defender.getDamageCounters());
+    }
+
+    @Test
+    void calculate_shouldBypassWeakness_whenShadowCircleActiveAndDefenderHasDarknessEnergy() {
+        GameState state = attackContext.getGameState();
+        CardDTO stadiumDef = CardDTO.builder().name("Shadow Circle").build();
+        state.setStadiumCard(new CardInstance(UUID.randomUUID(), stadiumDef));
+
+        CardDTO energyDef = CardDTO.builder().name("Darkness Energy").energyType(ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS).build();
+        defender.getAttachedEnergies().add(new CardInstance(UUID.randomUUID(), energyDef));
+
+        defender.setWeakness("Fire");
+
+        attackContext = new AttackContext(state, 1L, "Ember", 30);
+        damageCalculator.calculate(attackContext);
+
+        assertEquals(30, attackContext.getCalculatedDamage());
+        assertEquals(3, defender.getDamageCounters());
+    }
 }
-
-

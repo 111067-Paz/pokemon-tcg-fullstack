@@ -72,6 +72,30 @@ public class GameActionDispatcher {
                     events.add(new GameEvent("PLAY_BASIC_POKEMON", "Player placed Basic Pokemon on Bench: " + pip.getBaseCard().getCardDefinition().getName(), playerId));
                 }
             }
+            case EvolvePokemon evolve -> {
+                Optional<CardInstance> handCard = findCardInHand(player, evolve.cardId());
+                Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, evolve.targetPokemonId());
+                if (handCard.isPresent() && targetOpt.isPresent()) {
+                    CardInstance evolutionCard = handCard.get();
+                    PokemonInPlay target = targetOpt.get();
+
+                    player.getHand().remove(evolutionCard);
+
+                    if (target.getPreEvolutions() == null) {
+                        target.setPreEvolutions(new ArrayList<>());
+                    }
+                    target.getPreEvolutions().add(target.getBaseCard());
+
+                    target.setBaseCard(evolutionCard);
+                    target.getConditions().clear();
+                    
+                    int maxHp = evolutionCard.getCardDefinition().getHp();
+                    target.setCurrentHp(Math.max(0, maxHp - (target.getDamageCounters() * 10)));
+                    target.setTurnEnteredPlay(state.getTurnNumber());
+
+                    events.add(new GameEvent("EVOLVE_POKEMON", "Evolved " + target.getPreEvolutions().get(target.getPreEvolutions().size() - 1).getCardDefinition().getName() + " to " + target.getBaseCard().getCardDefinition().getName(), playerId));
+                }
+            }
             case AttachEnergy attach -> {
                 Optional<CardInstance> handCard = findCardInHand(player, attach.energyCardId());
                 Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, attach.targetPokemonId());
@@ -95,8 +119,7 @@ public class GameActionDispatcher {
 
                     if (active != null) {
                         // Discard retreat cost energies automatically
-                        Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
-                        int cost = retreatCost != null ? retreatCost : 0;
+                        int cost = getActualRetreatCost(state, active);
                         if (cost > 0 && active.getAttachedEnergies() != null) {
                             List<CardInstance> discarded = active.getAttachedEnergies().stream()
                                     .limit(cost)
@@ -162,9 +185,24 @@ public class GameActionDispatcher {
                     CardInstance instance = handCard.get();
                     player.getHand().remove(instance);
 
+                    // Resolve target Long ID to UUID for strategy consumption
+                    UUID targetUuid = findPokemonInPlay(player, play.targetPokemonId())
+                            .map(PokemonInPlay::getInPlayId)
+                            .orElse(null);
+
+                    // Also search opponent's pokemon in play (in case of Team Flare Grunt)
+                    if (targetUuid == null && play.targetPokemonId() != null) {
+                        PlayerState opponent = state.getPlayer1State().getUserId().equals(playerId)
+                                ? state.getPlayer2State()
+                                : state.getPlayer1State();
+                        targetUuid = findPokemonInPlay(opponent, play.targetPokemonId())
+                                .map(PokemonInPlay::getInPlayId)
+                                .orElse(null);
+                    }
+
                     // Execute strategy
                     cardEffectStrategyResolver.resolve(instance.getCardDefinition())
-                            .execute(state, playerId, instance.getCardDefinition(), null);
+                            .execute(state, playerId, instance.getCardDefinition(), targetUuid);
 
                     state.getTurnFlags().setHasPlayedSupporter(true);
                     player.getDiscardPile().add(instance);
@@ -264,6 +302,20 @@ public class GameActionDispatcher {
         return player.getBench().stream()
                 .filter(p -> p.getInPlayId() != null && (long) p.getInPlayId().hashCode() == pokemonId)
                 .findFirst();
+    }
+
+    private int getActualRetreatCost(GameState state, PokemonInPlay pokemon) {
+        Integer baseCost = pokemon.getBaseCard().getCardDefinition().getRetreatCost();
+        int cost = baseCost != null ? baseCost : 0;
+
+        if (state.getStadiumCard() != null && "Fairy Garden".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
+            boolean hasFairyEnergy = pokemon.getAttachedEnergies().stream()
+                    .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY);
+            if (hasFairyEnergy) {
+                cost = Math.max(0, cost - 2);
+            }
+        }
+        return cost;
     }
 
     // Legacy support for backwards compatibility

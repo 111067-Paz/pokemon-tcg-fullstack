@@ -407,7 +407,10 @@ export class BoardPage implements OnInit {
 
     let targetId: string | undefined = undefined;
     const nameLower = card.name.toLowerCase();
-    if (nameLower === 'potion' || nameLower === 'max elixir') {
+    const isSelfTargetingCard = nameLower === 'potion' || nameLower === 'max elixir' ||
+                                nameLower === 'cassius' || nameLower === 'casio' ||
+                                nameLower === 'evosoda' || nameLower === 'malla evolutiva';
+    if (isSelfTargetingCard) {
       const active = this.gameState().player.active;
       const bench = this.gameState().player.bench.filter(p => p !== null);
       if (bench.length === 0) {
@@ -428,6 +431,11 @@ export class BoardPage implements OnInit {
           return;
         }
       }
+    }
+
+    if (nameLower === 'team flare grunt' || nameLower === 'recluta del team flare') {
+      const opponentActive = this.gameState().opponent.active;
+      targetId = opponentActive?.uuid;
     }
 
     if (this.wsService.isConnected()) {

@@ -240,8 +240,7 @@ public class RuleValidator {
 
         if (active != null) {
             // Energy Cost Validation
-            Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
-            int cost = retreatCost != null ? retreatCost : 0;
+            int cost = getActualRetreatCost(state, active);
             if (cost > 0) {
                 if (active.getAttachedEnergies().size() < cost) {
                     return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Your Active Pokemon does not have enough energy attached to retreat (requires " + cost + ").");
@@ -371,5 +370,18 @@ public class RuleValidator {
         return player.getBench().stream()
                 .filter(p -> p.getInPlayId() != null && (long) p.getInPlayId().hashCode() == pokemonId)
                 .findFirst();
+    }
+    private int getActualRetreatCost(GameState state, PokemonInPlay pokemon) {
+        Integer baseCost = pokemon.getBaseCard().getCardDefinition().getRetreatCost();
+        int cost = baseCost != null ? baseCost : 0;
+
+        if (state.getStadiumCard() != null && "Fairy Garden".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
+            boolean hasFairyEnergy = pokemon.getAttachedEnergies().stream()
+                    .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY);
+            if (hasFairyEnergy) {
+                cost = Math.max(0, cost - 2);
+            }
+        }
+        return cost;
     }
 }

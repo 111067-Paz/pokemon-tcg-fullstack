@@ -375,6 +375,37 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validateRetreat_FairyGardenDiscount_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canRetreat()).thenReturn(true);
+
+        CardDTO stadiumDef = CardDTO.builder().name("Fairy Garden").build();
+        gameState.setStadiumCard(new CardInstance(UUID.randomUUID(), stadiumDef));
+
+        CardDTO activeDef = CardDTO.builder().name("Pikachu").retreatCost(3).build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+
+        CardInstance fairyEnergy = new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                .name("Fairy Energy")
+                .supertype(CardSupertype.ENERGY)
+                .energyType(ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY)
+                .build());
+        activePip.setAttachedEnergies(new ArrayList<>(List.of(fairyEnergy)));
+        player1.setActivePokemon(activePip);
+
+        UUID benchId = UUID.randomUUID();
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(benchId);
+        player1.getBench().add(benchPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Retreat(0L));
+        assertTrue(result.valid());
+    }
+
+    @Test
     void validateDeclareAttack_Success() {
         when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
         when(turnPhaseState.canAttack()).thenReturn(true);

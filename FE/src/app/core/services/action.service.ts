@@ -153,7 +153,8 @@ export class ActionService {
     } else if (action.type === 'PLAY_SUPPORTER') {
       payload = {
         type: 'PLAY_SUPPORTER',
-        cardId: action.supporterCardId
+        cardId: action.supporterCardId,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
       };
     } else if (action.type === 'PLAY_STADIUM') {
       payload = {

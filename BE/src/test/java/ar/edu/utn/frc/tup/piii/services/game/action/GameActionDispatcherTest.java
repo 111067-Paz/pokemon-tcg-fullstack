@@ -191,4 +191,41 @@ class GameActionDispatcherTest {
         verify(cardEffectStrategyResolver).resolve(itemDef);
         verify(cardEffectStrategy).execute(state, playerId, itemDef, targetInPlayId);
     }
+
+    @Test
+    void dispatch_EvolvePokemon() {
+        GameState state = new GameState();
+        state.setTurnNumber(1);
+        Long playerId = 1L;
+        PlayerState player = new PlayerState();
+        player.setUserId(playerId);
+        player.setHand(new ArrayList<>());
+        player.setBench(new ArrayList<>());
+
+        UUID targetInPlayId = UUID.randomUUID();
+        CardDTO basicDef = CardDTO.builder().name("Pikachu").hp(60).build();
+        PokemonInPlay targetPokemon = new PokemonInPlay();
+        targetPokemon.setInPlayId(targetInPlayId);
+        targetPokemon.setBaseCard(new CardInstance(UUID.randomUUID(), basicDef));
+        targetPokemon.setTurnEnteredPlay(0);
+        targetPokemon.setDamageCounters(2); // 20 damage
+        player.getBench().add(targetPokemon);
+
+        UUID evolveCardId = UUID.randomUUID();
+        CardDTO stage1Def = CardDTO.builder().name("Raichu").hp(90).build();
+        CardInstance evolveCardInstance = new CardInstance(evolveCardId, stage1Def);
+        player.getHand().add(evolveCardInstance);
+
+        state.setPlayer1State(player);
+
+        EvolvePokemon evolveAction = new EvolvePokemon(evolveCardId.toString(), (long) targetInPlayId.hashCode());
+
+        gameActionDispatcher.dispatch(state, playerId, evolveAction);
+
+        assertFalse(player.getHand().contains(evolveCardInstance));
+        assertEquals("Raichu", targetPokemon.getBaseCard().getCardDefinition().getName());
+        assertEquals("Pikachu", targetPokemon.getPreEvolutions().get(0).getCardDefinition().getName());
+        assertEquals(70, targetPokemon.getCurrentHp());
+        assertEquals(1, targetPokemon.getTurnEnteredPlay());
+    }
 }
