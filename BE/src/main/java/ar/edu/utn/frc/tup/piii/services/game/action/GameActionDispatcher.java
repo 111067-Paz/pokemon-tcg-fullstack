@@ -90,34 +90,43 @@ public class GameActionDispatcher {
                 PokemonInPlay active = player.getActivePokemon();
                 Optional<PokemonInPlay> replacementOpt = findPokemonInPlay(player, retreat.replacementPokemonId());
 
-                if (active != null && replacementOpt.isPresent()) {
+                if (replacementOpt.isPresent()) {
                     PokemonInPlay replacement = replacementOpt.get();
 
-                    // Discard retreat cost energies automatically
-                    Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
-                    int cost = retreatCost != null ? retreatCost : 0;
-                    if (cost > 0 && active.getAttachedEnergies() != null) {
-                        List<CardInstance> discarded = active.getAttachedEnergies().stream()
-                                .limit(cost)
-                                .collect(Collectors.toList());
+                    if (active != null) {
+                        // Discard retreat cost energies automatically
+                        Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
+                        int cost = retreatCost != null ? retreatCost : 0;
+                        if (cost > 0 && active.getAttachedEnergies() != null) {
+                            List<CardInstance> discarded = active.getAttachedEnergies().stream()
+                                    .limit(cost)
+                                    .collect(Collectors.toList());
 
-                        active.getAttachedEnergies().removeAll(discarded);
-                        player.getDiscardPile().addAll(discarded);
+                            active.getAttachedEnergies().removeAll(discarded);
+                            player.getDiscardPile().addAll(discarded);
+                        }
+
+                        // Remove conditions on retreat
+                        active.getConditions().clear();
+
+                        // Switch active and bench positions
+                        active.setActive(false);
+                        player.getBench().remove(replacement);
+                        player.getBench().add(active);
+
+                        replacement.setActive(true);
+                        player.setActivePokemon(replacement);
+
+                        state.getTurnFlags().setHasRetreated(true);
+                        events.add(new GameEvent("RETREAT_POKEMON", "Retreated Active Pokemon to Bench and promoted " + replacement.getBaseCard().getCardDefinition().getName(), playerId));
+                    } else {
+                        // Free promotion because active is null (after knockout)
+                        player.getBench().remove(replacement);
+                        replacement.setActive(true);
+                        player.setActivePokemon(replacement);
+
+                        events.add(new GameEvent("RETREAT_POKEMON", "Promoted " + replacement.getBaseCard().getCardDefinition().getName() + " to Active slot", playerId));
                     }
-
-                    // Remove conditions on retreat
-                    active.getConditions().clear();
-
-                    // Switch active and bench positions
-                    active.setActive(false);
-                    player.getBench().remove(replacement);
-                    player.getBench().add(active);
-
-                    replacement.setActive(true);
-                    player.setActivePokemon(replacement);
-
-                    state.getTurnFlags().setHasRetreated(true);
-                    events.add(new GameEvent("RETREAT_POKEMON", "Retreated Active Pokemon to Bench and promoted " + replacement.getBaseCard().getCardDefinition().getName(), playerId));
                 }
             }
             case PlayItem play -> {

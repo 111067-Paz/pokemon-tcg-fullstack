@@ -15,6 +15,16 @@ import java.util.UUID;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
+import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
+import ar.edu.utn.frc.tup.piii.services.game.action.Retreat;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
+import java.util.ArrayList;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
 @ExtendWith(MockitoExtension.class)
 class GameActionDispatcherTest {
 
@@ -40,5 +50,77 @@ class GameActionDispatcherTest {
 
         verify(cardEffectStrategyResolver).resolve(card);
         verify(cardEffectStrategy).execute(state, playerId, card, targetId);
+    }
+
+    @Test
+    void dispatch_Retreat_WithActivePokemon() {
+        GameState state = new GameState();
+        Long playerId = 1L;
+        state.setActivePlayerId(playerId);
+        
+        PlayerState player = new PlayerState();
+        player.setUserId(playerId);
+        player.setHand(new ArrayList<>());
+        player.setBench(new ArrayList<>());
+        player.setDiscardPile(new ArrayList<>());
+        
+        CardDTO activeDef = CardDTO.builder().name("Pikachu").retreatCost(0).build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setAttachedEnergies(new ArrayList<>());
+        activePip.setConditions(new java.util.HashSet<>());
+        player.setActivePokemon(activePip);
+
+        UUID replacementId = UUID.randomUUID();
+        CardDTO replacementDef = CardDTO.builder().name("Bulbasaur").build();
+        PokemonInPlay replacementPip = new PokemonInPlay();
+        replacementPip.setInPlayId(replacementId);
+        replacementPip.setBaseCard(new CardInstance(UUID.randomUUID(), replacementDef));
+        player.getBench().add(replacementPip);
+
+        state.setPlayer1State(player);
+        state.setTurnFlags(new TurnFlags());
+
+        Retreat retreatAction = new Retreat((long) replacementId.hashCode());
+        
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, playerId, retreatAction);
+        
+        assertNotNull(player.getActivePokemon());
+        assertEquals("Bulbasaur", player.getActivePokemon().getBaseCard().getCardDefinition().getName());
+        assertTrue(state.getTurnFlags().isHasRetreated());
+    }
+
+    @Test
+    void dispatch_Retreat_ActivePokemonNull_PromoteOnly() {
+        GameState state = new GameState();
+        Long playerId = 1L;
+        state.setActivePlayerId(playerId);
+        
+        PlayerState player = new PlayerState();
+        player.setUserId(playerId);
+        player.setHand(new ArrayList<>());
+        player.setBench(new ArrayList<>());
+        player.setDiscardPile(new ArrayList<>());
+        player.setActivePokemon(null);
+
+        UUID replacementId = UUID.randomUUID();
+        CardDTO replacementDef = CardDTO.builder().name("Bulbasaur").build();
+        PokemonInPlay replacementPip = new PokemonInPlay();
+        replacementPip.setInPlayId(replacementId);
+        replacementPip.setBaseCard(new CardInstance(UUID.randomUUID(), replacementDef));
+        player.getBench().add(replacementPip);
+
+        state.setPlayer1State(player);
+        state.setTurnFlags(new TurnFlags());
+
+        Retreat retreatAction = new Retreat((long) replacementId.hashCode());
+        
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, playerId, retreatAction);
+        
+        assertNotNull(player.getActivePokemon());
+        assertEquals("Bulbasaur", player.getActivePokemon().getBaseCard().getCardDefinition().getName());
+        assertFalse(state.getTurnFlags().isHasRetreated());
+        assertTrue(player.getBench().isEmpty());
     }
 }

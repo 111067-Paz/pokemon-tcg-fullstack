@@ -651,7 +651,7 @@ export class GameStateService {
 
   executeRetreat(): void {
     this.gameState.update(state => {
-      if (!state.turnFlags.canRetreat || !state.player.active) return state;
+      if (state.player.active && !state.turnFlags.canRetreat) return state;
 
       // Check for available Pokémon on Bench to retreat
       const benchIndex = state.player.bench.findIndex(p => p !== null);
@@ -665,14 +665,18 @@ export class GameStateService {
 
       // Intercambiar
       const newBench = [...state.player.bench];
-      newBench[benchIndex] = activePokemon;
+      if (activePokemon) {
+        newBench[benchIndex] = activePokemon;
+      } else {
+        newBench[benchIndex] = null;
+      }
 
       return {
         ...state,
         turnFlags: {
           ...state.turnFlags,
-          canRetreat: false,
-          hasRetreated: true
+          canRetreat: activePokemon ? false : state.turnFlags.canRetreat,
+          hasRetreated: activePokemon ? true : state.turnFlags.hasRetreated
         },
         player: {
           ...state.player,

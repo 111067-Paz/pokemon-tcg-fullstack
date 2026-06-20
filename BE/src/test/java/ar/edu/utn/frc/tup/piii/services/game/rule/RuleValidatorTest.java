@@ -359,6 +359,22 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validateRetreat_ActivePokemonNull_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canRetreat()).thenReturn(true);
+
+        player1.setActivePokemon(null);
+
+        UUID benchId = UUID.randomUUID();
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(benchId);
+        player1.getBench().add(benchPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Retreat(0L));
+        assertTrue(result.valid());
+    }
+
+    @Test
     void validateDeclareAttack_Success() {
         when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
         when(turnPhaseState.canAttack()).thenReturn(true);

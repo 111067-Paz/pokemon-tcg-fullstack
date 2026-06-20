@@ -374,13 +374,17 @@ export class BoardPage implements OnInit {
           const activePokemon = state.player.active;
           const bPokemon = state.player.bench[idx]!;
           const newBench = [...state.player.bench];
-          newBench[idx] = activePokemon;
+          if (activePokemon) {
+            newBench[idx] = activePokemon;
+          } else {
+            newBench[idx] = null;
+          }
           return {
             ...state,
             turnFlags: {
               ...state.turnFlags,
-              canRetreat: false,
-              hasRetreated: true
+              canRetreat: activePokemon ? false : state.turnFlags.canRetreat,
+              hasRetreated: activePokemon ? true : state.turnFlags.hasRetreated
             },
             player: {
               ...state.player,

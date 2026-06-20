@@ -218,34 +218,34 @@ public class RuleValidator {
     }
 
     public ValidationResult validateRetreat(GameState state, Retreat action, Long playerId) {
-        if (state.getTurnFlags().isHasRetreated()) {
-            return ValidationResult.fail(RuleViolation.ALREADY_RETREATED, "You have already retreated a Pokemon this turn.");
-        }
-
         PlayerState player = getPlayerState(state, playerId);
-
         PokemonInPlay active = player.getActivePokemon();
-        if (active == null) {
-            return ValidationResult.fail(RuleViolation.ACTIVE_POKEMON_REQUIRED, "You do not have an Active Pokemon to retreat.");
-        }
 
-        // Paralysis and Sleep prevent retreat
-        if (active.getConditions().contains(SpecialCondition.ASLEEP) || active.getConditions().contains(SpecialCondition.PARALYZED)) {
-            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot retreat.");
+        if (active != null) {
+            if (state.getTurnFlags().isHasRetreated()) {
+                return ValidationResult.fail(RuleViolation.ALREADY_RETREATED, "You have already retreated a Pokemon this turn.");
+            }
+
+            // Paralysis and Sleep prevent retreat
+            if (active.getConditions().contains(SpecialCondition.ASLEEP) || active.getConditions().contains(SpecialCondition.PARALYZED)) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot retreat.");
+            }
         }
 
         // Must have a bench replacement
         Optional<PokemonInPlay> benchOpt = findPokemonInPlay(player, action.replacementPokemonId());
-        if (benchOpt.isEmpty() || benchOpt.get() == active) {
+        if (benchOpt.isEmpty() || (active != null && benchOpt.get() == active)) {
             return ValidationResult.fail(RuleViolation.BENCH_POKEMON_REQUIRED, "Selected replacement Pokemon is not on your bench.");
         }
 
-        // Energy Cost Validation
-        Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
-        int cost = retreatCost != null ? retreatCost : 0;
-        if (cost > 0) {
-            if (active.getAttachedEnergies().size() < cost) {
-                return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Your Active Pokemon does not have enough energy attached to retreat (requires " + cost + ").");
+        if (active != null) {
+            // Energy Cost Validation
+            Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
+            int cost = retreatCost != null ? retreatCost : 0;
+            if (cost > 0) {
+                if (active.getAttachedEnergies().size() < cost) {
+                    return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Your Active Pokemon does not have enough energy attached to retreat (requires " + cost + ").");
+                }
             }
         }
 
