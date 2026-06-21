@@ -13,6 +13,7 @@ import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategy;
 import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackChainBuilder;
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackHandler;
+import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -323,8 +324,55 @@ class GameActionDispatcherTest {
         List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new DeclareAttack(0));
 
         verify(attackHandler).process(any());
+        verify(turnManager, never()).endTurn(any());
         assertEquals(1, events.size());
         assertEquals("ATTACK_RESOLVED", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_DeclareAttack_WhenAttackFails_EndsTurnAutomatically() {
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        AttackDTO attack = AttackDTO.builder().name("Signal Beam").baseDamage(30).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Volbeat").attacks(List.of(attack)).build()));
+        player1.setActivePokemon(activePip);
+
+        AttackHandler attackHandler = mock(AttackHandler.class);
+        doAnswer(invocation -> {
+            AttackContext ctx = invocation.getArgument(0);
+            ctx.setAttackFailed(true);
+            return null;
+        }).when(attackHandler).process(any());
+        when(attackChainBuilder.buildChain()).thenReturn(attackHandler);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new DeclareAttack(0));
+
+        verify(turnManager).endTurn(state);
+        assertEquals(1, events.size());
+        assertEquals("ATTACK_FAILED", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_DeclareAttack_WhenAttackFailsAndGameAlreadyFinished_DoesNotEndTurnAgain() {
+        state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED);
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        AttackDTO attack = AttackDTO.builder().name("Signal Beam").baseDamage(30).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Volbeat").attacks(List.of(attack)).build()));
+        player1.setActivePokemon(activePip);
+
+        AttackHandler attackHandler = mock(AttackHandler.class);
+        doAnswer(invocation -> {
+            AttackContext ctx = invocation.getArgument(0);
+            ctx.setAttackFailed(true);
+            return null;
+        }).when(attackHandler).process(any());
+        when(attackChainBuilder.buildChain()).thenReturn(attackHandler);
+
+        gameActionDispatcher.dispatch(state, p1Id, new DeclareAttack(0));
+
+        verify(turnManager, never()).endTurn(any());
     }
 
     @Test

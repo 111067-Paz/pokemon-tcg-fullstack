@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.*;
@@ -242,12 +243,21 @@ public class GameActionDispatcher {
                     List<AttackDTO> attacks = active.getBaseCard().getCardDefinition().getAttacks();
                     if (index >= 0 && index < attacks.size()) {
                         AttackDTO attack = attacks.get(index);
-                        AttackContext ctx = new AttackContext(state, playerId, attack.getName(), attack.getBaseDamage());
+                        AttackContext ctx = new AttackContext(state, playerId, attack.getName(), attack.getBaseDamage(), attack.getEffectText());
 
                         // Process the CoR Chain
                         attackChainBuilder.buildChain().process(ctx);
 
-                        events.add(new GameEvent("ATTACK_RESOLVED", "Active Pokemon attacked using: " + attack.getName() + " dealing " + ctx.getCalculatedDamage() + " damage", playerId));
+                        if (ctx.isAttackFailed()) {
+                            // ConfusionCheckHandler stops the chain before reaching EndTurnHandler,
+                            // so the turn must be ended explicitly here (unless the game already finished).
+                            if (state.getStatus() != GameStatus.FINISHED) {
+                                turnManager.endTurn(state);
+                            }
+                            events.add(new GameEvent("ATTACK_FAILED", "Attack failed: " + attack.getName() + " could not be executed.", playerId));
+                        } else {
+                            events.add(new GameEvent("ATTACK_RESOLVED", "Active Pokemon attacked using: " + attack.getName() + " dealing " + ctx.getCalculatedDamage() + " damage", playerId));
+                        }
                     }
                 }
             }

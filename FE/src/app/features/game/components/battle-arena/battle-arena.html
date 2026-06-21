@@ -68,18 +68,56 @@
         <section role="region" aria-label="Opponent's Active Pokémon" class="flex flex-col items-center">
           <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">Active Pokémon</span>
           @if (opponent().active; as active) {
-            <article 
-              (click)="gameStateService.zoomCard(active.card)"
-              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-            >
-              <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
-              <!-- Damage or status -->
-              @if (active.damageCounters > 0) {
-                <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold">
-                  {{ active.damageCounters * 10 }}
-                </span>
+            <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
+              <article
+                (click)="gameStateService.zoomCard(active.card)"
+                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+              >
+                <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                <!-- Damage or status -->
+                @if (active.damageCounters > 0) {
+                  <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+                    {{ active.damageCounters * 10 }}
+                  </span>
+                }
+                <!-- Special Conditions -->
+                @if (active.specialConditions.length > 0) {
+                  <div
+                    class="absolute top-1 left-1 flex flex-col gap-0.5"
+                    role="status"
+                    [attr.aria-label]="'Special conditions: ' + active.specialConditions.join(', ')"
+                  >
+                    @for (condition of active.specialConditions; track condition) {
+                      <span
+                        class="text-[7px] font-mono font-bold px-1 py-0.5 rounded text-white leading-none"
+                        [class.bg-purple-700]="condition === 'POISONED'"
+                        [class.bg-orange-600]="condition === 'BURNED'"
+                        [class.bg-vibrant-amber]="condition === 'PARALYZED'"
+                        [class.bg-cyber-indigo]="condition === 'ASLEEP'"
+                        [class.bg-electric-purple]="condition === 'CONFUSED'"
+                      >{{ condition }}</span>
+                    }
+                  </div>
+                }
+              </article>
+              <!-- HP Meter -->
+              @if (active.card.hp) {
+                <div
+                  class="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                  role="img"
+                  [attr.aria-label]="'HP: ' + currentHp(active) + ' of ' + active.card.hp"
+                >
+                  <div
+                    class="h-full rounded-full transition-all duration-300"
+                    [style.width.%]="hpPercent(active)"
+                    [class.bg-neon-emerald]="hpPercent(active) > 50"
+                    [class.bg-vibrant-amber]="hpPercent(active) <= 50 && hpPercent(active) > 20"
+                    [class.bg-crimson-laser]="hpPercent(active) <= 20"
+                  ></div>
+                </div>
+                <span class="text-[8px] font-mono text-slate-400 leading-none">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
-            </article>
+            </div>
           } @else {
             <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
               Empty
@@ -162,28 +200,66 @@
         <section role="region" aria-label="My Active Pokémon" class="flex flex-col items-center">
           <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">My Active Pokémon</span>
           @if (player().active; as active) {
-            <article 
-              (click)="gameStateService.zoomCard(active.card)"
-              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-            >
-              <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
-              <!-- Damage or status -->
-              @if (active.damageCounters > 0) {
-                <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
-                  {{ active.damageCounters * 10 }}
-                </span>
-              }
-              <!-- Attached Energies -->
-              @if (active.attachedEnergies.length > 0) {
-                <div class="absolute bottom-1 left-1 flex gap-0.5">
-                  @for (e of active.attachedEnergies; track $index) {
-                    <span class="h-4 w-4 rounded-full bg-white/20 border border-white/10 flex items-center justify-center text-[8px] text-white font-black" [title]="e.name">
-                      E
-                    </span>
-                  }
+            <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
+              <article
+                (click)="gameStateService.zoomCard(active.card)"
+                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+              >
+                <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                <!-- Damage or status -->
+                @if (active.damageCounters > 0) {
+                  <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
+                    {{ active.damageCounters * 10 }}
+                  </span>
+                }
+                <!-- Special Conditions -->
+                @if (active.specialConditions.length > 0) {
+                  <div
+                    class="absolute top-1 left-1 flex flex-col gap-0.5"
+                    role="status"
+                    [attr.aria-label]="'Special conditions: ' + active.specialConditions.join(', ')"
+                  >
+                    @for (condition of active.specialConditions; track condition) {
+                      <span
+                        class="text-[7px] font-mono font-bold px-1 py-0.5 rounded text-white leading-none"
+                        [class.bg-purple-700]="condition === 'POISONED'"
+                        [class.bg-orange-600]="condition === 'BURNED'"
+                        [class.bg-vibrant-amber]="condition === 'PARALYZED'"
+                        [class.bg-cyber-indigo]="condition === 'ASLEEP'"
+                        [class.bg-electric-purple]="condition === 'CONFUSED'"
+                      >{{ condition }}</span>
+                    }
+                  </div>
+                }
+                <!-- Attached Energies -->
+                @if (active.attachedEnergies.length > 0) {
+                  <div class="absolute bottom-1 left-1 flex gap-0.5">
+                    @for (e of active.attachedEnergies; track $index) {
+                      <span class="h-4 w-4 rounded-full bg-white/20 border border-white/10 flex items-center justify-center text-[8px] text-white font-black" [title]="e.name">
+                        E
+                      </span>
+                    }
+                  </div>
+                }
+              </article>
+              <!-- HP Meter -->
+              @if (active.card.hp) {
+                <div
+                  class="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                  role="img"
+                  [attr.aria-label]="'HP: ' + currentHp(active) + ' of ' + active.card.hp"
+                >
+                  <div
+                    class="h-full rounded-full transition-all duration-300"
+                    [style.width.%]="hpPercent(active)"
+                    [class.bg-neon-emerald]="hpPercent(active) > 50"
+                    [class.bg-vibrant-amber]="hpPercent(active) <= 50 && hpPercent(active) > 20"
+                    [class.bg-crimson-laser]="hpPercent(active) <= 20"
+                  ></div>
                 </div>
+                <span class="text-[8px] font-mono text-slate-400 leading-none">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
-            </article>
+            </div>
           } @else {
             <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono">
               Empty

@@ -15,15 +15,20 @@ public class AttackContext {
     private final PokemonInPlay activeAttacker;
     private final PokemonInPlay activeDefender;
     
-    // We stub the chosen attack using a String or a minimal representation for MVP 
+    // We stub the chosen attack using a String or a minimal representation for MVP
     private final String attackName;
     private final int baseDamage;
+    private final String effectText;
 
     private int calculatedDamage = 0;
     private boolean attackFailed = false;
     private boolean turnEnded = false;
 
     public AttackContext(GameState gameState, Long attackerId, String attackName, int baseDamage) {
+        this(gameState, attackerId, attackName, baseDamage, null);
+    }
+
+    public AttackContext(GameState gameState, Long attackerId, String attackName, int baseDamage, String effectText) {
         this.gameState = gameState;
         if (gameState.getPlayer1State() != null && gameState.getPlayer1State().getUserId().equals(attackerId)) {
             this.attackerPlayer = gameState.getPlayer1State();
@@ -36,6 +41,7 @@ public class AttackContext {
         this.activeDefender = defenderPlayer.getActivePokemon();
         this.attackName = attackName;
         this.baseDamage = baseDamage;
+        this.effectText = effectText;
     }
 }
 
