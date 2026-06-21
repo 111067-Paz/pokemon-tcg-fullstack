@@ -91,6 +91,7 @@ class StatusEffectManagerTest {
         assertTrue(attackContext.isAttackFailed());
         assertTrue(attackContext.isTurnEnded());
         assertEquals(3, attacker.getDamageCounters()); // 3 damage counters = 30 dmg
+        assertEquals(30, attacker.getCurrentHp()); // 60 - 30 = 30 HP
     }
 
     @Test
@@ -98,6 +99,7 @@ class StatusEffectManagerTest {
         attacker.applyCondition(SpecialCondition.POISONED);
         statusEffectManager.processBetweenTurns(attacker);
         assertEquals(1, attacker.getDamageCounters());
+        assertEquals(50, attacker.getCurrentHp()); // 60 - 10 = 50 HP
         assertTrue(attacker.getConditions().contains(SpecialCondition.POISONED));
     }
 
@@ -107,6 +109,7 @@ class StatusEffectManagerTest {
         when(coinFlipper.flipCoin()).thenReturn(false); // Tails for burn
         statusEffectManager.processBetweenTurns(attacker);
         assertEquals(2, attacker.getDamageCounters());
+        assertEquals(40, attacker.getCurrentHp()); // 60 - 20 = 40 HP
         assertTrue(attacker.getConditions().contains(SpecialCondition.BURNED));
     }
 

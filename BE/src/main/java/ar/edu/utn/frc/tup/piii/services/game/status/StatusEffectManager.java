@@ -32,13 +32,13 @@ public class StatusEffectManager {
 
         // 1. POISONED
         if (pokemon.getConditions().contains(SpecialCondition.POISONED)) {
-            pokemon.setDamageCounters(pokemon.getDamageCounters() + 1);
+            pokemon.takeDamage(1);
         }
 
         // 2. BURNED
         if (pokemon.getConditions().contains(SpecialCondition.BURNED)) {
             if (!coinFlipper.flipCoin()) {
-                pokemon.setDamageCounters(pokemon.getDamageCounters() + 2);
+                pokemon.takeDamage(2);
             }
         }
 
@@ -74,7 +74,7 @@ public class StatusEffectManager {
                 // TAILS -> Attack fails, attacker receives 3 damage counters, turn ends.
                 context.setAttackFailed(true);
                 context.setTurnEnded(true);
-                attacker.setDamageCounters(attacker.getDamageCounters() + 3); // 3 damage counters = 30 damage
+                attacker.takeDamage(3); // 3 damage counters = 30 damage
             }
         }
     }
