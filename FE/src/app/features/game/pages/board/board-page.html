@@ -1,4 +1,4 @@
-<div class="h-screen bg-void text-slate-100 flex flex-col font-sans overflow-hidden">
+<div class="h-screen bg-void text-slate-100 flex flex-col font-sans overflow-hidden" [class.shake-screen]="shakeScreen()">
   <!-- Encabezado de control e información de turno (Action Bar) -->
   <header role="banner" class="border-b border-white/8 bg-glass-navy/30 backdrop-blur-md shrink-0 z-30">
     <app-action-bar (openRetreat)="openRetreatSelection($event)"></app-action-bar>
@@ -374,4 +374,7 @@
       }
     </div>
   </app-modal>
+
+  <!-- Full-screen transparent canvas for dynamic particle animations -->
+  <canvas #particlesCanvas class="absolute inset-0 w-full h-full pointer-events-none z-[100]"></canvas>
 </div>
