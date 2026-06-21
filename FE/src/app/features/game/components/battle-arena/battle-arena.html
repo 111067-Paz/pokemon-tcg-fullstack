@@ -42,18 +42,36 @@
             @for (p of opponentBench(); track $index) {
               <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
                 @if (p) {
-                  <article 
-                    (click)="gameStateService.zoomCard(p.card)"
-                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-                  >
-                    <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
-                    <!-- Damage placeholder (for Member 7) -->
-                    @if (p.damageCounters > 0) {
-                      <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
-                        {{ p.damageCounters * 10 }}
-                      </span>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <article
+                      (click)="gameStateService.zoomCard(p.card)"
+                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                    >
+                      <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                      <!-- Damage placeholder (for Member 7) -->
+                      @if (p.damageCounters > 0) {
+                        <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
+                          {{ p.damageCounters * 10 }}
+                        </span>
+                      }
+                    </article>
+                    <!-- HP Meter -->
+                    @if (p.card.hp) {
+                      <div
+                        class="w-full h-1 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                        role="img"
+                        [attr.aria-label]="'HP: ' + currentHp(p) + ' of ' + p.card.hp"
+                      >
+                        <div
+                          class="h-full rounded-full transition-all duration-300"
+                          [style.width.%]="hpPercent(p)"
+                          [class.bg-neon-emerald]="hpPercent(p) > 50"
+                          [class.bg-vibrant-amber]="hpPercent(p) <= 50 && hpPercent(p) > 20"
+                          [class.bg-crimson-laser]="hpPercent(p) <= 20"
+                        ></div>
+                      </div>
                     }
-                  </article>
+                  </div>
                 } @else {
                   <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
                     Slot {{ $index + 1 }}
@@ -273,18 +291,36 @@
             @for (p of playerBench(); track $index) {
               <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
                 @if (p) {
-                  <article 
-                    (click)="gameStateService.zoomCard(p.card)"
-                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-                  >
-                    <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
-                    <!-- Placeholder damage counters (for Member 7) -->
-                    @if (p.damageCounters > 0) {
-                      <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
-                        {{ p.damageCounters * 10 }}
-                      </span>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <article
+                      (click)="gameStateService.zoomCard(p.card)"
+                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                    >
+                      <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                      <!-- Placeholder damage counters (for Member 7) -->
+                      @if (p.damageCounters > 0) {
+                        <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
+                          {{ p.damageCounters * 10 }}
+                        </span>
+                      }
+                    </article>
+                    <!-- HP Meter -->
+                    @if (p.card.hp) {
+                      <div
+                        class="w-full h-1 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                        role="img"
+                        [attr.aria-label]="'HP: ' + currentHp(p) + ' of ' + p.card.hp"
+                      >
+                        <div
+                          class="h-full rounded-full transition-all duration-300"
+                          [style.width.%]="hpPercent(p)"
+                          [class.bg-neon-emerald]="hpPercent(p) > 50"
+                          [class.bg-vibrant-amber]="hpPercent(p) <= 50 && hpPercent(p) > 20"
+                          [class.bg-crimson-laser]="hpPercent(p) <= 20"
+                        ></div>
+                      </div>
                     }
-                  </article>
+                  </div>
                 } @else {
                   <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
                     Slot {{ $index + 1 }}

@@ -693,7 +693,7 @@ export class GameStateService {
 
   executeAttack(): void {
     if (!this.gameState().turnFlags.canAttack) return;
-    this.alertService.showInfo('Declaring attack! Resolving 30 damage on the opponent.', 'ATTACK');
+    this.alertService.showInfo('[DEV MOCK] Resolving 30 damage on the opponent — no WebSocket connection, this is a simulated result.', 'OFFLINE MODE');
 
     // Simular daño al oponente
     this.gameState.update(state => {
