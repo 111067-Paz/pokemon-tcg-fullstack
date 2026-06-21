@@ -17,6 +17,7 @@ export interface CardDTO {
   imageUrl: string;
   imageUrlSmall: string;
   imageUrlHiRes: string;
+  attacks?: any[];
 }
 
 export interface PokemonState {

@@ -286,27 +286,29 @@ public class RuleValidator {
         List<ar.edu.utn.frc.tup.piii.enums.EnergyType> cost = attack.getEnergyCost();
         
         if (cost != null && !cost.isEmpty()) {
-            // Count matching types
-            // A simple implementation of energy cost matching:
-            // Colorless can be satisfied by any energy. Colorless is typically mapped to COLORLESS.
-            // Copy attached to list for mutable satisfaction tracking
+            // Split requirements: specific types must be satisfied first, colorless last
+            java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> specificCosts = cost.stream()
+                    .filter(t -> t != ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS)
+                    .collect(java.util.stream.Collectors.toList());
+            
+            long colorlessCount = cost.stream()
+                    .filter(t -> t == ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS)
+                    .count();
+
             java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> available = attached.stream()
                     .map(ci -> ci.getCardDefinition().getEnergyType())
                     .collect(java.util.stream.Collectors.toList());
 
-            for (ar.edu.utn.frc.tup.piii.enums.EnergyType required : cost) {
-                if (required == ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS) {
-                    // satisfy with any remaining energy
-                    if (available.isEmpty()) {
-                        return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
-                    }
-                    available.remove(0);
-                } else {
-                    // satisfy with specific type
-                    if (!available.remove(required)) {
-                        return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
-                    }
+            // 1. Satisfy specific energy types first
+            for (ar.edu.utn.frc.tup.piii.enums.EnergyType required : specificCosts) {
+                if (!available.remove(required)) {
+                    return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
                 }
+            }
+
+            // 2. Satisfy colorless requirements with the remaining pool
+            if (available.size() < colorlessCount) {
+                return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
             }
         }
 

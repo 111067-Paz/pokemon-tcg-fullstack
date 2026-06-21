@@ -283,7 +283,9 @@ export class BoardPage implements OnInit {
       types: card.pokemonType ? [card.pokemonType] : card.energyType ? [card.energyType] : [],
       imageUrl: card.imageUrlLarge ?? card.imageUrlSmall ?? '',
       imageUrlSmall: card.imageUrlSmall ?? '',
-      imageUrlHiRes: card.imageUrlLarge ?? ''
+      imageUrlHiRes: card.imageUrlLarge ?? '',
+      attacks: card.attacks || [],
+      abilities: card.abilities || []
     };
   }
 

@@ -97,11 +97,32 @@ export class ActionBarComponent {
   }
 
   attack(): void {
+    const active = this.gameState().player.active;
+    if (!active || !active.card || !active.card.attacks || active.card.attacks.length === 0) {
+      alert('Tu Pokémon Activo no tiene ataques disponibles.');
+      return;
+    }
+
+    let attackIndex = 0;
+    const attacks = active.card.attacks;
+    if (attacks.length > 1) {
+      const options = attacks.map((a: any, idx: number) => `${idx + 1}: ${a.name} (Daño: ${a.baseDamage || 0})`).join('\n');
+      const choice = prompt(`Selecciona el ataque a declarar:\n${options}`);
+      if (choice === null) return;
+      const num = parseInt(choice, 10);
+      if (num >= 1 && num <= attacks.length) {
+        attackIndex = num - 1;
+      } else {
+        alert('Selección inválida.');
+        return;
+      }
+    }
+
     if (this.wsService.isConnected()) {
       this.actionService.dispatch(this.gameState().matchId, {
         type: 'DECLARE_ATTACK',
         playerId: this.gameState().player.id,
-        attackIndex: 0
+        attackIndex: attackIndex
       });
     } else {
       this.gameStateService.executeAttack();

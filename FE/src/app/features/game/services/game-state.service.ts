@@ -204,7 +204,9 @@ export class GameStateService {
             types: c.pokemonType ? [c.pokemonType] : c.energyType ? [c.energyType] : [],
             imageUrl: c.imageUrlLarge || c.imageUrlSmall,
             imageUrlSmall: c.imageUrlSmall,
-            imageUrlHiRes: c.imageUrlLarge
+            imageUrlHiRes: c.imageUrlLarge,
+            attacks: c.attacks || [],
+            abilities: c.abilities || []
           }));
           this.availableCards.set(mapped);
           console.log(`[GameStateService] Loaded ${mapped.length} real cards from backend.`);
