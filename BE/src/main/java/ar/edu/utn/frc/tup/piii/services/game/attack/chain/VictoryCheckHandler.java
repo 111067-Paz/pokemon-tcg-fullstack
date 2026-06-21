@@ -19,7 +19,10 @@ public class VictoryCheckHandler extends AttackHandler {
         Optional<VictoryResult> victoryResult = victoryConditionChecker.check(context.getGameState());
 
         if (victoryResult.isPresent()) {
+            VictoryResult victory = victoryResult.get();
             context.getGameState().setStatus(GameStatus.FINISHED);
+            context.getGameState().setWinnerId(victory.getWinnerId());
+            context.getGameState().setVictoryType(victory.getVictoryType());
             context.setTurnEnded(true); // Game ends, turn ends naturally
             return;
         }

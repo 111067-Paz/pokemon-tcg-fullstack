@@ -3,6 +3,7 @@ package ar.edu.utn.frc.tup.piii.services.game;
 
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
+import ar.edu.utn.frc.tup.piii.enums.VictoryType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,8 @@ public class GameState {
     private TurnFlags turnFlags = new TurnFlags();
     private boolean isFirstTurnOfGame;
     private String coinFlipResult;
+    private Long winnerId;
+    private VictoryType victoryType;
 
     public List<PokemonInPlay> getActivePokemonsInPlay() {
         List<PokemonInPlay> actives = new ArrayList<>();

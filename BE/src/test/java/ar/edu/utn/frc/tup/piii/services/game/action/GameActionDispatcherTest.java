@@ -477,7 +477,7 @@ class GameActionDispatcherTest {
     }
 
     @Test
-    void dispatch_EvolvePokemon() {
+    void dispatch_EvolvePokemon_OnBenchPokemon_PreservesDamageAndUpdatesHp() {
         GameState state = new GameState();
         state.setTurnNumber(1);
         Long playerId = 1L;

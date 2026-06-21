@@ -2,6 +2,8 @@ package ar.edu.utn.frc.tup.piii.services.match;
 
 import ar.edu.utn.frc.tup.piii.dtos.game.action.GameActionRequest;
 import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
+import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
 import ar.edu.utn.frc.tup.piii.exceptions.GameNotFoundException;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.GamePersistenceService;
@@ -93,6 +95,14 @@ public class MatchPlayService {
             throw new RuntimeException("Failed to serialize updated game state snapshot", e);
         }
         gamePersistenceService.saveSnapshot(matchId, updatedSnapshotJson);
+
+        // Mirror the in-memory game-over state onto the persisted Match entity so
+        // the lobby (which reads MatchEntity.status, not the GameState snapshot)
+        // stops reporting the match as ACTIVE once it has finished.
+        if (result.getUpdatedState().getStatus() == GameStatus.FINISHED && match.getStatus() != MatchStatus.FINISHED) {
+            match.setStatus(MatchStatus.FINISHED);
+            matchRepository.save(match);
+        }
 
         String payloadJson;
         try {

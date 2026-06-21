@@ -15,6 +15,7 @@ import { ActionBarComponent } from '../../components/action-bar/action-bar';
 import { SetupArenaComponent } from '../../components/setup/setup-arena';
 import { BattleArenaComponent } from '../../components/battle-arena/battle-arena';
 import { CoinFlipComponent } from '../../components/coin-flip/coin-flip';
+import { MatchResultModalComponent } from '../../components/match-result-modal/match-result-modal';
 
 import { NgClass } from '@angular/common';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
@@ -26,6 +27,7 @@ import { ModalComponent } from '../../../../shared/components/modal/modal';
     SetupArenaComponent,
     BattleArenaComponent,
     CoinFlipComponent,
+    MatchResultModalComponent,
     ModalComponent,
     NgClass
   ],
@@ -65,6 +67,11 @@ export class BoardPage implements OnInit {
   // Retreat selection states
   readonly isRetreatSelectionOpen = signal(false);
   readonly availableBenchPokemon = signal<any[]>([]);
+
+  // Attack selection states
+  readonly isAttackSelectionOpen = signal(false);
+  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string }[]>([]);
+  private pendingAttackDispatch: ((index: number) => void) | null = null;
 
   // Active attack elemental animation overlay state
   readonly activeAttackEffect = signal<{ target: 'player' | 'opponent', type: string } | null>(null);

@@ -3,6 +3,8 @@ package ar.edu.utn.frc.tup.piii.services.game.turn;
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
 import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
 import ar.edu.utn.frc.tup.piii.services.game.victory.VictoryConditionChecker;
@@ -57,15 +59,25 @@ public class TurnManager {
     public void endTurn(GameState state) {
         state.setTurnPhase(TurnPhase.BETWEEN_TURNS);
 
-        // 1. Process status effects
-        state.getActivePokemonsInPlay().forEach(statusEffectManager::processBetweenTurns);
+        // 1. Process status effects only for the player whose turn is ending
+        PlayerState endingPlayerState = state.getPlayer1State().getUserId().equals(state.getActivePlayerId())
+                ? state.getPlayer1State()
+                : state.getPlayer2State();
+        PokemonInPlay endingPlayerActive = endingPlayerState.getActivePokemon();
+        if (endingPlayerActive != null) {
+            statusEffectManager.processBetweenTurns(endingPlayerActive);
+        }
 
         // 2. Process Knockouts
         knockoutService.checkAndProcessKnockouts(state);
 
         // 3. Check victory conditions
         victoryConditionChecker.check(state).ifPresentOrElse(
-                victory -> state.setStatus(GameStatus.FINISHED),
+                victory -> {
+                    state.setStatus(GameStatus.FINISHED);
+                    state.setWinnerId(victory.getWinnerId());
+                    state.setVictoryType(victory.getVictoryType());
+                },
                 () -> {
                     // Switch active player
                     Long activePlayerId = state.getActivePlayerId();
@@ -95,6 +107,8 @@ public class TurnManager {
                     // Check if new active player has deck out on start of their turn
                     victoryConditionChecker.check(state).ifPresent(victory -> {
                         state.setStatus(GameStatus.FINISHED);
+                        state.setWinnerId(victory.getWinnerId());
+                        state.setVictoryType(victory.getVictoryType());
                     });
                 }
         );
