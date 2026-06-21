@@ -71,7 +71,6 @@ export class BoardPage implements OnInit {
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
   readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string }[]>([]);
-  private pendingAttackDispatch: ((index: number) => void) | null = null;
 
   // Active attack elemental animation overlay state
   readonly activeAttackEffect = signal<{ target: 'player' | 'opponent', type: string } | null>(null);
@@ -596,6 +595,24 @@ export class BoardPage implements OnInit {
       type: 'RETREAT',
       playerId: this.gameState().player.id,
       replacementPokemonId: target.uuid
+    });
+  }
+
+  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string }[]): void {
+    this.attackOptions.set(options);
+    this.isAttackSelectionOpen.set(true);
+  }
+
+  closeAttackSelection(): void {
+    this.isAttackSelectionOpen.set(false);
+  }
+
+  selectAttack(attackIndex: number): void {
+    this.isAttackSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: attackIndex
     });
   }
 

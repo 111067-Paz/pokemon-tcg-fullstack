@@ -30,6 +30,9 @@ export class ActionBarComponent {
   // Retreat output event
   readonly openRetreat = output<any[]>();
 
+  // Attack selection output event (emitted when there's more than one attack to choose from)
+  readonly openAttackSelection = output<{ index: number; name: string; damage: string; cost: string }[]>();
+
   // Time formatting: mm:ss
   readonly formattedTime = computed(() => {
     const time = this.gameState().timeRemaining;
@@ -99,30 +102,28 @@ export class ActionBarComponent {
   attack(): void {
     const active = this.gameState().player.active;
     if (!active || !active.card || !active.card.attacks || active.card.attacks.length === 0) {
-      alert('Tu Pokémon Activo no tiene ataques disponibles.');
+      this.alertService.showWarning('Tu Pokémon Activo no tiene ataques disponibles.', 'SIN ATAQUES');
       return;
     }
 
-    let attackIndex = 0;
     const attacks = active.card.attacks;
-    if (attacks.length > 1) {
-      const options = attacks.map((a: any, idx: number) => `${idx + 1}: ${a.name} (Daño: ${a.baseDamage || 0})`).join('\n');
-      const choice = prompt(`Selecciona el ataque a declarar:\n${options}`);
-      if (choice === null) return;
-      const num = parseInt(choice, 10);
-      if (num >= 1 && num <= attacks.length) {
-        attackIndex = num - 1;
-      } else {
-        alert('Selección inválida.');
-        return;
-      }
-    }
 
     if (this.wsService.isConnected()) {
+      if (attacks.length > 1) {
+        const options = attacks.map((a: any, idx: number) => ({
+          index: idx,
+          name: a.name,
+          damage: String(a.baseDamage ?? 0),
+          cost: (a.energyCost ?? []).join(', ')
+        }));
+        this.openAttackSelection.emit(options);
+        return;
+      }
+
       this.actionService.dispatch(this.gameState().matchId, {
         type: 'DECLARE_ATTACK',
         playerId: this.gameState().player.id,
-        attackIndex: attackIndex
+        attackIndex: 0
       });
     } else {
       this.gameStateService.executeAttack();

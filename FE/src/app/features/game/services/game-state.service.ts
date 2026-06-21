@@ -3,6 +3,7 @@ import { GameState, CardDTO, PokemonState, TurnFlags, MatchStatus, TurnPhase } f
 import { CardService } from '../../pokedex/data-access/card.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
+import { AlertService } from '../../../core/services/alert.service';
 
 // Mock of realistic XY1 cards
 const XY1_CARDS: CardDTO[] = [
@@ -101,6 +102,7 @@ export class GameStateService {
   private readonly cardService = inject(CardService);
   private readonly authService = inject(AuthService);
   private readonly wsService = inject(WebsocketService);
+  private readonly alertService = inject(AlertService);
 
   // Dynamic player ID derived from the authenticated trainer session
   readonly myPlayerId = computed(() => {
@@ -429,7 +431,7 @@ export class GameStateService {
   // 8. Confirm placement and pass to prizes setup
   confirmPlacement(): void {
     if (!this.gameState().player.active) {
-      alert('You must place a Basic Pokémon in the Active slot before continuing.');
+      this.alertService.showWarning('You must place a Basic Pokémon in the Active slot before continuing.', 'INVALID PLACEMENT');
       return;
     }
     this.setupStep.set('PRIZES');
@@ -623,7 +625,7 @@ export class GameStateService {
       // Check for energy cards in hand
       const energyIndex = state.player.hand.findIndex(c => c.supertype === 'Energy');
       if (energyIndex === -1) {
-        alert('You do not have Energy cards in your hand to attach.');
+        this.alertService.showWarning('You do not have Energy cards in your hand to attach.', 'ENERGY ATTACHMENT');
         return state;
       }
 
@@ -658,7 +660,7 @@ export class GameStateService {
       // Check for available Pokémon on Bench to retreat
       const benchIndex = state.player.bench.findIndex(p => p !== null);
       if (benchIndex === -1) {
-        alert('You do not have any Pokémon on the Bench to retreat.');
+        this.alertService.showWarning('You do not have any Pokémon on the Bench to retreat.', 'RETREAT FAILED');
         return state;
       }
 
@@ -691,7 +693,7 @@ export class GameStateService {
 
   executeAttack(): void {
     if (!this.gameState().turnFlags.canAttack) return;
-    alert('Declaring attack! Resolving 30 damage on the opponent.');
+    this.alertService.showInfo('Declaring attack! Resolving 30 damage on the opponent.', 'ATTACK');
 
     // Simular daño al oponente
     this.gameState.update(state => {
