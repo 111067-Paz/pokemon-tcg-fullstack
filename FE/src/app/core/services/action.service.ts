@@ -65,9 +65,8 @@ export interface RetreatPokemonRequest extends BaseActionRequest {
 
 export interface UseAbilityRequest extends BaseActionRequest {
   type: 'USE_ABILITY';
-  pokemonId: string;      // ID del Pokémon que posee la habilidad
-  abilityId: string;      // ID de la habilidad a activar
-  targetPokemonId?: string; // Opcional, si la habilidad requiere un objetivo
+  pokemonId: string;       // ID de la instancia del Pokémon que posee la habilidad
+  abilityIndex: number;    // Índice de la habilidad en la lista de abilities de la carta
 }
 
 export interface EvolvePokemonRequest extends BaseActionRequest {
@@ -166,6 +165,12 @@ export class ActionService {
         type: 'ATTACH_TOOL',
         cardId: action.toolCardId,
         targetPokemonId: this.getJavaUuidHashCode(action.targetPokemonId)
+      };
+    } else if (action.type === 'USE_ABILITY') {
+      payload = {
+        type: 'USE_ABILITY',
+        pokemonId: this.getJavaUuidHashCode(action.pokemonId),
+        abilityIndex: action.abilityIndex
       };
     }
 

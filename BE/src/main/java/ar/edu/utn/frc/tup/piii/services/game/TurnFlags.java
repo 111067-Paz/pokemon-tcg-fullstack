@@ -14,6 +14,7 @@ public class TurnFlags {
     private boolean hasPlayedSupporter;
     private boolean hasPlayedStadium;
     private boolean hasAttacked;
+    private boolean hasUsedAbility;
 
     public void reset() {
         this.hasDrawn = false;
@@ -22,5 +23,6 @@ public class TurnFlags {
         this.hasPlayedSupporter = false;
         this.hasPlayedStadium = false;
         this.hasAttacked = false;
+        this.hasUsedAbility = false;
     }
 }

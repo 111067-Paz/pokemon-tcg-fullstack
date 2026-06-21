@@ -316,6 +316,10 @@ public class RuleValidator {
     }
 
     public ValidationResult validateUseAbility(GameState state, UseAbility action, Long playerId) {
+        if (state.getTurnFlags().isHasUsedAbility()) {
+            return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "You have already used an Ability this turn.");
+        }
+
         PlayerState player = getPlayerState(state, playerId);
         Optional<PokemonInPlay> pokemonOpt = findPokemonInPlay(player, action.pokemonId());
         if (pokemonOpt.isEmpty()) {

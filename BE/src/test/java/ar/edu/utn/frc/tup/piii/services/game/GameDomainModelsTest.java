@@ -42,6 +42,7 @@ class GameDomainModelsTest {
         flags.setHasPlayedSupporter(true);
         flags.setHasPlayedStadium(true);
         flags.setHasAttacked(true);
+        flags.setHasUsedAbility(true);
 
         assertTrue(flags.isHasDrawn());
         assertTrue(flags.isHasAttachedEnergy());
@@ -49,6 +50,7 @@ class GameDomainModelsTest {
         assertTrue(flags.isHasPlayedSupporter());
         assertTrue(flags.isHasPlayedStadium());
         assertTrue(flags.isHasAttacked());
+        assertTrue(flags.isHasUsedAbility());
 
         flags.reset();
         assertFalse(flags.isHasDrawn());
@@ -57,8 +59,9 @@ class GameDomainModelsTest {
         assertFalse(flags.isHasPlayedSupporter());
         assertFalse(flags.isHasPlayedStadium());
         assertFalse(flags.isHasAttacked());
+        assertFalse(flags.isHasUsedAbility());
 
-        TurnFlags flags2 = new TurnFlags(false, false, false, false, false, false);
+        TurnFlags flags2 = new TurnFlags(false, false, false, false, false, false, false);
         assertEquals(flags, flags2);
         assertEquals(flags.hashCode(), flags2.hashCode());
         assertNotNull(flags.toString());

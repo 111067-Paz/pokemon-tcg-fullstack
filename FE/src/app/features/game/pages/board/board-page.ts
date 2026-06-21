@@ -163,6 +163,10 @@ export class BoardPage implements OnInit {
               this.alertService.showError(event.message, 'INVALID ACTION');
             } else if (event.type === 'ATTACK_RESOLVED') {
               this.triggerAttackAnimation(event);
+            } else if (event.type === 'ABILITY_USED' && String(event.playerId) === playerId) {
+              this.alertService.showSuccess(event.message, 'ABILITY USED');
+            } else if (event.type === 'ABILITY_FAILED' && String(event.playerId) === playerId) {
+              this.alertService.showWarning(event.message, 'ABILITY FAILED');
             }
           }
         });
@@ -284,6 +288,7 @@ export class BoardPage implements OnInit {
         const hasAttachedEnergy = tf.hasAttachedEnergy ?? tf.has_attached_energy ?? false;
         const hasRetreated = tf.hasRetreated ?? tf.has_retreated ?? false;
         const hasAttacked = tf.hasAttacked ?? tf.has_attacked ?? false;
+        const hasUsedAbility = tf.hasUsedAbility ?? tf.has_used_ability ?? false;
         const isFirstTurnOfGame = bs.firstTurnOfGame ?? bs.isFirstTurnOfGame ?? bs.is_first_turn_of_game ?? false;
 
         updated.turnFlags = {
@@ -293,12 +298,13 @@ export class BoardPage implements OnInit {
           canAttachEnergy: bs.turnPhase === 'MAIN' && !hasAttachedEnergy,
           canPlayTrainer: bs.turnPhase === 'MAIN',
           canRetreat: bs.turnPhase === 'MAIN' && !hasRetreated,
-          canUseAbility: bs.turnPhase === 'MAIN',
+          canUseAbility: bs.turnPhase === 'MAIN' && !hasUsedAbility,
           canAttack: (bs.turnPhase === 'MAIN' || bs.turnPhase === 'ATTACK') && !hasAttacked,
           canEndTurn: bs.turnPhase === 'MAIN' || bs.turnPhase === 'ATTACK',
           hasDrawnCard: hasDrawn,
           hasAttachedEnergy: hasAttachedEnergy,
-          hasRetreated: hasRetreated
+          hasRetreated: hasRetreated,
+          hasUsedAbility: hasUsedAbility
         };
       }
 

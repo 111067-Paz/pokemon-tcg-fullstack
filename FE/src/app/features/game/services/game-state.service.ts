@@ -92,7 +92,8 @@ const INITIAL_TURN_FLAGS: TurnFlags = {
   canEndTurn: true,
   hasDrawnCard: false,
   hasAttachedEnergy: false,
-  hasRetreated: false
+  hasRetreated: false,
+  hasUsedAbility: false
 };
 
 @Injectable({

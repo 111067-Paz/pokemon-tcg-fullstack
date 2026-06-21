@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.action;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
@@ -257,6 +258,32 @@ public class GameActionDispatcher {
                             events.add(new GameEvent("ATTACK_FAILED", "Attack failed: " + attack.getName() + " could not be executed.", playerId));
                         } else {
                             events.add(new GameEvent("ATTACK_RESOLVED", "Active Pokemon attacked using: " + attack.getName() + " dealing " + ctx.getCalculatedDamage() + " damage", playerId));
+                        }
+                    }
+                }
+            }
+            case UseAbility useAbility -> {
+                Optional<PokemonInPlay> sourceOpt = findPokemonInPlay(player, useAbility.pokemonId());
+                if (sourceOpt.isPresent()) {
+                    PokemonInPlay source = sourceOpt.get();
+                    List<AbilityDTO> abilities = source.getBaseCard().getCardDefinition().getAbilities();
+                    int abilityIndex = useAbility.abilityIndex();
+                    if (abilities != null && abilityIndex >= 0 && abilityIndex < abilities.size()) {
+                        AbilityDTO ability = abilities.get(abilityIndex);
+                        CardDTO sourceCard = source.getBaseCard().getCardDefinition();
+                        try {
+                            int handSizeBefore = player.getHand().size();
+                            cardEffectStrategyResolver.resolve(sourceCard).execute(state, playerId, sourceCard, null);
+                            state.getTurnFlags().setHasUsedAbility(true);
+
+                            String baseMessage = "Used ability: " + ability.getName() + " from " + sourceCard.getName();
+                            if (player.getHand().size() == handSizeBefore && handSizeBefore >= 6) {
+                                events.add(new GameEvent("ABILITY_USED", baseMessage + " - you already have 6 or more cards in hand, no cards were drawn.", playerId));
+                            } else {
+                                events.add(new GameEvent("ABILITY_USED", baseMessage, playerId));
+                            }
+                        } catch (IllegalArgumentException e) {
+                            events.add(new GameEvent("ABILITY_FAILED", "Ability " + ability.getName() + " is not yet implemented.", playerId));
                         }
                     }
                 }

@@ -41,6 +41,12 @@ export class ActionBarComponent {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   });
 
+  // Name of the active Pokémon's Ability, used as the button label (empty if it has none)
+  readonly activeAbilityName = computed(() => {
+    const abilities = this.gameState().player.active?.card.abilities;
+    return abilities && abilities.length > 0 ? abilities[0].name : '';
+  });
+
   // Bridge methods delegating to GameStateService or dispatching to backend
   drawCard(): void {
     if (this.wsService.isConnected()) {
@@ -69,6 +75,24 @@ export class ActionBarComponent {
       }
     } else {
       this.gameStateService.executeAttachEnergy();
+    }
+  }
+
+  useAbility(): void {
+    const active = this.gameState().player.active;
+    if (!active || !active.card.abilities || active.card.abilities.length === 0) {
+      return;
+    }
+
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'USE_ABILITY',
+        playerId: this.gameState().player.id,
+        pokemonId: active.uuid,
+        abilityIndex: 0
+      });
+    } else {
+      this.alertService.showInfo('Las habilidades no están disponibles en modo offline (mock).', 'USE ABILITY');
     }
   }
 

@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.rule;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
@@ -277,6 +278,50 @@ class RuleValidatorTest {
         player1.getHand().add(new CardInstance(energyId, energyDef));
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new AttachEnergy(energyId.toString(), 0L));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateUseAbility_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        UUID activeId = UUID.randomUUID();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(activeId);
+        AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateUseAbility_AlreadyUsedThisTurn() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+        turnFlags.setHasUsedAbility(true);
+
+        UUID activeId = UUID.randomUUID();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(activeId);
+        AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.ALREADY_USED_ABILITY, result.errorCode());
+    }
+
+    @Test
+    void validateUseAbility_PokemonNotInPlay() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility(999L, 0));
         assertFalse(result.valid());
         assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
     }

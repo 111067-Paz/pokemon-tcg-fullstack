@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.action;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
@@ -373,6 +374,90 @@ class GameActionDispatcherTest {
         gameActionDispatcher.dispatch(state, p1Id, new DeclareAttack(0));
 
         verify(turnManager, never()).endTurn(any());
+    }
+
+    @Test
+    void dispatch_UseAbility_WhenStrategyExists_ExecutesAndEmitsEvent() {
+        AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
+        CardDTO cardDef = CardDTO.builder().name("Delphox").abilities(List.of(ability)).build();
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(activePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+        doAnswer(invocation -> {
+            player1.getHand().add(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Drawn Card").build()));
+            return null;
+        }).when(cardEffectStrategy).execute(state, p1Id, cardDef, null);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new UseAbility((long) activePip.getInPlayId().hashCode(), 0));
+
+        verify(cardEffectStrategy).execute(state, p1Id, cardDef, null);
+        assertEquals(1, events.size());
+        assertEquals("ABILITY_USED", events.get(0).getType());
+        assertEquals("Used ability: Mystical Fire from Delphox", events.get(0).getMessage());
+        assertTrue(state.getTurnFlags().isHasUsedAbility());
+    }
+
+    @Test
+    void dispatch_UseAbility_WhenHandAlreadyHasSixOrMoreCards_EmitsNoDrawMessage() {
+        AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
+        CardDTO cardDef = CardDTO.builder().name("Delphox").abilities(List.of(ability)).build();
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(activePip);
+
+        for (int i = 0; i < 6; i++) {
+            player1.getHand().add(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Hand Card " + i).build()));
+        }
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+        // The real strategy is a no-op when hand already has 6+ cards; the mock simulates that by doing nothing.
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new UseAbility((long) activePip.getInPlayId().hashCode(), 0));
+
+        assertEquals(1, events.size());
+        assertEquals("ABILITY_USED", events.get(0).getType());
+        assertEquals("Used ability: Mystical Fire from Delphox - you already have 6 or more cards in hand, no cards were drawn.", events.get(0).getMessage());
+        assertTrue(state.getTurnFlags().isHasUsedAbility());
+    }
+
+    @Test
+    void dispatch_UseAbility_WhenNoStrategyExists_EmitsFailedEvent() {
+        AbilityDTO ability = AbilityDTO.builder().name("Forest's Curse").build();
+        CardDTO cardDef = CardDTO.builder().name("Trevenant").abilities(List.of(ability)).build();
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(activePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenThrow(new IllegalArgumentException("No strategy"));
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new UseAbility((long) activePip.getInPlayId().hashCode(), 0));
+
+        assertEquals(1, events.size());
+        assertEquals("ABILITY_FAILED", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_UseAbility_WhenAbilityIndexInvalid_NoEvents() {
+        AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
+        CardDTO cardDef = CardDTO.builder().name("Delphox").abilities(List.of(ability)).build();
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(activePip);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new UseAbility((long) activePip.getInPlayId().hashCode(), 5));
+
+        assertTrue(events.isEmpty());
+        verify(cardEffectStrategyResolver, never()).resolve(any());
     }
 
     @Test
