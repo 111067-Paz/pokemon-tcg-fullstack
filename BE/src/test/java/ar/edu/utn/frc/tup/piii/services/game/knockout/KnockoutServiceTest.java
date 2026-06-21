@@ -84,4 +84,25 @@ class KnockoutServiceTest {
         assertTrue(player1.getBench().isEmpty());
         assertEquals(5, player2.getPrizeCards().size()); // Opponent took 1 prize
     }
+
+    @Test
+    void checkAndProcessKnockouts_shouldAutoPromoteBenchedPokemonWhenActiveIsKnockedOut() {
+        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 60, false, "Squirtle", "Water");
+        active.takeDamage(6); // KO
+        player1.setActivePokemon(active);
+
+        PokemonInPlay benched = new PokemonInPlay(UUID.randomUUID(), 70, false, "Bulbasaur", "Grass");
+        player1.getBench().add(benched);
+
+        knockoutService.checkAndProcessKnockouts(gameState);
+
+        assertNotNull(player1.getActivePokemon());
+        assertEquals("Bulbasaur", player1.getActivePokemon().getBaseCard().getCardDefinition().getName());
+        assertTrue(player1.getActivePokemon().isActive());
+        assertTrue(player1.getBench().isEmpty()); // Removed from bench
+        
+        // Squirtle should be in the discard pile
+        assertEquals(1, player1.getDiscardPile().size());
+        assertEquals("Squirtle", player1.getDiscardPile().get(0).getCardDefinition().getName());
+    }
 }

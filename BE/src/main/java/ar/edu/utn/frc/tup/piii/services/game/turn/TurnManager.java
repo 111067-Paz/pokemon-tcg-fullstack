@@ -91,6 +91,11 @@ public class TurnManager {
 
                     // Transition to DRAW
                     state.setTurnPhase(TurnPhase.DRAW);
+
+                    // Check if new active player has deck out on start of their turn
+                    victoryConditionChecker.check(state).ifPresent(victory -> {
+                        state.setStatus(GameStatus.FINISHED);
+                    });
                 }
         );
     }

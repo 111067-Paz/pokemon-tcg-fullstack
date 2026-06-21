@@ -88,7 +88,7 @@ public class GameActionDispatcher {
 
                     target.setBaseCard(evolutionCard);
                     target.getConditions().clear();
-                    
+
                     int maxHp = evolutionCard.getCardDefinition().getHp();
                     target.setCurrentHp(Math.max(0, maxHp - (target.getDamageCounters() * 10)));
                     target.setTurnEnteredPlay(state.getTurnNumber());

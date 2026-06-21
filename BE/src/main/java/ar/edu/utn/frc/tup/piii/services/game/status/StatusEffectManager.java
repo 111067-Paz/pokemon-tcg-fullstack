@@ -37,9 +37,8 @@ public class StatusEffectManager {
 
         // 2. BURNED
         if (pokemon.getConditions().contains(SpecialCondition.BURNED)) {
-            pokemon.setDamageCounters(pokemon.getDamageCounters() + 2);
-            if (coinFlipper.flipCoin()) {
-                pokemon.getConditions().remove(SpecialCondition.BURNED);
+            if (!coinFlipper.flipCoin()) {
+                pokemon.setDamageCounters(pokemon.getDamageCounters() + 2);
             }
         }
 

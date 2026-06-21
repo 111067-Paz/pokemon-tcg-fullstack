@@ -75,12 +75,25 @@ class VictoryConditionCheckerTest {
     @Test
     void check_shouldReturnDeckOutWinForPlayer1WhenPlayer2HasNoCardsInDeck() {
         player2.getDeck().clear(); // Player 2 has no cards in deck
+        gameState.setActivePlayerId(2L); // Player 2 is active
+        gameState.setTurnPhase(ar.edu.utn.frc.tup.piii.enums.TurnPhase.DRAW); // Phase is DRAW
 
         Optional<VictoryResult> result = victoryConditionChecker.check(gameState);
 
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().getWinnerId());
         assertEquals(VictoryType.DECK_OUT, result.get().getVictoryType());
+    }
+
+    @Test
+    void check_shouldNotReturnDeckOutWinForPlayer1WhenPlayer2HasNoCardsInDeckButItIsPlayer1Turn() {
+        player2.getDeck().clear(); // Player 2 has no cards in deck
+        gameState.setActivePlayerId(1L); // Player 1 is active (it's their turn)
+        gameState.setTurnPhase(ar.edu.utn.frc.tup.piii.enums.TurnPhase.MAIN);
+
+        Optional<VictoryResult> result = victoryConditionChecker.check(gameState);
+
+        assertTrue(result.isEmpty());
     }
 
     @Test
