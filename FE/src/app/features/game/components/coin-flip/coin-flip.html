@@ -29,13 +29,21 @@
           <p class="font-outfit text-neon-emerald font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(16,185,129,0.3)]">
             IT'S HEADS!
           </p>
-          <p class="text-xs text-slate-400 font-sans mt-1">You start playing the first turn of the match.</p>
+          @if (startsFirst()) {
+            <p class="text-xs text-slate-400 font-sans mt-1">You start playing the first turn of the match.</p>
+          } @else {
+            <p class="text-xs text-slate-400 font-sans mt-1">The opponent will play the first turn.</p>
+          }
         }
         @case ('TAILS') {
           <p class="font-outfit text-vibrant-amber font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]">
             IT'S TAILS!
           </p>
-          <p class="text-xs text-slate-400 font-sans mt-1">The opponent will play the first turn.</p>
+          @if (startsFirst()) {
+            <p class="text-xs text-slate-400 font-sans mt-1">You start playing the first turn of the match.</p>
+          } @else {
+            <p class="text-xs text-slate-400 font-sans mt-1">The opponent will play the first turn.</p>
+          }
         }
         @default {
           <p class="font-outfit text-slate-400 text-xs tracking-wide">

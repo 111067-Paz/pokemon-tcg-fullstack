@@ -81,6 +81,11 @@ export interface SelectActivePokemonRequest extends BaseActionRequest {
   isFromBench: boolean;    // true si se promueve desde banca (tras un K.O.), false si se coloca de la mano (setup inicial)
 }
 
+export interface ResolveMulliganRequest extends BaseActionRequest {
+  type: 'MULLIGAN_DECISION';
+  needsMulligan: boolean;
+}
+
 export type GameActionRequest =
   | AttachEnergyRequest
   | PlayBasicPokemonRequest
@@ -94,7 +99,8 @@ export type GameActionRequest =
   | RetreatPokemonRequest
   | UseAbilityRequest
   | EvolvePokemonRequest
-  | SelectActivePokemonRequest;
+  | SelectActivePokemonRequest
+  | ResolveMulliganRequest;
 
 /**
  * Dispatcher service to send actions from the UI to the backend via WebSocket.
@@ -172,6 +178,11 @@ export class ActionService {
         type: 'USE_ABILITY',
         pokemonId: this.getJavaUuidHashCode(action.pokemonId),
         abilityIndex: action.abilityIndex
+      };
+    } else if (action.type === 'MULLIGAN_DECISION') {
+      payload = {
+        type: 'MULLIGAN_DECISION',
+        needsMulligan: action.needsMulligan
       };
     }
 

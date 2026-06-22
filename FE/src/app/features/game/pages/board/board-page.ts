@@ -54,6 +54,7 @@ export class BoardPage implements OnInit {
   readonly gameState = this.gameStateService.gameState;
   readonly matchStatus = this.gameStateService.matchStatus;
   readonly isMyTurn = this.gameStateService.isMyTurn;
+  readonly myPlayerId = this.gameStateService.myPlayerId;
 
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
@@ -229,7 +230,12 @@ export class BoardPage implements OnInit {
 
       // Sync match-level fields
       if (bs.matchId !== undefined) updated.matchId = String(bs.matchId);
-      if (bs.status !== undefined) updated.status = bs.status;
+      if (bs.status !== undefined) {
+        updated.status = bs.status;
+        if (bs.status === 'FINISHED') {
+          this.showStartAnimation.set(false);
+        }
+      }
       if (bs.turnNumber !== undefined) {
         updated.turnNumber = bs.turnNumber;
         if (bs.turnNumber > 1) {
@@ -275,6 +281,14 @@ export class BoardPage implements OnInit {
           discardPile: (o.discardPile ?? []).map((c: any) => this.mapBackendCard(c)),
           active: o.activePokemon ? this.mapBackendPokemon(o.activePokemon) : null,
           bench: this.padBench((o.bench ?? []).map((pk: any) => pk ? this.mapBackendPokemon(pk) : null))
+        };
+      }
+
+      // Sync mulligans count from players' views
+      if (p || o) {
+        updated.mulligansCount = {
+          player: p?.mulliganCount ?? currentFrontendState.mulligansCount.player,
+          opponent: o?.mulliganCount ?? currentFrontendState.mulligansCount.opponent
         };
       }
 
@@ -398,7 +412,7 @@ export class BoardPage implements OnInit {
         benchIndex: firstEmptyIndex
       });
     } else {
-      this.gameStateService.placeOnBench(card.id, firstEmptyIndex);
+      console.warn('[BoardPage] Offline mode: Action not sent (WebSocket disconnected)');
     }
     this.gameStateService.closeZoom();
   }
@@ -421,7 +435,7 @@ export class BoardPage implements OnInit {
         energyCardId: card.id
       });
     } else {
-      this.gameStateService.executeAttachEnergy();
+      console.warn('[BoardPage] Offline mode: Action not sent (WebSocket disconnected)');
     }
     this.gameStateService.closeZoom();
   }

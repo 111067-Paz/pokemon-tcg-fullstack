@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { NavbarComponent } from './navbar';
-import { AuthService } from '../../../core/services/auth.service';
-import { LobbyMockService } from '../../../features/lobby/data-access/lobby-mock.service';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { LOBBY_TRANSPORT } from '../../../features/lobby/models/lobby.transport';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -31,7 +31,7 @@ describe('NavbarComponent', () => {
       imports: [NavbarComponent],
       providers: [
         { provide: AuthService, useValue: mockAuthService },
-        { provide: LobbyMockService, useValue: mockLobbyService },
+        { provide: LOBBY_TRANSPORT, useValue: mockLobbyService },
         { provide: Router, useValue: mockRouter }
       ]
     }).compileComponents();

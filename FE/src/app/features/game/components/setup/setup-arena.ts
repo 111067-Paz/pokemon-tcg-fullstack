@@ -41,15 +41,10 @@ export class SetupArenaComponent {
     );
   });
 
-  // Interaction methods
-  chooseCoinResult(choice: 'HEADS' | 'TAILS'): void {
-    // Send choice result to service to trigger animation
-    this.gameStateService.triggerCoinFlip(choice);
-  }
+  // Interaction methods (made no-ops as backend manages the entire setup flow)
+  chooseCoinResult(choice: 'HEADS' | 'TAILS'): void {}
 
-  drawStartingHand(forceMulligan: boolean): void {
-    this.gameStateService.drawStartingHand(forceMulligan);
-  }
+  drawStartingHand(forceMulligan: boolean): void {}
 
   toggleCardSelection(cardId: string): void {
     if (this.selectedCardId() === cardId) {
@@ -59,44 +54,19 @@ export class SetupArenaComponent {
     }
   }
 
-  onSelectActive(card: CardDTO): void {
-    this.gameStateService.setPokemonActive(card.id);
-    this.selectedCardId.set(null);
-  }
+  onSelectActive(card: CardDTO): void {}
 
-  onSelectBench(card: CardDTO, index: number): void {
-    this.gameStateService.placeOnBench(card.id, index);
-    this.selectedCardId.set(null);
-  }
+  onSelectBench(card: CardDTO, index: number): void {}
 
-  onRemoveBench(index: number): void {
-    this.gameStateService.removeFormBench(index);
-  }
+  onRemoveBench(index: number): void {}
 
-  removeActivePokemon(): void {
-    this.gameStateService.gameState.update(s => {
-      if (s.player.active) {
-        s.player.hand.push(s.player.active.card);
-        s.player.active = null;
-      }
-      return s;
-    });
-  }
+  removeActivePokemon(): void {}
 
-  onConfirmPlacement(): void {
-    this.gameStateService.confirmPlacement();
-  }
+  onConfirmPlacement(): void {}
 
-  onStartGame(): void {
-    this.gameStateService.startMatch();
-  }
+  onStartGame(): void {}
 
-  onCloseMulliganModal(): void {
-    // If hand is valid, transition to active setup
-    this.gameStateService.confirmMulliganDone();
-  }
+  onCloseMulliganModal(): void {}
 
-  proceedToDrawHand(): void {
-    this.gameStateService.proceedToDrawHand();
-  }
+  proceedToDrawHand(): void {}
 }

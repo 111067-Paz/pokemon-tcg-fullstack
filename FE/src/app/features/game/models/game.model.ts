@@ -1,4 +1,4 @@
-export type MatchStatus = 'WAITING' | 'SETUP' | 'ACTIVE' | 'FINISHED';
+export type MatchStatus = 'WAITING' | 'SETUP' | 'COIN_FLIP_PENDING' | 'MULLIGAN_PENDING' | 'ACTIVE' | 'FINISHED';
 
 export type TurnPhase = 'DRAW' | 'MAIN' | 'ATTACK' | 'BETWEEN_TURNS';
 

@@ -14,9 +14,9 @@
         <!-- Animación de moneda inicial al comenzar -->
         <div class="flex-1 flex flex-col items-center justify-center bg-void/50 backdrop-blur-md p-6 z-20">
           <h3 class="font-outfit font-bold text-sm text-slate-200 uppercase tracking-wider mb-2">Initial Coin Flip</h3>
-          <app-coin-flip [result]="gameState().coinFlipResult" (continue)="onStartAnimationContinue()"></app-coin-flip>
+          <app-coin-flip [result]="gameState().coinFlipResult" [startsFirst]="gameState().currentPlayerId === myPlayerId()" (continue)="onStartAnimationContinue()"></app-coin-flip>
         </div>
-      } @else if (matchStatus() === 'SETUP') {
+      } @else if (matchStatus() === 'SETUP' || matchStatus() === 'COIN_FLIP_PENDING' || matchStatus() === 'MULLIGAN_PENDING') {
         <!-- Flujo inicial de preparación -->
         <app-setup-arena class="flex-1 flex flex-col min-h-0"></app-setup-arena>
       } @else {

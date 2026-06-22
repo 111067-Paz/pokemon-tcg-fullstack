@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { Router, NavigationEnd, RouterLink, RouterLinkActive } from '@angular/router';
+import { LOBBY_TRANSPORT } from '../../../features/lobby/models/lobby.transport';
 import { AuthService } from '../../../core/services/auth.service';
-import { LobbyMockService } from '../../../features/lobby/data-access/lobby-mock.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs/operators';
 import { ModalComponent } from '../modal/modal';
@@ -22,7 +22,7 @@ interface NavItem {
 })
 export class NavbarComponent {
   private readonly authService = inject(AuthService);
-  private readonly lobbyService = inject(LobbyMockService);
+  private readonly lobbyService = inject(LOBBY_TRANSPORT);
   private readonly router = inject(Router);
 
   // Track the current URL reactively
