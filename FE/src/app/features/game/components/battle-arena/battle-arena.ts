@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
-import { PokemonState } from '../../models/game.model';
+import { PokemonState, CardDTO } from '../../models/game.model';
+import { ActionService } from '../../../../core/services/action.service';
+import { AlertService } from '../../../../core/services/alert.service';
+import { WebsocketService } from '../../../../core/services/websocket.service';
 
 @Component({
   selector: 'app-battle-arena',
@@ -11,6 +14,9 @@ import { PokemonState } from '../../models/game.model';
 })
 export class BattleArenaComponent {
   readonly gameStateService = inject(GameStateService);
+  private readonly actionService = inject(ActionService);
+  private readonly alertService = inject(AlertService);
+  private readonly wsService = inject(WebsocketService);
 
   readonly gameState = this.gameStateService.gameState;
   readonly isMyTurn = this.gameStateService.isMyTurn;
@@ -23,6 +29,12 @@ export class BattleArenaComponent {
   readonly playerBench = computed(() => this.player().bench);
   readonly opponentBench = computed(() => this.opponent().bench);
 
+  // Drag and Drop Reactive States
+  readonly draggedCard = signal<CardDTO | null>(null);
+  readonly hoveredSlotIndex = signal<number | null>(null);
+  readonly isHoveredActive = signal<boolean>(false);
+  readonly isHoveredBoard = signal<boolean>(false);
+
   currentHp(pokemon: PokemonState): number {
     const maxHp = Number(pokemon.card.hp) || 0;
     return Math.max(0, maxHp - pokemon.damageCounters * 10);
@@ -34,5 +46,262 @@ export class BattleArenaComponent {
       return 0;
     }
     return Math.min(100, (this.currentHp(pokemon) / maxHp) * 100);
+  }
+
+  // --- DRAG AND DROP HANDLERS ---
+
+  onDragStart(event: DragEvent, card: CardDTO): void {
+    if (!this.isMyTurn()) {
+      event.preventDefault();
+      return;
+    }
+    this.draggedCard.set(card);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', card.id);
+    }
+  }
+
+  onDragEnd(): void {
+    this.draggedCard.set(null);
+    this.hoveredSlotIndex.set(null);
+    this.isHoveredActive.set(false);
+    this.isHoveredBoard.set(false);
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  // Active Drop Handlers
+  onDragEnterActive(): void {
+    const card = this.draggedCard();
+    if (!card) return;
+    if (card.supertype === 'Energy' || card.supertype === 'Trainer' || (card.supertype === 'Pokémon' && !card.subtypes.includes('Basic'))) {
+      this.isHoveredActive.set(true);
+    }
+  }
+
+  onDragLeaveActive(): void {
+    this.isHoveredActive.set(false);
+  }
+
+  onDropActive(event: DragEvent): void {
+    event.preventDefault();
+    this.isHoveredActive.set(false);
+    const card = this.draggedCard();
+    if (!card || !this.isMyTurn()) return;
+
+    const active = this.player().active;
+    if (!active) {
+      this.alertService.showWarning('There is no active Pokémon.', 'NO ACTIVE POKEMON');
+      return;
+    }
+
+    if (card.supertype === 'Energy') {
+      if (!this.gameState().turnFlags.canAttachEnergy) {
+        this.alertService.showWarning('You have already attached Energy this turn.', 'ENERGY ATTACHMENT');
+        return;
+      }
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'ATTACH_ENERGY',
+        playerId: this.player().id,
+        pokemonId: active.uuid,
+        energyCardId: card.id
+      });
+    } else if (card.supertype === 'Trainer') {
+      const subtypesLower = card.subtypes.map(s => s.toLowerCase());
+      if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+        this.actionService.dispatch(this.gameState().matchId, {
+          type: 'ATTACH_TOOL',
+          playerId: this.player().id,
+          toolCardId: card.id,
+          targetPokemonId: active.uuid
+        });
+      } else {
+        this.playTrainerCardWithTarget(card, active.uuid);
+      }
+    } else if (card.supertype === 'Pokémon' && !card.subtypes.includes('Basic')) {
+      if (!this.gameState().turnFlags.canEvolvePokemon) {
+        this.alertService.showWarning('You cannot evolve Pokémon on this turn.', 'EVOLUTION BLOCKED');
+        return;
+      }
+      if (card.evolvesFrom && card.evolvesFrom.toLowerCase() !== active.card.name.toLowerCase()) {
+        this.alertService.showWarning(`This Pokémon evolves from ${card.evolvesFrom}, not from ${active.card.name}.`, 'INVALID EVOLUTION');
+        return;
+      }
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'EVOLVE_POKEMON',
+        playerId: this.player().id,
+        pokemonInPlayId: active.uuid,
+        evolutionCardId: card.id
+      });
+    }
+  }
+
+  // Bench Drop Handlers
+  onDragEnterBench(index: number): void {
+    const card = this.draggedCard();
+    if (!card) return;
+    const benchCard = this.playerBench()[index];
+
+    if (!benchCard) {
+      if (card.supertype === 'Pokémon' && card.subtypes.includes('Basic')) {
+        this.hoveredSlotIndex.set(index);
+      }
+    } else {
+      if (card.supertype === 'Energy' || card.supertype === 'Trainer' || (card.supertype === 'Pokémon' && !card.subtypes.includes('Basic'))) {
+        this.hoveredSlotIndex.set(index);
+      }
+    }
+  }
+
+  onDragLeaveBench(): void {
+    this.hoveredSlotIndex.set(null);
+  }
+
+  onDropBench(event: DragEvent, index: number): void {
+    event.preventDefault();
+    this.hoveredSlotIndex.set(null);
+    const card = this.draggedCard();
+    if (!card || !this.isMyTurn()) return;
+
+    const benchCard = this.playerBench()[index];
+
+    if (!benchCard) {
+      if (card.supertype === 'Pokémon' && card.subtypes.includes('Basic')) {
+        this.actionService.dispatch(this.gameState().matchId, {
+          type: 'PLAY_BASIC_POKEMON',
+          playerId: this.player().id,
+          pokemonCardId: card.id
+        });
+      }
+    } else {
+      if (card.supertype === 'Energy') {
+        if (!this.gameState().turnFlags.canAttachEnergy) {
+          this.alertService.showWarning('You have already attached Energy this turn.', 'ENERGY ATTACHMENT');
+          return;
+        }
+        this.actionService.dispatch(this.gameState().matchId, {
+          type: 'ATTACH_ENERGY',
+          playerId: this.player().id,
+          pokemonId: benchCard.uuid,
+          energyCardId: card.id
+        });
+      } else if (card.supertype === 'Trainer') {
+        const subtypesLower = card.subtypes.map(s => s.toLowerCase());
+        if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+          this.actionService.dispatch(this.gameState().matchId, {
+            type: 'ATTACH_TOOL',
+            playerId: this.player().id,
+            toolCardId: card.id,
+            targetPokemonId: benchCard.uuid
+          });
+        } else {
+          this.playTrainerCardWithTarget(card, benchCard.uuid);
+        }
+      } else if (card.supertype === 'Pokémon' && !card.subtypes.includes('Basic')) {
+        if (!this.gameState().turnFlags.canEvolvePokemon) {
+          this.alertService.showWarning('You cannot evolve Pokémon on this turn.', 'EVOLUTION BLOCKED');
+          return;
+        }
+        if (card.evolvesFrom && card.evolvesFrom.toLowerCase() !== benchCard.card.name.toLowerCase()) {
+          this.alertService.showWarning(`This Pokémon evolves from ${card.evolvesFrom}, not from ${benchCard.card.name}.`, 'INVALID EVOLUTION');
+          return;
+        }
+        this.actionService.dispatch(this.gameState().matchId, {
+          type: 'EVOLVE_POKEMON',
+          playerId: this.player().id,
+          pokemonInPlayId: benchCard.uuid,
+          evolutionCardId: card.id
+        });
+      }
+    }
+  }
+
+  // Board Drop Handlers
+  onDragEnterBoard(): void {
+    const card = this.draggedCard();
+    if (!card) return;
+    if (card.supertype === 'Trainer') {
+      const subtypesLower = card.subtypes.map(s => s.toLowerCase());
+      if (!subtypesLower.includes('pokémon tool') && !subtypesLower.includes('pokemon tool')) {
+        this.isHoveredBoard.set(true);
+      }
+    }
+  }
+
+  onDragLeaveBoard(): void {
+    this.isHoveredBoard.set(false);
+  }
+
+  onDropBoard(event: DragEvent): void {
+    event.preventDefault();
+    this.isHoveredBoard.set(false);
+    const card = this.draggedCard();
+    if (!card || !this.isMyTurn()) return;
+
+    if (card.supertype === 'Trainer') {
+      const subtypesLower = card.subtypes.map(s => s.toLowerCase());
+      if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+        this.alertService.showWarning('Pokémon Tool cards must be attached to a specific Pokémon.', 'TOOL TARGET REQUIRED');
+        return;
+      }
+
+      if (!this.gameState().turnFlags.canPlayTrainer) {
+        this.alertService.showWarning('You cannot play Trainer cards on this turn.', 'TRAINER BLOCKED');
+        return;
+      }
+
+      const nameLower = card.name.toLowerCase();
+      const isSelfTargetingCard = nameLower === 'potion' || nameLower === 'max elixir' ||
+        nameLower === 'cassius' || nameLower === 'casio' ||
+        nameLower === 'evosoda' || nameLower === 'malla evolutiva';
+
+      if (isSelfTargetingCard) {
+        this.alertService.showInfo(`Drag ${card.name} directly onto the target Pokémon.`, 'TARGET REQUIRED');
+        return;
+      }
+
+      let targetId: string | undefined = undefined;
+      if (nameLower === 'team flare grunt' || nameLower === 'recluta del team flare') {
+        const opponentActive = this.gameState().opponent.active;
+        targetId = opponentActive?.uuid;
+      }
+      this.executeTrainerCardPlay(card, targetId);
+    }
+  }
+
+  private playTrainerCardWithTarget(card: CardDTO, targetUuid: string): void {
+    if (!this.gameState().turnFlags.canPlayTrainer) {
+      this.alertService.showWarning('You cannot play Trainer cards on this turn.', 'TRAINER BLOCKED');
+      return;
+    }
+    this.executeTrainerCardPlay(card, targetUuid);
+  }
+
+  private executeTrainerCardPlay(card: CardDTO, targetId: string | undefined): void {
+    const subtypesLower = card.subtypes.map(s => s.toLowerCase());
+    if (subtypesLower.includes('item')) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'PLAY_ITEM',
+        playerId: this.player().id,
+        itemCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('supporter')) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'PLAY_SUPPORTER',
+        playerId: this.player().id,
+        supporterCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('stadium')) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'PLAY_STADIUM',
+        playerId: this.player().id,
+        stadiumCardId: card.id
+      });
+    }
   }
 }

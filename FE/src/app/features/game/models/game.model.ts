@@ -19,6 +19,7 @@ export interface CardDTO {
   imageUrlHiRes: string;
   attacks?: any[];
   abilities?: { name: string; abilityType?: string; effectText?: string }[];
+  evolvesFrom?: string;
 }
 
 export interface PokemonState {

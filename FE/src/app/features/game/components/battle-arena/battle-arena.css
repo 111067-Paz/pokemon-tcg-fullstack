@@ -10,3 +10,22 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Drag and Drop Hover Visual Highlights */
+.drag-hover-active {
+  border-color: var(--color-neon-emerald) !important;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.6) !important;
+  transform: scale(1.05);
+}
+
+.drag-hover-bench {
+  border-color: var(--color-cyber-indigo) !important;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.6) !important;
+  transform: scale(1.05);
+}
+
+.drag-hover-board {
+  background-color: rgba(99, 102, 241, 0.05) !important;
+  border-color: rgba(99, 102, 241, 0.2) !important;
+  box-shadow: inset 0 0 30px rgba(99, 102, 241, 0.1) !important;
+}

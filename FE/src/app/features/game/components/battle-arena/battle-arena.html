@@ -212,7 +212,16 @@
   </div>
 
   <!-- LOWER ZONE: PLAYER'S FIELD -->
-  <section role="region" aria-label="My Field" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden">
+  <section 
+    role="region" 
+    aria-label="My Field" 
+    class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden transition-all duration-300"
+    [class.drag-hover-board]="isHoveredBoard()"
+    (dragover)="onDragOver($event)"
+    (dragenter)="onDragEnterBoard()"
+    (dragleave)="onDragLeaveBoard()"
+    (drop)="onDropBoard($event)"
+  >
     
     <!-- Player Info -->
     <header class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
@@ -251,7 +260,12 @@
             <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
               <article
                 (click)="gameStateService.zoomCard(active.card)"
-                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-all duration-200"
+                [class.drag-hover-active]="isHoveredActive()"
+                (dragover)="onDragOver($event)"
+                (dragenter)="onDragEnterActive()"
+                (dragleave)="onDragLeaveActive()"
+                (drop)="onDropActive($event)"
               >
                 <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
                 <!-- Damage or status -->
@@ -331,7 +345,14 @@
               }
             </div>
           } @else {
-            <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono">
+            <div 
+              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono transition-all duration-200"
+              [class.drag-hover-active]="isHoveredActive()"
+              (dragover)="onDragOver($event)"
+              (dragenter)="onDragEnterActive()"
+              (dragleave)="onDragLeaveActive()"
+              (drop)="onDropActive($event)"
+            >
               Empty
             </div>
           }
@@ -346,7 +367,12 @@
                   <div class="flex flex-col items-center gap-0.5">
                     <article
                       (click)="gameStateService.zoomCard(p.card)"
-                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-all duration-200"
+                      [class.drag-hover-bench]="hoveredSlotIndex() === $index"
+                      (dragover)="onDragOver($event)"
+                      (dragenter)="onDragEnterBench($index)"
+                      (dragleave)="onDragLeaveBench()"
+                      (drop)="onDropBench($event, $index)"
                     >
                       <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
                       <!-- Placeholder damage counters (for Member 7) -->
@@ -374,7 +400,14 @@
                     }
                   </div>
                 } @else {
-                  <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
+                  <div 
+                    class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono transition-all duration-200"
+                    [class.drag-hover-bench]="hoveredSlotIndex() === $index"
+                    (dragover)="onDragOver($event)"
+                    (dragenter)="onDragEnterBench($index)"
+                    (dragleave)="onDragLeaveBench()"
+                    (drop)="onDropBench($event, $index)"
+                  >
                     Slot {{ $index + 1 }}
                   </div>
                 }
@@ -427,6 +460,9 @@
             <article 
               (click)="gameStateService.zoomCard(card)"
               class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-void/50 shadow flex flex-col justify-between p-1 cursor-zoom-in hover:scale-105 transition-transform duration-200"
+              draggable="true"
+              (dragstart)="onDragStart($event, card)"
+              (dragend)="onDragEnd()"
             >
               <img 
                 [src]="card.imageUrl" 

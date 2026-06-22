@@ -184,6 +184,12 @@ export class ActionService {
         type: 'MULLIGAN_DECISION',
         needsMulligan: action.needsMulligan
       };
+    } else if (action.type === 'EVOLVE_POKEMON') {
+      payload = {
+        type: 'EVOLVE_POKEMON',
+        cardId: action.evolutionCardId,
+        targetPokemonId: this.getJavaUuidHashCode(action.pokemonInPlayId)
+      };
     }
 
     this.wsService.send(`/app/matches/${matchId}/actions`, payload);
