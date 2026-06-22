@@ -15,6 +15,7 @@ import java.util.UUID;
 public class HealStrategy implements CardEffectStrategy {
 
     private static final int POTION_HEAL_AMOUNT = 30;
+    private static final int SUPER_POTION_HEAL_AMOUNT = 60;
 
     @Override
     public void execute(GameState state, Long playerId, CardDTO card, UUID targetId) {
@@ -40,18 +41,27 @@ public class HealStrategy implements CardEffectStrategy {
         }
         
         if (target != null && target.getDamageCounters() > 0) {
+            boolean isSuperPotion = "Super Potion".equalsIgnoreCase(card.getName());
+            int healAmount = isSuperPotion ? SUPER_POTION_HEAL_AMOUNT : POTION_HEAL_AMOUNT;
+            
             int currentDamage = target.getDamageCounters() * 10;
-            int newDamage = Math.max(0, currentDamage - POTION_HEAL_AMOUNT);
+            int newDamage = Math.max(0, currentDamage - healAmount);
             
             target.setDamageCounters(newDamage / 10);
             
             int maxHp = target.getBaseCard().getCardDefinition().getHp();
-            target.setCurrentHp(Math.min(maxHp, target.getCurrentHp() + POTION_HEAL_AMOUNT));
+            target.setCurrentHp(Math.min(maxHp, target.getCurrentHp() + healAmount));
+
+            // Super Potion discard energy requirement
+            if (isSuperPotion && target.getAttachedEnergies() != null && !target.getAttachedEnergies().isEmpty()) {
+                ar.edu.utn.frc.tup.piii.services.game.CardInstance energy = target.getAttachedEnergies().remove(0);
+                player.getDiscardPile().add(energy);
+            }
         }
     }
 
     @Override
     public boolean supports(CardDTO card) {
-        return card != null && "Potion".equalsIgnoreCase(card.getName());
+        return card != null && ("Potion".equalsIgnoreCase(card.getName()) || "Super Potion".equalsIgnoreCase(card.getName()));
     }
 }

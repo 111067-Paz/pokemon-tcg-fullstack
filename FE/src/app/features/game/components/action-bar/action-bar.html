@@ -84,10 +84,11 @@
         [class.to-electric-purple]="isMyTurn()"
         [class.text-white]="isMyTurn()"
         [class.shadow-indigo-glow]="isMyTurn()"
-        [class.bg-white/5]="!isMyTurn()"
         [class.border]="!isMyTurn()"
-        [class.border-white/5]="!isMyTurn()"
         [class.text-slate-400]="!isMyTurn()"
+        [ngClass]="{
+          'bg-white/5 border-white/5': !isMyTurn()
+        }"
       >
         {{ isMyTurn() ? 'YOUR TURN' : 'OPPONENT\'S TURN' }}
       </div>
@@ -95,10 +96,10 @@
       <!-- Turn Timer -->
       <div 
         class="px-2.5 py-1 rounded-full bg-dark-panel border flex items-center gap-1.5 font-mono text-xs shadow-inner"
-        [class.border-crimson-laser/30]="gameState().timeRemaining < 30"
-        [class.text-crimson-laser]="gameState().timeRemaining < 30"
-        [class.border-white/5]="gameState().timeRemaining >= 30"
-        [class.text-slate-300]="gameState().timeRemaining >= 30"
+        [ngClass]="{
+          'border-crimson-laser/30 text-crimson-laser': gameState().timeRemaining < 30,
+          'border-white/5 text-slate-300': gameState().timeRemaining >= 30
+        }"
         aria-label="Time remaining"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5" [class.animate-pulse]="gameState().timeRemaining < 30">
@@ -142,14 +143,27 @@
             Attach Energy
           </button>
 
+          <!-- Use Ability -->
+          @if (activeAbilityName()) {
+            <button
+              type="button"
+              (click)="useAbility()"
+              [disabled]="!gameState().turnFlags.canUseAbility"
+              [title]="activeAbilityName()"
+              class="h-8.5 px-2 border border-electric-purple/30 font-outfit font-bold text-xs text-electric-purple bg-electric-purple/5 rounded-lg hover:bg-electric-purple/10 active:scale-98 transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
+            >
+              Use: {{ activeAbilityName() }}
+            </button>
+          }
+
           <!-- Retreat -->
-          <button 
+          <button
             type="button"
             (click)="retreat()"
-            [disabled]="!gameState().turnFlags.canRetreat"
+            [disabled]="gameState().player.active ? !gameState().turnFlags.canRetreat : false"
             class="h-8.5 px-2 border border-white/10 font-outfit font-bold text-xs text-slate-300 bg-white/3 rounded-lg hover:bg-white/5 active:scale-98 transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
           >
-            Retreat
+            {{ gameState().player.active ? 'Retreat' : 'Promote Benched' }}
           </button>
 
           <!-- Attack -->
@@ -195,3 +209,5 @@
   </div>
 
 </div>
+
+

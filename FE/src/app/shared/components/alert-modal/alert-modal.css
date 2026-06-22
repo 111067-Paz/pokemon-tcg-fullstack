@@ -1,0 +1,99 @@
+/* Container for stack of toasts */
+.toast-container {
+  max-height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: none; /* Hide scrollbar for clean UI */
+}
+.toast-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Glassmorphic Toast Card Styling */
+.toast-card {
+  background: rgba(22, 28, 45, 0.85); /* bg-glass-navy-like dark base */
+  border-color: rgba(255, 255, 255, 0.08);
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Slide-in & Fade-in Entry Animation */
+@keyframes slideIn {
+  from {
+    transform: translateX(120%) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Colored accent borders and side indicators */
+.toast-card.success {
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(16, 185, 129, 0.15);
+}
+.side-indicator.success {
+  background-color: #10b981; /* Emerald 500 indicator */
+  box-shadow: 0 0 10px #10b981;
+}
+.toast-title.success {
+  color: #34d399; /* Emerald 400 */
+  text-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
+}
+
+.toast-card.error {
+  border-color: rgba(244, 63, 94, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(244, 63, 94, 0.15);
+}
+.side-indicator.error {
+  background-color: #f43f5e; /* Rose 500 indicator */
+  box-shadow: 0 0 10px #f43f5e;
+}
+.toast-title.error {
+  color: #fb7185; /* Rose 400 */
+  text-shadow: 0 0 8px rgba(251, 113, 133, 0.3);
+}
+
+.toast-card.warning {
+  border-color: rgba(234, 179, 8, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(234, 179, 8, 0.15);
+}
+.side-indicator.warning {
+  background-color: #eab308; /* Yellow 500 indicator */
+  box-shadow: 0 0 10px #eab308;
+}
+.toast-title.warning {
+  color: #fbbf24; /* Amber 400 */
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+}
+
+.toast-card.info {
+  border-color: rgba(6, 182, 212, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(6, 182, 212, 0.15);
+}
+.side-indicator.info {
+  background-color: #06b6d4; /* Cyan 500 indicator */
+  box-shadow: 0 0 10px #06b6d4;
+}
+.toast-title.info {
+  color: #22d3ee; /* Cyan 400 */
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.3);
+}
+
+/* Icon backgrounds within the toasts */
+.toast-icon-wrapper {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+.toast-icon-wrapper.success {
+  border-color: rgba(16, 185, 129, 0.15);
+}
+.toast-icon-wrapper.error {
+  border-color: rgba(244, 63, 94, 0.15);
+}
+.toast-icon-wrapper.warning {
+  border-color: rgba(234, 179, 8, 0.15);
+}
+.toast-icon-wrapper.info {
+  border-color: rgba(6, 182, 212, 0.15);
+}

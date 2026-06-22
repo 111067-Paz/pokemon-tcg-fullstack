@@ -1,6 +1,6 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component,
-  DestroyRef, inject, OnInit, signal
+  DestroyRef, inject, OnInit, signal, ElementRef, ViewChild, HostListener
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -10,10 +10,16 @@ import { GameStateService } from '../../services/game-state.service';
 import { WebsocketService } from '../../../../core/services/websocket.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ActionService } from '../../../../core/services/action.service';
+import { AlertService } from '../../../../core/services/alert.service';
 import { ActionBarComponent } from '../../components/action-bar/action-bar';
 import { SetupArenaComponent } from '../../components/setup/setup-arena';
 import { BattleArenaComponent } from '../../components/battle-arena/battle-arena';
 import { CoinFlipComponent } from '../../components/coin-flip/coin-flip';
+import { MatchResultModalComponent } from '../../components/match-result-modal/match-result-modal';
+
+import { NgClass } from '@angular/common';
+import { ModalComponent } from '../../../../shared/components/modal/modal';
+import { ParticleEngine } from '../../services/particle-engine';
 
 @Component({
   selector: 'app-board-page',
@@ -21,7 +27,10 @@ import { CoinFlipComponent } from '../../components/coin-flip/coin-flip';
     ActionBarComponent,
     SetupArenaComponent,
     BattleArenaComponent,
-    CoinFlipComponent
+    CoinFlipComponent,
+    MatchResultModalComponent,
+    ModalComponent,
+    NgClass
   ],
   templateUrl: './board-page.html',
   styleUrl: './board-page.css',
@@ -32,6 +41,7 @@ export class BoardPage implements OnInit {
   private readonly wsService = inject(WebsocketService);
   private readonly authService = inject(AuthService);
   private readonly actionService = inject(ActionService);
+  private readonly alertService = inject(AlertService);
   private readonly http = inject(HttpClient);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -48,6 +58,62 @@ export class BoardPage implements OnInit {
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
+
+  // Trainer target selection states
+  readonly isTrainerTargetOpen = signal(false);
+  readonly trainerTargetTitle = signal('');
+  readonly trainerTargetOptions = signal<any[]>([]);
+  readonly pendingTrainerCard = signal<any | null>(null);
+
+  // Retreat selection states
+  readonly isRetreatSelectionOpen = signal(false);
+  readonly availableBenchPokemon = signal<any[]>([]);
+
+  // Attack selection states
+  readonly isAttackSelectionOpen = signal(false);
+  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string }[]>([]);
+
+  // Forced-switch target selection states (e.g. Volbeat's "Luring Glow")
+  readonly isSwitchTargetSelectionOpen = signal(false);
+  readonly switchTargetOptions = signal<any[]>([]);
+  private pendingSwitchAttackIndex = 0;
+
+  // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
+  private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
+
+  // Active attack elemental animation overlay state
+  readonly activeAttackEffect = signal<{ target: 'player' | 'opponent', type: string } | null>(null);
+  readonly shakeScreen = signal<boolean>(false);
+
+  // ViewChild and Canvas properties for particle rendering
+  @ViewChild('particlesCanvas') particlesCanvas!: ElementRef<HTMLCanvasElement>;
+  private canvasContext: CanvasRenderingContext2D | null = null;
+  private readonly particleEngine = new ParticleEngine();
+  private animStartX = 0;
+  private animStartY = 0;
+  private animEndX = 0;
+  private animEndY = 0;
+  private animationFrameId: number | null = null;
+  private isAnimating = false;
+  private animationStartTime = 0;
+  private animationDuration = 1500;
+  private shakeTriggered = false;
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.resizeCanvas();
+    if (this.isAnimating) {
+      this.computeAnimPositions();
+    }
+  }
+
+  private resizeCanvas(): void {
+    const canvas = this.particlesCanvas?.nativeElement;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
 
   // Sincronización de animación de moneda
   readonly showStartAnimation = signal<boolean>(true);
@@ -105,14 +171,23 @@ export class BoardPage implements OnInit {
         }
         this.wsService.subscribeToMatch(matchId, playerId);
 
-        // Subscribe to public match topic for events (like INVALID_ACTION)
+        // Subscribe to public match topic for events (like INVALID_ACTION and ATTACK_RESOLVED)
         const publicTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}`, (event: any) => {
-          if (event && event.type === 'INVALID_ACTION' && String(event.playerId) === playerId) {
-            alert(event.message);
+          if (event) {
+            if (event.type === 'INVALID_ACTION' && String(event.playerId) === playerId) {
+              this.alertService.showError(event.message, 'INVALID ACTION');
+            } else if (event.type === 'ATTACK_RESOLVED') {
+              this.triggerAttackAnimation(event);
+            } else if (event.type === 'ABILITY_USED' && String(event.playerId) === playerId) {
+              this.alertService.showSuccess(event.message, 'ABILITY USED');
+            } else if (event.type === 'ABILITY_FAILED' && String(event.playerId) === playerId) {
+              this.alertService.showWarning(event.message, 'ABILITY FAILED');
+            }
           }
         });
         this.destroyRef.onDestroy(() => {
           publicTopicSub.unsubscribe();
+          this.stopAnimation();
         });
 
         // Listen to real-time GameState from backend and sync into GameStateService
@@ -132,10 +207,7 @@ export class BoardPage implements OnInit {
             this.cdr.markForCheck();
           });
 
-        // If already connected (reconnect scenario), request the current state
-        if (this.wsService.isConnected()) {
-          this.wsService.send(`/app/matches/${matchId}/reconnect`, {});
-        }
+
       }
     }
   }
@@ -228,6 +300,7 @@ export class BoardPage implements OnInit {
         const hasAttachedEnergy = tf.hasAttachedEnergy ?? tf.has_attached_energy ?? false;
         const hasRetreated = tf.hasRetreated ?? tf.has_retreated ?? false;
         const hasAttacked = tf.hasAttacked ?? tf.has_attacked ?? false;
+        const hasUsedAbility = tf.hasUsedAbility ?? tf.has_used_ability ?? false;
         const isFirstTurnOfGame = bs.firstTurnOfGame ?? bs.isFirstTurnOfGame ?? bs.is_first_turn_of_game ?? false;
 
         updated.turnFlags = {
@@ -237,12 +310,13 @@ export class BoardPage implements OnInit {
           canAttachEnergy: bs.turnPhase === 'MAIN' && !hasAttachedEnergy,
           canPlayTrainer: bs.turnPhase === 'MAIN',
           canRetreat: bs.turnPhase === 'MAIN' && !hasRetreated,
-          canUseAbility: bs.turnPhase === 'MAIN',
+          canUseAbility: bs.turnPhase === 'MAIN' && !hasUsedAbility,
           canAttack: (bs.turnPhase === 'MAIN' || bs.turnPhase === 'ATTACK') && !hasAttacked,
           canEndTurn: bs.turnPhase === 'MAIN' || bs.turnPhase === 'ATTACK',
           hasDrawnCard: hasDrawn,
           hasAttachedEnergy: hasAttachedEnergy,
-          hasRetreated: hasRetreated
+          hasRetreated: hasRetreated,
+          hasUsedAbility: hasUsedAbility
         };
       }
 
@@ -266,7 +340,9 @@ export class BoardPage implements OnInit {
       types: card.pokemonType ? [card.pokemonType] : card.energyType ? [card.energyType] : [],
       imageUrl: card.imageUrlLarge ?? card.imageUrlSmall ?? '',
       imageUrlSmall: card.imageUrlSmall ?? '',
-      imageUrlHiRes: card.imageUrlLarge ?? ''
+      imageUrlHiRes: card.imageUrlLarge ?? '',
+      attacks: card.attacks || [],
+      abilities: card.abilities || []
     };
   }
 
@@ -308,9 +384,9 @@ export class BoardPage implements OnInit {
     const playerId = this.gameState().player.id;
     const bench = this.gameState().player.bench;
     const firstEmptyIndex = bench.findIndex(s => s === null);
-    
+
     if (firstEmptyIndex === -1) {
-      alert('Tu banca está llena.');
+      this.alertService.showWarning('Your bench is full.', 'BENCH FULL');
       return;
     }
 
@@ -333,7 +409,7 @@ export class BoardPage implements OnInit {
     const active = this.gameState().player.active;
 
     if (!active) {
-      alert('No hay Pokémon activo.');
+      this.alertService.showWarning('There is no active Pokémon.', 'NO ACTIVE POKEMON');
       return;
     }
 
@@ -374,13 +450,17 @@ export class BoardPage implements OnInit {
           const activePokemon = state.player.active;
           const bPokemon = state.player.bench[idx]!;
           const newBench = [...state.player.bench];
-          newBench[idx] = activePokemon;
+          if (activePokemon) {
+            newBench[idx] = activePokemon;
+          } else {
+            newBench[idx] = null;
+          }
           return {
             ...state,
             turnFlags: {
               ...state.turnFlags,
-              canRetreat: false,
-              hasRetreated: true
+              canRetreat: activePokemon ? false : state.turnFlags.canRetreat,
+              hasRetreated: activePokemon ? true : state.turnFlags.hasRetreated
             },
             player: {
               ...state.player,
@@ -393,4 +473,344 @@ export class BoardPage implements OnInit {
     }
     this.gameStateService.closeZoom();
   }
+
+  playTrainerCard(card: any): void {
+    const matchId = this.gameState().matchId;
+    const playerId = this.gameState().player.id;
+
+    const nameLower = card.name.toLowerCase();
+    const isSelfTargetingCard = nameLower === 'potion' || nameLower === 'max elixir' ||
+      nameLower === 'cassius' || nameLower === 'casio' ||
+      nameLower === 'evosoda' || nameLower === 'malla evolutiva';
+    const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
+    const isToolCard = subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool');
+
+    const active = this.gameState().player.active;
+    const bench = this.gameState().player.bench.filter(p => p !== null);
+
+    // Determine if we need to select a target from multiple choices
+    if ((isSelfTargetingCard || isToolCard) && bench.length > 0) {
+      const options: any[] = [];
+      if (active) {
+        options.push({
+          uuid: active.uuid,
+          name: active.card.name,
+          imageUrlSmall: active.card.imageUrlSmall,
+          hp: active.card.hp,
+          damageCounters: active.damageCounters,
+          type: 'Active'
+        });
+      }
+      bench.forEach(p => {
+        options.push({
+          uuid: p.uuid,
+          name: p.card.name,
+          imageUrlSmall: p.card.imageUrlSmall,
+          hp: p.card.hp,
+          damageCounters: p.damageCounters,
+          type: 'Bench'
+        });
+      });
+
+      this.pendingTrainerCard.set(card);
+      this.trainerTargetTitle.set(`SELECT TARGET FOR ${card.name.toUpperCase()}`);
+      this.trainerTargetOptions.set(options);
+      this.isTrainerTargetOpen.set(true);
+      this.gameStateService.closeZoom();
+      return;
+    }
+
+    // Default target resolution (no choice needed or not self-targeting/tool)
+    let targetId: string | undefined = undefined;
+    if (isSelfTargetingCard || isToolCard) {
+      targetId = active?.uuid;
+    } else if (nameLower === 'team flare grunt' || nameLower === 'recluta del team flare') {
+      const opponentActive = this.gameState().opponent.active;
+      targetId = opponentActive?.uuid;
+    }
+
+    this.executeTrainerCardPlay(card, targetId);
+    this.gameStateService.closeZoom();
+  }
+
+  closeTrainerTargetSelection(): void {
+    this.isTrainerTargetOpen.set(false);
+    this.pendingTrainerCard.set(null);
+  }
+
+  selectTrainerTarget(targetUuid: string): void {
+    const card = this.pendingTrainerCard();
+    if (!card) return;
+
+    this.isTrainerTargetOpen.set(false);
+    this.pendingTrainerCard.set(null);
+    this.gameStateService.closeZoom();
+
+    this.executeTrainerCardPlay(card, targetUuid);
+  }
+
+  private executeTrainerCardPlay(card: any, targetId: string | undefined): void {
+    const matchId = this.gameState().matchId;
+    const playerId = this.gameState().player.id;
+
+    if (this.wsService.isConnected()) {
+      const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
+      if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+        this.actionService.dispatch(matchId, {
+          type: 'ATTACH_TOOL',
+          playerId: playerId,
+          toolCardId: card.id,
+          targetPokemonId: targetId
+        });
+      } else if (subtypesLower.includes('item')) {
+        this.actionService.dispatch(matchId, {
+          type: 'PLAY_ITEM',
+          playerId: playerId,
+          itemCardId: card.id,
+          targetPokemonId: targetId
+        });
+      } else if (subtypesLower.includes('supporter')) {
+        this.actionService.dispatch(matchId, {
+          type: 'PLAY_SUPPORTER',
+          playerId: playerId,
+          supporterCardId: card.id,
+          targetPokemonId: targetId
+        });
+      } else if (subtypesLower.includes('stadium')) {
+        this.actionService.dispatch(matchId, {
+          type: 'PLAY_STADIUM',
+          playerId: playerId,
+          stadiumCardId: card.id
+        });
+      }
+    } else {
+      // Modo offline: simplemente removemos la carta de la mano
+      this.gameState.update(state => {
+        const newHand = state.player.hand.filter(c => c.id !== card.id);
+        return {
+          ...state,
+          player: {
+            ...state.player,
+            hand: newHand
+          }
+        };
+      });
+    }
+  }
+
+  openRetreatSelection(bench: any[]): void {
+    this.availableBenchPokemon.set(bench);
+    this.isRetreatSelectionOpen.set(true);
+  }
+
+  closeRetreatSelection(): void {
+    this.isRetreatSelectionOpen.set(false);
+  }
+
+  selectRetreatTarget(target: any): void {
+    this.isRetreatSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'RETREAT',
+      playerId: this.gameState().player.id,
+      replacementPokemonId: target.uuid
+    });
+  }
+
+  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string }[]): void {
+    this.attackOptions.set(options);
+    this.isAttackSelectionOpen.set(true);
+  }
+
+  closeAttackSelection(): void {
+    this.isAttackSelectionOpen.set(false);
+  }
+
+  selectAttack(attackIndex: number): void {
+    this.isAttackSelectionOpen.set(false);
+    const attackName = this.attackOptions().find(o => o.index === attackIndex)?.name;
+
+    if (attackName && this.ATTACKS_REQUIRING_SWITCH_TARGET.has(attackName)) {
+      this.openSwitchTargetSelectionModal(attackIndex);
+      return;
+    }
+
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: attackIndex
+    });
+  }
+
+  openSwitchTargetSelectionModal(attackIndex: number): void {
+    this.pendingSwitchAttackIndex = attackIndex;
+    this.switchTargetOptions.set(this.gameState().opponent.bench.filter(p => p !== null));
+    this.isSwitchTargetSelectionOpen.set(true);
+  }
+
+  closeSwitchTargetSelection(): void {
+    this.isSwitchTargetSelectionOpen.set(false);
+  }
+
+  selectSwitchTarget(target: any): void {
+    this.isSwitchTargetSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingSwitchAttackIndex,
+      targetPokemonId: target.uuid
+    });
+  }
+
+  triggerAttackAnimation(event: any): void {
+    const currentPlayer = this.authService.currentPlayer();
+    const myPlayerId = currentPlayer ? String(currentPlayer.userId) : null;
+    if (!myPlayerId) return;
+
+    const attackerPlayerId = event.playerId ? String(event.playerId) : null;
+    const isMyAttack = attackerPlayerId === myPlayerId;
+    const target = isMyAttack ? 'opponent' : 'player';
+
+    const attacker = isMyAttack ? this.gameState().player.active : this.gameState().opponent.active;
+    if (!attacker) return;
+
+    const elementType = attacker.card.types?.[0]?.toLowerCase() || 'colorless';
+
+    // Set signals to trigger any conditional component rendering if needed
+    this.activeAttackEffect.set({ target, type: elementType });
+    this.cdr.markForCheck();
+
+    // Start high-performance Canvas particle physics system
+    this.startParticlesAnimation(elementType, target);
+
+    // Auto-dismiss the attack effect after 1.5 seconds
+    setTimeout(() => {
+      this.activeAttackEffect.set(null);
+      this.cdr.markForCheck();
+    }, 1500);
+  }
+
+  private startParticlesAnimation(type: string, target: 'player' | 'opponent'): void {
+    // Stop any currently running animation
+    this.stopAnimation();
+
+    const canvas = this.particlesCanvas?.nativeElement;
+    if (!canvas) return;
+
+    this.canvasContext = canvas.getContext('2d');
+    if (!this.canvasContext) return;
+
+    this.resizeCanvas();
+    this.isAnimating = true;
+    this.particleEngine.reset();
+    this.animationStartTime = 0;
+    this.shakeTriggered = false;
+    this.computeAnimPositions();
+
+    // Start the render loop
+    this.animationFrameId = requestAnimationFrame((t) => this.animate(t));
+  }
+
+  /**
+   * Resolves the attacker/defender card centers from the DOM once per attack
+   * instead of on every animation frame (the highest-impact perf fix: this used
+   * to force a synchronous layout reflow ~120+ times per attack).
+   */
+  private computeAnimPositions(): void {
+    const canvas = this.particlesCanvas?.nativeElement;
+    if (!canvas) return;
+
+    const isMyAttack = this.activeAttackEffect()?.target === 'opponent';
+
+    const attackerSelector = isMyAttack
+      ? 'section[aria-label="My Active Pokémon"] article'
+      : 'section[aria-label="Opponent\'s Active Pokémon"] article';
+    const defenderSelector = isMyAttack
+      ? 'section[aria-label="Opponent\'s Active Pokémon"] article'
+      : 'section[aria-label="My Active Pokémon"] article';
+
+    const startCenter = this.getCardCenter(attackerSelector);
+    const endCenter = this.getCardCenter(defenderSelector);
+
+    this.animStartX = startCenter ? startCenter.x : canvas.width / 2;
+    this.animStartY = startCenter ? startCenter.y : (isMyAttack ? canvas.height * 0.75 : canvas.height * 0.25);
+    this.animEndX = endCenter ? endCenter.x : canvas.width / 2;
+    this.animEndY = endCenter ? endCenter.y : (isMyAttack ? canvas.height * 0.25 : canvas.height * 0.75);
+  }
+
+  stopAnimation(): void {
+    this.isAnimating = false;
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    const canvas = this.particlesCanvas?.nativeElement;
+    if (canvas && this.canvasContext) {
+      this.canvasContext.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    this.particleEngine.reset();
+    this.shakeScreen.set(false);
+  }
+
+  private animate(timestamp: number): void {
+    if (!this.isAnimating) return;
+
+    if (!this.animationStartTime) {
+      this.animationStartTime = timestamp;
+    }
+
+    const elapsed = timestamp - this.animationStartTime;
+    const progress = Math.min(elapsed / this.animationDuration, 1);
+
+    const ctx = this.canvasContext;
+    const canvas = this.particlesCanvas?.nativeElement;
+    if (!ctx || !canvas) {
+      this.stopAnimation();
+      return;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const startX = this.animStartX;
+    const startY = this.animStartY;
+    const endX = this.animEndX;
+    const endY = this.animEndY;
+
+    const type = this.activeAttackEffect()?.type || 'colorless';
+
+    // Screen shake triggers on impact (approx 500ms into attack)
+    if (elapsed >= 500 && !this.shakeTriggered) {
+      this.shakeTriggered = true;
+      this.shakeScreen.set(true);
+      setTimeout(() => {
+        this.shakeScreen.set(false);
+      }, 400);
+    }
+
+    // Dynamic emitters based on element type
+    this.particleEngine.emit(type, startX, startY, endX, endY, elapsed, progress);
+
+    // Update and draw
+    this.particleEngine.updateAndDraw(ctx, startX, startY, endX, endY, elapsed, progress, type);
+
+    if (progress < 1 || this.particleEngine.hasActive) {
+      this.animationFrameId = requestAnimationFrame((t) => this.animate(t));
+    } else {
+      this.stopAnimation();
+    }
+  }
+
+  private getCardCenter(selector: string): { x: number, y: number } | null {
+    const cardEl = document.querySelector(selector);
+    const canvasEl = this.particlesCanvas?.nativeElement;
+    if (!cardEl || !canvasEl) return null;
+
+    const cardRect = cardEl.getBoundingClientRect();
+    const canvasRect = canvasEl.getBoundingClientRect();
+
+    return {
+      x: (cardRect.left + cardRect.width / 2) - canvasRect.left,
+      y: (cardRect.top + cardRect.height / 2) - canvasRect.top
+    };
+  }
+
 }

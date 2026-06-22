@@ -65,9 +65,8 @@ export interface RetreatPokemonRequest extends BaseActionRequest {
 
 export interface UseAbilityRequest extends BaseActionRequest {
   type: 'USE_ABILITY';
-  pokemonId: string;      // ID del Pokémon que posee la habilidad
-  abilityId: string;      // ID de la habilidad a activar
-  targetPokemonId?: string; // Opcional, si la habilidad requiere un objetivo
+  pokemonId: string;       // ID de la instancia del Pokémon que posee la habilidad
+  abilityIndex: number;    // Índice de la habilidad en la lista de abilities de la carta
 }
 
 export interface EvolvePokemonRequest extends BaseActionRequest {
@@ -129,7 +128,8 @@ export class ActionService {
     } else if (action.type === 'DECLARE_ATTACK') {
       payload = {
         type: 'DECLARE_ATTACK',
-        attackIndex: action.attackIndex
+        attackIndex: action.attackIndex,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
       };
     } else if (action.type === 'END_TURN') {
       payload = {
@@ -143,6 +143,35 @@ export class ActionService {
       payload = {
         type: 'RETREAT',
         replacementPokemonId: this.getJavaUuidHashCode(action.replacementPokemonId)
+      };
+    } else if (action.type === 'PLAY_ITEM') {
+      payload = {
+        type: 'PLAY_ITEM',
+        cardId: action.itemCardId,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
+      };
+    } else if (action.type === 'PLAY_SUPPORTER') {
+      payload = {
+        type: 'PLAY_SUPPORTER',
+        cardId: action.supporterCardId,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
+      };
+    } else if (action.type === 'PLAY_STADIUM') {
+      payload = {
+        type: 'PLAY_STADIUM',
+        cardId: action.stadiumCardId
+      };
+    } else if (action.type === 'ATTACH_TOOL') {
+      payload = {
+        type: 'ATTACH_TOOL',
+        cardId: action.toolCardId,
+        targetPokemonId: this.getJavaUuidHashCode(action.targetPokemonId)
+      };
+    } else if (action.type === 'USE_ABILITY') {
+      payload = {
+        type: 'USE_ABILITY',
+        pokemonId: this.getJavaUuidHashCode(action.pokemonId),
+        abilityIndex: action.abilityIndex
       };
     }
 

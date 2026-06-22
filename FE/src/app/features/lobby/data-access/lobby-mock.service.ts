@@ -235,7 +235,8 @@ export class LobbyMockService implements LobbyTransport {
           canEndTurn: false,
           hasDrawnCard: false,
           hasAttachedEnergy: false,
-          hasRetreated: false
+          hasRetreated: false,
+          hasUsedAbility: false
         },
         player: {
           id: currentPlayerId,

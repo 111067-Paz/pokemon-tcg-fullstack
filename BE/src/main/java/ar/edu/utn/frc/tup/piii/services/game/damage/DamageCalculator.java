@@ -12,12 +12,22 @@ public class DamageCalculator {
         
         PokemonInPlay attacker = ctx.getActiveAttacker();
         PokemonInPlay defender = ctx.getActiveDefender();
+        ar.edu.utn.frc.tup.piii.services.game.GameState state = ctx.getGameState();
 
         // 1. Base damage (above)
-        // 2. Attacker modifiers (stub for future logic)
+        
+        // 2. Attacker modifiers
+        if (attacker.getAttachedTool() != null && "Muscle Band".equalsIgnoreCase(attacker.getAttachedTool().getCardDefinition().getName())) {
+            damage += 20;
+        }
         
         // 3. Weakness x2
-        if (defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
+        boolean hasNoWeakness = false;
+        if (state != null && state.getStadiumCard() != null && "Shadow Circle".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
+            hasNoWeakness = defender.getAttachedEnergies().stream()
+                    .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS);
+        }
+        if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
             damage *= 2;
         }
 
@@ -26,7 +36,10 @@ public class DamageCalculator {
             damage -= 20;
         }
 
-        // 5. Defender modifiers (stub for future logic)
+        // 5. Defender modifiers
+        if (defender.getAttachedTool() != null && "Hard Charm".equalsIgnoreCase(defender.getAttachedTool().getCardDefinition().getName())) {
+            damage -= 20;
+        }
 
         // 6. Minimum 0
         damage = Math.max(0, damage);

@@ -41,7 +41,7 @@ class AttackChainBuilderTest {
         preAttackHandler = new PreAttackHandler();
         modifierHandler = new ModifierHandler();
         damageCalculationHandler = new DamageCalculationHandler(null);
-        postDamageHandler = new PostDamageHandler();
+        postDamageHandler = new PostDamageHandler(statusEffectManager);
         knockoutCheckHandler = new KnockoutCheckHandler(null);
         victoryCheckHandler = new VictoryCheckHandler(null);
         endTurnHandler = new EndTurnHandler(new ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager(statusEffectManager, knockoutService, victoryConditionChecker));

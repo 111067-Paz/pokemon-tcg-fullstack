@@ -1,9 +1,11 @@
 package ar.edu.utn.frc.tup.piii.services.game.action;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.*;
@@ -72,6 +74,30 @@ public class GameActionDispatcher {
                     events.add(new GameEvent("PLAY_BASIC_POKEMON", "Player placed Basic Pokemon on Bench: " + pip.getBaseCard().getCardDefinition().getName(), playerId));
                 }
             }
+            case EvolvePokemon evolve -> {
+                Optional<CardInstance> handCard = findCardInHand(player, evolve.cardId());
+                Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, evolve.targetPokemonId());
+                if (handCard.isPresent() && targetOpt.isPresent()) {
+                    CardInstance evolutionCard = handCard.get();
+                    PokemonInPlay target = targetOpt.get();
+
+                    player.getHand().remove(evolutionCard);
+
+                    if (target.getPreEvolutions() == null) {
+                        target.setPreEvolutions(new ArrayList<>());
+                    }
+                    target.getPreEvolutions().add(target.getBaseCard());
+
+                    target.setBaseCard(evolutionCard);
+                    target.getConditions().clear();
+
+                    int maxHp = evolutionCard.getCardDefinition().getHp();
+                    target.setCurrentHp(Math.max(0, maxHp - (target.getDamageCounters() * 10)));
+                    target.setTurnEnteredPlay(state.getTurnNumber());
+
+                    events.add(new GameEvent("EVOLVE_POKEMON", "Evolved " + target.getPreEvolutions().get(target.getPreEvolutions().size() - 1).getCardDefinition().getName() + " to " + target.getBaseCard().getCardDefinition().getName(), playerId));
+                }
+            }
             case AttachEnergy attach -> {
                 Optional<CardInstance> handCard = findCardInHand(player, attach.energyCardId());
                 Optional<PokemonInPlay> targetOpt = findPokemonInPlay(player, attach.targetPokemonId());
@@ -83,6 +109,11 @@ public class GameActionDispatcher {
                     target.getAttachedEnergies().add(energyInstance);
                     state.getTurnFlags().setHasAttachedEnergy(true);
 
+                    if (energyInstance.getCardDefinition().getName() != null && energyInstance.getCardDefinition().getName().equalsIgnoreCase("Rainbow Energy")) {
+                        target.takeDamage(1);
+                        events.add(new GameEvent("DAMAGE_APPLIED", "Rainbow Energy placed 1 damage counter on " + target.getBaseCard().getCardDefinition().getName(), playerId));
+                    }
+
                     events.add(new GameEvent("ATTACH_ENERGY", "Attached Energy " + energyInstance.getCardDefinition().getName() + " to " + target.getBaseCard().getCardDefinition().getName(), playerId));
                 }
             }
@@ -90,34 +121,53 @@ public class GameActionDispatcher {
                 PokemonInPlay active = player.getActivePokemon();
                 Optional<PokemonInPlay> replacementOpt = findPokemonInPlay(player, retreat.replacementPokemonId());
 
-                if (active != null && replacementOpt.isPresent()) {
+                if (replacementOpt.isPresent()) {
                     PokemonInPlay replacement = replacementOpt.get();
 
-                    // Discard retreat cost energies automatically
-                    Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
-                    int cost = retreatCost != null ? retreatCost : 0;
-                    if (cost > 0 && active.getAttachedEnergies() != null) {
-                        List<CardInstance> discarded = active.getAttachedEnergies().stream()
-                                .limit(cost)
-                                .collect(Collectors.toList());
+                    if (active != null) {
+                        // Discard retreat cost energies automatically
+                        int cost = getActualRetreatCost(state, active);
+                        if (cost > 0 && active.getAttachedEnergies() != null) {
+                            List<CardInstance> discarded = new ArrayList<>();
+                            int satisfied = 0;
+                            for (CardInstance ci : active.getAttachedEnergies()) {
+                                discarded.add(ci);
+                                CardDTO def = ci.getCardDefinition();
+                                if (def.getName() != null && def.getName().equalsIgnoreCase("Double Colorless Energy")) {
+                                    satisfied += 2;
+                                } else {
+                                    satisfied += 1;
+                                }
+                                if (satisfied >= cost) {
+                                    break;
+                                }
+                            }
 
-                        active.getAttachedEnergies().removeAll(discarded);
-                        player.getDiscardPile().addAll(discarded);
+                            active.getAttachedEnergies().removeAll(discarded);
+                            player.getDiscardPile().addAll(discarded);
+                        }
+
+                        // Remove conditions on retreat
+                        active.getConditions().clear();
+
+                        // Switch active and bench positions
+                        active.setActive(false);
+                        player.getBench().remove(replacement);
+                        player.getBench().add(active);
+
+                        replacement.setActive(true);
+                        player.setActivePokemon(replacement);
+
+                        state.getTurnFlags().setHasRetreated(true);
+                        events.add(new GameEvent("RETREAT_POKEMON", "Retreated Active Pokemon to Bench and promoted " + replacement.getBaseCard().getCardDefinition().getName(), playerId));
+                    } else {
+                        // Free promotion because active is null (after knockout)
+                        player.getBench().remove(replacement);
+                        replacement.setActive(true);
+                        player.setActivePokemon(replacement);
+
+                        events.add(new GameEvent("RETREAT_POKEMON", "Promoted " + replacement.getBaseCard().getCardDefinition().getName() + " to Active slot", playerId));
                     }
-
-                    // Remove conditions on retreat
-                    active.getConditions().clear();
-
-                    // Switch active and bench positions
-                    active.setActive(false);
-                    player.getBench().remove(replacement);
-                    player.getBench().add(active);
-
-                    replacement.setActive(true);
-                    player.setActivePokemon(replacement);
-
-                    state.getTurnFlags().setHasRetreated(true);
-                    events.add(new GameEvent("RETREAT_POKEMON", "Retreated Active Pokemon to Bench and promoted " + replacement.getBaseCard().getCardDefinition().getName(), playerId));
                 }
             }
             case PlayItem play -> {
@@ -130,6 +180,14 @@ public class GameActionDispatcher {
                     UUID targetUuid = findPokemonInPlay(player, play.targetPokemonId())
                             .map(PokemonInPlay::getInPlayId)
                             .orElse(null);
+
+                    if (targetUuid == null && play.targetPokemonId() != null) {
+                        targetUuid = player.getDiscardPile().stream()
+                                .filter(c -> c.getInstanceId() != null && (long) c.getInstanceId().hashCode() == play.targetPokemonId())
+                                .map(CardInstance::getInstanceId)
+                                .findFirst()
+                                .orElse(null);
+                    }
 
                     // Execute strategy
                     cardEffectStrategyResolver.resolve(instance.getCardDefinition())
@@ -145,9 +203,24 @@ public class GameActionDispatcher {
                     CardInstance instance = handCard.get();
                     player.getHand().remove(instance);
 
+                    // Resolve target Long ID to UUID for strategy consumption
+                    UUID targetUuid = findPokemonInPlay(player, play.targetPokemonId())
+                            .map(PokemonInPlay::getInPlayId)
+                            .orElse(null);
+
+                    // Also search opponent's pokemon in play (in case of Team Flare Grunt)
+                    if (targetUuid == null && play.targetPokemonId() != null) {
+                        PlayerState opponent = state.getPlayer1State().getUserId().equals(playerId)
+                                ? state.getPlayer2State()
+                                : state.getPlayer1State();
+                        targetUuid = findPokemonInPlay(opponent, play.targetPokemonId())
+                                .map(PokemonInPlay::getInPlayId)
+                                .orElse(null);
+                    }
+
                     // Execute strategy
                     cardEffectStrategyResolver.resolve(instance.getCardDefinition())
-                            .execute(state, playerId, instance.getCardDefinition(), null);
+                            .execute(state, playerId, instance.getCardDefinition(), targetUuid);
 
                     state.getTurnFlags().setHasPlayedSupporter(true);
                     player.getDiscardPile().add(instance);
@@ -187,12 +260,48 @@ public class GameActionDispatcher {
                     List<AttackDTO> attacks = active.getBaseCard().getCardDefinition().getAttacks();
                     if (index >= 0 && index < attacks.size()) {
                         AttackDTO attack = attacks.get(index);
-                        AttackContext ctx = new AttackContext(state, playerId, attack.getName(), attack.getBaseDamage());
+                        AttackContext ctx = new AttackContext(state, playerId, attack.getName(), attack.getBaseDamage(), attack.getEffectText());
+                        ctx.setTargetPokemonId(declare.targetPokemonId());
 
                         // Process the CoR Chain
                         attackChainBuilder.buildChain().process(ctx);
 
-                        events.add(new GameEvent("ATTACK_RESOLVED", "Active Pokemon attacked using: " + attack.getName() + " dealing " + ctx.getCalculatedDamage() + " damage", playerId));
+                        if (ctx.isAttackFailed()) {
+                            // ConfusionCheckHandler stops the chain before reaching EndTurnHandler,
+                            // so the turn must be ended explicitly here (unless the game already finished).
+                            if (state.getStatus() != GameStatus.FINISHED) {
+                                turnManager.endTurn(state);
+                            }
+                            events.add(new GameEvent("ATTACK_FAILED", "Attack failed: " + attack.getName() + " could not be executed.", playerId));
+                        } else {
+                            events.add(new GameEvent("ATTACK_RESOLVED", "Active Pokemon attacked using: " + attack.getName() + " dealing " + ctx.getCalculatedDamage() + " damage", playerId));
+                        }
+                    }
+                }
+            }
+            case UseAbility useAbility -> {
+                Optional<PokemonInPlay> sourceOpt = findPokemonInPlay(player, useAbility.pokemonId());
+                if (sourceOpt.isPresent()) {
+                    PokemonInPlay source = sourceOpt.get();
+                    List<AbilityDTO> abilities = source.getBaseCard().getCardDefinition().getAbilities();
+                    int abilityIndex = useAbility.abilityIndex();
+                    if (abilities != null && abilityIndex >= 0 && abilityIndex < abilities.size()) {
+                        AbilityDTO ability = abilities.get(abilityIndex);
+                        CardDTO sourceCard = source.getBaseCard().getCardDefinition();
+                        try {
+                            int handSizeBefore = player.getHand().size();
+                            cardEffectStrategyResolver.resolve(sourceCard).execute(state, playerId, sourceCard, null);
+                            state.getTurnFlags().setHasUsedAbility(true);
+
+                            String baseMessage = "Used ability: " + ability.getName() + " from " + sourceCard.getName();
+                            if (player.getHand().size() == handSizeBefore && handSizeBefore >= 6) {
+                                events.add(new GameEvent("ABILITY_USED", baseMessage + " - you already have 6 or more cards in hand, no cards were drawn.", playerId));
+                            } else {
+                                events.add(new GameEvent("ABILITY_USED", baseMessage, playerId));
+                            }
+                        } catch (IllegalArgumentException e) {
+                            events.add(new GameEvent("ABILITY_FAILED", "Ability " + ability.getName() + " is not yet implemented.", playerId));
+                        }
                     }
                 }
             }
@@ -247,6 +356,20 @@ public class GameActionDispatcher {
         return player.getBench().stream()
                 .filter(p -> p.getInPlayId() != null && (long) p.getInPlayId().hashCode() == pokemonId)
                 .findFirst();
+    }
+
+    private int getActualRetreatCost(GameState state, PokemonInPlay pokemon) {
+        Integer baseCost = pokemon.getBaseCard().getCardDefinition().getRetreatCost();
+        int cost = baseCost != null ? baseCost : 0;
+
+        if (state.getStadiumCard() != null && "Fairy Garden".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
+            boolean hasFairyEnergy = pokemon.getAttachedEnergies().stream()
+                    .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY);
+            if (hasFairyEnergy) {
+                cost = Math.max(0, cost - 2);
+            }
+        }
+        return cost;
     }
 
     // Legacy support for backwards compatibility

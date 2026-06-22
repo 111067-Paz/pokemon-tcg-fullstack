@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
+import { PokemonState } from '../../models/game.model';
 
 @Component({
   selector: 'app-battle-arena',
@@ -21,4 +22,17 @@ export class BattleArenaComponent {
   // Bench slots of both players
   readonly playerBench = computed(() => this.player().bench);
   readonly opponentBench = computed(() => this.opponent().bench);
+
+  currentHp(pokemon: PokemonState): number {
+    const maxHp = Number(pokemon.card.hp) || 0;
+    return Math.max(0, maxHp - pokemon.damageCounters * 10);
+  }
+
+  hpPercent(pokemon: PokemonState): number {
+    const maxHp = Number(pokemon.card.hp) || 0;
+    if (maxHp <= 0) {
+      return 0;
+    }
+    return Math.min(100, (this.currentHp(pokemon) / maxHp) * 100);
+  }
 }

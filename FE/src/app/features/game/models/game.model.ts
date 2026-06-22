@@ -17,6 +17,8 @@ export interface CardDTO {
   imageUrl: string;
   imageUrlSmall: string;
   imageUrlHiRes: string;
+  attacks?: any[];
+  abilities?: { name: string; abilityType?: string; effectText?: string }[];
 }
 
 export interface PokemonState {
@@ -42,6 +44,7 @@ export interface TurnFlags {
   hasDrawnCard: boolean;
   hasAttachedEnergy: boolean;
   hasRetreated: boolean;
+  hasUsedAbility: boolean;
 }
 
 export interface PlayerView {

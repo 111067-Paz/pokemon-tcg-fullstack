@@ -32,14 +32,13 @@ public class StatusEffectManager {
 
         // 1. POISONED
         if (pokemon.getConditions().contains(SpecialCondition.POISONED)) {
-            pokemon.setDamageCounters(pokemon.getDamageCounters() + 1);
+            pokemon.takeDamage(1);
         }
 
         // 2. BURNED
         if (pokemon.getConditions().contains(SpecialCondition.BURNED)) {
-            pokemon.setDamageCounters(pokemon.getDamageCounters() + 2);
-            if (coinFlipper.flipCoin()) {
-                pokemon.getConditions().remove(SpecialCondition.BURNED);
+            if (!coinFlipper.flipCoin()) {
+                pokemon.takeDamage(2);
             }
         }
 
@@ -56,6 +55,74 @@ public class StatusEffectManager {
         if (pokemon.getConditions().contains(SpecialCondition.PARALYZED)) {
             pokemon.getConditions().remove(SpecialCondition.PARALYZED);
         }
+    }
+
+    private static final String COIN_FLIP_MARKER = "flip a coin";
+    private static final String BOTH_ACTIVE_MARKER = "both active";
+
+    /**
+     * Applies the secondary special condition described by the attack's effect text (if any)
+     * to the defending Pokemon (and to the attacker too when the text affects "Both Active
+     * Pokemon", e.g. Inkay's Mind Wave in xy1). Text is matched heuristically against the
+     * Pokemon TCG API's known phrasing ("... is now Poisoned/Burned/Paralyzed/Asleep/Confused.")
+     * and respects a "Flip a coin. If heads, ..." prefix when present.
+     */
+    public void applyAttackEffect(AttackContext context) {
+        if (context.isAttackFailed()) {
+            return;
+        }
+
+        String effectText = context.getEffectText();
+        SpecialCondition condition = detectCondition(effectText);
+        if (condition == null) {
+            return;
+        }
+
+        if (requiresCoinFlip(effectText) && !coinFlipper.flipCoin()) {
+            return;
+        }
+
+        if (affectsBothActivePokemon(effectText)) {
+            applyConditionIfPresent(context.getActiveAttacker(), condition);
+        }
+        applyConditionIfPresent(context.getActiveDefender(), condition);
+    }
+
+    private void applyConditionIfPresent(PokemonInPlay pokemon, SpecialCondition condition) {
+        if (pokemon != null) {
+            applyCondition(pokemon, condition);
+        }
+    }
+
+    private boolean affectsBothActivePokemon(String effectText) {
+        return effectText.toLowerCase().contains(BOTH_ACTIVE_MARKER);
+    }
+
+    private SpecialCondition detectCondition(String effectText) {
+        if (effectText == null || effectText.isBlank()) {
+            return null;
+        }
+        String lowerCaseText = effectText.toLowerCase();
+        if (lowerCaseText.contains("poisoned")) {
+            return SpecialCondition.POISONED;
+        }
+        if (lowerCaseText.contains("burned")) {
+            return SpecialCondition.BURNED;
+        }
+        if (lowerCaseText.contains("paralyzed")) {
+            return SpecialCondition.PARALYZED;
+        }
+        if (lowerCaseText.contains("asleep")) {
+            return SpecialCondition.ASLEEP;
+        }
+        if (lowerCaseText.contains("confused")) {
+            return SpecialCondition.CONFUSED;
+        }
+        return null;
+    }
+
+    private boolean requiresCoinFlip(String effectText) {
+        return effectText.toLowerCase().contains(COIN_FLIP_MARKER);
     }
 
     public void processPreAttackStatus(AttackContext context) {
@@ -75,7 +142,7 @@ public class StatusEffectManager {
                 // TAILS -> Attack fails, attacker receives 3 damage counters, turn ends.
                 context.setAttackFailed(true);
                 context.setTurnEnded(true);
-                attacker.setDamageCounters(attacker.getDamageCounters() + 3); // 3 damage counters = 30 damage
+                attacker.takeDamage(3); // 3 damage counters = 30 damage
             }
         }
     }

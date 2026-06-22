@@ -47,7 +47,9 @@ public class GameEngine {
         if (victoryOpt.isPresent()) {
             VictoryResult result = victoryOpt.get();
             currentState.setStatus(GameStatus.FINISHED);
-            
+            currentState.setWinnerId(result.getWinnerId());
+            currentState.setVictoryType(result.getVictoryType());
+
             String msg = result.getWinnerId() != null 
                     ? "Game ended. Winner ID: " + result.getWinnerId() + " via " + result.getVictoryType()
                     : "Game ended in Sudden Death!";

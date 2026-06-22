@@ -177,6 +177,9 @@ export class WebsocketService {
     );
 
     console.log(`[WebSocket] Subscribed to channels for match ${matchId}`);
+
+    // Request current game state for the player immediately after subscription
+    this.send(`/app/matches/${matchId}/reconnect`, {});
   }
 
   private unsubscribe(): void {

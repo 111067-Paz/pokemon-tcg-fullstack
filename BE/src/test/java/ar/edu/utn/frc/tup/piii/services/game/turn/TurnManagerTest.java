@@ -150,6 +150,26 @@ class TurnManagerTest {
     }
 
     @Test
+    void endTurn_OnlyProcessesEndingPlayerPokemon_NotOpponent() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
+        PokemonInPlay p1Active = new PokemonInPlay();
+        p1Active.setInPlayId(java.util.UUID.randomUUID());
+        PokemonInPlay p2Active = new PokemonInPlay();
+        p2Active.setInPlayId(java.util.UUID.randomUUID());
+        p1.setActivePokemon(p1Active);
+        p2.setActivePokemon(p2Active);
+
+        gameState.setActivePlayerId(1L); // Termina el turno de p1
+        gameState.setFirstTurnOfGame(false);
+
+        turnManager.endTurn(gameState);
+
+        verify(statusEffectManager, times(1)).processBetweenTurns(p1Active);
+        verify(statusEffectManager, never()).processBetweenTurns(p2Active);
+    }
+
+    @Test
     void endTurn_Victory() {
         VictoryResult victoryResult = new VictoryResult(1L, ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES);
         when(victoryConditionChecker.check(gameState)).thenReturn(Optional.of(victoryResult));

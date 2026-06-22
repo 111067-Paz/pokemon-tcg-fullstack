@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.services.game.rule;
 
+import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
@@ -282,6 +283,50 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validateUseAbility_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        UUID activeId = UUID.randomUUID();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(activeId);
+        AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateUseAbility_AlreadyUsedThisTurn() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+        turnFlags.setHasUsedAbility(true);
+
+        UUID activeId = UUID.randomUUID();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(activeId);
+        AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.ALREADY_USED_ABILITY, result.errorCode());
+    }
+
+    @Test
+    void validateUseAbility_PokemonNotInPlay() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility(999L, 0));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
     void validatePlayTrainer_ItemSuccess() {
         when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
         when(turnPhaseState.canPlayTrainer()).thenReturn(true);
@@ -359,6 +404,53 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validateRetreat_ActivePokemonNull_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canRetreat()).thenReturn(true);
+
+        player1.setActivePokemon(null);
+
+        UUID benchId = UUID.randomUUID();
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(benchId);
+        player1.getBench().add(benchPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Retreat(0L));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateRetreat_FairyGardenDiscount_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canRetreat()).thenReturn(true);
+
+        CardDTO stadiumDef = CardDTO.builder().name("Fairy Garden").build();
+        gameState.setStadiumCard(new CardInstance(UUID.randomUUID(), stadiumDef));
+
+        CardDTO activeDef = CardDTO.builder().name("Pikachu").retreatCost(3).build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+
+        CardInstance fairyEnergy = new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                .name("Fairy Energy")
+                .supertype(CardSupertype.ENERGY)
+                .energyType(ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY)
+                .build());
+        activePip.setAttachedEnergies(new ArrayList<>(List.of(fairyEnergy)));
+        player1.setActivePokemon(activePip);
+
+        UUID benchId = UUID.randomUUID();
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(benchId);
+        player1.getBench().add(benchPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Retreat(0L));
+        assertTrue(result.valid());
+    }
+
+    @Test
     void validateDeclareAttack_Success() {
         when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
         when(turnPhaseState.canAttack()).thenReturn(true);
@@ -401,6 +493,75 @@ class RuleValidatorTest {
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DeclareAttack(0));
         assertFalse(result.valid());
         assertEquals(RuleViolation.INSUFFICIENT_ENERGY, result.errorCode());
+    }
+
+    @Test
+    void validateDeclareAttack_DoubleColorlessEnergy_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttack()).thenReturn(true);
+
+        AttackDTO attack = new AttackDTO(1L, "Double Attack", 50, List.of(EnergyType.COLORLESS, EnergyType.COLORLESS), "");
+        CardDTO activeDef = CardDTO.builder()
+                .name("Pikachu")
+                .attacks(List.of(attack))
+                .build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+        
+        CardInstance dce = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Double Colorless Energy").energyType(EnergyType.COLORLESS).build());
+        activePip.setAttachedEnergies(List.of(dce));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DeclareAttack(0));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateDeclareAttack_RainbowEnergy_Wildcard_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttack()).thenReturn(true);
+
+        AttackDTO attack = new AttackDTO(1L, "Dual Beam", 60, List.of(EnergyType.LIGHTNING, EnergyType.GRASS), "");
+        CardDTO activeDef = CardDTO.builder()
+                .name("Pikachu")
+                .attacks(List.of(attack))
+                .build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+        
+        CardInstance rainbow = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Rainbow Energy").energyType(EnergyType.COLORLESS).build());
+        CardInstance grass = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Grass Energy").energyType(EnergyType.GRASS).build());
+        activePip.setAttachedEnergies(List.of(rainbow, grass));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DeclareAttack(0));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateRetreat_DoubleColorlessEnergy_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canRetreat()).thenReturn(true);
+
+        CardDTO activeDef = CardDTO.builder().name("Pikachu").retreatCost(2).build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+
+        CardInstance dce = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Double Colorless Energy").energyType(EnergyType.COLORLESS).build());
+        activePip.setAttachedEnergies(List.of(dce));
+        player1.setActivePokemon(activePip);
+
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(UUID.randomUUID());
+        benchPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Bulbasaur").build()));
+        player1.getBench().add(benchPip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Retreat((long) benchPip.getInPlayId().hashCode()));
+        assertTrue(result.valid());
     }
 
     @Test

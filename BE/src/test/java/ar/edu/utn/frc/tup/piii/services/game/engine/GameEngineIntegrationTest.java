@@ -63,7 +63,7 @@ class GameEngineIntegrationTest {
         PreAttackHandler pah = new PreAttackHandler();
         ModifierHandler mh = new ModifierHandler();
         DamageCalculationHandler dch = new DamageCalculationHandler(damageCalculator);
-        PostDamageHandler pdh = new PostDamageHandler();
+        PostDamageHandler pdh = new PostDamageHandler(realStatusEffectManager);
         KnockoutCheckHandler kch = new KnockoutCheckHandler(realKnockoutService);
         VictoryCheckHandler vch = new VictoryCheckHandler(realVictoryConditionChecker);
         EndTurnHandler eth = new EndTurnHandler(turnManager);
