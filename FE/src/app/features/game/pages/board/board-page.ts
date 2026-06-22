@@ -207,10 +207,7 @@ export class BoardPage implements OnInit {
             this.cdr.markForCheck();
           });
 
-        // If already connected (reconnect scenario), request the current state
-        if (this.wsService.isConnected()) {
-          this.wsService.send(`/app/matches/${matchId}/reconnect`, {});
-        }
+
       }
     }
   }
