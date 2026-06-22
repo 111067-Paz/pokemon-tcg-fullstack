@@ -24,11 +24,9 @@
         <div class="grid grid-cols-2 gap-1">
           @for (p of [1, 2, 3, 4, 5, 6]; track p) {
             <div 
-              class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow"
-              [class.bg-gradient-to-br]="p <= opponent().prizesCount"
-              [class.from-indigo-950]="p <= opponent().prizesCount"
-              [class.to-slate-900]="p <= opponent().prizesCount"
-              [class.bg-white/2]="p > opponent().prizesCount"
+              [class]="p <= opponent().prizesCount ? 
+                'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow bg-gradient-to-br from-indigo-950 to-slate-900' : 
+                'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow bg-white/2'"
             ></div>
           }
         </div>
