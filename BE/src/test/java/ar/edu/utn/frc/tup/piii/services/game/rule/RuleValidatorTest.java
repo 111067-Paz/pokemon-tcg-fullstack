@@ -14,6 +14,7 @@ import ar.edu.utn.frc.tup.piii.services.game.*;
 import ar.edu.utn.frc.tup.piii.services.game.action.*;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
+import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +35,9 @@ class RuleValidatorTest {
 
     @Mock
     private TurnPhaseState turnPhaseState;
+
+    @Mock
+    private MulliganService mulliganService;
 
     @InjectMocks
     private RuleValidator ruleValidator;
@@ -729,5 +733,49 @@ class RuleValidatorTest {
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EvolvePokemon(cardId.toString(), (long) targetId.hashCode()));
         assertFalse(result.valid());
         assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateAction_ResolveMulligan_Success() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING);
+        when(mulliganService.needsMulligan(player1)).thenReturn(true);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new ResolveMulligan(true));
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateAction_ResolveMulligan_WrongPhase() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new ResolveMulligan(true));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+        assertEquals("Game is not in MULLIGAN_PENDING status.", result.message());
+    }
+
+    @Test
+    void validateAction_ResolveMulligan_PlayerNotInMatch() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, 999L, new ResolveMulligan(true));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+        assertEquals("Player is not in this match.", result.message());
+    }
+
+    @Test
+    void validateAction_ResolveMulligan_DoNotNeedMulligan() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING);
+        when(mulliganService.needsMulligan(player1)).thenReturn(false);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new ResolveMulligan(true));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+        assertEquals("You do not need a mulligan.", result.message());
     }
 }

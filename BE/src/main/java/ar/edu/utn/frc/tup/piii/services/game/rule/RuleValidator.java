@@ -10,6 +10,7 @@ import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.services.game.*;
 import ar.edu.utn.frc.tup.piii.services.game.action.*;
+import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
 import lombok.RequiredArgsConstructor;
@@ -26,11 +27,16 @@ import java.util.UUID;
 public class RuleValidator {
 
     private final TurnManager turnManager;
+    private final MulliganService mulliganService;
 
     /**
      * Validates a complete game action against the current state and player.
      */
     public ValidationResult validateAction(GameState state, Long playerId, GameAction action) {
+        if (action instanceof ResolveMulligan) {
+            return validateResolveMulligan(state, playerId);
+        }
+
         // 1. Validate Active Player
         if (!Objects.equals(state.getActivePlayerId(), playerId)) {
             return ValidationResult.fail(RuleViolation.NOT_YOUR_TURN, "It is not your turn.");
@@ -417,5 +423,24 @@ public class RuleValidator {
             return wildcards;
         }
         return def.getEnergyType() != null ? List.of(def.getEnergyType()) : List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
+    }
+
+    private ValidationResult validateResolveMulligan(GameState state, Long playerId) {
+        if (state.getStatus() != ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Game is not in MULLIGAN_PENDING status.");
+        }
+
+        // Ensure the player is in this match
+        if (!Objects.equals(state.getPlayer1State().getUserId(), playerId) &&
+                !Objects.equals(state.getPlayer2State().getUserId(), playerId)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Player is not in this match.");
+        }
+
+        PlayerState player = getPlayerState(state, playerId);
+        if (!mulliganService.needsMulligan(player)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "You do not need a mulligan.");
+        }
+
+        return ValidationResult.ok();
     }
 }

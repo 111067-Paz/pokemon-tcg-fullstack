@@ -8,9 +8,11 @@ class MatchStatusTest {
 
     @Test
     void testMatchStatusValues() {
-        assertEquals(4, MatchStatus.values().length);
+        assertEquals(6, MatchStatus.values().length);
         assertEquals(MatchStatus.WAITING, MatchStatus.valueOf("WAITING"));
         assertEquals(MatchStatus.SETUP, MatchStatus.valueOf("SETUP"));
+        assertEquals(MatchStatus.COIN_FLIP_PENDING, MatchStatus.valueOf("COIN_FLIP_PENDING"));
+        assertEquals(MatchStatus.MULLIGAN_PENDING, MatchStatus.valueOf("MULLIGAN_PENDING"));
         assertEquals(MatchStatus.ACTIVE, MatchStatus.valueOf("ACTIVE"));
         assertEquals(MatchStatus.FINISHED, MatchStatus.valueOf("FINISHED"));
     }
@@ -44,7 +46,7 @@ class GameActionTypeTest {
 
     @Test
     void testGameActionTypeValues() {
-        assertEquals(18, GameActionType.values().length);
+        assertEquals(19, GameActionType.values().length);
         assertEquals(GameActionType.DRAW_CARD, GameActionType.valueOf("DRAW_CARD"));
         assertEquals(GameActionType.PLAY_BASIC_POKEMON, GameActionType.valueOf("PLAY_BASIC_POKEMON"));
         assertEquals(GameActionType.EVOLVE_POKEMON, GameActionType.valueOf("EVOLVE_POKEMON"));
@@ -63,5 +65,6 @@ class GameActionTypeTest {
         assertEquals(GameActionType.GAME_START, GameActionType.valueOf("GAME_START"));
         assertEquals(GameActionType.RETREAT, GameActionType.valueOf("RETREAT"));
         assertEquals(GameActionType.GAME_END, GameActionType.valueOf("GAME_END"));
+        assertEquals(GameActionType.MULLIGAN_DECISION, GameActionType.valueOf("MULLIGAN_DECISION"));
     }
 }

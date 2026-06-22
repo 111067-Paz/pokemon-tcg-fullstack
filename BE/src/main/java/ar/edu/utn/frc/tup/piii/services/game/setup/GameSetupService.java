@@ -29,18 +29,32 @@ public class GameSetupService {
     private final MulliganService mulliganService;
 
     /**
-     * Sets up a new game state for a match.
-     * @param matchId The unique identifier for the match.
-     * @param p1Id ID of player 1.
-     * @param p1Deck Full 60-card deck for player 1.
-     * @param p2Id ID of player 2.
-     * @param p2Deck Full 60-card deck for player 2.
-     * @return Initial GameState ready for the SETUP phase.
+     * Sets up a new game state for a match (legacy method).
+     * Replicates the synchronous setup flow by calling the step-by-step methods in a loop.
      */
     public GameState setupGame(Long matchId, Long p1Id, List<CardDTO> p1Deck, Long p2Id, List<CardDTO> p2Deck) {
+        GameState gameState = initializeDecksAndDraw(matchId, p1Id, p1Deck, p2Id, p2Deck);
+        while (gameState.getStatus() == GameStatus.MULLIGAN_PENDING) {
+            if (mulliganService.needsMulligan(gameState.getPlayer1State())) {
+                mulliganService.applyMulligan(gameState.getPlayer1State(), gameState.getPlayer2State());
+            }
+            if (mulliganService.needsMulligan(gameState.getPlayer2State())) {
+                mulliganService.applyMulligan(gameState.getPlayer2State(), gameState.getPlayer1State());
+            }
+            if (!mulliganService.needsMulligan(gameState.getPlayer1State()) && !mulliganService.needsMulligan(gameState.getPlayer2State())) {
+                finalizeSetup(gameState);
+            }
+        }
+        return gameState;
+    }
+
+    /**
+     * Initializes the player decks, draws 7 initial cards for each player,
+     * performs the starting coin flip, and transitions to either MULLIGAN_PENDING or ACTIVE.
+     */
+    public GameState initializeDecksAndDraw(Long matchId, Long p1Id, List<CardDTO> p1Deck, Long p2Id, List<CardDTO> p2Deck) {
         GameState gameState = new GameState();
         gameState.setMatchId(matchId);
-        gameState.setStatus(GameStatus.SETUP);
         gameState.setTurnNumber(1);
         gameState.setTurnPhase(TurnPhase.DRAW); // Initial phase
         gameState.setTurnFlags(new TurnFlags());
@@ -56,22 +70,7 @@ public class GameSetupService {
         drawInitialCards(player1);
         drawInitialCards(player2);
 
-        // 3. Process Mulligans (RF-01a)
-        mulliganService.processMulligan(player1, player2);
-        mulliganService.processMulligan(player2, player1);
-
-        // 4. Separate Prize Cards (6 cards each - RF-01a)
-        separatePrizeCards(player1);
-        separatePrizeCards(player2);
-
-        // 5. Auto-promote active Pokemon for both players to start ACTIVE
-        promoteFirstBasicToActive(player1, gameState.getTurnNumber());
-        promoteFirstBasicToActive(player2, gameState.getTurnNumber());
-
-        // 6. Transition state status to ACTIVE
-        gameState.setStatus(GameStatus.ACTIVE);
-
-        // 7. Determine Starting Player (RF-01a)
+        // 3. Determine Starting Player (RF-01a)
         ar.edu.utn.frc.tup.piii.enums.CoinFlipResult flipResult = coinFlipService.flip();
         gameState.setCoinFlipResult(flipResult.name());
         if (flipResult == ar.edu.utn.frc.tup.piii.enums.CoinFlipResult.HEADS) {
@@ -80,7 +79,31 @@ public class GameSetupService {
             gameState.setActivePlayerId(p2Id);
         }
 
+        // 4. Check if we can proceed directly or if mulligan is needed
+        if (!mulliganService.needsMulligan(player1) && !mulliganService.needsMulligan(player2)) {
+            finalizeSetup(gameState);
+        } else {
+            gameState.setStatus(GameStatus.MULLIGAN_PENDING);
+        }
+
         return gameState;
+    }
+
+    /**
+     * Finalizes the game setup: separates prize cards, auto-promotes the first Basic Pokemon
+     * to the Active slot for both players, and transitions the game status to ACTIVE.
+     */
+    public void finalizeSetup(GameState gameState) {
+        PlayerState player1 = gameState.getPlayer1State();
+        PlayerState player2 = gameState.getPlayer2State();
+
+        separatePrizeCards(player1);
+        separatePrizeCards(player2);
+
+        promoteFirstBasicToActive(player1, gameState.getTurnNumber());
+        promoteFirstBasicToActive(player2, gameState.getTurnNumber());
+
+        gameState.setStatus(GameStatus.ACTIVE);
     }
 
     private void promoteFirstBasicToActive(PlayerState player, int turnEntered) {

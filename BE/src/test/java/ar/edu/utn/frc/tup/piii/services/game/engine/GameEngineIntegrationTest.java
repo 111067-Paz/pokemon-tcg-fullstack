@@ -14,6 +14,9 @@ import ar.edu.utn.frc.tup.piii.services.game.attack.chain.*;
 import ar.edu.utn.frc.tup.piii.services.game.damage.DamageCalculator;
 import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
 import ar.edu.utn.frc.tup.piii.services.game.rule.RuleValidator;
+import ar.edu.utn.frc.tup.piii.services.game.setup.CoinFlipService;
+import ar.edu.utn.frc.tup.piii.services.game.setup.GameSetupService;
+import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.victory.VictoryConditionChecker;
@@ -50,9 +53,12 @@ class GameEngineIntegrationTest {
         StatusEffectManager realStatusEffectManager = new StatusEffectManager(coinFlipper);
         KnockoutService realKnockoutService = new KnockoutService();
         VictoryConditionChecker realVictoryConditionChecker = new VictoryConditionChecker();
+        MulliganService realMulliganService = new MulliganService();
+        CoinFlipService coinFlipService = mock(CoinFlipService.class);
+        GameSetupService realGameSetupService = new GameSetupService(coinFlipService, realMulliganService);
 
         TurnManager turnManager = new TurnManager(realStatusEffectManager, realKnockoutService, realVictoryConditionChecker);
-        RuleValidator ruleValidator = new RuleValidator(turnManager);
+        RuleValidator ruleValidator = new RuleValidator(turnManager, realMulliganService);
         CardEffectStrategyResolver strategyResolver = mock(CardEffectStrategyResolver.class);
         
         // 2. Armar cadena de responsabilidad de ataques real
@@ -83,7 +89,7 @@ class GameEngineIntegrationTest {
         org.mockito.Mockito.when(chainBuilder.buildChain()).thenReturn(evh);
 
         // 3. Crear el dispatcher e integrar al motor
-        GameActionDispatcher dispatcher = new GameActionDispatcher(strategyResolver, turnManager, chainBuilder);
+        GameActionDispatcher dispatcher = new GameActionDispatcher(strategyResolver, turnManager, chainBuilder, realGameSetupService, realMulliganService);
         VictoryConditionChecker victoryChecker = new VictoryConditionChecker();
 
         gameEngine = new GameEngine(ruleValidator, dispatcher, victoryChecker);

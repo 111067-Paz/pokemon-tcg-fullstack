@@ -17,6 +17,8 @@ import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackHandler;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
+import ar.edu.utn.frc.tup.piii.services.game.setup.GameSetupService;
+import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,6 +60,12 @@ class GameActionDispatcherTest {
 
     @Mock
     private AttackChainBuilder attackChainBuilder;
+
+    @Mock
+    private GameSetupService gameSetupService;
+
+    @Mock
+    private MulliganService mulliganService;
 
     @InjectMocks
     private GameActionDispatcher gameActionDispatcher;
@@ -728,5 +736,36 @@ class GameActionDispatcherTest {
         assertEquals("Pikachu", targetPokemon.getPreEvolutions().get(0).getCardDefinition().getName());
         assertEquals(70, targetPokemon.getCurrentHp());
         assertEquals(1, targetPokemon.getTurnEnteredPlay());
+    }
+
+    @Test
+    void dispatch_ResolveMulligan_FinalizesSetupWhenNoMoreMulligansNeeded() {
+        state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING);
+        
+        when(mulliganService.needsMulligan(player1)).thenReturn(false);
+        when(mulliganService.needsMulligan(player2)).thenReturn(false);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new ResolveMulligan(true));
+
+        verify(mulliganService).applyMulligan(player1, player2);
+        verify(gameSetupService).finalizeSetup(state);
+        assertEquals(2, events.size());
+        assertEquals("MULLIGAN", events.get(0).getType());
+        assertEquals("GAME_SETUP_FINALIZED", events.get(1).getType());
+    }
+
+    @Test
+    void dispatch_ResolveMulligan_KeepsMulliganPendingWhenMulligansStillNeeded() {
+        state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING);
+
+        when(mulliganService.needsMulligan(player1)).thenReturn(true);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new ResolveMulligan(true));
+
+        verify(mulliganService).applyMulligan(player1, player2);
+        verify(gameSetupService, never()).finalizeSetup(any());
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING, state.getStatus());
+        assertEquals(1, events.size());
+        assertEquals("MULLIGAN", events.get(0).getType());
     }
 }

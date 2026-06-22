@@ -28,34 +28,34 @@ class MulliganServiceTest {
         CardDTO basicPokemon = CardDummyFactory.createBasicPokemon("Pikachu");
         player.getHand().add(new CardInstance(UUID.randomUUID(), basicPokemon));
 
-        mulliganService.processMulligan(player, opponent);
-
-        assertEquals(0, player.getMulliganCount());
-        assertEquals(1, player.getHand().size());
-        assertEquals("Pikachu", player.getHand().get(0).getCardDefinition().getName());
+        assertFalse(mulliganService.needsMulligan(player));
     }
 
     @Test
-    void testMulliganTriggersWhenNoBasicPokemon() {
-        // Hand with only energy
+    void testNeedsMulliganWhenNoBasicPokemon() {
+        CardDTO energyCard = CardDummyFactory.createEnergyCard("Fire Energy");
+        player.getHand().add(new CardInstance(UUID.randomUUID(), energyCard));
+
+        assertTrue(mulliganService.needsMulligan(player));
+    }
+
+    @Test
+    void testApplyMulligan() {
         CardDTO energyCard = CardDummyFactory.createEnergyCard("Fire Energy");
         player.getHand().add(new CardInstance(UUID.randomUUID(), energyCard));
         
-        // Deck has a basic pokemon to eventually break the loop
         CardDTO pikachu = CardDummyFactory.createBasicPokemon("Pikachu");
-        for (int i = 0; i < 59; i++) {
+        for (int i = 0; i < 10; i++) {
             player.getDeck().addLast(new CardInstance(UUID.randomUUID(), pikachu));
         }
         
-        // Opponent deck
         CardDTO drawCard = CardDummyFactory.createTrainerCard("Draw Card");
         opponent.getDeck().addLast(new CardInstance(UUID.randomUUID(), drawCard));
 
-        mulliganService.processMulligan(player, opponent);
+        mulliganService.applyMulligan(player, opponent);
 
-        assertTrue(player.getMulliganCount() > 0);
+        assertEquals(1, player.getMulliganCount());
         assertEquals(7, player.getHand().size());
-        assertTrue(player.getHand().stream().anyMatch(c -> "Pikachu".equals(c.getCardDefinition().getName())));
-        assertEquals(1, opponent.getHand().size()); // Opponent drew 1 for the mulligan
+        assertEquals(1, opponent.getHand().size());
     }
 }

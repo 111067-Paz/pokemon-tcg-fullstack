@@ -13,6 +13,8 @@ import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyRes
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackChainBuilder;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
+import ar.edu.utn.frc.tup.piii.services.game.setup.GameSetupService;
+import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -31,6 +33,8 @@ public class GameActionDispatcher {
     private final CardEffectStrategyResolver cardEffectStrategyResolver;
     private final TurnManager turnManager;
     private final AttackChainBuilder attackChainBuilder;
+    private final GameSetupService gameSetupService;
+    private final MulliganService mulliganService;
 
     /**
      * Executes the gameplay action, mutates the state in memory, and returns the generated events.
@@ -40,6 +44,21 @@ public class GameActionDispatcher {
         PlayerState player = getPlayerState(state, playerId);
 
         switch (action) {
+            case ResolveMulligan resolve -> {
+                PlayerState opponent = state.getPlayer1State().getUserId().equals(playerId)
+                        ? state.getPlayer2State()
+                        : state.getPlayer1State();
+
+                mulliganService.applyMulligan(player, opponent);
+                events.add(new GameEvent("MULLIGAN", "Player took a Mulligan. Opponent drew an extra card.", playerId));
+
+                if (!mulliganService.needsMulligan(state.getPlayer1State()) && !mulliganService.needsMulligan(state.getPlayer2State())) {
+                    gameSetupService.finalizeSetup(state);
+                    events.add(new GameEvent("GAME_SETUP_FINALIZED", "Setup finalized. Both players have basic Pokemon.", playerId));
+                } else {
+                    state.setStatus(GameStatus.MULLIGAN_PENDING);
+                }
+            }
             case DrawCard draw -> {
                 CardInstance card = player.getDeck().pollFirst();
                 if (card != null) {

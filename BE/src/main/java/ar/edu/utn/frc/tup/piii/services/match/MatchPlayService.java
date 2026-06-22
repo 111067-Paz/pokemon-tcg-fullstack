@@ -96,12 +96,19 @@ public class MatchPlayService {
         }
         gamePersistenceService.saveSnapshot(matchId, updatedSnapshotJson);
 
-        // Mirror the in-memory game-over state onto the persisted Match entity so
-        // the lobby (which reads MatchEntity.status, not the GameState snapshot)
-        // stops reporting the match as ACTIVE once it has finished.
-        if (result.getUpdatedState().getStatus() == GameStatus.FINISHED && match.getStatus() != MatchStatus.FINISHED) {
-            match.setStatus(MatchStatus.FINISHED);
-            matchRepository.save(match);
+        // Mirror the in-memory game state status onto the persisted Match entity so
+        // the lobby/database matches the current game snapshot status (e.g. MULLIGAN_PENDING, ACTIVE, FINISHED).
+        if (result.getUpdatedState().getStatus() != null) {
+            try {
+                MatchStatus newMatchStatus = MatchStatus.valueOf(result.getUpdatedState().getStatus().name());
+                if (match.getStatus() != newMatchStatus) {
+                    match.setStatus(newMatchStatus);
+                    matchRepository.save(match);
+                    log.info("[MatchPlay] Syncing match {} status to {}", matchId, newMatchStatus);
+                }
+            } catch (IllegalArgumentException e) {
+                log.warn("Could not map GameStatus {} to MatchStatus: {}", result.getUpdatedState().getStatus(), e.getMessage());
+            }
         }
 
         String payloadJson;

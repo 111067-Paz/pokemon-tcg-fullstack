@@ -41,6 +41,7 @@ class GameSetupServiceTest {
         List<CardDTO> deck = createMockDeck();
 
         when(coinFlipService.flip()).thenReturn(CoinFlipResult.HEADS);
+        when(mulliganService.needsMulligan(any())).thenReturn(false);
 
         GameState result = gameSetupService.setupGame(matchId, p1Id, new ArrayList<>(deck), p2Id, new ArrayList<>(deck));
 
@@ -64,8 +65,43 @@ class GameSetupServiceTest {
         assertEquals(47, result.getPlayer2State().getDeck().size());
 
         // Verify interactions
-        verify(mulliganService, times(2)).processMulligan(any(), any());
+        verify(mulliganService, times(2)).needsMulligan(any());
+        verify(mulliganService, never()).applyMulligan(any(), any());
         verify(coinFlipService, times(1)).flip();
+    }
+
+    @Test
+    void testInitializeDecksAndDraw_NoMulligan() {
+        Long matchId = 1L;
+        Long p1Id = 10L;
+        Long p2Id = 20L;
+        List<CardDTO> deck = createMockDeck();
+
+        when(coinFlipService.flip()).thenReturn(CoinFlipResult.HEADS);
+        when(mulliganService.needsMulligan(any())).thenReturn(false);
+
+        GameState result = gameSetupService.initializeDecksAndDraw(matchId, p1Id, new ArrayList<>(deck), p2Id, new ArrayList<>(deck));
+
+        assertNotNull(result);
+        assertEquals(GameStatus.ACTIVE, result.getStatus()); // No mulligan needed -> ACTIVE
+        verify(mulliganService, times(2)).needsMulligan(any());
+    }
+
+    @Test
+    void testInitializeDecksAndDraw_MulliganPending() {
+        Long matchId = 1L;
+        Long p1Id = 10L;
+        Long p2Id = 20L;
+        List<CardDTO> deck = createMockDeck();
+
+        when(coinFlipService.flip()).thenReturn(CoinFlipResult.HEADS);
+        when(mulliganService.needsMulligan(any())).thenReturn(true); // Mulligan needed!
+
+        GameState result = gameSetupService.initializeDecksAndDraw(matchId, p1Id, new ArrayList<>(deck), p2Id, new ArrayList<>(deck));
+
+        assertNotNull(result);
+        assertEquals(GameStatus.MULLIGAN_PENDING, result.getStatus()); // Mulligan pending
+        verify(mulliganService, times(1)).needsMulligan(any());
     }
 
     private List<CardDTO> createMockDeck() {

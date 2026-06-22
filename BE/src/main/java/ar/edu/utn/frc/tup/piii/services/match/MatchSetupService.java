@@ -103,15 +103,15 @@ public class MatchSetupService {
     }
 
     /**
-     * Initializes the full game state using GameSetupService, persists the first snapshot,
-     * transitions the match to ACTIVE, and pushes the initial game state to both players.
+     * Initializes the game state using GameSetupService, persists the first snapshot,
+     * transitions the match to MULLIGAN_PENDING (or ACTIVE), and pushes the initial game state to both players.
      */
     private void initializeAndStartGame(MatchEntity match, Long p1Id, Long p2Id) {
         List<CardDTO> p1Deck = expandDeck(match.getDeck1());
         List<CardDTO> p2Deck = expandDeck(match.getDeck2());
 
-        // Run the pure game setup (coin flip, shuffle, deal, mulligan, prizes)
-        GameState initialState = gameSetupService.setupGame(match.getId(), p1Id, p1Deck, p2Id, p2Deck);
+        // Run the initial game setup (coin flip, shuffle, deal 7 cards, check mulligans)
+        GameState initialState = gameSetupService.initializeDecksAndDraw(match.getId(), p1Id, p1Deck, p2Id, p2Deck);
 
         // Persist the initial snapshot
         String snapshotJson;
@@ -122,9 +122,10 @@ public class MatchSetupService {
         }
         gamePersistenceService.saveSnapshot(match.getId(), snapshotJson);
 
-        // Transition match to ACTIVE
-        match.setStatus(MatchStatus.ACTIVE);
-        log.info("[MatchSetup] Match {} transitioned to ACTIVE", match.getId());
+        // Transition match to MULLIGAN_PENDING or ACTIVE depending on initial game state status
+        MatchStatus initialMatchStatus = MatchStatus.valueOf(initialState.getStatus().name());
+        match.setStatus(initialMatchStatus);
+        log.info("[MatchSetup] Match {} transitioned to {}", match.getId(), initialMatchStatus);
 
         // Broadcast initial game state to both players via WebSocket
         webSocketEventPublisher.publishGameResult(match.getId(), initialState, null);
