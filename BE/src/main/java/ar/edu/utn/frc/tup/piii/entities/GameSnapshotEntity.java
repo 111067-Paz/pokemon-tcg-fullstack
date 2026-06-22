@@ -34,4 +34,7 @@ public class GameSnapshotEntity {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime timestamp;
+
+    @Version
+    private int version;
 }
