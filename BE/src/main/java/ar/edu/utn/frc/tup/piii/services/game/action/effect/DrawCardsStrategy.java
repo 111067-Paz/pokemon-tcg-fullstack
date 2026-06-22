@@ -15,6 +15,7 @@ import java.util.UUID;
 public class DrawCardsStrategy implements CardEffectStrategy {
 
     private static final int TIERNO_DRAW_COUNT = 3;
+    private static final int SYCAMORE_DRAW_COUNT = 7;
 
     @Override
     public void execute(GameState state, Long playerId, CardDTO card, UUID targetId) {
@@ -22,16 +23,30 @@ public class DrawCardsStrategy implements CardEffectStrategy {
                 ? state.getPlayer1State() 
                 : state.getPlayer2State();
 
-        for (int i = 0; i < TIERNO_DRAW_COUNT; i++) {
-            if (!player.getDeck().isEmpty()) {
-                CardInstance drawnCard = player.getDeck().poll();
-                player.getHand().add(drawnCard);
+        if ("Professor Sycamore".equalsIgnoreCase(card.getName())) {
+            // Discard hand
+            player.getDiscardPile().addAll(player.getHand());
+            player.getHand().clear();
+
+            for (int i = 0; i < SYCAMORE_DRAW_COUNT; i++) {
+                if (!player.getDeck().isEmpty()) {
+                    CardInstance drawnCard = player.getDeck().poll();
+                    player.getHand().add(drawnCard);
+                }
+            }
+        } else {
+            // Tierno default draw 3
+            for (int i = 0; i < TIERNO_DRAW_COUNT; i++) {
+                if (!player.getDeck().isEmpty()) {
+                    CardInstance drawnCard = player.getDeck().poll();
+                    player.getHand().add(drawnCard);
+                }
             }
         }
     }
 
     @Override
     public boolean supports(CardDTO card) {
-        return card != null && "Tierno".equalsIgnoreCase(card.getName());
+        return card != null && ("Tierno".equalsIgnoreCase(card.getName()) || "Professor Sycamore".equalsIgnoreCase(card.getName()));
     }
 }

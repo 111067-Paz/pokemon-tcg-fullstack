@@ -18,8 +18,8 @@ public class VictoryConditionChecker {
         boolean p1KnockoutWin = checkKnockoutWin(state.getPlayer2State()); // p1 wins if p2 has no pokemon
         boolean p2KnockoutWin = checkKnockoutWin(state.getPlayer1State()); // p2 wins if p1 has no pokemon
 
-        boolean p1DeckOutWin = checkDeckOutWin(state.getPlayer2State()); // p1 wins if p2 has no cards in deck
-        boolean p2DeckOutWin = checkDeckOutWin(state.getPlayer1State()); // p2 wins if p1 has no cards in deck
+        boolean p1DeckOutWin = checkDeckOutWin(state, state.getPlayer2State()); // p1 wins if p2 has to draw but deck is empty
+        boolean p2DeckOutWin = checkDeckOutWin(state, state.getPlayer1State()); // p2 wins if p1 has to draw but deck is empty
 
         boolean p1Wins = p1PrizeWin || p1KnockoutWin || p1DeckOutWin;
         boolean p2Wins = p2PrizeWin || p2KnockoutWin || p2DeckOutWin;
@@ -35,8 +35,22 @@ public class VictoryConditionChecker {
         return opponent != null && opponent.getActivePokemon() == null && opponent.getBench().isEmpty();
     }
 
-    private boolean checkDeckOutWin(PlayerState opponent) {
-        return opponent != null && opponent.getDeck().isEmpty();
+    private boolean checkDeckOutWin(GameState state, PlayerState opponent) {
+        Long activeId = state.getActivePlayerId();
+        if (activeId == null) {
+            return opponent != null && opponent.getDeck().isEmpty();
+        }
+
+        boolean isActivePlayerDeckEmpty = false;
+        if (state.getPlayer1State() != null && activeId.equals(state.getPlayer1State().getUserId())) {
+            isActivePlayerDeckEmpty = state.getPlayer1State().getDeck().isEmpty();
+        } else if (state.getPlayer2State() != null && activeId.equals(state.getPlayer2State().getUserId())) {
+            isActivePlayerDeckEmpty = state.getPlayer2State().getDeck().isEmpty();
+        }
+
+        return state.getTurnPhase() == ar.edu.utn.frc.tup.piii.enums.TurnPhase.DRAW 
+                && isActivePlayerDeckEmpty 
+                && activeId.equals(opponent.getUserId());
     }
 
     private Optional<VictoryResult> checkSuddenDeath(boolean p1Wins, boolean p2Wins, GameState state, 

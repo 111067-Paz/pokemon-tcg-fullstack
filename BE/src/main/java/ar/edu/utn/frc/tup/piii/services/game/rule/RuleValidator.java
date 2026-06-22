@@ -15,6 +15,7 @@ import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -218,34 +219,37 @@ public class RuleValidator {
     }
 
     public ValidationResult validateRetreat(GameState state, Retreat action, Long playerId) {
-        if (state.getTurnFlags().isHasRetreated()) {
-            return ValidationResult.fail(RuleViolation.ALREADY_RETREATED, "You have already retreated a Pokemon this turn.");
-        }
-
         PlayerState player = getPlayerState(state, playerId);
-
         PokemonInPlay active = player.getActivePokemon();
-        if (active == null) {
-            return ValidationResult.fail(RuleViolation.ACTIVE_POKEMON_REQUIRED, "You do not have an Active Pokemon to retreat.");
-        }
 
-        // Paralysis and Sleep prevent retreat
-        if (active.getConditions().contains(SpecialCondition.ASLEEP) || active.getConditions().contains(SpecialCondition.PARALYZED)) {
-            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot retreat.");
+        if (active != null) {
+            if (state.getTurnFlags().isHasRetreated()) {
+                return ValidationResult.fail(RuleViolation.ALREADY_RETREATED, "You have already retreated a Pokemon this turn.");
+            }
+
+            // Paralysis and Sleep prevent retreat
+            if (active.getConditions().contains(SpecialCondition.ASLEEP) || active.getConditions().contains(SpecialCondition.PARALYZED)) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot retreat.");
+            }
         }
 
         // Must have a bench replacement
         Optional<PokemonInPlay> benchOpt = findPokemonInPlay(player, action.replacementPokemonId());
-        if (benchOpt.isEmpty() || benchOpt.get() == active) {
+        if (benchOpt.isEmpty() || (active != null && benchOpt.get() == active)) {
             return ValidationResult.fail(RuleViolation.BENCH_POKEMON_REQUIRED, "Selected replacement Pokemon is not on your bench.");
         }
 
-        // Energy Cost Validation
-        Integer retreatCost = active.getBaseCard().getCardDefinition().getRetreatCost();
-        int cost = retreatCost != null ? retreatCost : 0;
-        if (cost > 0) {
-            if (active.getAttachedEnergies().size() < cost) {
-                return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Your Active Pokemon does not have enough energy attached to retreat (requires " + cost + ").");
+        if (active != null) {
+            // Energy Cost Validation
+            int cost = getActualRetreatCost(state, active);
+            if (cost > 0) {
+                int availableRetreatEnergy = 0;
+                for (CardInstance ci : active.getAttachedEnergies()) {
+                    availableRetreatEnergy += getProvidedEnergies(ci).size();
+                }
+                if (availableRetreatEnergy < cost) {
+                    return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Your Active Pokemon does not have enough energy attached to retreat (requires " + cost + ").");
+                }
             }
         }
 
@@ -287,27 +291,35 @@ public class RuleValidator {
         List<ar.edu.utn.frc.tup.piii.enums.EnergyType> cost = attack.getEnergyCost();
         
         if (cost != null && !cost.isEmpty()) {
-            // Count matching types
-            // A simple implementation of energy cost matching:
-            // Colorless can be satisfied by any energy. Colorless is typically mapped to COLORLESS.
-            // Copy attached to list for mutable satisfaction tracking
-            java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> available = attached.stream()
-                    .map(ci -> ci.getCardDefinition().getEnergyType())
+            // Split requirements: specific types must be satisfied first, colorless last
+            java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> specificCosts = cost.stream()
+                    .filter(t -> t != ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS)
                     .collect(java.util.stream.Collectors.toList());
+            
+            long colorlessCount = cost.stream()
+                    .filter(t -> t == ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS)
+                    .count();
 
-            for (ar.edu.utn.frc.tup.piii.enums.EnergyType required : cost) {
-                if (required == ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS) {
-                    // satisfy with any remaining energy
-                    if (available.isEmpty()) {
-                        return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
-                    }
-                    available.remove(0);
-                } else {
-                    // satisfy with specific type
-                    if (!available.remove(required)) {
-                        return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
-                    }
+            java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> available = new java.util.ArrayList<>();
+            for (CardInstance ci : attached) {
+                available.addAll(getProvidedEnergies(ci));
+            }
+
+            // 1. Satisfy specific energy types first (with direct match or wildcard/null fallback)
+            for (ar.edu.utn.frc.tup.piii.enums.EnergyType required : specificCosts) {
+                if (available.remove(required)) {
+                    continue;
                 }
+                // Fallback to wildcard (null)
+                if (available.remove(null)) {
+                    continue;
+                }
+                return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
+            }
+
+            // 2. Satisfy colorless requirements with any remaining energies
+            if (available.size() < colorlessCount) {
+                return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
             }
         }
 
@@ -315,6 +327,10 @@ public class RuleValidator {
     }
 
     public ValidationResult validateUseAbility(GameState state, UseAbility action, Long playerId) {
+        if (state.getTurnFlags().isHasUsedAbility()) {
+            return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "You have already used an Ability this turn.");
+        }
+
         PlayerState player = getPlayerState(state, playerId);
         Optional<PokemonInPlay> pokemonOpt = findPokemonInPlay(player, action.pokemonId());
         if (pokemonOpt.isEmpty()) {
@@ -371,5 +387,35 @@ public class RuleValidator {
         return player.getBench().stream()
                 .filter(p -> p.getInPlayId() != null && (long) p.getInPlayId().hashCode() == pokemonId)
                 .findFirst();
+    }
+    private int getActualRetreatCost(GameState state, PokemonInPlay pokemon) {
+        Integer baseCost = pokemon.getBaseCard().getCardDefinition().getRetreatCost();
+        int cost = baseCost != null ? baseCost : 0;
+
+        if (state.getStadiumCard() != null && "Fairy Garden".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
+            boolean hasFairyEnergy = pokemon.getAttachedEnergies().stream()
+                    .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY);
+            if (hasFairyEnergy) {
+                cost = Math.max(0, cost - 2);
+            }
+        }
+        return cost;
+    }
+
+    private List<ar.edu.utn.frc.tup.piii.enums.EnergyType> getProvidedEnergies(CardInstance ci) {
+        if (ci == null || ci.getCardDefinition() == null) {
+            return List.of();
+        }
+        CardDTO def = ci.getCardDefinition();
+        if (def.getName() != null && def.getName().equalsIgnoreCase("Double Colorless Energy")) {
+            return List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS, ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
+        }
+        if (def.getName() != null && def.getName().equalsIgnoreCase("Rainbow Energy")) {
+            // Represent wildcard energy as a list containing null
+            List<ar.edu.utn.frc.tup.piii.enums.EnergyType> wildcards = new ArrayList<>();
+            wildcards.add(null);
+            return wildcards;
+        }
+        return def.getEnergyType() != null ? List.of(def.getEnergyType()) : List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
     }
 }

@@ -75,6 +75,18 @@ export class LobbyWebSocketService implements LobbyTransport {
       tap(result => console.log('[Lobby] Polled rooms result:', result))
     ).subscribe({
       next: (result) => {
+        if (result.activeMatch && result.activeMatch.status === 'FINISHED') {
+          console.log(`[Lobby] Active match ${result.activeMatch.id} is FINISHED. Clearing currentRoomId.`);
+          if (this.lobbyTopicSubscription) {
+            this.lobbyTopicSubscription.unsubscribe();
+            this.lobbyTopicSubscription = undefined;
+          }
+          this.wsService.disconnect();
+          this.connectionSubject.next({ status: 'disconnected' });
+          this.roomsSubject.next(result.availableMatches.map(m => this.mapLobbyMatchToRoom(m)));
+          return;
+        }
+
         const rooms: Room[] = [];
         if (result.activeMatch) {
           rooms.push(this.mapMatchToRoom(result.activeMatch));

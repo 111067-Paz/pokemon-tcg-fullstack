@@ -24,11 +24,9 @@
         <div class="grid grid-cols-2 gap-1">
           @for (p of [1, 2, 3, 4, 5, 6]; track p) {
             <div 
-              class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow"
-              [class.bg-gradient-to-br]="p <= opponent().prizesCount"
-              [class.from-indigo-950]="p <= opponent().prizesCount"
-              [class.to-slate-900]="p <= opponent().prizesCount"
-              [class.bg-white/2]="p > opponent().prizesCount"
+              [class]="p <= opponent().prizesCount ? 
+                'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow bg-gradient-to-br from-indigo-950 to-slate-900' : 
+                'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow bg-white/2'"
             ></div>
           }
         </div>
@@ -42,18 +40,36 @@
             @for (p of opponentBench(); track $index) {
               <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
                 @if (p) {
-                  <article 
-                    (click)="gameStateService.zoomCard(p.card)"
-                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-                  >
-                    <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
-                    <!-- Damage placeholder (for Member 7) -->
-                    @if (p.damageCounters > 0) {
-                      <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
-                        {{ p.damageCounters * 10 }}
-                      </span>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <article
+                      (click)="gameStateService.zoomCard(p.card)"
+                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                    >
+                      <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                      <!-- Damage placeholder (for Member 7) -->
+                      @if (p.damageCounters > 0) {
+                        <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
+                          {{ p.damageCounters * 10 }}
+                        </span>
+                      }
+                    </article>
+                    <!-- HP Meter -->
+                    @if (p.card.hp) {
+                      <div
+                        class="w-full h-1 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                        role="img"
+                        [attr.aria-label]="'HP: ' + currentHp(p) + ' of ' + p.card.hp"
+                      >
+                        <div
+                          class="h-full rounded-full transition-all duration-300"
+                          [style.width.%]="hpPercent(p)"
+                          [class.bg-neon-emerald]="hpPercent(p) > 50"
+                          [class.bg-vibrant-amber]="hpPercent(p) <= 50 && hpPercent(p) > 20"
+                          [class.bg-crimson-laser]="hpPercent(p) <= 20"
+                        ></div>
+                      </div>
                     }
-                  </article>
+                  </div>
                 } @else {
                   <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
                     Slot {{ $index + 1 }}
@@ -68,18 +84,88 @@
         <section role="region" aria-label="Opponent's Active Pokémon" class="flex flex-col items-center">
           <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">Active Pokémon</span>
           @if (opponent().active; as active) {
-            <article 
-              (click)="gameStateService.zoomCard(active.card)"
-              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-            >
-              <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
-              <!-- Damage or status -->
-              @if (active.damageCounters > 0) {
-                <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold">
-                  {{ active.damageCounters * 10 }}
-                </span>
+            <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
+              <article
+                (click)="gameStateService.zoomCard(active.card)"
+                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+              >
+                <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                <!-- Damage or status -->
+                @if (active.damageCounters > 0) {
+                  <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+                    {{ active.damageCounters * 10 }}
+                  </span>
+                }
+                <!-- Special Conditions -->
+                @if (active.specialConditions.length > 0) {
+                  <div
+                    class="absolute top-1 left-1 flex flex-col gap-0.5"
+                    role="status"
+                    [attr.aria-label]="'Special conditions: ' + active.specialConditions.join(', ')"
+                  >
+                    @for (condition of active.specialConditions; track condition) {
+                      <span
+                        class="text-[7px] font-mono font-bold px-1 py-0.5 rounded text-white leading-none"
+                        [class.bg-purple-700]="condition === 'POISONED'"
+                        [class.bg-orange-600]="condition === 'BURNED'"
+                        [class.bg-vibrant-amber]="condition === 'PARALYZED'"
+                        [class.bg-cyber-indigo]="condition === 'ASLEEP'"
+                        [class.bg-electric-purple]="condition === 'CONFUSED'"
+                      >{{ condition }}</span>
+                    }
+                  </div>
+                }
+                <!-- Attached Energies (Opponent) -->
+                @if (active.attachedEnergies.length > 0) {
+                  <div class="absolute bottom-1 left-1 flex flex-wrap max-w-[90%] gap-0.5 z-10">
+                    @for (e of active.attachedEnergies; track $index) {
+                      <span 
+                        class="h-3.5 w-3.5 rounded-full border border-white/20 flex items-center justify-center text-[7px] text-white font-black shadow-sm"
+                        [class.bg-green-600]="e.types?.[0] === 'Grass' || e.types?.[0] === 'GRASS' || e.name === 'Grass Energy'"
+                        [class.bg-red-500]="e.types?.[0] === 'Fire' || e.types?.[0] === 'FIRE' || e.name === 'Fire Energy'"
+                        [class.bg-blue-500]="e.types?.[0] === 'Water' || e.types?.[0] === 'WATER' || e.name === 'Water Energy'"
+                        [class.bg-yellow-400]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.name === 'Lightning Energy'"
+                        [class.text-black]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Lightning Energy' || e.name === 'Double Colorless Energy'"
+                        [class.bg-purple-600]="e.types?.[0] === 'Psychic' || e.types?.[0] === 'PSYCHIC' || e.name === 'Psychic Energy'"
+                        [class.bg-amber-800]="e.types?.[0] === 'Fighting' || e.types?.[0] === 'FIGHTING' || e.name === 'Fighting Energy'"
+                        [class.bg-slate-800]="e.types?.[0] === 'Darkness' || e.types?.[0] === 'DARKNESS' || e.name === 'Darkness Energy'"
+                        [class.bg-zinc-400]="e.types?.[0] === 'Metal' || e.types?.[0] === 'METAL' || e.name === 'Metal Energy'"
+                        [class.bg-pink-400]="e.types?.[0] === 'Fairy' || e.types?.[0] === 'FAIRY' || e.name === 'Fairy Energy'"
+                        [class.bg-slate-300]="e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Double Colorless Energy'"
+                        [class.bg-gradient-to-r]="e.name === 'Rainbow Energy'"
+                        [class.from-red-500]="e.name === 'Rainbow Energy'"
+                        [class.via-green-500]="e.name === 'Rainbow Energy'"
+                        [class.to-blue-500]="e.name === 'Rainbow Energy'"
+                        [title]="e.name"
+                      >
+                        {{ 
+                          e.name === 'Rainbow Energy' ? 'R' : 
+                          e.name === 'Double Colorless Energy' ? '2C' : 
+                          (e.types?.[0]?.[0] || 'E') 
+                        }}
+                      </span>
+                    }
+                  </div>
+                }
+              </article>
+              <!-- HP Meter -->
+              @if (active.card.hp) {
+                <div
+                  class="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                  role="img"
+                  [attr.aria-label]="'HP: ' + currentHp(active) + ' of ' + active.card.hp"
+                >
+                  <div
+                    class="h-full rounded-full transition-all duration-300"
+                    [style.width.%]="hpPercent(active)"
+                    [class.bg-neon-emerald]="hpPercent(active) > 50"
+                    [class.bg-vibrant-amber]="hpPercent(active) <= 50 && hpPercent(active) > 20"
+                    [class.bg-crimson-laser]="hpPercent(active) <= 20"
+                  ></div>
+                </div>
+                <span class="text-[8px] font-mono text-slate-400 leading-none">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
-            </article>
+            </div>
           } @else {
             <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
               Empty
@@ -162,28 +248,88 @@
         <section role="region" aria-label="My Active Pokémon" class="flex flex-col items-center">
           <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">My Active Pokémon</span>
           @if (player().active; as active) {
-            <article 
-              (click)="gameStateService.zoomCard(active.card)"
-              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-            >
-              <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
-              <!-- Damage or status -->
-              @if (active.damageCounters > 0) {
-                <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
-                  {{ active.damageCounters * 10 }}
-                </span>
-              }
-              <!-- Attached Energies -->
-              @if (active.attachedEnergies.length > 0) {
-                <div class="absolute bottom-1 left-1 flex gap-0.5">
-                  @for (e of active.attachedEnergies; track $index) {
-                    <span class="h-4 w-4 rounded-full bg-white/20 border border-white/10 flex items-center justify-center text-[8px] text-white font-black" [title]="e.name">
-                      E
-                    </span>
-                  }
+            <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
+              <article
+                (click)="gameStateService.zoomCard(active.card)"
+                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+              >
+                <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                <!-- Damage or status -->
+                @if (active.damageCounters > 0) {
+                  <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
+                    {{ active.damageCounters * 10 }}
+                  </span>
+                }
+                <!-- Special Conditions -->
+                @if (active.specialConditions.length > 0) {
+                  <div
+                    class="absolute top-1 left-1 flex flex-col gap-0.5"
+                    role="status"
+                    [attr.aria-label]="'Special conditions: ' + active.specialConditions.join(', ')"
+                  >
+                    @for (condition of active.specialConditions; track condition) {
+                      <span
+                        class="text-[7px] font-mono font-bold px-1 py-0.5 rounded text-white leading-none"
+                        [class.bg-purple-700]="condition === 'POISONED'"
+                        [class.bg-orange-600]="condition === 'BURNED'"
+                        [class.bg-vibrant-amber]="condition === 'PARALYZED'"
+                        [class.bg-cyber-indigo]="condition === 'ASLEEP'"
+                        [class.bg-electric-purple]="condition === 'CONFUSED'"
+                      >{{ condition }}</span>
+                    }
+                  </div>
+                }
+                <!-- Attached Energies -->
+                @if (active.attachedEnergies.length > 0) {
+                  <div class="absolute bottom-1 left-1 flex flex-wrap max-w-[90%] gap-0.5 z-10">
+                    @for (e of active.attachedEnergies; track $index) {
+                      <span 
+                        class="h-3.5 w-3.5 rounded-full border border-white/20 flex items-center justify-center text-[7px] text-white font-black shadow-sm"
+                        [class.bg-green-600]="e.types?.[0] === 'Grass' || e.types?.[0] === 'GRASS' || e.name === 'Grass Energy'"
+                        [class.bg-red-500]="e.types?.[0] === 'Fire' || e.types?.[0] === 'FIRE' || e.name === 'Fire Energy'"
+                        [class.bg-blue-500]="e.types?.[0] === 'Water' || e.types?.[0] === 'WATER' || e.name === 'Water Energy'"
+                        [class.bg-yellow-400]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.name === 'Lightning Energy'"
+                        [class.text-black]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Lightning Energy' || e.name === 'Double Colorless Energy'"
+                        [class.bg-purple-600]="e.types?.[0] === 'Psychic' || e.types?.[0] === 'PSYCHIC' || e.name === 'Psychic Energy'"
+                        [class.bg-amber-800]="e.types?.[0] === 'Fighting' || e.types?.[0] === 'FIGHTING' || e.name === 'Fighting Energy'"
+                        [class.bg-slate-800]="e.types?.[0] === 'Darkness' || e.types?.[0] === 'DARKNESS' || e.name === 'Darkness Energy'"
+                        [class.bg-zinc-400]="e.types?.[0] === 'Metal' || e.types?.[0] === 'METAL' || e.name === 'Metal Energy'"
+                        [class.bg-pink-400]="e.types?.[0] === 'Fairy' || e.types?.[0] === 'FAIRY' || e.name === 'Fairy Energy'"
+                        [class.bg-slate-300]="e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Double Colorless Energy'"
+                        [class.bg-gradient-to-r]="e.name === 'Rainbow Energy'"
+                        [class.from-red-500]="e.name === 'Rainbow Energy'"
+                        [class.via-green-500]="e.name === 'Rainbow Energy'"
+                        [class.to-blue-500]="e.name === 'Rainbow Energy'"
+                        [title]="e.name"
+                      >
+                        {{ 
+                          e.name === 'Rainbow Energy' ? 'R' : 
+                          e.name === 'Double Colorless Energy' ? '2C' : 
+                          (e.types?.[0]?.[0] || 'E') 
+                        }}
+                      </span>
+                    }
+                  </div>
+                }
+              </article>
+              <!-- HP Meter -->
+              @if (active.card.hp) {
+                <div
+                  class="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                  role="img"
+                  [attr.aria-label]="'HP: ' + currentHp(active) + ' of ' + active.card.hp"
+                >
+                  <div
+                    class="h-full rounded-full transition-all duration-300"
+                    [style.width.%]="hpPercent(active)"
+                    [class.bg-neon-emerald]="hpPercent(active) > 50"
+                    [class.bg-vibrant-amber]="hpPercent(active) <= 50 && hpPercent(active) > 20"
+                    [class.bg-crimson-laser]="hpPercent(active) <= 20"
+                  ></div>
                 </div>
+                <span class="text-[8px] font-mono text-slate-400 leading-none">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
-            </article>
+            </div>
           } @else {
             <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono">
               Empty
@@ -197,18 +343,36 @@
             @for (p of playerBench(); track $index) {
               <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
                 @if (p) {
-                  <article 
-                    (click)="gameStateService.zoomCard(p.card)"
-                    class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
-                  >
-                    <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
-                    <!-- Placeholder damage counters (for Member 7) -->
-                    @if (p.damageCounters > 0) {
-                      <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
-                        {{ p.damageCounters * 10 }}
-                      </span>
+                  <div class="flex flex-col items-center gap-0.5">
+                    <article
+                      (click)="gameStateService.zoomCard(p.card)"
+                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                    >
+                      <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                      <!-- Placeholder damage counters (for Member 7) -->
+                      @if (p.damageCounters > 0) {
+                        <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
+                          {{ p.damageCounters * 10 }}
+                        </span>
+                      }
+                    </article>
+                    <!-- HP Meter -->
+                    @if (p.card.hp) {
+                      <div
+                        class="w-full h-1 bg-black/40 rounded-full overflow-hidden border border-white/10"
+                        role="img"
+                        [attr.aria-label]="'HP: ' + currentHp(p) + ' of ' + p.card.hp"
+                      >
+                        <div
+                          class="h-full rounded-full transition-all duration-300"
+                          [style.width.%]="hpPercent(p)"
+                          [class.bg-neon-emerald]="hpPercent(p) > 50"
+                          [class.bg-vibrant-amber]="hpPercent(p) <= 50 && hpPercent(p) > 20"
+                          [class.bg-crimson-laser]="hpPercent(p) <= 20"
+                        ></div>
+                      </div>
                     }
-                  </article>
+                  </div>
                 } @else {
                   <div class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/5 bg-white/2 flex items-center justify-center text-[10px] text-slate-700 font-mono">
                     Slot {{ $index + 1 }}

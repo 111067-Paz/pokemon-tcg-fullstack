@@ -5,10 +5,11 @@ import { filter, map } from 'rxjs/operators';
 import { AuthService } from './core/services/auth.service';
 import { NavbarComponent } from './shared/components/navbar/navbar';
 import { HeaderComponent } from './shared/components/header/header';
+import { AlertModalComponent } from './shared/components/alert-modal/alert-modal';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, HeaderComponent],
+  imports: [RouterOutlet, NavbarComponent, HeaderComponent, AlertModalComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush

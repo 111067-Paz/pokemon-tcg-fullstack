@@ -3,6 +3,7 @@ import { GameState, CardDTO, PokemonState, TurnFlags, MatchStatus, TurnPhase } f
 import { CardService } from '../../pokedex/data-access/card.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
+import { AlertService } from '../../../core/services/alert.service';
 
 // Mock of realistic XY1 cards
 const XY1_CARDS: CardDTO[] = [
@@ -91,7 +92,8 @@ const INITIAL_TURN_FLAGS: TurnFlags = {
   canEndTurn: true,
   hasDrawnCard: false,
   hasAttachedEnergy: false,
-  hasRetreated: false
+  hasRetreated: false,
+  hasUsedAbility: false
 };
 
 @Injectable({
@@ -101,6 +103,7 @@ export class GameStateService {
   private readonly cardService = inject(CardService);
   private readonly authService = inject(AuthService);
   private readonly wsService = inject(WebsocketService);
+  private readonly alertService = inject(AlertService);
 
   // Dynamic player ID derived from the authenticated trainer session
   readonly myPlayerId = computed(() => {
@@ -204,7 +207,9 @@ export class GameStateService {
             types: c.pokemonType ? [c.pokemonType] : c.energyType ? [c.energyType] : [],
             imageUrl: c.imageUrlLarge || c.imageUrlSmall,
             imageUrlSmall: c.imageUrlSmall,
-            imageUrlHiRes: c.imageUrlLarge
+            imageUrlHiRes: c.imageUrlLarge,
+            attacks: c.attacks || [],
+            abilities: c.abilities || []
           }));
           this.availableCards.set(mapped);
           console.log(`[GameStateService] Loaded ${mapped.length} real cards from backend.`);
@@ -427,7 +432,7 @@ export class GameStateService {
   // 8. Confirm placement and pass to prizes setup
   confirmPlacement(): void {
     if (!this.gameState().player.active) {
-      alert('You must place a Basic Pokémon in the Active slot before continuing.');
+      this.alertService.showWarning('You must place a Basic Pokémon in the Active slot before continuing.', 'INVALID PLACEMENT');
       return;
     }
     this.setupStep.set('PRIZES');
@@ -621,7 +626,7 @@ export class GameStateService {
       // Check for energy cards in hand
       const energyIndex = state.player.hand.findIndex(c => c.supertype === 'Energy');
       if (energyIndex === -1) {
-        alert('You do not have Energy cards in your hand to attach.');
+        this.alertService.showWarning('You do not have Energy cards in your hand to attach.', 'ENERGY ATTACHMENT');
         return state;
       }
 
@@ -651,12 +656,12 @@ export class GameStateService {
 
   executeRetreat(): void {
     this.gameState.update(state => {
-      if (!state.turnFlags.canRetreat || !state.player.active) return state;
+      if (state.player.active && !state.turnFlags.canRetreat) return state;
 
       // Check for available Pokémon on Bench to retreat
       const benchIndex = state.player.bench.findIndex(p => p !== null);
       if (benchIndex === -1) {
-        alert('You do not have any Pokémon on the Bench to retreat.');
+        this.alertService.showWarning('You do not have any Pokémon on the Bench to retreat.', 'RETREAT FAILED');
         return state;
       }
 
@@ -665,14 +670,18 @@ export class GameStateService {
 
       // Intercambiar
       const newBench = [...state.player.bench];
-      newBench[benchIndex] = activePokemon;
+      if (activePokemon) {
+        newBench[benchIndex] = activePokemon;
+      } else {
+        newBench[benchIndex] = null;
+      }
 
       return {
         ...state,
         turnFlags: {
           ...state.turnFlags,
-          canRetreat: false,
-          hasRetreated: true
+          canRetreat: activePokemon ? false : state.turnFlags.canRetreat,
+          hasRetreated: activePokemon ? true : state.turnFlags.hasRetreated
         },
         player: {
           ...state.player,
@@ -685,7 +694,7 @@ export class GameStateService {
 
   executeAttack(): void {
     if (!this.gameState().turnFlags.canAttack) return;
-    alert('Declaring attack! Resolving 30 damage on the opponent.');
+    this.alertService.showInfo('[DEV MOCK] Resolving 30 damage on the opponent — no WebSocket connection, this is a simulated result.', 'OFFLINE MODE');
 
     // Simular daño al oponente
     this.gameState.update(state => {

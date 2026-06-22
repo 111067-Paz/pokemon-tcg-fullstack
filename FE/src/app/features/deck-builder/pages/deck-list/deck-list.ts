@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
 import { DeckService, DeckSummaryDTO } from '../../../../core/services/deck.service';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
+import { AlertService } from '../../../../core/services/alert.service';
 
 @Component({
   selector: 'app-deck-list',
@@ -17,6 +18,7 @@ export class DeckListComponent {
   readonly authService = inject(AuthService);
   private readonly deckService = inject(DeckService);
   private readonly router = inject(Router);
+  private readonly alertService = inject(AlertService);
 
   // Active player info
   readonly player = computed(() => this.authService.currentPlayer());
@@ -91,7 +93,7 @@ export class DeckListComponent {
     } catch (err) {
       console.error('Error creating deck:', err);
       this.isCreating.set(false);
-      alert('No se pudo crear el mazo. Intente de nuevo.');
+      this.alertService.showError('Could not create deck. Please try again.', 'DECK CREATION FAILED');
     }
   }
 

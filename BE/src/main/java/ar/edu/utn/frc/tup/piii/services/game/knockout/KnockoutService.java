@@ -22,11 +22,26 @@ public class KnockoutService {
             int prizeCount = active.isEx() ? 2 : 1;
             opponent.takePrizeCards(prizeCount);
 
-            // Discard the active pokemon (stub removing from active slot)
+            // Discard the active pokemon and all its attachments
+            if (active.getBaseCard() != null) {
+                player.getDiscardPile().add(active.getBaseCard());
+            }
+            if (active.getAttachedEnergies() != null) {
+                player.getDiscardPile().addAll(active.getAttachedEnergies());
+            }
+            if (active.getAttachedTool() != null) {
+                player.getDiscardPile().add(active.getAttachedTool());
+            }
+
+            // Remove from active slot
             player.setActivePokemon(null);
-            
-            // The frontend/player action will handle promoting a benched pokemon later,
-            // or the game ends in VictoryConditionChecker if the bench is empty.
+
+            // Auto-promote first benched Pokémon if available
+            if (!player.getBench().isEmpty()) {
+                PokemonInPlay replacement = player.getBench().remove(0);
+                replacement.setActive(true);
+                player.setActivePokemon(replacement);
+            }
         }
 
         // Also check bench just in case collateral damage knocked them out
@@ -34,6 +49,17 @@ public class KnockoutService {
             if (pokemon.isKnockedOut()) {
                 int prizeCount = pokemon.isEx() ? 2 : 1;
                 opponent.takePrizeCards(prizeCount);
+
+                // Discard benched pokemon and all its attachments
+                if (pokemon.getBaseCard() != null) {
+                    player.getDiscardPile().add(pokemon.getBaseCard());
+                }
+                if (pokemon.getAttachedEnergies() != null) {
+                    player.getDiscardPile().addAll(pokemon.getAttachedEnergies());
+                }
+                if (pokemon.getAttachedTool() != null) {
+                    player.getDiscardPile().add(pokemon.getAttachedTool());
+                }
                 return true; // remove from bench
             }
             return false;

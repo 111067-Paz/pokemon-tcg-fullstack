@@ -32,7 +32,9 @@ public class GameStateService {
             mapToOpponentView(opponentState),
             state.isFirstTurnOfGame(),
             state.getCoinFlipResult(),
-            state.getTurnFlags()
+            state.getTurnFlags(),
+            state.getWinnerId(),
+            state.getVictoryType()
         );
     }
 
