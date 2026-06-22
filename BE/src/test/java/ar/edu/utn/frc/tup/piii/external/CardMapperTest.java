@@ -235,6 +235,8 @@ class CardMapperTest {
     assertEquals(TrainerSubtype.SUPPORTER, method.invoke(mapper, List.of("Supporter")));
     assertEquals(TrainerSubtype.STADIUM, method.invoke(mapper, List.of("Stadium")));
     assertEquals(TrainerSubtype.POKEMON_TOOL, method.invoke(mapper, List.of("Tool")));
+    assertEquals(TrainerSubtype.POKEMON_TOOL, method.invoke(mapper, List.of("Item", "Pokémon Tool")));
+    assertEquals(TrainerSubtype.POKEMON_TOOL, method.invoke(mapper, List.of("Item", "Tool")));
     assertEquals(TrainerSubtype.ACE_SPEC, method.invoke(mapper, List.of("Ace Spec")));
     assertEquals(TrainerSubtype.ITEM, method.invoke(mapper, (List<String>) null));
     assertEquals(TrainerSubtype.ITEM, method.invoke(mapper, Collections.emptyList()));
