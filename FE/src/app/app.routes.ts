@@ -52,10 +52,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/game/pages/board/board-page').then(m => m.BoardPage),
     canActivate: [authGuard]
   },
-  {
-    path: 'effects-demo',
-    loadComponent: () => import('./features/game/pages/effects-demo/effects-demo').then(m => m.EffectsDemoPage)
-  },
+  // {
+  //   path: 'effects-demo',
+  //   loadComponent: () => import('./features/game/pages/effects-demo/effects-demo').then(m => m.EffectsDemoPage)
+  // },
   {
     path: '**',
     loadComponent: () => import('./features/home/pages/not-found-page/not-found-page').then(m => m.NotFoundPage)

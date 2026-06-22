@@ -200,6 +200,71 @@ class GameActionDispatcherTest {
     }
 
     @Test
+    void dispatch_AttachEnergy_RainbowEnergy_AppliesDamage() {
+        UUID cardId = UUID.randomUUID();
+        CardDTO cardDef = CardDTO.builder().name("Rainbow Energy").supertype(CardSupertype.ENERGY).build();
+        CardInstance cardInstance = new CardInstance(cardId, cardDef);
+        player1.getHand().add(cardInstance);
+
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setCurrentHp(60);
+        activePip.setDamageCounters(0);
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Pikachu").build()));
+        player1.setActivePokemon(activePip);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new AttachEnergy(cardId.toString(), (long) activePip.getInPlayId().hashCode()));
+
+        assertTrue(player1.getHand().isEmpty());
+        assertTrue(activePip.getAttachedEnergies().contains(cardInstance));
+        assertTrue(state.getTurnFlags().isHasAttachedEnergy());
+        
+        // Rainbow Energy should apply 10 damage (1 counter) when attached
+        assertEquals(1, activePip.getDamageCounters());
+        assertEquals(50, activePip.getCurrentHp());
+
+        // Events should contain DAMAGE_APPLIED and ATTACH_ENERGY
+        assertEquals(2, events.size());
+        assertEquals("DAMAGE_APPLIED", events.get(0).getType());
+        assertEquals("ATTACH_ENERGY", events.get(1).getType());
+    }
+
+    @Test
+    void dispatch_Retreat_DoubleColorlessEnergy_DiscardsCorrectly() {
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        activePip.setConditions(new HashSet<>(List.of(SpecialCondition.BURNED)));
+        activePip.setActive(true);
+        activePip.setAttachedEnergies(new ArrayList<>());
+        CardDTO activeDef = CardDTO.builder().name("Pikachu").retreatCost(2).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        player1.setActivePokemon(activePip);
+
+        CardInstance dce = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Double Colorless Energy").build());
+        activePip.getAttachedEnergies().add(dce);
+
+        PokemonInPlay benchPip = new PokemonInPlay();
+        benchPip.setInPlayId(UUID.randomUUID());
+        benchPip.setActive(false);
+        benchPip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Bulbasaur").build()));
+        player1.getBench().add(benchPip);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new Retreat((long) benchPip.getInPlayId().hashCode()));
+
+        assertTrue(activePip.getConditions().isEmpty());
+        assertFalse(activePip.isActive());
+        assertTrue(activePip.getAttachedEnergies().isEmpty()); // The DCE (which satisfies 2 cost) is discarded
+        assertTrue(player1.getDiscardPile().contains(dce));
+        assertTrue(player1.getBench().contains(activePip));
+        assertFalse(player1.getBench().contains(benchPip));
+        assertEquals(benchPip, player1.getActivePokemon());
+        assertTrue(benchPip.isActive());
+        assertTrue(state.getTurnFlags().isHasRetreated());
+        assertEquals(1, events.size());
+        assertEquals("RETREAT_POKEMON", events.get(0).getType());
+    }
+
+    @Test
     void dispatch_Retreat() {
         PokemonInPlay activePip = new PokemonInPlay();
         activePip.setInPlayId(UUID.randomUUID());

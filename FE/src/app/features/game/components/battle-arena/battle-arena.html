@@ -117,6 +117,38 @@
                     }
                   </div>
                 }
+                <!-- Attached Energies (Opponent) -->
+                @if (active.attachedEnergies.length > 0) {
+                  <div class="absolute bottom-1 left-1 flex flex-wrap max-w-[90%] gap-0.5 z-10">
+                    @for (e of active.attachedEnergies; track $index) {
+                      <span 
+                        class="h-3.5 w-3.5 rounded-full border border-white/20 flex items-center justify-center text-[7px] text-white font-black shadow-sm"
+                        [class.bg-green-600]="e.types?.[0] === 'Grass' || e.types?.[0] === 'GRASS' || e.name === 'Grass Energy'"
+                        [class.bg-red-500]="e.types?.[0] === 'Fire' || e.types?.[0] === 'FIRE' || e.name === 'Fire Energy'"
+                        [class.bg-blue-500]="e.types?.[0] === 'Water' || e.types?.[0] === 'WATER' || e.name === 'Water Energy'"
+                        [class.bg-yellow-400]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.name === 'Lightning Energy'"
+                        [class.text-black]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Lightning Energy' || e.name === 'Double Colorless Energy'"
+                        [class.bg-purple-600]="e.types?.[0] === 'Psychic' || e.types?.[0] === 'PSYCHIC' || e.name === 'Psychic Energy'"
+                        [class.bg-amber-800]="e.types?.[0] === 'Fighting' || e.types?.[0] === 'FIGHTING' || e.name === 'Fighting Energy'"
+                        [class.bg-slate-800]="e.types?.[0] === 'Darkness' || e.types?.[0] === 'DARKNESS' || e.name === 'Darkness Energy'"
+                        [class.bg-zinc-400]="e.types?.[0] === 'Metal' || e.types?.[0] === 'METAL' || e.name === 'Metal Energy'"
+                        [class.bg-pink-400]="e.types?.[0] === 'Fairy' || e.types?.[0] === 'FAIRY' || e.name === 'Fairy Energy'"
+                        [class.bg-slate-300]="e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Double Colorless Energy'"
+                        [class.bg-gradient-to-r]="e.name === 'Rainbow Energy'"
+                        [class.from-red-500]="e.name === 'Rainbow Energy'"
+                        [class.via-green-500]="e.name === 'Rainbow Energy'"
+                        [class.to-blue-500]="e.name === 'Rainbow Energy'"
+                        [title]="e.name"
+                      >
+                        {{ 
+                          e.name === 'Rainbow Energy' ? 'R' : 
+                          e.name === 'Double Colorless Energy' ? '2C' : 
+                          (e.types?.[0]?.[0] || 'E') 
+                        }}
+                      </span>
+                    }
+                  </div>
+                }
               </article>
               <!-- HP Meter -->
               @if (active.card.hp) {
@@ -251,10 +283,32 @@
                 }
                 <!-- Attached Energies -->
                 @if (active.attachedEnergies.length > 0) {
-                  <div class="absolute bottom-1 left-1 flex gap-0.5">
+                  <div class="absolute bottom-1 left-1 flex flex-wrap max-w-[90%] gap-0.5 z-10">
                     @for (e of active.attachedEnergies; track $index) {
-                      <span class="h-4 w-4 rounded-full bg-white/20 border border-white/10 flex items-center justify-center text-[8px] text-white font-black" [title]="e.name">
-                        E
+                      <span 
+                        class="h-3.5 w-3.5 rounded-full border border-white/20 flex items-center justify-center text-[7px] text-white font-black shadow-sm"
+                        [class.bg-green-600]="e.types?.[0] === 'Grass' || e.types?.[0] === 'GRASS' || e.name === 'Grass Energy'"
+                        [class.bg-red-500]="e.types?.[0] === 'Fire' || e.types?.[0] === 'FIRE' || e.name === 'Fire Energy'"
+                        [class.bg-blue-500]="e.types?.[0] === 'Water' || e.types?.[0] === 'WATER' || e.name === 'Water Energy'"
+                        [class.bg-yellow-400]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.name === 'Lightning Energy'"
+                        [class.text-black]="e.types?.[0] === 'Lightning' || e.types?.[0] === 'LIGHTNING' || e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Lightning Energy' || e.name === 'Double Colorless Energy'"
+                        [class.bg-purple-600]="e.types?.[0] === 'Psychic' || e.types?.[0] === 'PSYCHIC' || e.name === 'Psychic Energy'"
+                        [class.bg-amber-800]="e.types?.[0] === 'Fighting' || e.types?.[0] === 'FIGHTING' || e.name === 'Fighting Energy'"
+                        [class.bg-slate-800]="e.types?.[0] === 'Darkness' || e.types?.[0] === 'DARKNESS' || e.name === 'Darkness Energy'"
+                        [class.bg-zinc-400]="e.types?.[0] === 'Metal' || e.types?.[0] === 'METAL' || e.name === 'Metal Energy'"
+                        [class.bg-pink-400]="e.types?.[0] === 'Fairy' || e.types?.[0] === 'FAIRY' || e.name === 'Fairy Energy'"
+                        [class.bg-slate-300]="e.types?.[0] === 'Colorless' || e.types?.[0] === 'COLORLESS' || e.name === 'Double Colorless Energy'"
+                        [class.bg-gradient-to-r]="e.name === 'Rainbow Energy'"
+                        [class.from-red-500]="e.name === 'Rainbow Energy'"
+                        [class.via-green-500]="e.name === 'Rainbow Energy'"
+                        [class.to-blue-500]="e.name === 'Rainbow Energy'"
+                        [title]="e.name"
+                      >
+                        {{ 
+                          e.name === 'Rainbow Energy' ? 'R' : 
+                          e.name === 'Double Colorless Energy' ? '2C' : 
+                          (e.types?.[0]?.[0] || 'E') 
+                        }}
                       </span>
                     }
                   </div>

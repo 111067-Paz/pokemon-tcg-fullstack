@@ -109,6 +109,11 @@ public class GameActionDispatcher {
                     target.getAttachedEnergies().add(energyInstance);
                     state.getTurnFlags().setHasAttachedEnergy(true);
 
+                    if (energyInstance.getCardDefinition().getName() != null && energyInstance.getCardDefinition().getName().equalsIgnoreCase("Rainbow Energy")) {
+                        target.takeDamage(1);
+                        events.add(new GameEvent("DAMAGE_APPLIED", "Rainbow Energy placed 1 damage counter on " + target.getBaseCard().getCardDefinition().getName(), playerId));
+                    }
+
                     events.add(new GameEvent("ATTACH_ENERGY", "Attached Energy " + energyInstance.getCardDefinition().getName() + " to " + target.getBaseCard().getCardDefinition().getName(), playerId));
                 }
             }
@@ -123,9 +128,20 @@ public class GameActionDispatcher {
                         // Discard retreat cost energies automatically
                         int cost = getActualRetreatCost(state, active);
                         if (cost > 0 && active.getAttachedEnergies() != null) {
-                            List<CardInstance> discarded = active.getAttachedEnergies().stream()
-                                    .limit(cost)
-                                    .collect(Collectors.toList());
+                            List<CardInstance> discarded = new ArrayList<>();
+                            int satisfied = 0;
+                            for (CardInstance ci : active.getAttachedEnergies()) {
+                                discarded.add(ci);
+                                CardDTO def = ci.getCardDefinition();
+                                if (def.getName() != null && def.getName().equalsIgnoreCase("Double Colorless Energy")) {
+                                    satisfied += 2;
+                                } else {
+                                    satisfied += 1;
+                                }
+                                if (satisfied >= cost) {
+                                    break;
+                                }
+                            }
 
                             active.getAttachedEnergies().removeAll(discarded);
                             player.getDiscardPile().addAll(discarded);

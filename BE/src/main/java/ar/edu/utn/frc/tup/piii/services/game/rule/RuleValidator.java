@@ -15,6 +15,7 @@ import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -242,7 +243,11 @@ public class RuleValidator {
             // Energy Cost Validation
             int cost = getActualRetreatCost(state, active);
             if (cost > 0) {
-                if (active.getAttachedEnergies().size() < cost) {
+                int availableRetreatEnergy = 0;
+                for (CardInstance ci : active.getAttachedEnergies()) {
+                    availableRetreatEnergy += getProvidedEnergies(ci).size();
+                }
+                if (availableRetreatEnergy < cost) {
                     return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Your Active Pokemon does not have enough energy attached to retreat (requires " + cost + ").");
                 }
             }
@@ -295,18 +300,24 @@ public class RuleValidator {
                     .filter(t -> t == ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS)
                     .count();
 
-            java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> available = attached.stream()
-                    .map(ci -> ci.getCardDefinition().getEnergyType())
-                    .collect(java.util.stream.Collectors.toList());
-
-            // 1. Satisfy specific energy types first
-            for (ar.edu.utn.frc.tup.piii.enums.EnergyType required : specificCosts) {
-                if (!available.remove(required)) {
-                    return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
-                }
+            java.util.List<ar.edu.utn.frc.tup.piii.enums.EnergyType> available = new java.util.ArrayList<>();
+            for (CardInstance ci : attached) {
+                available.addAll(getProvidedEnergies(ci));
             }
 
-            // 2. Satisfy colorless requirements with the remaining pool
+            // 1. Satisfy specific energy types first (with direct match or wildcard/null fallback)
+            for (ar.edu.utn.frc.tup.piii.enums.EnergyType required : specificCosts) {
+                if (available.remove(required)) {
+                    continue;
+                }
+                // Fallback to wildcard (null)
+                if (available.remove(null)) {
+                    continue;
+                }
+                return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
+            }
+
+            // 2. Satisfy colorless requirements with any remaining energies
             if (available.size() < colorlessCount) {
                 return ValidationResult.fail(RuleViolation.INSUFFICIENT_ENERGY, "Insufficient energy to perform attack: " + attack.getName());
             }
@@ -389,5 +400,22 @@ public class RuleValidator {
             }
         }
         return cost;
+    }
+
+    private List<ar.edu.utn.frc.tup.piii.enums.EnergyType> getProvidedEnergies(CardInstance ci) {
+        if (ci == null || ci.getCardDefinition() == null) {
+            return List.of();
+        }
+        CardDTO def = ci.getCardDefinition();
+        if (def.getName() != null && def.getName().equalsIgnoreCase("Double Colorless Energy")) {
+            return List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS, ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
+        }
+        if (def.getName() != null && def.getName().equalsIgnoreCase("Rainbow Energy")) {
+            // Represent wildcard energy as a list containing null
+            List<ar.edu.utn.frc.tup.piii.enums.EnergyType> wildcards = new ArrayList<>();
+            wildcards.add(null);
+            return wildcards;
+        }
+        return def.getEnergyType() != null ? List.of(def.getEnergyType()) : List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
     }
 }
