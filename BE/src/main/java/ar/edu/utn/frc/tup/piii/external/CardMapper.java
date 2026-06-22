@@ -351,6 +351,12 @@ public class CardMapper {
         }
 
         for (String subtype : subtypes) {
+            if ("Tool".equalsIgnoreCase(subtype) || "Pokémon Tool".equalsIgnoreCase(subtype)) {
+                return TrainerSubtype.POKEMON_TOOL;
+            }
+        }
+
+        for (String subtype : subtypes) {
             if ("Item".equalsIgnoreCase(subtype)) {
                 return TrainerSubtype.ITEM;
             }
@@ -359,9 +365,6 @@ public class CardMapper {
             }
             if ("Stadium".equalsIgnoreCase(subtype)) {
                 return TrainerSubtype.STADIUM;
-            }
-            if ("Tool".equalsIgnoreCase(subtype)) {
-                return TrainerSubtype.POKEMON_TOOL;
             }
             if ("Ace Spec".equalsIgnoreCase(subtype)) {
                 return TrainerSubtype.ACE_SPEC;

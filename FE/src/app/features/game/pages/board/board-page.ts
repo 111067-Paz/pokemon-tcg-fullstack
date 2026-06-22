@@ -555,7 +555,14 @@ export class BoardPage implements OnInit {
 
     if (this.wsService.isConnected()) {
       const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
-      if (subtypesLower.includes('item')) {
+      if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+        this.actionService.dispatch(matchId, {
+          type: 'ATTACH_TOOL',
+          playerId: playerId,
+          toolCardId: card.id,
+          targetPokemonId: targetId
+        });
+      } else if (subtypesLower.includes('item')) {
         this.actionService.dispatch(matchId, {
           type: 'PLAY_ITEM',
           playerId: playerId,
@@ -574,13 +581,6 @@ export class BoardPage implements OnInit {
           type: 'PLAY_STADIUM',
           playerId: playerId,
           stadiumCardId: card.id
-        });
-      } else if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
-        this.actionService.dispatch(matchId, {
-          type: 'ATTACH_TOOL',
-          playerId: playerId,
-          toolCardId: card.id,
-          targetPokemonId: targetId
         });
       }
     } else {
