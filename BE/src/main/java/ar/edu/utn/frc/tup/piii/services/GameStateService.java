@@ -52,6 +52,9 @@ public class GameStateService {
     }
 
     private OpponentViewDTO mapToOpponentView(PlayerState ps) {
+        if (ps == null) {
+            return null;
+        }
         return new OpponentViewDTO(
             ps.getUserId(),
             ps.getHand().size(), // Only size!
