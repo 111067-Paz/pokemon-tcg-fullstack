@@ -23,6 +23,7 @@ public class AttackContext {
     private int calculatedDamage = 0;
     private boolean attackFailed = false;
     private boolean turnEnded = false;
+    private Long targetPokemonId;
 
     public AttackContext(GameState gameState, Long attackerId, String attackName, int baseDamage) {
         this(gameState, attackerId, attackName, baseDamage, null);

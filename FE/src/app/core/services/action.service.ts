@@ -128,7 +128,8 @@ export class ActionService {
     } else if (action.type === 'DECLARE_ATTACK') {
       payload = {
         type: 'DECLARE_ATTACK',
-        attackIndex: action.attackIndex
+        attackIndex: action.attackIndex,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
       };
     } else if (action.type === 'END_TURN') {
       payload = {

@@ -33,6 +33,12 @@ export class ActionBarComponent {
   // Attack selection output event (emitted when there's more than one attack to choose from)
   readonly openAttackSelection = output<{ index: number; name: string; damage: string; cost: string }[]>();
 
+  // Forced-switch target selection output event (emitted when the single available attack requires choosing an opponent's Benched Pokémon)
+  readonly openSwitchTargetSelection = output<number>();
+
+  // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
+  private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
+
   // Time formatting: mm:ss
   readonly formattedTime = computed(() => {
     const time = this.gameState().timeRemaining;
@@ -141,6 +147,11 @@ export class ActionBarComponent {
           cost: (a.energyCost ?? []).join(', ')
         }));
         this.openAttackSelection.emit(options);
+        return;
+      }
+
+      if (this.ATTACKS_REQUIRING_SWITCH_TARGET.has(attacks[0].name)) {
+        this.openSwitchTargetSelection.emit(0);
         return;
       }
 

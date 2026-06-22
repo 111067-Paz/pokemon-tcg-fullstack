@@ -20,6 +20,7 @@ import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -328,6 +329,24 @@ class GameActionDispatcherTest {
         verify(turnManager, never()).endTurn(any());
         assertEquals(1, events.size());
         assertEquals("ATTACK_RESOLVED", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_DeclareAttack_PassesTargetPokemonIdToContext() {
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setInPlayId(UUID.randomUUID());
+        AttackDTO attack = AttackDTO.builder().name("Luring Glow").baseDamage(0).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Volbeat").attacks(List.of(attack)).build()));
+        player1.setActivePokemon(activePip);
+
+        AttackHandler attackHandler = mock(AttackHandler.class);
+        when(attackChainBuilder.buildChain()).thenReturn(attackHandler);
+
+        gameActionDispatcher.dispatch(state, p1Id, new DeclareAttack(0, 12345L));
+
+        ArgumentCaptor<AttackContext> ctxCaptor = ArgumentCaptor.forClass(AttackContext.class);
+        verify(attackHandler).process(ctxCaptor.capture());
+        assertEquals(12345L, ctxCaptor.getValue().getTargetPokemonId());
     }
 
     @Test

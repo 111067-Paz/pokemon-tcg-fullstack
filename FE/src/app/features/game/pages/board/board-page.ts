@@ -72,6 +72,14 @@ export class BoardPage implements OnInit {
   readonly isAttackSelectionOpen = signal(false);
   readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string }[]>([]);
 
+  // Forced-switch target selection states (e.g. Volbeat's "Luring Glow")
+  readonly isSwitchTargetSelectionOpen = signal(false);
+  readonly switchTargetOptions = signal<any[]>([]);
+  private pendingSwitchAttackIndex = 0;
+
+  // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
+  private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
+
   // Active attack elemental animation overlay state
   readonly activeAttackEffect = signal<{ target: 'player' | 'opponent', type: string } | null>(null);
   readonly shakeScreen = signal<boolean>(false);
@@ -615,10 +623,37 @@ export class BoardPage implements OnInit {
 
   selectAttack(attackIndex: number): void {
     this.isAttackSelectionOpen.set(false);
+    const attackName = this.attackOptions().find(o => o.index === attackIndex)?.name;
+
+    if (attackName && this.ATTACKS_REQUIRING_SWITCH_TARGET.has(attackName)) {
+      this.openSwitchTargetSelectionModal(attackIndex);
+      return;
+    }
+
     this.actionService.dispatch(this.gameState().matchId, {
       type: 'DECLARE_ATTACK',
       playerId: this.gameState().player.id,
       attackIndex: attackIndex
+    });
+  }
+
+  openSwitchTargetSelectionModal(attackIndex: number): void {
+    this.pendingSwitchAttackIndex = attackIndex;
+    this.switchTargetOptions.set(this.gameState().opponent.bench.filter(p => p !== null));
+    this.isSwitchTargetSelectionOpen.set(true);
+  }
+
+  closeSwitchTargetSelection(): void {
+    this.isSwitchTargetSelectionOpen.set(false);
+  }
+
+  selectSwitchTarget(target: any): void {
+    this.isSwitchTargetSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingSwitchAttackIndex,
+      targetPokemonId: target.uuid
     });
   }
 
@@ -750,7 +785,7 @@ export class BoardPage implements OnInit {
     if (progress >= 0.6) return; // Stop emitting new traveling particles after 60% progress
 
     if (type === 'fire') {
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 1; i++) {
         const angle = Math.atan2(endY - startY, endX - startX) + (Math.random() - 0.5) * 0.35;
         const speed = 5 + Math.random() * 6;
         this.particles.push({

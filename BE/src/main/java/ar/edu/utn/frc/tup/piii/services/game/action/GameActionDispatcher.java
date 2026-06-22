@@ -245,6 +245,7 @@ public class GameActionDispatcher {
                     if (index >= 0 && index < attacks.size()) {
                         AttackDTO attack = attacks.get(index);
                         AttackContext ctx = new AttackContext(state, playerId, attack.getName(), attack.getBaseDamage(), attack.getEffectText());
+                        ctx.setTargetPokemonId(declare.targetPokemonId());
 
                         // Process the CoR Chain
                         attackChainBuilder.buildChain().process(ctx);
