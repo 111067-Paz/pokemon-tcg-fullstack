@@ -37,7 +37,7 @@ class AttackChainBuilderTest {
     void setUp() {
         energyValidationHandler = new EnergyValidationHandler();
         confusionCheckHandler = new ConfusionCheckHandler(null);
-        selectionHandler = new SelectionHandler();
+        selectionHandler = new SelectionHandler(null);
         preAttackHandler = new PreAttackHandler();
         modifierHandler = new ModifierHandler();
         damageCalculationHandler = new DamageCalculationHandler(null);

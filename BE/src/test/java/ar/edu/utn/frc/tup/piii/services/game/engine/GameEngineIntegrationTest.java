@@ -65,7 +65,7 @@ class GameEngineIntegrationTest {
         DamageCalculator damageCalculator = new DamageCalculator();
         EnergyValidationHandler evh = new EnergyValidationHandler();
         ConfusionCheckHandler cch = new ConfusionCheckHandler(realStatusEffectManager);
-        SelectionHandler sh = new SelectionHandler();
+        SelectionHandler sh = new SelectionHandler(new ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipService());
         PreAttackHandler pah = new PreAttackHandler();
         ModifierHandler mh = new ModifierHandler();
         DamageCalculationHandler dch = new DamageCalculationHandler(damageCalculator);
