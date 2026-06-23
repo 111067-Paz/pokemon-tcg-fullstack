@@ -179,9 +179,4 @@ export class ActionBarComponent {
       this.gameStateService.switchTurn();
     }
   }
-
-  // Developer quick testing simulation methods
-  simulateToggleTurn(): void {
-    this.gameStateService.switchTurn();
-  }
 }
