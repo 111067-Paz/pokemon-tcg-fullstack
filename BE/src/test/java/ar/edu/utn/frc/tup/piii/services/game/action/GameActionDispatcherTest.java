@@ -482,11 +482,11 @@ class GameActionDispatcherTest {
         doAnswer(invocation -> {
             player1.getHand().add(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Drawn Card").build()));
             return null;
-        }).when(cardEffectStrategy).execute(state, p1Id, cardDef, null);
+        }).when(cardEffectStrategy).execute(state, p1Id, cardDef, null, null);
 
         List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new UseAbility((long) activePip.getInPlayId().hashCode(), 0));
 
-        verify(cardEffectStrategy).execute(state, p1Id, cardDef, null);
+        verify(cardEffectStrategy).execute(state, p1Id, cardDef, null, null);
         assertEquals(1, events.size());
         assertEquals("ABILITY_USED", events.get(0).getType());
         assertEquals("Used ability: Mystical Fire from Delphox", events.get(0).getMessage());

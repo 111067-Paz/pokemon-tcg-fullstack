@@ -348,6 +348,11 @@ public class RuleValidator {
         }
 
         PokemonInPlay pokemon = pokemonOpt.get();
+        if (state.getTurnFlags().getUsedAbilityPokemonIds() != null
+                && state.getTurnFlags().getUsedAbilityPokemonIds().contains(pokemon.getInPlayId())) {
+            return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "This Pokémon has already used its ability this turn.");
+        }
+
         List<AbilityDTO> abilities = pokemon.getBaseCard().getCardDefinition().getAbilities();
         if (abilities == null || action.abilityIndex() < 0 || action.abilityIndex() >= abilities.size()) {
             return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Ability index " + action.abilityIndex() + " not found on target Pokemon.");
