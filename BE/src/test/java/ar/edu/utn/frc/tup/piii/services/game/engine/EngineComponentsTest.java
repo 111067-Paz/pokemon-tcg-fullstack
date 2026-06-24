@@ -142,6 +142,7 @@ class EngineComponentsTest {
         assertThat(resultWinner.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_FINISHED"))).isTrue();
 
         // 4. Sudden Death victory check (no winner ID)
+        state.setStatus(GameStatus.ACTIVE);
         VictoryResult suddenDeathResult = new VictoryResult(null, ar.edu.utn.frc.tup.piii.enums.VictoryType.SUDDEN_DEATH);
         when(victoryChecker.check(state)).thenReturn(Optional.of(suddenDeathResult));
         GameResult resultSudden = engine.processAction(state, 1L, action);
