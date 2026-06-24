@@ -1,13 +1,13 @@
 <div class="h-screen bg-void text-slate-100 flex flex-col font-sans overflow-hidden" [class.shake-screen]="shakeScreen()">
   <!-- Encabezado de control e información de turno (Action Bar) -->
   <header role="banner" class="border-b border-white/8 bg-glass-navy/30 backdrop-blur-md shrink-0 z-30">
-    <app-action-bar 
-      [isLogOpen]="isLogOpen()" 
-      [isChatOpen]="isChatOpen()" 
-      (toggleLog)="toggleLog()" 
-      (toggleChat)="toggleChat()" 
-      (openRetreat)="openRetreatSelection($event)" 
-      (openAttackSelection)="openAttackSelectionModal($event)" 
+    <app-action-bar
+      [isLogOpen]="isLogOpen()"
+      [isChatOpen]="isChatOpen()"
+      (toggleLog)="toggleLog()"
+      (toggleChat)="toggleChat()"
+      (openRetreat)="openRetreatSelection($event)"
+      (openAttackSelection)="openAttackSelectionModal($event)"
       (openSwitchTargetSelection)="openSwitchTargetSelectionModal($event)"
     ></app-action-bar>
   </header>
@@ -15,7 +15,7 @@
   <!-- Contenedor del Tablero Principal -->
   <!-- Contenedor del Tablero Principal (Pantalla Completa) -->
   <main class="flex-1 min-h-0 w-full max-w-full mx-auto px-2 py-2 sm:px-4 sm:py-3 relative overflow-hidden flex">
-    
+
     <!-- Zona de Juego Izquierda (Ahora ocupa 100% de la pantalla) -->
     <section aria-label="Zona de Juego" class="flex-1 flex flex-col min-h-0 overflow-hidden">
       @if (showStartAnimation() && gameState().coinFlipResult) {
@@ -29,15 +29,63 @@
         <app-setup-arena class="flex-1 flex flex-col min-h-0"></app-setup-arena>
       } @else {
         <!-- Mesa de combate activa -->
-        <app-battle-arena class="flex-1 flex flex-col min-h-0"></app-battle-arena>
+        <app-battle-arena
+          class="flex-1 flex flex-col min-h-0"
+          (onAttack)="openAttackSelectionFromZoom(null)"
+          (onRetreat)="openRetreatSelectionFromZoom(null)"
+        ></app-battle-arena>
       }
     </section>
+
+    <!-- SECTOR: TURN CONTROL CENTER (Alternative 1) -->
+    @if (gameState().status === 'ACTIVE') {
+      <div
+        [ngClass]="{
+          'right-[608px]': isLogOpen() && isChatOpen(),
+          'right-[304px]': (isLogOpen() && !isChatOpen()) || (!isLogOpen() && isChatOpen()),
+          'right-4': !isLogOpen() && !isChatOpen()
+        }"
+        class="fixed bottom-28 flex items-center gap-2 z-40 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-xl p-2.5 shadow-2xl select-none animate-fade-in shrink-0 transition-all duration-300"
+      >
+        @if (isMyTurn()) {
+          @if (currentPhase() === 'DRAW') {
+            <!-- Draw Card Action -->
+            <button
+              type="button"
+              (click)="drawCard()"
+              [disabled]="!gameState().turnFlags.canDrawCard"
+              class="h-11 px-6 font-outfit font-black text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer flex items-center gap-1.5"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              DRAW CARD
+            </button>
+          } @else {
+            <!-- End Turn Action -->
+            <button
+              type="button"
+              (click)="endTurn()"
+              [disabled]="!gameState().turnFlags.canEndTurn"
+              class="h-11 px-6 font-outfit font-black text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            >
+              END TURN
+            </button>
+          }
+        } @else {
+          <!-- Opponent's Turn Placeholder (Passive) -->
+          <div class="h-11 px-4 rounded-lg bg-white/5 border border-white/5 flex items-center justify-center font-outfit font-black text-xs text-slate-500 tracking-wider">
+            OPPONENT'S TURN
+          </div>
+        }
+      </div>
+    }
 
     <!-- PANELES DE SUPERPOSICIÓN FLOTANTES (OVERLAYS) -->
 
     <!-- Panel 1: Registro de Partida (Logs) -->
     @if (isLogOpen()) {
-      <div 
+      <div
         [ngClass]="{
           'right-[304px]': isChatOpen(),
           'right-4': !isChatOpen()
@@ -55,7 +103,7 @@
           @for (log of matchLogs(); track log.id) {
             <div class="p-2 rounded bg-white/3 border border-white/5 shadow-inner">
               <time class="text-cyber-indigo text-[9px] block mb-0.5">{{ log.timestamp }}</time>
-              <p 
+              <p
                 [class.text-vibrant-amber]="log.type === 'COIN_FLIP' || log.type === 'MULLIGAN'"
                 [class.text-neon-emerald]="log.type === 'GAME_SETUP_FINALIZED' || log.type === 'GAME_FINISHED' || log.type === 'ABILITY_USED'"
                 [class.text-crimson-laser]="log.type === 'ATTACK_RESOLVED' || log.type === 'DAMAGE_APPLIED' || log.type === 'ATTACK_FAILED' || log.type === 'ABILITY_FAILED'"
@@ -97,10 +145,10 @@
               <span class="font-outfit font-bold text-[10px]" [class.text-cyber-indigo]="msg.senderId === myPlayerId()" [class.text-electric-purple]="msg.senderId !== myPlayerId()">
                 {{ msg.senderName }} @if (msg.senderId === myPlayerId()) { (You) }
               </span>
-              <div 
-                [class.bg-cyber-indigo/10]="msg.senderId === myPlayerId()" 
+              <div
+                [class.bg-cyber-indigo/10]="msg.senderId === myPlayerId()"
                 [class.border-cyber-indigo/20]="msg.senderId === myPlayerId()"
-                [class.bg-electric-purple/10]="msg.senderId !== myPlayerId()" 
+                [class.bg-electric-purple/10]="msg.senderId !== myPlayerId()"
                 [class.border-electric-purple/20]="msg.senderId !== myPlayerId()"
                 class="border rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight break-words"
               >
@@ -120,19 +168,19 @@
         <!-- Caja de Texto del Chat -->
         <footer class="p-3 border-t border-white/8 bg-void/20 flex gap-2 shrink-0">
           <label for="chat-message-input" class="sr-only">Type a chat message</label>
-          <input 
+          <input
             #chatInput
             id="chat-message-input"
-            type="text" 
-            placeholder="Message (max 50 chars)..." 
+            type="text"
+            placeholder="Message (max 50 chars)..."
             maxlength="50"
             [disabled]="!isConnected()"
             (keyup.enter)="sendChatMessage(chatInput.value); chatInput.value = ''"
             class="flex-1 bg-void/50 border border-white/8 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyber-indigo transition-colors placeholder:text-slate-500 disabled:opacity-40 disabled:cursor-not-allowed"
           />
-          <button 
-            type="button" 
-            [disabled]="!isConnected()" 
+          <button
+            type="button"
+            [disabled]="!isConnected()"
             (click)="sendChatMessage(chatInput.value); chatInput.value = ''"
             aria-label="Send message"
             class="p-1.5 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white hover:opacity-90 active:scale-95 disabled:opacity-30 disabled:pointer-events-none text-xs flex items-center justify-center shrink-0 transition-all cursor-pointer"
@@ -149,19 +197,19 @@
 
   <!-- CAPA DE ZOOM DETALLADO DE CARTA (GLOBAL) -->
   @if (gameStateService.zoomedCard(); as card) {
-    <div 
+    <div
       (click)="gameStateService.closeZoom()"
       class="fixed inset-0 bg-void/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-fade-in cursor-pointer"
       role="dialog"
       aria-modal="true"
       aria-label="Card Preview"
     >
-      <div 
+      <div
         (click)="$event.stopPropagation()"
         class="bg-glass-navy/95 border border-white/10 rounded-2xl p-6 max-w-[280px] sm:max-w-xs w-full shadow-2xl flex flex-col items-center gap-4 relative animate-scale-up cursor-default"
       >
         <!-- Botón de Cerrar -->
-        <button 
+        <button
           type="button"
           (click)="gameStateService.closeZoom()"
           class="absolute top-3 right-3 h-7 w-7 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-200 cursor-pointer"
@@ -205,7 +253,7 @@
             @if (isCardInHand(card.id)) {
               <!-- If Basic Pokemon: Play to Bench -->
               @if (card.supertype === 'Pokémon' && card.subtypes.includes('Basic')) {
-                <button 
+                <button
                   type="button"
                   (click)="playBasicPokemonToBench(card)"
                   class="w-full py-2 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all cursor-pointer text-center"
@@ -215,7 +263,7 @@
               }
               <!-- If Energy: Attach to Active -->
               @if (card.supertype === 'Energy') {
-                <button 
+                <button
                   type="button"
                   [disabled]="!gameState().turnFlags.canAttachEnergy"
                   (click)="attachEnergyToActive(card)"
@@ -226,7 +274,7 @@
               }
               <!-- If Trainer: Play Trainer -->
               @if (card.supertype === 'Trainer') {
-                <button 
+                <button
                   type="button"
                   [disabled]="!gameState().turnFlags.canPlayTrainer"
                   (click)="playTrainerCard(card)"
@@ -237,7 +285,7 @@
               }
             }
             @if (isCardOnBench(card.id)) {
-              <button 
+              <button
                 type="button"
                 [disabled]="gameState().player.active ? !gameState().turnFlags.canRetreat : false"
                 (click)="retreatToBenchPokemon(card)"
@@ -246,6 +294,7 @@
                 Promover a Activo / Retirar (Promote to Active / Retreat)
               </button>
             }
+
           </div>
         }
       </div>
@@ -253,11 +302,11 @@
   }
 
   <!-- Trainer Target Selection Modal -->
-  <app-modal 
-    [isOpen]="isTrainerTargetOpen()" 
-    [title]="trainerTargetTitle()" 
-    [closeOnBackdropClick]="true" 
-    [closeOnEscape]="true" 
+  <app-modal
+    [isOpen]="isTrainerTargetOpen()"
+    [title]="trainerTargetTitle()"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
     (close)="closeTrainerTargetSelection()"
   >
     <div class="flex flex-col gap-3">
@@ -266,15 +315,15 @@
       </p>
 
       @for (option of trainerTargetOptions(); track option.uuid) {
-        <button 
+        <button
           type="button"
           (click)="selectTrainerTarget(option.uuid)"
           class="w-full p-4 rounded-xl border border-white/8 hover:border-purple-500/30 bg-white/3 hover:bg-purple-500/5 text-left flex items-center justify-between group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500"
         >
           <div class="flex items-center gap-3">
-            <img 
-              [src]="option.imageUrlSmall" 
-              [alt]="option.name" 
+            <img
+              [src]="option.imageUrlSmall"
+              [alt]="option.name"
               class="w-10 h-14 object-contain rounded-md"
             />
             <div>
@@ -300,11 +349,11 @@
   </app-modal>
 
   <!-- Promote/Retreat Pokémon Selection Modal -->
-  <app-modal 
-    [isOpen]="isRetreatSelectionOpen()" 
-    title="SELECT POKEMON TO PROMOTE" 
-    [closeOnBackdropClick]="true" 
-    [closeOnEscape]="true" 
+  <app-modal
+    [isOpen]="isRetreatSelectionOpen()"
+    title="SELECT POKEMON TO PROMOTE"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
     (close)="closeRetreatSelection()"
   >
     <div class="flex flex-col gap-3">
@@ -313,15 +362,15 @@
       </p>
 
       @for (benchPk of availableBenchPokemon(); track benchPk.uuid) {
-        <button 
+        <button
           type="button"
           (click)="selectRetreatTarget(benchPk)"
           class="w-full p-4 rounded-xl border border-white/8 hover:border-pink-500/30 bg-white/3 hover:bg-pink-500/5 text-left flex items-center justify-between group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-pink-500"
         >
           <div class="flex items-center gap-3">
-            <img 
-              [src]="benchPk.card.imageUrlSmall" 
-              [alt]="benchPk.card.name" 
+            <img
+              [src]="benchPk.card.imageUrlSmall"
+              [alt]="benchPk.card.name"
               class="w-10 h-14 object-contain rounded-md"
             />
             <div>

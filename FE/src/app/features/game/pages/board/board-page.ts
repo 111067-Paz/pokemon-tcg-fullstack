@@ -70,6 +70,7 @@ export class BoardPage implements OnInit {
   readonly matchStatus = this.gameStateService.matchStatus;
   readonly isMyTurn = this.gameStateService.isMyTurn;
   readonly myPlayerId = this.gameStateService.myPlayerId;
+  readonly currentPhase = this.gameStateService.currentPhase;
 
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
@@ -1038,4 +1039,59 @@ export class BoardPage implements OnInit {
     };
   }
 
+  isCardActive(cardId: string): boolean {
+    const active = this.gameState().player.active;
+    return active ? active.card.id === cardId : false;
+  }
+
+  openAttackSelectionFromZoom(card: any): void {
+    this.gameStateService.closeZoom();
+    const active = this.gameState().player.active;
+    if (!active || !active.card.attacks) return;
+
+    const options = active.card.attacks.map((att: any, index: number) => {
+      const damageVal = att.baseDamage !== undefined && att.baseDamage !== null ? att.baseDamage : att.damage;
+      const costArray = att.energyCost || att.cost || [];
+      return {
+        index: index,
+        name: att.name,
+        damage: damageVal ? String(damageVal) : '0',
+        cost: Array.isArray(costArray) ? costArray.join(', ') : String(costArray)
+      };
+    });
+
+    this.openAttackSelectionModal(options);
+  }
+
+  openRetreatSelectionFromZoom(card: any): void {
+    this.gameStateService.closeZoom();
+    const bench = this.gameState().player.bench.filter(p => p !== null);
+    this.openRetreatSelection(bench);
+  }
+
+  drawCard(): void {
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DRAW_CARD',
+        playerId: this.gameState().player.id
+      });
+    } else {
+      this.gameStateService.executeDrawCard();
+    }
+  }
+
+  endTurn(): void {
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'END_TURN',
+        playerId: this.gameState().player.id
+      });
+    } else {
+      this.gameStateService.switchTurn();
+    }
+  }
+
+  simulateToggleTurn(): void {
+    this.gameStateService.switchTurn();
+  }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
 import { PokemonState, CardDTO } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
@@ -17,6 +17,9 @@ export class BattleArenaComponent {
   private readonly actionService = inject(ActionService);
   private readonly alertService = inject(AlertService);
   private readonly wsService = inject(WebsocketService);
+
+  readonly onAttack = output<void>();
+  readonly onRetreat = output<void>();
 
   readonly gameState = this.gameStateService.gameState;
   readonly isMyTurn = this.gameStateService.isMyTurn;
