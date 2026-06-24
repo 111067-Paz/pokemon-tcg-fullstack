@@ -152,18 +152,46 @@ export class BoardPage implements OnInit {
     canvas.height = rect.height;
   }
 
-  // Sincronización de animación de moneda
+  // Control visual del inicio del combate persistido en localStorage para evitar parpadeos en F5
+  readonly battleStarted = signal<boolean>(false);
   readonly showStartAnimation = signal<boolean>(true);
 
+  onStartGameConfirmed(): void {
+    const matchId = this.route.snapshot.paramMap.get('matchId');
+    if (matchId) {
+      localStorage.setItem(`tcg_battle_started_${matchId}`, 'true');
+    }
+    this.battleStarted.set(true);
+  }
+
   onStartAnimationContinue(): void {
+    const matchId = this.route.snapshot.paramMap.get('matchId');
+    if (matchId) {
+      localStorage.setItem(`tcg_coin_flip_shown_${matchId}`, 'true');
+    }
     this.showStartAnimation.set(false);
   }
+
+
 
   ngOnInit(): void {
     const matchId = this.route.snapshot.paramMap.get('matchId');
     console.log(`[BoardPage] Route matchId: ${matchId}`);
 
     if (matchId) {
+      // Hydrate state from localStorage
+      const wasStarted = localStorage.getItem(`tcg_battle_started_${matchId}`) === 'true';
+      this.battleStarted.set(wasStarted);
+      this.showStartAnimation.set(localStorage.getItem(`tcg_coin_flip_shown_${matchId}`) !== 'true');
+
+      if (wasStarted) {
+        // Pre-set status to ACTIVE to avoid layout flickering (flickering between setup-arena and battle-arena)
+        this.gameStateService.gameState.update(state => ({
+          ...state,
+          status: 'ACTIVE'
+        }));
+      }
+
       // Update the matchId in mock state in case it's used for display
       this.gameStateService.gameState.update(state => ({
         ...state,
@@ -310,8 +338,8 @@ export class BoardPage implements OnInit {
     if (!backendState) return;
 
     // The backend GameStateDTO structure (from WebSocketEventPublisher):
-    // { matchId, status, turnNumber, activePlayerId, turnPhase, myView (PlayerViewDTO), opponentView (OpponentViewDTO) }
     const bs = backendState as any;
+    console.log('[BoardPage Debug] bs.status:', bs.status, 'bs.coinFlipResult:', bs.coinFlipResult);
 
     this.gameStateService.gameState.update(currentFrontendState => {
       const updated = { ...currentFrontendState };

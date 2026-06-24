@@ -1,15 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
 import { ActionService } from '../../../../core/services/action.service';
 import { AlertService } from '../../../../core/services/alert.service';
-import { CoinFlipComponent } from '../coin-flip/coin-flip';
 import { MulliganModalComponent } from '../mulligan-modal/mulligan-modal';
 import { CardDTO } from '../../models/game.model';
 
 @Component({
   selector: 'app-setup-arena',
   imports: [
-    CoinFlipComponent,
     MulliganModalComponent
   ],
   templateUrl: './setup-arena.html',
@@ -24,6 +22,7 @@ export class SetupArenaComponent {
   // Reactive state signals
   readonly gameState = this.gameStateService.gameState;
   readonly setupStep = this.gameStateService.setupStep;
+  readonly startGame = output<void>();
 
   // State of the Mulligan modal (opens if we are in the Mulligan step)
   readonly isMulliganModalOpen = computed(() => this.setupStep() === 'MULLIGAN');
@@ -129,11 +128,9 @@ export class SetupArenaComponent {
     });
   }
 
-  // No-ops kept for the (currently auto-resolved) coin flip / mulligan steps —
-  // those stages are driven entirely by the backend status.
-  chooseCoinResult(choice: 'HEADS' | 'TAILS'): void {}
-  drawStartingHand(forceMulligan: boolean): void {}
   onCloseMulliganModal(): void {}
-  proceedToDrawHand(): void {}
-  onStartGame(): void {}
+
+  onStartGame(): void {
+    this.startGame.emit();
+  }
 }

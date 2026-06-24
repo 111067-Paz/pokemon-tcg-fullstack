@@ -8,12 +8,9 @@ class MatchStatusTest {
 
     @Test
     void testMatchStatusValues() {
-        assertEquals(7, MatchStatus.values().length);
+        assertEquals(4, MatchStatus.values().length);
         assertEquals(MatchStatus.WAITING, MatchStatus.valueOf("WAITING"));
         assertEquals(MatchStatus.SETUP, MatchStatus.valueOf("SETUP"));
-        assertEquals(MatchStatus.COIN_FLIP_PENDING, MatchStatus.valueOf("COIN_FLIP_PENDING"));
-        assertEquals(MatchStatus.MULLIGAN_PENDING, MatchStatus.valueOf("MULLIGAN_PENDING"));
-        assertEquals(MatchStatus.SETUP_PLACEMENT, MatchStatus.valueOf("SETUP_PLACEMENT"));
         assertEquals(MatchStatus.ACTIVE, MatchStatus.valueOf("ACTIVE"));
         assertEquals(MatchStatus.FINISHED, MatchStatus.valueOf("FINISHED"));
     }

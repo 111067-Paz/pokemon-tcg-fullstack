@@ -19,18 +19,18 @@
     
     <!-- Zona de Juego Izquierda (Ahora ocupa 100% de la pantalla) -->
     <section aria-label="Zona de Juego" class="flex-1 flex flex-col min-h-0 overflow-hidden">
-      @if (showStartAnimation() && gameState().coinFlipResult) {
+      @if (showStartAnimation() && gameState().coinFlipResult && matchStatus() === 'ACTIVE' && battleStarted()) {
         <!-- Animación de moneda inicial al comenzar -->
         <div class="flex-1 flex flex-col items-center justify-center bg-void/50 backdrop-blur-md p-6 z-20">
           <h3 class="font-outfit font-bold text-sm text-slate-200 uppercase tracking-wider mb-2">Initial Coin Flip</h3>
           <app-coin-flip [result]="gameState().coinFlipResult" [startsFirst]="gameState().currentPlayerId === myPlayerId()" (continue)="onStartAnimationContinue()"></app-coin-flip>
         </div>
-      } @else if (matchStatus() === 'SETUP' || matchStatus() === 'COIN_FLIP_PENDING' || matchStatus() === 'MULLIGAN_PENDING' || matchStatus() === 'SETUP_PLACEMENT') {
-        <!-- Flujo inicial de preparación -->
-        <app-setup-arena class="flex-1 flex flex-col min-h-0"></app-setup-arena>
-      } @else {
+      } @else if (matchStatus() === 'ACTIVE' && battleStarted()) {
         <!-- Mesa de combate activa -->
         <app-battle-arena class="flex-1 flex flex-col min-h-0"></app-battle-arena>
+      } @else {
+        <!-- Flujo inicial de preparación -->
+        <app-setup-arena class="flex-1 flex flex-col min-h-0" (startGame)="onStartGameConfirmed()"></app-setup-arena>
       }
     </section>
 

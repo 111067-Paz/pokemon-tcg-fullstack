@@ -79,14 +79,7 @@ public class GameSetupService {
         drawInitialCards(player1);
         drawInitialCards(player2);
 
-        // 3. Determine Starting Player (RF-01a)
-        ar.edu.utn.frc.tup.piii.enums.CoinFlipResult flipResult = coinFlipService.flip();
-        gameState.setCoinFlipResult(flipResult.name());
-        if (flipResult == ar.edu.utn.frc.tup.piii.enums.CoinFlipResult.HEADS) {
-            gameState.setActivePlayerId(p1Id);
-        } else {
-            gameState.setActivePlayerId(p2Id);
-        }
+        // 3. Determine Starting Player (RF-01a) - Coin flip moved to finalizeSetup
 
         // 4. Decide next stage: mulligan if needed, otherwise wait for interactive placement
         if (!mulliganService.needsMulligan(player1) && !mulliganService.needsMulligan(player2)) {
@@ -136,6 +129,15 @@ public class GameSetupService {
 
         separatePrizeCards(player1);
         separatePrizeCards(player2);
+
+        // Determine Starting Player (RF-01a) at the end of setup
+        ar.edu.utn.frc.tup.piii.enums.CoinFlipResult flipResult = coinFlipService.flip();
+        gameState.setCoinFlipResult(flipResult.name());
+        if (flipResult == ar.edu.utn.frc.tup.piii.enums.CoinFlipResult.HEADS) {
+            gameState.setActivePlayerId(player1.getUserId());
+        } else {
+            gameState.setActivePlayerId(player2.getUserId());
+        }
 
         gameState.setStatus(GameStatus.ACTIVE);
     }

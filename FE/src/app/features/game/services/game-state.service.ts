@@ -126,18 +126,17 @@ export class GameStateService {
   readonly availableCards = signal<CardDTO[]>(XY1_CARDS);
 
   // Derived directly from the backend status to prevent desynchronization
-  readonly setupStep = computed<'COIN_FLIP' | 'DRAW_HAND' | 'MULLIGAN' | 'ACTIVE_SETUP' | 'PRIZES' | 'READY'>(() => {
+  readonly setupStep = computed<'MULLIGAN' | 'ACTIVE_SETUP' | 'READY'>(() => {
     const status = this.gameState().status;
-    if (status === 'SETUP' || status === 'COIN_FLIP_PENDING') {
-      return 'COIN_FLIP';
-    } else if (status === 'MULLIGAN_PENDING') {
+    if (status === 'MULLIGAN_PENDING') {
       return 'MULLIGAN';
-    } else if (status === 'SETUP_PLACEMENT') {
+    } else if (status === 'SETUP_PLACEMENT' || status === 'SETUP') {
       return 'ACTIVE_SETUP';
     } else {
       return 'READY';
     }
   });
+
 
   // Estado del juego centralizado reactivo
   readonly gameState = signal<GameState>({

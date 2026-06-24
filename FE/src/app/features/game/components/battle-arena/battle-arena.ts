@@ -36,11 +36,17 @@ export class BattleArenaComponent {
   readonly isHoveredBoard = signal<boolean>(false);
 
   currentHp(pokemon: PokemonState): number {
+    if (!pokemon.card) {
+      return 60; // Fallback for face-down cards
+    }
     const maxHp = Number(pokemon.card.hp) || 0;
     return Math.max(0, maxHp - pokemon.damageCounters * 10);
   }
 
   hpPercent(pokemon: PokemonState): number {
+    if (!pokemon.card) {
+      return 100; // Fallback for face-down cards
+    }
     const maxHp = Number(pokemon.card.hp) || 0;
     if (maxHp <= 0) {
       return 0;

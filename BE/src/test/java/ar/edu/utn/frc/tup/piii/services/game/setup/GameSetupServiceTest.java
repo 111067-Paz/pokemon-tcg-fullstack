@@ -125,6 +125,7 @@ class GameSetupServiceTest {
 
         gameSetupService.applyPlacement(state, 20L, p2Active, List.of());
         assertEquals(GameStatus.ACTIVE, state.getStatus());
+        assertEquals(10L, state.getActivePlayerId()); // Coin flip heads -> p1 (10L) starts
         assertEquals(6, state.getPlayer1State().getPrizeCards().size());
         assertEquals(6, state.getPlayer2State().getPrizeCards().size());
     }

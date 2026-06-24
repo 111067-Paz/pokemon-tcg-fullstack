@@ -14,9 +14,6 @@ ALTER TABLE matches ADD CONSTRAINT matches_status_check
     CHECK (status IN (
         'WAITING',
         'SETUP',
-        'COIN_FLIP_PENDING',
-        'MULLIGAN_PENDING',
-        'SETUP_PLACEMENT',
         'ACTIVE',
         'FINISHED'
     ));

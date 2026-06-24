@@ -1,4 +1,6 @@
-export type MatchStatus = 'WAITING' | 'SETUP' | 'COIN_FLIP_PENDING' | 'MULLIGAN_PENDING' | 'SETUP_PLACEMENT' | 'ACTIVE' | 'FINISHED';
+export type MatchStatus = 'WAITING' | 'SETUP' | 'ACTIVE' | 'FINISHED';
+
+export type GameStatus = 'WAITING' | 'SETUP' | 'COIN_FLIP_PENDING' | 'MULLIGAN_PENDING' | 'SETUP_PLACEMENT' | 'ACTIVE' | 'FINISHED';
 
 export type TurnPhase = 'DRAW' | 'MAIN' | 'ATTACK' | 'BETWEEN_TURNS';
 
@@ -72,7 +74,7 @@ export interface OpponentView {
 
 export interface GameState {
   matchId: string;
-  status: MatchStatus;
+  status: GameStatus;
   currentPlayerId: string; // Quien tiene el turno activo
   turnNumber: number;
   phase: TurnPhase;

@@ -97,17 +97,18 @@ public class MatchPlayService {
         gamePersistenceService.saveSnapshot(matchId, updatedSnapshotJson);
 
         // Mirror the in-memory game state status onto the persisted Match entity so
-        // the lobby/database matches the current game snapshot status (e.g. MULLIGAN_PENDING, ACTIVE, FINISHED).
+        // the lobby/database matches the current game snapshot status (e.g. SETUP, ACTIVE, FINISHED).
         if (result.getUpdatedState().getStatus() != null) {
-            try {
-                MatchStatus newMatchStatus = MatchStatus.valueOf(result.getUpdatedState().getStatus().name());
-                if (match.getStatus() != newMatchStatus) {
-                    match.setStatus(newMatchStatus);
-                    matchRepository.save(match);
-                    log.info("[MatchPlay] Syncing match {} status to {}", matchId, newMatchStatus);
-                }
-            } catch (IllegalArgumentException e) {
-                log.warn("Could not map GameStatus {} to MatchStatus: {}", result.getUpdatedState().getStatus(), e.getMessage());
+            MatchStatus newMatchStatus = switch (result.getUpdatedState().getStatus()) {
+                case WAITING -> MatchStatus.WAITING;
+                case SETUP, COIN_FLIP_PENDING, MULLIGAN_PENDING, SETUP_PLACEMENT -> MatchStatus.SETUP;
+                case ACTIVE -> MatchStatus.ACTIVE;
+                case FINISHED -> MatchStatus.FINISHED;
+            };
+            if (match.getStatus() != newMatchStatus) {
+                match.setStatus(newMatchStatus);
+                matchRepository.save(match);
+                log.info("[MatchPlay] Syncing match {} status to {}", matchId, newMatchStatus);
             }
         }
 
