@@ -53,10 +53,17 @@ public class GameActionDispatcher {
                 events.add(new GameEvent("MULLIGAN", "Player took a Mulligan. Opponent drew an extra card.", playerId));
 
                 if (!mulliganService.needsMulligan(state.getPlayer1State()) && !mulliganService.needsMulligan(state.getPlayer2State())) {
-                    gameSetupService.finalizeSetup(state);
-                    events.add(new GameEvent("GAME_SETUP_FINALIZED", "Setup finalized. Both players have basic Pokemon.", playerId));
+                    state.setStatus(GameStatus.SETUP_PLACEMENT);
+                    events.add(new GameEvent("SETUP_PLACEMENT_PENDING", "Mulligans resolved. Each player must choose their Active and Bench Pokemon.", playerId));
                 } else {
                     state.setStatus(GameStatus.MULLIGAN_PENDING);
+                }
+            }
+            case SetupPlacement placement -> {
+                gameSetupService.applyPlacement(state, playerId, placement.activeCardId(), placement.benchCardIds());
+                events.add(new GameEvent("SETUP_PLACEMENT", "Player placed their Active and Bench Pokemon.", playerId));
+                if (state.getStatus() == GameStatus.ACTIVE) {
+                    events.add(new GameEvent("GAME_SETUP_FINALIZED", "Setup finalized. Both players are ready. The battle begins!", playerId));
                 }
             }
             case DrawCard draw -> {

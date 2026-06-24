@@ -20,7 +20,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
         @JsonSubTypes.Type(value = DeclareAttackRequest.class, name = "DECLARE_ATTACK"),
         @JsonSubTypes.Type(value = EndTurnRequest.class, name = "END_TURN"),
         @JsonSubTypes.Type(value = EvolvePokemonRequest.class, name = "EVOLVE_POKEMON"),
-        @JsonSubTypes.Type(value = ResolveMulliganRequest.class, name = "MULLIGAN_DECISION")
+        @JsonSubTypes.Type(value = ResolveMulliganRequest.class, name = "MULLIGAN_DECISION"),
+        @JsonSubTypes.Type(value = SetupPlacementRequest.class, name = "SETUP_PLACEMENT")
 })
 @Schema(
         description = "Abstract class representing a game action request sent by the client",
@@ -37,14 +38,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
                 DeclareAttackRequest.class,
                 EndTurnRequest.class,
                 EvolvePokemonRequest.class,
-                ResolveMulliganRequest.class
+                ResolveMulliganRequest.class,
+                SetupPlacementRequest.class
         }
 )
 public abstract sealed class GameActionRequest
         permits DrawCardRequest, PlayBasicPokemonRequest, AttachEnergyRequest,
         PlayItemRequest, PlaySupporterRequest, PlayStadiumRequest,
         AttachToolRequest, RetreatPokemonRequest, UseAbilityRequest,
-        DeclareAttackRequest, EndTurnRequest, EvolvePokemonRequest, ResolveMulliganRequest {
+        DeclareAttackRequest, EndTurnRequest, EvolvePokemonRequest, ResolveMulliganRequest,
+        SetupPlacementRequest {
 
     private GameActionType type;
 

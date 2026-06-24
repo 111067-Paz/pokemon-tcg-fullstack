@@ -883,4 +883,81 @@ class RuleValidatorTest {
         assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
         assertEquals("You do not need a mulligan.", result.message());
     }
+
+    private CardDTO basicPokemon(String name) {
+        return CardDTO.builder()
+                .name(name)
+                .supertype(CardSupertype.POKEMON)
+                .subtypes(List.of("Basic"))
+                .build();
+    }
+
+    @Test
+    void validateSetupPlacement_Success() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        UUID activeId = UUID.randomUUID();
+        UUID benchId = UUID.randomUUID();
+        player1.getHand().add(new CardInstance(activeId, basicPokemon("Pikachu")));
+        player1.getHand().add(new CardInstance(benchId, basicPokemon("Bulbasaur")));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(activeId.toString(), List.of(benchId.toString())));
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSetupPlacement_WrongStatus() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(UUID.randomUUID().toString(), List.of()));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSetupPlacement_ActiveNotBasic() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        UUID activeId = UUID.randomUUID();
+        CardDTO stage1 = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .subtypes(List.of("Stage 1"))
+                .build();
+        player1.getHand().add(new CardInstance(activeId, stage1));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(activeId.toString(), List.of()));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSetupPlacement_AlreadyPlaced() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        player1.setActivePokemon(new PokemonInPlay());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(UUID.randomUUID().toString(), List.of()));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSetupPlacement_BenchTooLarge() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        UUID activeId = UUID.randomUUID();
+        player1.getHand().add(new CardInstance(activeId, basicPokemon("Pikachu")));
+
+        List<String> sixBench = List.of("a", "b", "c", "d", "e", "f");
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(activeId.toString(), sixBench));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.BENCH_FULL, result.errorCode());
+    }
 }

@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -29,8 +31,10 @@ public class GameSetupService {
     private final MulliganService mulliganService;
 
     /**
-     * Sets up a new game state for a match (legacy method).
-     * Replicates the synchronous setup flow by calling the step-by-step methods in a loop.
+     * Sets up a new game state for a match (legacy synchronous method).
+     * Resolves mulligans in a loop and auto-places the first Basic Pokemon as Active for
+     * both players, finishing in ACTIVE. The real interactive flow uses the staged methods
+     * (initializeDecksAndDraw + applyPlacement) so each player chooses their own Active/Bench.
      */
     public GameState setupGame(Long matchId, Long p1Id, List<CardDTO> p1Deck, Long p2Id, List<CardDTO> p2Deck) {
         GameState gameState = initializeDecksAndDraw(matchId, p1Id, p1Deck, p2Id, p2Deck);
@@ -42,8 +46,13 @@ public class GameSetupService {
                 mulliganService.applyMulligan(gameState.getPlayer2State(), gameState.getPlayer1State());
             }
             if (!mulliganService.needsMulligan(gameState.getPlayer1State()) && !mulliganService.needsMulligan(gameState.getPlayer2State())) {
-                finalizeSetup(gameState);
+                gameState.setStatus(GameStatus.SETUP_PLACEMENT);
             }
+        }
+        if (gameState.getStatus() == GameStatus.SETUP_PLACEMENT) {
+            promoteFirstBasicToActive(gameState.getPlayer1State(), gameState.getTurnNumber());
+            promoteFirstBasicToActive(gameState.getPlayer2State(), gameState.getTurnNumber());
+            finalizeSetup(gameState);
         }
         return gameState;
     }
@@ -79,9 +88,9 @@ public class GameSetupService {
             gameState.setActivePlayerId(p2Id);
         }
 
-        // 4. Check if we can proceed directly or if mulligan is needed
+        // 4. Decide next stage: mulligan if needed, otherwise wait for interactive placement
         if (!mulliganService.needsMulligan(player1) && !mulliganService.needsMulligan(player2)) {
-            finalizeSetup(gameState);
+            gameState.setStatus(GameStatus.SETUP_PLACEMENT);
         } else {
             gameState.setStatus(GameStatus.MULLIGAN_PENDING);
         }
@@ -90,8 +99,36 @@ public class GameSetupService {
     }
 
     /**
-     * Finalizes the game setup: separates prize cards, auto-promotes the first Basic Pokemon
-     * to the Active slot for both players, and transitions the game status to ACTIVE.
+     * Applies a player's interactive setup placement: moves the chosen Basic Pokemon from the
+     * hand to the Active slot and the chosen Basics to the Bench. When BOTH players have placed
+     * their Active Pokemon, prizes are dealt and the game transitions to ACTIVE.
+     */
+    public void applyPlacement(GameState gameState, Long playerId, String activeCardId, List<String> benchCardIds) {
+        PlayerState player = getPlayerState(gameState, playerId);
+        int turnEntered = gameState.getTurnNumber();
+
+        CardInstance activeCard = removeFromHand(player, activeCardId)
+                .orElseThrow(() -> new IllegalStateException("Active card not found in hand: " + activeCardId));
+        player.setActivePokemon(buildPokemonInPlay(activeCard, turnEntered, true));
+
+        if (benchCardIds != null) {
+            for (String benchId : benchCardIds) {
+                removeFromHand(player, benchId).ifPresent(card ->
+                        player.getBench().add(buildPokemonInPlay(card, turnEntered, false)));
+            }
+        }
+
+        // Both players have placed their Active Pokemon -> deal prizes and start the game
+        if (gameState.getPlayer1State().getActivePokemon() != null
+                && gameState.getPlayer2State().getActivePokemon() != null) {
+            finalizeSetup(gameState);
+        }
+    }
+
+    /**
+     * Finalizes the game setup: separates prize cards for both players and transitions the
+     * game status to ACTIVE. Active/Bench placement is handled separately (applyPlacement or,
+     * for the legacy synchronous flow, promoteFirstBasicToActive).
      */
     public void finalizeSetup(GameState gameState) {
         PlayerState player1 = gameState.getPlayer1State();
@@ -100,10 +137,43 @@ public class GameSetupService {
         separatePrizeCards(player1);
         separatePrizeCards(player2);
 
-        promoteFirstBasicToActive(player1, gameState.getTurnNumber());
-        promoteFirstBasicToActive(player2, gameState.getTurnNumber());
-
         gameState.setStatus(GameStatus.ACTIVE);
+    }
+
+    private PlayerState getPlayerState(GameState state, Long playerId) {
+        if (Objects.equals(state.getPlayer1State().getUserId(), playerId)) {
+            return state.getPlayer1State();
+        }
+        return state.getPlayer2State();
+    }
+
+    private Optional<CardInstance> removeFromHand(PlayerState player, String cardIdStr) {
+        if (cardIdStr == null) {
+            return Optional.empty();
+        }
+        try {
+            UUID id = UUID.fromString(cardIdStr);
+            Optional<CardInstance> found = player.getHand().stream()
+                    .filter(c -> Objects.equals(c.getInstanceId(), id))
+                    .findFirst();
+            found.ifPresent(c -> player.getHand().remove(c));
+            return found;
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    private PokemonInPlay buildPokemonInPlay(CardInstance card, int turnEntered, boolean active) {
+        PokemonInPlay pip = new PokemonInPlay();
+        pip.setInPlayId(UUID.randomUUID());
+        pip.setBaseCard(card);
+        pip.setCurrentHp(card.getCardDefinition().getHp() != null ? card.getCardDefinition().getHp() : 60);
+        pip.setDamageCounters(0);
+        pip.setAttachedEnergies(new ArrayList<>());
+        pip.setConditions(new java.util.HashSet<>());
+        pip.setTurnEnteredPlay(turnEntered);
+        pip.setActive(active);
+        return pip;
     }
 
     private void promoteFirstBasicToActive(PlayerState player, int turnEntered) {
@@ -116,18 +186,7 @@ public class GameSetupService {
                 .orElseThrow(() -> new IllegalStateException("Player hand has no Basic Pokemon after Mulligan!"));
 
         player.getHand().remove(basicPokemon);
-
-        PokemonInPlay pip = new PokemonInPlay();
-        pip.setInPlayId(UUID.randomUUID());
-        pip.setBaseCard(basicPokemon);
-        pip.setCurrentHp(basicPokemon.getCardDefinition().getHp() != null ? basicPokemon.getCardDefinition().getHp() : 60);
-        pip.setDamageCounters(0);
-        pip.setAttachedEnergies(new ArrayList<>());
-        pip.setConditions(new java.util.HashSet<>());
-        pip.setTurnEnteredPlay(turnEntered);
-        pip.setActive(true);
-
-        player.setActivePokemon(pip);
+        player.setActivePokemon(buildPokemonInPlay(basicPokemon, turnEntered, true));
     }
 
     private PlayerState createPlayerState(Long userId, List<CardDTO> deckContent) {

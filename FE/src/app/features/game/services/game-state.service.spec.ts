@@ -61,6 +61,11 @@ describe('GameStateService', () => {
     expect(service.setupStep()).toBe('MULLIGAN');
   });
 
+  it('should compute setupStep as ACTIVE_SETUP when status is SETUP_PLACEMENT', () => {
+    service.gameState.update(state => ({ ...state, status: 'SETUP_PLACEMENT' }));
+    expect(service.setupStep()).toBe('ACTIVE_SETUP');
+  });
+
   it('should compute setupStep as READY when status is ACTIVE', () => {
     service.gameState.update(state => ({ ...state, status: 'ACTIVE' }));
     expect(service.setupStep()).toBe('READY');

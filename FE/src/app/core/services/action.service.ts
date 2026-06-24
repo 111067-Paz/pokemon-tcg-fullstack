@@ -88,6 +88,12 @@ export interface ResolveMulliganRequest extends BaseActionRequest {
   needsMulligan: boolean;
 }
 
+export interface SetupPlacementRequest extends BaseActionRequest {
+  type: 'SETUP_PLACEMENT';
+  activeCardId: string;     // instanceId (UUID) de la carta básica elegida como Activo
+  benchCardIds: string[];   // instanceIds (UUID) de las cartas básicas elegidas para la Banca
+}
+
 export type GameActionRequest =
   | AttachEnergyRequest
   | PlayBasicPokemonRequest
@@ -102,7 +108,8 @@ export type GameActionRequest =
   | UseAbilityRequest
   | EvolvePokemonRequest
   | SelectActivePokemonRequest
-  | ResolveMulliganRequest;
+  | ResolveMulliganRequest
+  | SetupPlacementRequest;
 
 /**
  * Dispatcher service to send actions from the UI to the backend via WebSocket.
@@ -187,6 +194,13 @@ export class ActionService {
       payload = {
         type: 'MULLIGAN_DECISION',
         needsMulligan: action.needsMulligan
+      };
+    } else if (action.type === 'SETUP_PLACEMENT') {
+      // Backend matches cards by their instance UUID (raw string), like PLAY_BASIC_POKEMON
+      payload = {
+        type: 'SETUP_PLACEMENT',
+        activeCardId: action.activeCardId,
+        benchCardIds: action.benchCardIds || []
       };
     } else if (action.type === 'EVOLVE_POKEMON') {
       payload = {

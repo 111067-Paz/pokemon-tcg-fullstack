@@ -6,6 +6,7 @@ import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
 import ar.edu.utn.frc.tup.piii.enums.VictoryType;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +40,7 @@ class VictoryConditionCheckerTest {
 
         gameState = new GameState();
         gameState.setMatchId(1L);
+        gameState.setStatus(GameStatus.ACTIVE);
         gameState.setPlayer1State(player1);
         gameState.setPlayer2State(player2);
     }
@@ -106,5 +108,14 @@ class VictoryConditionCheckerTest {
         assertTrue(result.isPresent());
         assertNull(result.get().getWinnerId());
         assertEquals(VictoryType.SUDDEN_DEATH, result.get().getVictoryType());
+    }
+
+    @Test
+    void check_shouldReturnEmptyWhenGameIsNotActive() {
+        gameState.setStatus(GameStatus.SETUP);
+        player1.getPrizeCards().clear(); // P1 took all prizes (normally a win)
+        
+        Optional<VictoryResult> result = victoryConditionChecker.check(gameState);
+        assertTrue(result.isEmpty());
     }
 }

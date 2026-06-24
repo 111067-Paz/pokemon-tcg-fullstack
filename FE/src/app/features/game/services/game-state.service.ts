@@ -132,6 +132,8 @@ export class GameStateService {
       return 'COIN_FLIP';
     } else if (status === 'MULLIGAN_PENDING') {
       return 'MULLIGAN';
+    } else if (status === 'SETUP_PLACEMENT') {
+      return 'ACTIVE_SETUP';
     } else {
       return 'READY';
     }

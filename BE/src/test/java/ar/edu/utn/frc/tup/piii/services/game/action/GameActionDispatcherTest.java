@@ -739,18 +739,49 @@ class GameActionDispatcherTest {
     }
 
     @Test
-    void dispatch_ResolveMulligan_FinalizesSetupWhenNoMoreMulligansNeeded() {
+    void dispatch_ResolveMulligan_MovesToPlacementWhenNoMoreMulligansNeeded() {
         state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.MULLIGAN_PENDING);
-        
+
         when(mulliganService.needsMulligan(player1)).thenReturn(false);
         when(mulliganService.needsMulligan(player2)).thenReturn(false);
 
         List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new ResolveMulligan(true));
 
         verify(mulliganService).applyMulligan(player1, player2);
-        verify(gameSetupService).finalizeSetup(state);
+        verify(gameSetupService, never()).finalizeSetup(any());
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT, state.getStatus());
         assertEquals(2, events.size());
         assertEquals("MULLIGAN", events.get(0).getType());
+        assertEquals("SETUP_PLACEMENT_PENDING", events.get(1).getType());
+    }
+
+    @Test
+    void dispatch_SetupPlacement_DelegatesToSetupServiceAndEmitsEvent() {
+        state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(
+                state, p1Id, new SetupPlacement("active-card-id", java.util.List.of("bench-1")));
+
+        verify(gameSetupService).applyPlacement(state, p1Id, "active-card-id", java.util.List.of("bench-1"));
+        assertEquals(1, events.size());
+        assertEquals("SETUP_PLACEMENT", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_SetupPlacement_EmitsFinalizedEventWhenBothPlayersReady() {
+        state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        // Simulate the service finishing setup (both players placed) by flipping the status to ACTIVE
+        doAnswer(invocation -> {
+            state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+            return null;
+        }).when(gameSetupService).applyPlacement(eq(state), eq(p1Id), any(), any());
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(
+                state, p1Id, new SetupPlacement("active-card-id", java.util.List.of()));
+
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE, state.getStatus());
+        assertEquals(2, events.size());
+        assertEquals("SETUP_PLACEMENT", events.get(0).getType());
         assertEquals("GAME_SETUP_FINALIZED", events.get(1).getType());
     }
 

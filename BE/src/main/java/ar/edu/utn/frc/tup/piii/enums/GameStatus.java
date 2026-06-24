@@ -5,6 +5,7 @@ public enum GameStatus {
     SETUP,
     COIN_FLIP_PENDING,
     MULLIGAN_PENDING,
+    SETUP_PLACEMENT,
     ACTIVE,
     FINISHED
 }

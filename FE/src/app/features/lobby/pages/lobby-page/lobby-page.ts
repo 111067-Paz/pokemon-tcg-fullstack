@@ -66,11 +66,14 @@ export class LobbyPage {
       });
     }
 
-    // Reactive effect: Navigate to the Game Arena only when the match is fully ACTIVE
+    // Reactive effect: navigate to the Game Arena once the match has started.
+    // The game now begins at the interactive setup stages (coin flip / mulligan / placement),
+    // not directly at ACTIVE, so we redirect as soon as the room leaves the lobby phases.
+    const startedStatuses = ['COIN_FLIP_PENDING', 'MULLIGAN_PENDING', 'SETUP_PLACEMENT', 'ACTIVE'];
     effect(() => {
       const room = this.currentRoom();
-      if (room && room.status === 'ACTIVE') {
-        console.log(`[Lobby Effect] Room status is ACTIVE. Redirecting to game for match: ${room.id}`);
+      if (room && startedStatuses.includes(room.status)) {
+        console.log(`[Lobby Effect] Room status is ${room.status}. Redirecting to game for match: ${room.id}`);
         this.router.navigate(['/game', room.id]);
       }
     });

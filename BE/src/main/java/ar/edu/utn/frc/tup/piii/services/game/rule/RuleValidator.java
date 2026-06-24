@@ -41,6 +41,10 @@ public class RuleValidator {
             return validateResolveMulligan(state, playerId);
         }
 
+        if (action instanceof SetupPlacement placement) {
+            return validateSetupPlacement(state, placement, playerId);
+        }
+
         // 1. Validate Active Player
         if (!Objects.equals(state.getActivePlayerId(), playerId)) {
             return ValidationResult.fail(RuleViolation.NOT_YOUR_TURN, "It is not your turn.");
@@ -445,6 +449,64 @@ public class RuleValidator {
             return wildcards;
         }
         return def.getEnergyType() != null ? List.of(def.getEnergyType()) : List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
+    }
+
+    private ValidationResult validateSetupPlacement(GameState state, SetupPlacement action, Long playerId) {
+        if (state.getStatus() != ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Game is not in SETUP_PLACEMENT status.");
+        }
+
+        if (!Objects.equals(state.getPlayer1State().getUserId(), playerId) &&
+                !Objects.equals(state.getPlayer2State().getUserId(), playerId)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Player is not in this match.");
+        }
+
+        PlayerState player = getPlayerState(state, playerId);
+
+        // A player may only place once
+        if (player.getActivePokemon() != null) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "You have already placed your Pokemon.");
+        }
+
+        // An Active Pokemon is mandatory
+        if (action.activeCardId() == null) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "You must choose an Active Pokemon.");
+        }
+
+        Optional<CardInstance> activeCardOpt = findCardInHand(player, action.activeCardId());
+        if (activeCardOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "The chosen Active Pokemon is not in your hand.");
+        }
+        if (!isBasicPokemon(activeCardOpt.get().getCardDefinition())) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Only a Basic Pokemon can be placed as Active.");
+        }
+
+        List<String> benchCardIds = action.benchCardIds() != null ? action.benchCardIds() : List.of();
+        if (benchCardIds.size() > 5) {
+            return ValidationResult.fail(RuleViolation.BENCH_FULL, "The Bench can hold at most 5 Pokemon.");
+        }
+
+        for (String benchId : benchCardIds) {
+            if (Objects.equals(benchId, action.activeCardId())) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "A card cannot be both Active and on the Bench.");
+            }
+            Optional<CardInstance> benchCardOpt = findCardInHand(player, benchId);
+            if (benchCardOpt.isEmpty()) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "A chosen Bench Pokemon is not in your hand.");
+            }
+            if (!isBasicPokemon(benchCardOpt.get().getCardDefinition())) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Only Basic Pokemon can be placed on the Bench.");
+            }
+        }
+
+        return ValidationResult.ok();
+    }
+
+    private boolean isBasicPokemon(CardDTO card) {
+        return card != null
+                && card.getSupertype() == CardSupertype.POKEMON
+                && card.getSubtypes() != null
+                && card.getSubtypes().stream().anyMatch(s -> s.equalsIgnoreCase("Basic"));
     }
 
     private ValidationResult validateResolveMulligan(GameState state, Long playerId) {
