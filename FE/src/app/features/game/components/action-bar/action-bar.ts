@@ -44,6 +44,9 @@ export class ActionBarComponent {
   // Forced-switch target selection output event (emitted when the single available attack requires choosing an opponent's Benched Pokémon)
   readonly openSwitchTargetSelection = output<number>();
 
+  // Ability selection output event
+  readonly openAbilitySelection = output<{ pokemonId: string; abilityIndex: number; abilityName: string }>();
+
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
 
@@ -98,12 +101,13 @@ export class ActionBarComponent {
       return;
     }
 
+    const ability = active.card.abilities[0];
+
     if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'USE_ABILITY',
-        playerId: this.gameState().player.id,
+      this.openAbilitySelection.emit({
         pokemonId: active.uuid,
-        abilityIndex: 0
+        abilityIndex: 0,
+        abilityName: ability.name
       });
     } else {
       this.alertService.showInfo('Las habilidades no están disponibles en modo offline (mock).', 'USE ABILITY');

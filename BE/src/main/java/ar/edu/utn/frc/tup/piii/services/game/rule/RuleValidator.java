@@ -5,11 +5,14 @@ import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.services.game.*;
 import ar.edu.utn.frc.tup.piii.services.game.action.*;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategy;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
 import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
@@ -28,6 +31,7 @@ public class RuleValidator {
 
     private final TurnManager turnManager;
     private final MulliganService mulliganService;
+    private final CardEffectStrategyResolver cardEffectStrategyResolver;
 
     /**
      * Validates a complete game action against the current state and player.
@@ -333,10 +337,6 @@ public class RuleValidator {
     }
 
     public ValidationResult validateUseAbility(GameState state, UseAbility action, Long playerId) {
-        if (state.getTurnFlags().isHasUsedAbility()) {
-            return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "You have already used an Ability this turn.");
-        }
-
         PlayerState player = getPlayerState(state, playerId);
         Optional<PokemonInPlay> pokemonOpt = findPokemonInPlay(player, action.pokemonId());
         if (pokemonOpt.isEmpty()) {
@@ -349,7 +349,29 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Ability index " + action.abilityIndex() + " not found on target Pokemon.");
         }
 
-        return ValidationResult.ok();
+        CardDTO cardDef = pokemon.getBaseCard().getCardDefinition();
+        CardEffectStrategy strategy = cardEffectStrategyResolver.resolve(cardDef);
+
+        if (!strategy.isTurnLimitBypassed()) {
+            if (state.getTurnFlags().isHasUsedAbility()) {
+                return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "You have already used an Ability this turn.");
+            }
+        }
+
+        UUID targetUuid = null;
+        UUID sourceUuid = null;
+        if (action.targetPokemonId() != null) {
+            targetUuid = findPokemonInPlay(player, action.targetPokemonId())
+                    .map(PokemonInPlay::getInPlayId)
+                    .orElse(null);
+        }
+        if (action.sourcePokemonId() != null) {
+            sourceUuid = findPokemonInPlay(player, action.sourcePokemonId())
+                    .map(PokemonInPlay::getInPlayId)
+                    .orElse(null);
+        }
+
+        return strategy.validate(state, playerId, cardDef, targetUuid, sourceUuid);
     }
 
     // --- Helpers ---

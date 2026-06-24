@@ -67,6 +67,8 @@ export interface UseAbilityRequest extends BaseActionRequest {
   type: 'USE_ABILITY';
   pokemonId: string;       // ID de la instancia del Pokémon que posee la habilidad
   abilityIndex: number;    // Índice de la habilidad en la lista de abilities de la carta
+  sourcePokemonId?: string;
+  targetPokemonId?: string;
 }
 
 export interface EvolvePokemonRequest extends BaseActionRequest {
@@ -177,7 +179,9 @@ export class ActionService {
       payload = {
         type: 'USE_ABILITY',
         pokemonId: this.getJavaUuidHashCode(action.pokemonId),
-        abilityIndex: action.abilityIndex
+        abilityIndex: action.abilityIndex,
+        sourcePokemonId: action.sourcePokemonId ? this.getJavaUuidHashCode(action.sourcePokemonId) : null,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
       };
     } else if (action.type === 'MULLIGAN_DECISION') {
       payload = {

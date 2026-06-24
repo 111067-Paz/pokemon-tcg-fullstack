@@ -309,8 +309,24 @@ public class GameActionDispatcher {
                         CardDTO sourceCard = source.getBaseCard().getCardDefinition();
                         try {
                             int handSizeBefore = player.getHand().size();
-                            cardEffectStrategyResolver.resolve(sourceCard).execute(state, playerId, sourceCard, null);
-                            state.getTurnFlags().setHasUsedAbility(true);
+                            UUID targetUuid = null;
+                            UUID sourceUuid = null;
+                            if (useAbility.targetPokemonId() != null) {
+                                targetUuid = findPokemonInPlay(player, useAbility.targetPokemonId())
+                                        .map(PokemonInPlay::getInPlayId)
+                                        .orElse(null);
+                            }
+                            if (useAbility.sourcePokemonId() != null) {
+                                sourceUuid = findPokemonInPlay(player, useAbility.sourcePokemonId())
+                                        .map(PokemonInPlay::getInPlayId)
+                                        .orElse(null);
+                            }
+
+                            cardEffectStrategyResolver.resolve(sourceCard).execute(state, playerId, sourceCard, targetUuid, sourceUuid);
+
+                            if (!"Fairy Transfer".equalsIgnoreCase(ability.getName())) {
+                                state.getTurnFlags().setHasUsedAbility(true);
+                            }
 
                             String baseMessage = "Used ability: " + ability.getName() + " from " + sourceCard.getName();
                             if (player.getHand().size() == handSizeBefore && handSizeBefore >= 6) {

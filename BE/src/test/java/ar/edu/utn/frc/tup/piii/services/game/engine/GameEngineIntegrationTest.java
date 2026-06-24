@@ -58,8 +58,8 @@ class GameEngineIntegrationTest {
         GameSetupService realGameSetupService = new GameSetupService(coinFlipService, realMulliganService);
 
         TurnManager turnManager = new TurnManager(realStatusEffectManager, realKnockoutService, realVictoryConditionChecker);
-        RuleValidator ruleValidator = new RuleValidator(turnManager, realMulliganService);
         CardEffectStrategyResolver strategyResolver = mock(CardEffectStrategyResolver.class);
+        RuleValidator ruleValidator = new RuleValidator(turnManager, realMulliganService, strategyResolver);
         
         // 2. Armar cadena de responsabilidad de ataques real
         DamageCalculator damageCalculator = new DamageCalculator();

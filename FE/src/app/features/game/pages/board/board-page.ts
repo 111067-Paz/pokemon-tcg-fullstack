@@ -105,6 +105,16 @@ export class BoardPage implements OnInit {
   readonly switchTargetOptions = signal<any[]>([]);
   private pendingSwitchAttackIndex = 0;
 
+  // Ability target selection states
+  readonly isAbilityTargetSelectionOpen = signal(false);
+  readonly abilityTargetSelectionStep = signal<'source' | 'target'>('source');
+  readonly abilitySourcePokemonId = signal<string | null>(null);
+  readonly abilityTargetOptions = signal<any[]>([]);
+  readonly abilityTargetTitle = signal('');
+  readonly abilityTargetDescription = signal('');
+  readonly pendingAbilityPokemonId = signal<string | null>(null);
+  readonly pendingAbilityIndex = signal<number>(0);
+
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
 
@@ -217,7 +227,7 @@ export class BoardPage implements OnInit {
         this.http.get<any[]>(`/api/matches/${matchId}/events`, { headers }).subscribe({
           next: (logs) => {
             const mappedLogs = logs.map(l => this.mapLogEntryDto(l));
-            
+
             // Build initial setup logs
             const initialLogs: MatchLogEntry[] = [];
             initialLogs.push({
@@ -1036,6 +1046,124 @@ export class BoardPage implements OnInit {
       x: (cardRect.left + cardRect.width / 2) - canvasRect.left,
       y: (cardRect.top + cardRect.height / 2) - canvasRect.top
     };
+  }
+
+  isCardOnActive(cardId: string): boolean | null {
+    const active = this.gameState().player.active;
+    return active && active.card.id === cardId;
+  }
+
+  isCardInPlay(cardId: string): boolean {
+    return this.isCardOnActive(cardId) || this.isCardOnBench(cardId);
+  }
+
+  findPokemonInPlayByCardId(cardId: string): any {
+    const active = this.gameState().player.active;
+    if (active && active.card.id === cardId) {
+      return active;
+    }
+    return this.gameState().player.bench.find((p: any) => p && p.card.id === cardId);
+  }
+
+  useAbilityFromCard(cardId: string, abilityIndex: number, abilityName: string): void {
+    const pip = this.findPokemonInPlayByCardId(cardId);
+    if (!pip) return;
+
+    this.gameStateService.closeZoom();
+    this.openAbilityTargetSelection(pip.uuid, abilityIndex, abilityName);
+  }
+
+  openAbilityTargetSelection(pokemonId: string, abilityIndex: number, abilityName: string): void {
+    const active = this.gameState().player.active;
+    const bench = this.gameState().player.bench.filter((p: any) => p !== null);
+    const allMyPokemon = [active, ...bench].filter((p: any) => p !== null);
+
+    if (abilityName.toLowerCase() === 'fairy transfer') {
+      const sources = allMyPokemon.filter((p: any) => {
+        return p.attachedEnergies && p.attachedEnergies.some((e: any) =>
+          e.types && e.types.includes('FAIRY')
+        );
+      });
+
+      if (sources.length === 0) {
+        this.alertService.showWarning('No Pokémon has Fairy Energy attached.', 'FAIRY TRANSFER');
+        return;
+      }
+
+      this.pendingAbilityPokemonId.set(pokemonId);
+      this.pendingAbilityIndex.set(abilityIndex);
+      this.abilityTargetSelectionStep.set('source');
+      this.abilityTargetTitle.set('FAIRY TRANSFER - SOURCE');
+      this.abilityTargetDescription.set('Select a Pokémon to move Fairy Energy FROM:');
+
+      const options = sources.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+      this.isAbilityTargetSelectionOpen.set(true);
+    } else {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'USE_ABILITY',
+        playerId: this.gameState().player.id,
+        pokemonId: pokemonId,
+        abilityIndex: abilityIndex
+      });
+    }
+  }
+
+  selectAbilityTarget(uuid: string): void {
+    if (this.abilityTargetSelectionStep() === 'source') {
+      this.abilitySourcePokemonId.set(uuid);
+      this.abilityTargetSelectionStep.set('target');
+      this.abilityTargetTitle.set('FAIRY TRANSFER - TARGET');
+      this.abilityTargetDescription.set('Select a Pokémon to move Fairy Energy TO:');
+
+      const active = this.gameState().player.active;
+      const bench = this.gameState().player.bench.filter((p: any) => p !== null);
+      const allMyPokemon = [active, ...bench].filter((p: any) => p !== null);
+
+      const options = allMyPokemon.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+    } else {
+      const matchId = this.gameState().matchId;
+      const playerId = this.gameState().player.id;
+      const pokemonId = this.pendingAbilityPokemonId();
+      const abilityIndex = this.pendingAbilityIndex();
+      const sourceId = this.abilitySourcePokemonId();
+
+      this.isAbilityTargetSelectionOpen.set(false);
+      this.pendingAbilityPokemonId.set(null);
+      this.abilitySourcePokemonId.set(null);
+
+      if (pokemonId !== null && sourceId !== null) {
+        this.actionService.dispatch(matchId, {
+          type: 'USE_ABILITY',
+          playerId: playerId,
+          pokemonId: pokemonId,
+          abilityIndex: abilityIndex,
+          sourcePokemonId: sourceId,
+          targetPokemonId: uuid
+        });
+      }
+    }
+  }
+
+  closeAbilityTargetSelection(): void {
+    this.isAbilityTargetSelectionOpen.set(false);
+    this.pendingAbilityPokemonId.set(null);
+    this.abilitySourcePokemonId.set(null);
   }
 
 }

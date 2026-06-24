@@ -15,6 +15,9 @@ import ar.edu.utn.frc.tup.piii.services.game.action.*;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
 import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategy;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.FairyTransferStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,6 +41,12 @@ class RuleValidatorTest {
 
     @Mock
     private MulliganService mulliganService;
+
+    @Mock
+    private CardEffectStrategyResolver cardEffectStrategyResolver;
+
+    @Mock
+    private CardEffectStrategy cardEffectStrategy;
 
     @InjectMocks
     private RuleValidator ruleValidator;
@@ -295,8 +304,12 @@ class RuleValidatorTest {
         PokemonInPlay activePip = new PokemonInPlay();
         activePip.setInPlayId(activeId);
         AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
-        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        CardDTO cardDef = CardDTO.builder().name("Delphox").abilities(List.of(ability)).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
         player1.setActivePokemon(activePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+        when(cardEffectStrategy.validate(any(), any(), any(), any(), any())).thenReturn(ValidationResult.ok());
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
         assertTrue(result.valid());
@@ -312,8 +325,12 @@ class RuleValidatorTest {
         PokemonInPlay activePip = new PokemonInPlay();
         activePip.setInPlayId(activeId);
         AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
-        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        CardDTO cardDef = CardDTO.builder().name("Delphox").abilities(List.of(ability)).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
         player1.setActivePokemon(activePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+        when(cardEffectStrategy.isTurnLimitBypassed()).thenReturn(false);
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
         assertFalse(result.valid());
@@ -326,6 +343,94 @@ class RuleValidatorTest {
         when(turnPhaseState.canUseAbility()).thenReturn(true);
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility(999L, 0));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateUseAbility_FairyTransfer_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+        turnFlags.setHasUsedAbility(true); // Should be bypassed
+
+        UUID aromatisseId = UUID.randomUUID();
+        PokemonInPlay aromatissePip = new PokemonInPlay();
+        aromatissePip.setInPlayId(aromatisseId);
+        AbilityDTO ability = AbilityDTO.builder().name("Fairy Transfer").build();
+        CardDTO cardDef = CardDTO.builder().name("Aromatisse").abilities(List.of(ability)).build();
+        aromatissePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(aromatissePip);
+
+        UUID sourceId = UUID.randomUUID();
+        PokemonInPlay sourcePip = new PokemonInPlay();
+        sourcePip.setInPlayId(sourceId);
+        CardDTO fairyEnergy = CardDTO.builder().supertype(CardSupertype.ENERGY).energyType(EnergyType.FAIRY).build();
+        sourcePip.getAttachedEnergies().add(new CardInstance(UUID.randomUUID(), fairyEnergy));
+        player1.getBench().add(sourcePip);
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        player1.getBench().add(targetPip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(new FairyTransferStrategy());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new UseAbility((long) aromatisseId.hashCode(), 0, (long) sourceId.hashCode(), (long) targetId.hashCode()));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateUseAbility_FairyTransfer_NoFairyEnergy() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        UUID aromatisseId = UUID.randomUUID();
+        PokemonInPlay aromatissePip = new PokemonInPlay();
+        aromatissePip.setInPlayId(aromatisseId);
+        AbilityDTO ability = AbilityDTO.builder().name("Fairy Transfer").build();
+        CardDTO cardDef = CardDTO.builder().name("Aromatisse").abilities(List.of(ability)).build();
+        aromatissePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(aromatissePip);
+
+        UUID sourceId = UUID.randomUUID();
+        PokemonInPlay sourcePip = new PokemonInPlay();
+        sourcePip.setInPlayId(sourceId);
+        // Attachment is NOT Fairy Energy
+        CardDTO waterEnergy = CardDTO.builder().supertype(CardSupertype.ENERGY).energyType(EnergyType.WATER).build();
+        sourcePip.getAttachedEnergies().add(new CardInstance(UUID.randomUUID(), waterEnergy));
+        player1.getBench().add(sourcePip);
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        player1.getBench().add(targetPip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(new FairyTransferStrategy());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new UseAbility((long) aromatisseId.hashCode(), 0, (long) sourceId.hashCode(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.INSUFFICIENT_ENERGY, result.errorCode());
+    }
+
+    @Test
+    void validateUseAbility_FairyTransfer_MissingTargets() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        UUID aromatisseId = UUID.randomUUID();
+        PokemonInPlay aromatissePip = new PokemonInPlay();
+        aromatissePip.setInPlayId(aromatisseId);
+        AbilityDTO ability = AbilityDTO.builder().name("Fairy Transfer").build();
+        CardDTO cardDef = CardDTO.builder().name("Aromatisse").abilities(List.of(ability)).build();
+        aromatissePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(aromatissePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(new FairyTransferStrategy());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new UseAbility((long) aromatisseId.hashCode(), 0, null, null));
         assertFalse(result.valid());
         assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
     }
