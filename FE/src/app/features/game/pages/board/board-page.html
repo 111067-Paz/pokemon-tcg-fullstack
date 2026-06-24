@@ -51,35 +51,26 @@
           <span class="inline-flex h-1.5 w-1.5 rounded-full bg-neon-emerald" aria-hidden="true"></span>
         </header>
 
-        <section role="log" aria-live="polite" class="flex-1 overflow-y-auto p-4 space-y-4 font-mono text-[10px] text-slate-400">
-          <div class="p-2 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:00</time>
-            <p>Connection established with the Match room.</p>
-          </div>
-          <div class="p-2 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:02</time>
-            <p>Waiting for both players to get ready...</p>
-          </div>
-          @if (gameState().coinFlipResult; as coin) {
-            <div class="p-2 rounded bg-white/5 border border-white/5">
-              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:10</time>
-              <p class="text-vibrant-amber">Coin flip resolved: {{ coin === 'HEADS' ? 'HEADS' : 'TAILS' }}</p>
+        <section #logsContainer role="log" aria-live="polite" class="flex-1 overflow-y-auto p-4 space-y-2.5 font-mono text-[10px] text-slate-400 scroll-smooth">
+          @for (log of matchLogs(); track log.id) {
+            <div class="p-2 rounded bg-white/3 border border-white/5 shadow-inner">
+              <time class="text-cyber-indigo text-[9px] block mb-0.5">{{ log.timestamp }}</time>
+              <p 
+                [class.text-vibrant-amber]="log.type === 'COIN_FLIP' || log.type === 'MULLIGAN'"
+                [class.text-neon-emerald]="log.type === 'GAME_SETUP_FINALIZED' || log.type === 'GAME_FINISHED' || log.type === 'ABILITY_USED'"
+                [class.text-crimson-laser]="log.type === 'ATTACK_RESOLVED' || log.type === 'DAMAGE_APPLIED' || log.type === 'ATTACK_FAILED' || log.type === 'ABILITY_FAILED'"
+                [class.text-slate-200]="log.type === 'TURN_ENDED' || log.type === 'PHASE_CHANGED'"
+                class="leading-relaxed break-words text-slate-300"
+              >
+                {{ log.message }}
+              </p>
             </div>
-          }
-          @if (gameState().mulligansCount.player > 0 || gameState().mulligansCount.opponent > 0) {
-            <div class="p-2 rounded bg-white/5 border border-white/5">
-              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:15</time>
-              <p class="text-crimson-laser">Registered Mulligans:</p>
-              <ul class="list-disc pl-3 mt-1 space-y-0.5 text-[9px]">
-                <li>You: {{ gameState().mulligansCount.player }}</li>
-                <li>Opponent: {{ gameState().mulligansCount.opponent }}</li>
-              </ul>
-            </div>
-          }
-          @if (gameState().status === 'ACTIVE') {
-            <div class="p-2 rounded bg-white/5 border border-white/5">
-              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:46:00</time>
-              <p class="text-neon-emerald">Match started. Good luck!</p>
+          } @empty {
+            <div class="h-full flex flex-col items-center justify-center text-slate-500 text-[11px] italic gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 opacity-40">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 0a9 9 0 1 1 18 0 9 9 0 0 1-18 0Z" />
+              </svg>
+              <span>No logs recorded yet.</span>
             </div>
           }
         </section>

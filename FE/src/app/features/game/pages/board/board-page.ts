@@ -29,6 +29,13 @@ export interface ChatMessage {
   timestamp: number;
 }
 
+export interface MatchLogEntry {
+  id: string;
+  timestamp: string;
+  message: string;
+  type: string;
+}
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -72,8 +79,12 @@ export class BoardPage implements OnInit {
   readonly chatMessages = signal<ChatMessage[]>([]);
   readonly isConnected = this.wsService.isConnected;
 
-  // ViewChild reference for chat auto-scrolling
+  // Match logs state
+  readonly matchLogs = signal<MatchLogEntry[]>([]);
+
+  // ViewChild references for auto-scrolling
   @ViewChild('chatMessagesContainer') private chatMessagesContainer?: ElementRef;
+  @ViewChild('logsContainer') private logsContainer?: ElementRef;
 
   // Trainer target selection states
   readonly isTrainerTargetOpen = signal(false);
@@ -202,9 +213,45 @@ export class BoardPage implements OnInit {
           this.handleIncomingChatMessage(msg);
         });
 
+        // Fetch match logs from backend database
+        this.http.get<any[]>(`/api/matches/${matchId}/events`, { headers }).subscribe({
+          next: (logs) => {
+            const mappedLogs = logs.map(l => this.mapLogEntryDto(l));
+            
+            // Build initial setup logs
+            const initialLogs: MatchLogEntry[] = [];
+            initialLogs.push({
+              id: 'init-conn',
+              timestamp: '00:00:00',
+              message: 'Connection established with the Match room.',
+              type: 'SYSTEM'
+            });
+
+            const coin = this.gameState().coinFlipResult;
+            if (coin) {
+              initialLogs.push({
+                id: 'init-coin',
+                timestamp: '00:00:01',
+                message: `Coin flip resolved: ${coin === 'HEADS' ? 'HEADS' : 'TAILS'}.`,
+                type: 'COIN_FLIP'
+              });
+            }
+
+            this.matchLogs.set([...initialLogs, ...mappedLogs]);
+            this.cdr.markForCheck();
+            this.scrollToBottomLogs();
+          },
+          error: (err) => {
+            console.error('[BoardPage] Error fetching match logs:', err);
+          }
+        });
+
         // Subscribe to public match topic for events (like INVALID_ACTION and ATTACK_RESOLVED)
         const publicTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}`, (event: any) => {
           if (event) {
+            // Live append to match logs
+            this.handleIncomingGameEvent(event);
+
             if (event.type === 'INVALID_ACTION' && String(event.playerId) === playerId) {
               this.alertService.showError(event.message, 'INVALID ACTION');
             } else if (event.type === 'ATTACK_RESOLVED') {
@@ -406,6 +453,9 @@ export class BoardPage implements OnInit {
 
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
+    if (this.isLogOpen()) {
+      this.scrollToBottomLogs();
+    }
   }
 
   toggleChat(): void {
@@ -452,6 +502,91 @@ export class BoardPage implements OnInit {
     setTimeout(() => {
       if (this.chatMessagesContainer) {
         const element = this.chatMessagesContainer.nativeElement;
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 100);
+  }
+
+  private handleIncomingGameEvent(event: any): void {
+    if (!event) return;
+    // Don't add INVALID_ACTION to public logs list
+    if (event.type === 'INVALID_ACTION') return;
+
+    const mapped = this.mapGameEvent(event);
+    this.matchLogs.update(logs => [...logs, mapped]);
+    this.scrollToBottomLogs();
+  }
+
+  private formatLogMessage(message: string, eventPlayerId: string | number | null | undefined): string {
+    if (!message) return '';
+    if (!eventPlayerId) return message;
+
+    const eventPlayerIdStr = String(eventPlayerId);
+    const myIdStr = this.myPlayerId();
+    const playerState = this.gameState().player;
+    const opponentState = this.gameState().opponent;
+
+    let displayName = 'Player';
+    if (eventPlayerIdStr === String(playerState.id)) {
+      displayName = playerState.name || 'You';
+    } else if (eventPlayerIdStr === String(opponentState.id)) {
+      displayName = opponentState.name || 'Opponent';
+    }
+
+    if (message.startsWith('Player ')) {
+      return message.replace(/^Player /, `${displayName} `);
+    }
+    return message;
+  }
+
+  private mapLogEntryDto(dto: any): MatchLogEntry {
+    let formattedTime = '00:00:00';
+    if (dto.timestamp) {
+      try {
+        const date = new Date(dto.timestamp);
+        if (!isNaN(date.getTime())) {
+          formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        } else if (typeof dto.timestamp === 'string') {
+          const parts = dto.timestamp.split('T');
+          if (parts.length > 1) {
+            formattedTime = parts[1].split('.')[0];
+          }
+        }
+      } catch (e) {
+        console.error('Error parsing log entry timestamp', e);
+      }
+    }
+
+    const type = dto.actionType || 'UNKNOWN';
+    const rawMessage = dto.description || '';
+    const formattedMessage = this.formatLogMessage(rawMessage, dto.playerId);
+
+    return {
+      id: String(dto.id || `${Date.now()}-${Math.random()}`),
+      timestamp: formattedTime,
+      message: formattedMessage,
+      type: type
+    };
+  }
+
+  private mapGameEvent(event: any): MatchLogEntry {
+    const formattedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const type = event.type || 'UNKNOWN';
+    const rawMessage = event.message || '';
+    const formattedMessage = this.formatLogMessage(rawMessage, event.playerId);
+
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      timestamp: formattedTime,
+      message: formattedMessage,
+      type: type
+    };
+  }
+
+  private scrollToBottomLogs(): void {
+    setTimeout(() => {
+      if (this.logsContainer) {
+        const element = this.logsContainer.nativeElement;
         element.scrollTop = element.scrollHeight;
       }
     }, 100);
