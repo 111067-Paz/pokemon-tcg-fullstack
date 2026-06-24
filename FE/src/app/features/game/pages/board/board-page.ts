@@ -466,7 +466,7 @@ export class BoardPage implements OnInit {
   }
 
   sendChatMessage(content: string): void {
-    const trimmed = content.trim();
+    const trimmed = content.substring(0, 50).trim();
     if (!trimmed) return;
 
     const matchId = this.gameState().matchId;

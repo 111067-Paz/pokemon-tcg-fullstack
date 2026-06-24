@@ -124,7 +124,8 @@
             #chatInput
             id="chat-message-input"
             type="text" 
-            placeholder="Message..." 
+            placeholder="Message (max 50 chars)..." 
+            maxlength="50"
             [disabled]="!isConnected()"
             (keyup.enter)="sendChatMessage(chatInput.value); chatInput.value = ''"
             class="flex-1 bg-void/50 border border-white/8 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyber-indigo transition-colors placeholder:text-slate-500 disabled:opacity-40 disabled:cursor-not-allowed"
