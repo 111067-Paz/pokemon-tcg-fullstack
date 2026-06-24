@@ -42,5 +42,12 @@ class PreAttackHandlerTest {
         preAttackHandler.process(attackContext);
         verify(nextHandler, times(1)).process(attackContext);
     }
+
+    @Test
+    void process_shouldNotCallNextHandler_whenTurnIsEnded() {
+        attackContext.setTurnEnded(true);
+        preAttackHandler.process(attackContext);
+        verify(nextHandler, never()).process(attackContext);
+    }
 }
 

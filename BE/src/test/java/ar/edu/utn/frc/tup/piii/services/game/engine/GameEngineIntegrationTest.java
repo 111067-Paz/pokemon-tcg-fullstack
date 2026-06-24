@@ -24,11 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -69,7 +65,7 @@ class GameEngineIntegrationTest {
         PreAttackHandler pah = new PreAttackHandler();
         ModifierHandler mh = new ModifierHandler();
         DamageCalculationHandler dch = new DamageCalculationHandler(damageCalculator);
-        PostDamageHandler pdh = new PostDamageHandler(realStatusEffectManager);
+        PostDamageHandler pdh = new PostDamageHandler(realStatusEffectManager, Collections.emptyList());
         KnockoutCheckHandler kch = new KnockoutCheckHandler(realKnockoutService);
         VictoryCheckHandler vch = new VictoryCheckHandler(realVictoryConditionChecker);
         EndTurnHandler eth = new EndTurnHandler(turnManager);
