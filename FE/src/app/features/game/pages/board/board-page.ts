@@ -21,6 +21,21 @@ import { NgClass } from '@angular/common';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { ParticleEngine } from '../../services/particle-engine';
 
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  content: string;
+  timestamp: number;
+}
+
+export interface MatchLogEntry {
+  id: string;
+  timestamp: string;
+  message: string;
+  type: string;
+}
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -59,6 +74,17 @@ export class BoardPage implements OnInit {
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
+
+  // Chat message state and connection status
+  readonly chatMessages = signal<ChatMessage[]>([]);
+  readonly isConnected = this.wsService.isConnected;
+
+  // Match logs state
+  readonly matchLogs = signal<MatchLogEntry[]>([]);
+
+  // ViewChild references for auto-scrolling
+  @ViewChild('chatMessagesContainer') private chatMessagesContainer?: ElementRef;
+  @ViewChild('logsContainer') private logsContainer?: ElementRef;
 
   // Trainer target selection states
   readonly isTrainerTargetOpen = signal(false);
@@ -172,9 +198,60 @@ export class BoardPage implements OnInit {
         }
         this.wsService.subscribeToMatch(matchId, playerId);
 
+        // Load chat history from local storage
+        const savedChat = localStorage.getItem(`tcg_chat_${matchId}`);
+        if (savedChat) {
+          try {
+            this.chatMessages.set(JSON.parse(savedChat));
+          } catch (e) {
+            console.error('Error parsing saved chat messages', e);
+          }
+        }
+
+        // Subscribe to chat topic
+        const chatTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}/chat`, (msg: any) => {
+          this.handleIncomingChatMessage(msg);
+        });
+
+        // Fetch match logs from backend database
+        this.http.get<any[]>(`/api/matches/${matchId}/events`, { headers }).subscribe({
+          next: (logs) => {
+            const mappedLogs = logs.map(l => this.mapLogEntryDto(l));
+            
+            // Build initial setup logs
+            const initialLogs: MatchLogEntry[] = [];
+            initialLogs.push({
+              id: 'init-conn',
+              timestamp: '00:00:00',
+              message: 'Connection established with the Match room.',
+              type: 'SYSTEM'
+            });
+
+            const coin = this.gameState().coinFlipResult;
+            if (coin) {
+              initialLogs.push({
+                id: 'init-coin',
+                timestamp: '00:00:01',
+                message: `Coin flip resolved: ${coin === 'HEADS' ? 'HEADS' : 'TAILS'}.`,
+                type: 'COIN_FLIP'
+              });
+            }
+
+            this.matchLogs.set([...initialLogs, ...mappedLogs]);
+            this.cdr.markForCheck();
+            this.scrollToBottomLogs();
+          },
+          error: (err) => {
+            console.error('[BoardPage] Error fetching match logs:', err);
+          }
+        });
+
         // Subscribe to public match topic for events (like INVALID_ACTION and ATTACK_RESOLVED)
         const publicTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}`, (event: any) => {
           if (event) {
+            // Live append to match logs
+            this.handleIncomingGameEvent(event);
+
             if (event.type === 'INVALID_ACTION' && String(event.playerId) === playerId) {
               this.alertService.showError(event.message, 'INVALID ACTION');
             } else if (event.type === 'ATTACK_RESOLVED') {
@@ -188,6 +265,7 @@ export class BoardPage implements OnInit {
         });
         this.destroyRef.onDestroy(() => {
           publicTopicSub.unsubscribe();
+          chatTopicSub.unsubscribe();
           this.stopAnimation();
         });
 
@@ -375,10 +453,143 @@ export class BoardPage implements OnInit {
 
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
+    if (this.isLogOpen()) {
+      this.scrollToBottomLogs();
+    }
   }
 
   toggleChat(): void {
     this.isChatOpen.update(v => !v);
+    if (this.isChatOpen()) {
+      this.scrollToBottom();
+    }
+  }
+
+  sendChatMessage(content: string): void {
+    const trimmed = content.substring(0, 50).trim();
+    if (!trimmed) return;
+
+    const matchId = this.gameState().matchId;
+    const player = this.gameState().player;
+    if (!matchId || !player) return;
+
+    const message: ChatMessage = {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      senderId: player.id,
+      senderName: player.name || 'You',
+      content: trimmed,
+      timestamp: Date.now()
+    };
+
+    this.wsService.send(`/topic/matches/${matchId}/chat`, message);
+  }
+
+  private handleIncomingChatMessage(message: any): void {
+    if (!message || !message.id) return;
+    const matchId = this.gameState().matchId;
+    this.chatMessages.update(messages => {
+      if (messages.some(m => m.id === message.id)) {
+        return messages;
+      }
+      const updated = [...messages, message];
+      localStorage.setItem(`tcg_chat_${matchId}`, JSON.stringify(updated));
+      return updated;
+    });
+    this.scrollToBottom();
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      if (this.chatMessagesContainer) {
+        const element = this.chatMessagesContainer.nativeElement;
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 100);
+  }
+
+  private handleIncomingGameEvent(event: any): void {
+    if (!event) return;
+    // Don't add INVALID_ACTION to public logs list
+    if (event.type === 'INVALID_ACTION') return;
+
+    const mapped = this.mapGameEvent(event);
+    this.matchLogs.update(logs => [...logs, mapped]);
+    this.scrollToBottomLogs();
+  }
+
+  private formatLogMessage(message: string, eventPlayerId: string | number | null | undefined): string {
+    if (!message) return '';
+    if (!eventPlayerId) return message;
+
+    const eventPlayerIdStr = String(eventPlayerId);
+    const myIdStr = this.myPlayerId();
+    const playerState = this.gameState().player;
+    const opponentState = this.gameState().opponent;
+
+    let displayName = 'Player';
+    if (eventPlayerIdStr === String(playerState.id)) {
+      displayName = playerState.name || 'You';
+    } else if (eventPlayerIdStr === String(opponentState.id)) {
+      displayName = opponentState.name || 'Opponent';
+    }
+
+    if (message.startsWith('Player ')) {
+      return message.replace(/^Player /, `${displayName} `);
+    }
+    return message;
+  }
+
+  private mapLogEntryDto(dto: any): MatchLogEntry {
+    let formattedTime = '00:00:00';
+    if (dto.timestamp) {
+      try {
+        const date = new Date(dto.timestamp);
+        if (!isNaN(date.getTime())) {
+          formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        } else if (typeof dto.timestamp === 'string') {
+          const parts = dto.timestamp.split('T');
+          if (parts.length > 1) {
+            formattedTime = parts[1].split('.')[0];
+          }
+        }
+      } catch (e) {
+        console.error('Error parsing log entry timestamp', e);
+      }
+    }
+
+    const type = dto.actionType || 'UNKNOWN';
+    const rawMessage = dto.description || '';
+    const formattedMessage = this.formatLogMessage(rawMessage, dto.playerId);
+
+    return {
+      id: String(dto.id || `${Date.now()}-${Math.random()}`),
+      timestamp: formattedTime,
+      message: formattedMessage,
+      type: type
+    };
+  }
+
+  private mapGameEvent(event: any): MatchLogEntry {
+    const formattedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const type = event.type || 'UNKNOWN';
+    const rawMessage = event.message || '';
+    const formattedMessage = this.formatLogMessage(rawMessage, event.playerId);
+
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      timestamp: formattedTime,
+      message: formattedMessage,
+      type: type
+    };
+  }
+
+  private scrollToBottomLogs(): void {
+    setTimeout(() => {
+      if (this.logsContainer) {
+        const element = this.logsContainer.nativeElement;
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 100);
   }
 
   private padBench(benchList: any[]): any[] {
