@@ -192,6 +192,44 @@
       } @else if (gameState().status === 'ACTIVE' && !isMyTurn()) {
         <span class="text-[11px] text-slate-500 font-mono italic animate-pulse">Waiting for opponent...</span>
       }
+    </div>
+
+    <!-- Log & Chat Toggles -->
+    <div class="flex items-center gap-2 border-l border-white/10 pl-3 ml-1">
+      <!-- Logs Toggle -->
+      <button 
+        type="button"
+        (click)="toggleLog.emit()"
+        [class.text-cyan-400]="isLogOpen()"
+        [class.border-cyan-500/30]="isLogOpen()"
+        [class.bg-cyan-950/20]="isLogOpen()"
+        [class.shadow-cyan-glow]="isLogOpen()"
+        class="h-8 w-8 rounded-lg bg-white/3 border border-white/8 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/30 hover:bg-cyan-950/10 transition-all duration-200 cursor-pointer"
+        title="Show/Hide Match Logs"
+        [aria-expanded]="isLogOpen()"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+        </svg>
+      </button>
+
+      <!-- Chat Toggle -->
+      <button 
+        type="button"
+        (click)="toggleChat.emit()"
+        [class.text-electric-purple]="isChatOpen()"
+        [class.border-electric-purple/30]="isChatOpen()"
+        [class.bg-electric-purple/20]="isChatOpen()"
+        [class.shadow-purple-glow]="isChatOpen()"
+        class="h-8 w-8 rounded-lg bg-white/3 border border-white/8 flex items-center justify-center text-slate-300 hover:text-electric-purple hover:border-electric-purple/30 hover:bg-electric-purple/10 transition-all duration-200 cursor-pointer"
+        title="Show/Hide Match Chat"
+        [aria-expanded]="isChatOpen()"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-1.923 2.024 10.395 10.395 0 0 0 4.1-1.395c.607.257 1.285.396 1.964.396Z" />
+        </svg>
+      </button>
+    </div>
 
   </div>
 

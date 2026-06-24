@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameStateService } from '../../services/game-state.service';
 import { TurnPhase } from '../../models/game.model';
@@ -26,6 +26,14 @@ export class ActionBarComponent {
   readonly isMyTurn = this.gameStateService.isMyTurn;
   readonly currentPhase = this.gameStateService.currentPhase;
   readonly setupStep = this.gameStateService.setupStep;
+
+  // Log and Chat panel states (inputs)
+  readonly isLogOpen = input<boolean>(false);
+  readonly isChatOpen = input<boolean>(false);
+
+  // Log and Chat output events
+  readonly toggleLog = output<void>();
+  readonly toggleChat = output<void>();
 
   // Retreat output event
   readonly openRetreat = output<any[]>();

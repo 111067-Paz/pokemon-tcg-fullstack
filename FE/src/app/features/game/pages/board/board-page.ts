@@ -21,6 +21,14 @@ import { NgClass } from '@angular/common';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { ParticleEngine } from '../../services/particle-engine';
 
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  content: string;
+  timestamp: number;
+}
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -59,6 +67,13 @@ export class BoardPage implements OnInit {
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
+
+  // Chat message state and connection status
+  readonly chatMessages = signal<ChatMessage[]>([]);
+  readonly isConnected = this.wsService.isConnected;
+
+  // ViewChild reference for chat auto-scrolling
+  @ViewChild('chatMessagesContainer') private chatMessagesContainer?: ElementRef;
 
   // Trainer target selection states
   readonly isTrainerTargetOpen = signal(false);
@@ -172,6 +187,21 @@ export class BoardPage implements OnInit {
         }
         this.wsService.subscribeToMatch(matchId, playerId);
 
+        // Load chat history from local storage
+        const savedChat = localStorage.getItem(`tcg_chat_${matchId}`);
+        if (savedChat) {
+          try {
+            this.chatMessages.set(JSON.parse(savedChat));
+          } catch (e) {
+            console.error('Error parsing saved chat messages', e);
+          }
+        }
+
+        // Subscribe to chat topic
+        const chatTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}/chat`, (msg: any) => {
+          this.handleIncomingChatMessage(msg);
+        });
+
         // Subscribe to public match topic for events (like INVALID_ACTION and ATTACK_RESOLVED)
         const publicTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}`, (event: any) => {
           if (event) {
@@ -188,6 +218,7 @@ export class BoardPage implements OnInit {
         });
         this.destroyRef.onDestroy(() => {
           publicTopicSub.unsubscribe();
+          chatTopicSub.unsubscribe();
           this.stopAnimation();
         });
 
@@ -379,6 +410,51 @@ export class BoardPage implements OnInit {
 
   toggleChat(): void {
     this.isChatOpen.update(v => !v);
+    if (this.isChatOpen()) {
+      this.scrollToBottom();
+    }
+  }
+
+  sendChatMessage(content: string): void {
+    const trimmed = content.trim();
+    if (!trimmed) return;
+
+    const matchId = this.gameState().matchId;
+    const player = this.gameState().player;
+    if (!matchId || !player) return;
+
+    const message: ChatMessage = {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      senderId: player.id,
+      senderName: player.name || 'You',
+      content: trimmed,
+      timestamp: Date.now()
+    };
+
+    this.wsService.send(`/topic/matches/${matchId}/chat`, message);
+  }
+
+  private handleIncomingChatMessage(message: any): void {
+    if (!message || !message.id) return;
+    const matchId = this.gameState().matchId;
+    this.chatMessages.update(messages => {
+      if (messages.some(m => m.id === message.id)) {
+        return messages;
+      }
+      const updated = [...messages, message];
+      localStorage.setItem(`tcg_chat_${matchId}`, JSON.stringify(updated));
+      return updated;
+    });
+    this.scrollToBottom();
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      if (this.chatMessagesContainer) {
+        const element = this.chatMessagesContainer.nativeElement;
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 100);
   }
 
   private padBench(benchList: any[]): any[] {
