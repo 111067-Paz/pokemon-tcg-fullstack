@@ -1134,6 +1134,32 @@ export class BoardPage implements OnInit {
       }));
       this.abilityTargetOptions.set(options);
       this.isAbilityTargetSelectionOpen.set(true);
+    } else if (abilityName.toLowerCase() === 'water shuriken') {
+      const opponentActive = this.gameState().opponent.active;
+      const opponentBench = this.gameState().opponent.bench.filter((p: any) => p !== null);
+      const allOpponentPokemon = [opponentActive, ...opponentBench].filter((p: any) => p !== null);
+
+      if (allOpponentPokemon.length === 0) {
+        this.alertService.showWarning('Opponent has no Pokémon in play.', 'WATER SHURIKEN');
+        return;
+      }
+
+      this.pendingAbilityPokemonId.set(pokemonId);
+      this.pendingAbilityIndex.set(abilityIndex);
+      this.abilityTargetSelectionStep.set('target');
+      this.abilityTargetTitle.set('WATER SHURIKEN - TARGET');
+      this.abilityTargetDescription.set('Select an opponent\'s Pokémon to put 3 damage counters on:');
+
+      const options = allOpponentPokemon.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+      this.isAbilityTargetSelectionOpen.set(true);
     } else {
       this.actionService.dispatch(this.gameState().matchId, {
         type: 'USE_ABILITY',
@@ -1175,7 +1201,7 @@ export class BoardPage implements OnInit {
       this.pendingAbilityPokemonId.set(null);
       this.abilitySourcePokemonId.set(null);
 
-      if (pokemonId !== null && sourceId !== null) {
+      if (pokemonId !== null) {
         this.actionService.dispatch(matchId, {
           type: 'USE_ABILITY',
           playerId: playerId,
