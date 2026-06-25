@@ -486,7 +486,15 @@ export class BoardPage implements OnInit {
 
       if (oldPlayerPrizes > 0 && newPlayerPrizes < oldPlayerPrizes) {
         const diff = oldPlayerPrizes - newPlayerPrizes;
-        this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+        const oldHandIds = new Set((oldState.player?.hand ?? []).map((c: any) => c.id));
+        const newCards = (newState.player?.hand ?? []).filter((c: any) => !oldHandIds.has(c.id));
+
+        if (newCards.length > 0) {
+          const cardNames = newCards.map((c: any) => c.name).join(', ');
+          this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}: ${cardNames}!`, 'PRIZE TAKEN');
+        } else {
+          this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+        }
       }
       if (oldOpponentPrizes > 0 && newOpponentPrizes < oldOpponentPrizes) {
         const diff = oldOpponentPrizes - newOpponentPrizes;
