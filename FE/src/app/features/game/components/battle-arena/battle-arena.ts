@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, output, input, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output, input, effect, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
 import { GameStateService } from '../../services/game-state.service';
 import { PokemonState, CardDTO } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
@@ -17,6 +19,7 @@ export class BattleArenaComponent {
   private readonly actionService = inject(ActionService);
   private readonly alertService = inject(AlertService);
   private readonly wsService = inject(WebsocketService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly onAttack = output<void>();
   readonly onRetreat = output<void>();
@@ -144,13 +147,18 @@ export class BattleArenaComponent {
       return next;
     });
 
-    setTimeout(() => {
-      this.evolvingUuids.update(set => {
-        const next = new Set(set);
-        next.delete(uuid);
-        return next;
+    // Clear the flag when the 1.8s animation ends. Using timer + takeUntilDestroyed
+    // cancels the pending timeout if the component is destroyed mid-animation
+    // (e.g. the player leaves the match), avoiding updates on a dead component.
+    timer(1800)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.evolvingUuids.update(set => {
+          const next = new Set(set);
+          next.delete(uuid);
+          return next;
+        });
       });
-    }, 1800);
   }
 
 
