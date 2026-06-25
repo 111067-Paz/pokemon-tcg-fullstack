@@ -154,4 +154,28 @@ class DamageCalculatorTest {
         assertEquals(30, attackContext.getCalculatedDamage());
         assertEquals(3, defender.getDamageCounters());
     }
+
+    @Test
+    void calculate_shouldApplyFurCoatReduction() {
+        java.util.List<ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO> abilities = new java.util.ArrayList<>();
+        abilities.add(ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO.builder().name("Fur Coat").type("Ability").build());
+        
+        CardDTO defenderCardDef = CardDTO.builder()
+                .name("Furfrou")
+                .hp(90)
+                .abilities(abilities)
+                .build();
+        
+        CardInstance defenderCardInstance = new CardInstance(UUID.randomUUID(), defenderCardDef);
+        defender.setBaseCard(defenderCardInstance);
+        defender.setCurrentHp(90);
+        defender.setDamageCounters(0);
+
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 40);
+        damageCalculator.calculate(attackContext);
+
+        // 40 base - 20 Fur Coat = 20
+        assertEquals(20, attackContext.getCalculatedDamage());
+        assertEquals(2, defender.getDamageCounters());
+    }
 }

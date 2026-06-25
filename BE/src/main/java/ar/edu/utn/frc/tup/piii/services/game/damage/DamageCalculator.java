@@ -43,6 +43,16 @@ public class DamageCalculator {
             if (defender.getAttachedTool() != null && "Hard Charm".equalsIgnoreCase(defender.getAttachedTool().getCardDefinition().getName())) {
                 damage -= 20;
             }
+            if (defender.getBaseCard() != null && defender.getBaseCard().getCardDefinition() != null) {
+                java.util.List<ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO> abilities = defender.getBaseCard().getCardDefinition().getAbilities();
+                if (abilities != null) {
+                    boolean hasFurCoat = abilities.stream()
+                            .anyMatch(a -> "Fur Coat".equalsIgnoreCase(a.getName()));
+                    if (hasFurCoat) {
+                        damage -= 20;
+                    }
+                }
+            }
             if (defender.isImmuneToAttacks()) {
                 damage = 0;
             }
