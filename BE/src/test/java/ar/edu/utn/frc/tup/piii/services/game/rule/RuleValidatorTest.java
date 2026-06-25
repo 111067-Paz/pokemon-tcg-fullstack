@@ -960,4 +960,53 @@ class RuleValidatorTest {
         assertFalse(result.valid());
         assertEquals(RuleViolation.BENCH_FULL, result.errorCode());
     }
+
+    @Test
+    void validateSurrender_Success_DuringActive() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+        gameState.setActivePlayerId(p2Id); // Surrendering player need not be the active one
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSurrender_Success_DuringSetup() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenWaiting() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.WAITING);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenAlreadyFinished() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenPlayerNotInMatch() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, 999L, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
 }

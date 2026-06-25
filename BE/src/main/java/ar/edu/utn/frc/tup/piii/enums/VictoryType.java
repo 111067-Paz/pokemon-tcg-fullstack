@@ -7,5 +7,6 @@ public enum VictoryType {
     PRIZES,
     KNOCKOUT_NO_BENCH,
     DECK_OUT,
-    SUDDEN_DEATH
+    SUDDEN_DEATH,
+    SURRENDER
 }

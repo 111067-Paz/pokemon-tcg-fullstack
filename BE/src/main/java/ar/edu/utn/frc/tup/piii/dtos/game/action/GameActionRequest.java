@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.EqualsAndHashCode;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
@@ -21,7 +22,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
         @JsonSubTypes.Type(value = EndTurnRequest.class, name = "END_TURN"),
         @JsonSubTypes.Type(value = EvolvePokemonRequest.class, name = "EVOLVE_POKEMON"),
         @JsonSubTypes.Type(value = ResolveMulliganRequest.class, name = "MULLIGAN_DECISION"),
-        @JsonSubTypes.Type(value = SetupPlacementRequest.class, name = "SETUP_PLACEMENT")
+        @JsonSubTypes.Type(value = SetupPlacementRequest.class, name = "SETUP_PLACEMENT"),
+        @JsonSubTypes.Type(value = SurrenderRequest.class, name = "SURRENDER")
 })
 @Schema(
         description = "Abstract class representing a game action request sent by the client",
@@ -39,15 +41,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
                 EndTurnRequest.class,
                 EvolvePokemonRequest.class,
                 ResolveMulliganRequest.class,
-                SetupPlacementRequest.class
+                SetupPlacementRequest.class,
+                SurrenderRequest.class
         }
 )
+@EqualsAndHashCode
 public abstract sealed class GameActionRequest
         permits DrawCardRequest, PlayBasicPokemonRequest, AttachEnergyRequest,
         PlayItemRequest, PlaySupporterRequest, PlayStadiumRequest,
         AttachToolRequest, RetreatPokemonRequest, UseAbilityRequest,
         DeclareAttackRequest, EndTurnRequest, EvolvePokemonRequest, ResolveMulliganRequest,
-        SetupPlacementRequest {
+        SetupPlacementRequest, SurrenderRequest {
 
     private GameActionType type;
 

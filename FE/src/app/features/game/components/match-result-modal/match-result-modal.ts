@@ -7,7 +7,8 @@ const VICTORY_DESCRIPTIONS: Record<VictoryType, string> = {
   PRIZES: 'All Prize Cards have been taken.',
   KNOCKOUT_NO_BENCH: 'The opponent has no Pokémon left to put into play.',
   DECK_OUT: 'The opponent could not draw a card from an empty deck.',
-  SUDDEN_DEATH: 'The match ended in Sudden Death.'
+  SUDDEN_DEATH: 'The match ended in Sudden Death.',
+  SURRENDER: 'The opponent surrendered the match.'
 };
 
 @Component({
