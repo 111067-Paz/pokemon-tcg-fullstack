@@ -99,10 +99,10 @@
                 {{ msg.senderName }} @if (msg.senderId === myPlayerId()) { (You) }
               </span>
               <div 
-                [class.bg-cyber-indigo/10]="msg.senderId === myPlayerId()" 
-                [class.border-cyber-indigo/20]="msg.senderId === myPlayerId()"
-                [class.bg-electric-purple/10]="msg.senderId !== myPlayerId()" 
-                [class.border-electric-purple/20]="msg.senderId !== myPlayerId()"
+                [ngClass]="{
+                  'bg-cyber-indigo/10 border-cyber-indigo/20': msg.senderId === myPlayerId(),
+                  'bg-electric-purple/10 border-electric-purple/20': msg.senderId !== myPlayerId()
+                }"
                 class="border rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight break-words"
               >
                 {{ msg.content }}
