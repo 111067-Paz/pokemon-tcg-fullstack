@@ -33,7 +33,15 @@ public class QuickAttackDamageModifier implements AttackEffectStrategy {
         context.getEvents().add(new GameEvent("COIN_FLIP", "Flipped coin for Quick Attack: " + (heads ? "HEADS" : "TAILS"), playerId));
 
         if (heads) {
-            context.setBaseDamage(context.getBaseDamage() + 20);
+            int extraDamage = 20;
+            String text = context.getEffectText();
+            if (text != null) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("does (\\d+) more damage", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(text);
+                if (m.find()) {
+                    extraDamage = Integer.parseInt(m.group(1));
+                }
+            }
+            context.setBaseDamage(context.getBaseDamage() + extraDamage);
         }
     }
 }
