@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
 import { PokemonState, CardDTO } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
@@ -18,12 +18,28 @@ export class BattleArenaComponent {
   private readonly alertService = inject(AlertService);
   private readonly wsService = inject(WebsocketService);
 
+  readonly openPromotion = output<void>();
+
   readonly gameState = this.gameStateService.gameState;
   readonly isMyTurn = this.gameStateService.isMyTurn;
 
   // Reactive computed signals to simplify templates
   readonly player = computed(() => this.gameState().player);
   readonly opponent = computed(() => this.gameState().opponent);
+
+  readonly shouldPromptPromotion = computed(() => {
+    const state = this.gameState();
+    if (!state) return false;
+    return state.status === 'ACTIVE' && 
+           state.player && 
+           state.phase !== 'DRAW' &&
+           state.player.active === null && 
+           state.player.bench.some(p => p !== null);
+  });
+
+  triggerPromotionOpen(): void {
+    this.openPromotion.emit();
+  }
 
   // Bench slots of both players
   readonly playerBench = computed(() => this.player().bench);
