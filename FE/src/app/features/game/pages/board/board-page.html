@@ -618,6 +618,15 @@
     (close)="closeMultiTargetSelection()"
   >
     <div class="flex flex-col gap-3">
+      @if (multiTargetTitle().includes('SEAFARING')) {
+        <div class="flex items-center gap-2 p-3 bg-blue-500/10 border border-blue-500/30 rounded-xl mb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"></span>
+          <span class="text-xs font-outfit font-medium text-blue-300">
+            Water Energies in Discard Pile: {{ getWaterEnergiesInDiscard() }}
+          </span>
+        </div>
+      }
+
       <p class="text-xs text-slate-400 font-sans mb-2">
         {{ multiTargetDescription() }} (Selected: {{ selectedMultiTargetUuids().length }}/{{ multiTargetMaxCount() }})
       </p>
@@ -736,10 +745,10 @@
             <div class="coin-wrapper-small">
               <div class="coin-small" [class]="coin.animClass">
                 <div class="side-small heads-small flex items-center justify-center rounded-full bg-void shadow-indigo-glow border border-indigo-500/30">
-                  <img src="CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" />
+                  <img src="/CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" />
                 </div>
                 <div class="side-small tails-small flex items-center justify-center rounded-full bg-void shadow-purple-glow border border-purple-500/30">
-                  <img src="CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" />
+                  <img src="/CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" />
                 </div>
               </div>
             </div>
