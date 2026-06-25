@@ -191,6 +191,41 @@ class WaterPokemonAttacksTest {
     }
 
     @Test
+    void testSeafaringAttackEffect_multipleHeads_singleTarget() {
+        SeafaringAttackEffect strategy = new SeafaringAttackEffect(coinFlipper);
+
+        CardInstance energy1 = new CardInstance(UUID.randomUUID(), CardDTO.builder().energyType(EnergyType.WATER).supertype(CardSupertype.ENERGY).build());
+        CardInstance energy2 = new CardInstance(UUID.randomUUID(), CardDTO.builder().energyType(EnergyType.WATER).supertype(CardSupertype.ENERGY).build());
+        player1.getDiscardPile().add(energy1);
+        player1.getDiscardPile().add(energy2);
+
+        PokemonInPlay benchPk1 = new PokemonInPlay(UUID.randomUUID(), new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Froakie").hp(50).build()), 50, 0, new ArrayList<>(), null, new ArrayList<>(), new HashSet<>(), 0, false);
+        PokemonInPlay benchPk2 = new PokemonInPlay(UUID.randomUUID(), new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Shellder").hp(60).build()), 60, 0, new ArrayList<>(), null, new ArrayList<>(), new HashSet<>(), 0, false);
+        player1.getBench().add(benchPk1);
+        player1.getBench().add(benchPk2);
+
+        // 2 heads, 1 tails
+        when(coinFlipper.flipCoin()).thenReturn(true, false, true);
+
+        AttackContext context = new AttackContext(gameState, 1L, "Seafaring", 0);
+        
+        // Target list has only benchPk2 (index 1 of bench, but the only chosen target)
+        List<Long> targetIds = new ArrayList<>();
+        targetIds.add((long) benchPk2.getInPlayId().hashCode());
+        context.setTargetPokemonIds(targetIds);
+
+        strategy.execute(context);
+
+        // both energy1 and energy2 must go to benchPk2 (because it's the only selected target, so it is reused for the second heads)
+        assertEquals(2, benchPk2.getAttachedEnergies().size());
+        assertEquals(energy1, benchPk2.getAttachedEnergies().get(0));
+        assertEquals(energy2, benchPk2.getAttachedEnergies().get(1));
+        
+        // benchPk1 must have no energies
+        assertTrue(benchPk1.getAttachedEnergies().isEmpty());
+    }
+
+    @Test
     void testHydroPumpAttackEffect() {
         HydroPumpAttackEffect strategy = new HydroPumpAttackEffect();
         assertTrue(strategy.supports("Hydro Pump"));

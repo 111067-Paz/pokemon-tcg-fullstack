@@ -70,8 +70,9 @@ public class SeafaringAttackEffect implements AttackEffectStrategy {
                 player.getDiscardPile().remove(waterEnergy);
 
                 PokemonInPlay target = null;
-                if (targetIds != null && h < targetIds.size()) {
-                    Long tid = targetIds.get(h);
+                if (targetIds != null && !targetIds.isEmpty()) {
+                    int targetIndex = Math.min(h, targetIds.size() - 1);
+                    Long tid = targetIds.get(targetIndex);
                     target = player.getBench().stream()
                             .filter(p -> p.getInPlayId() != null && (long) p.getInPlayId().hashCode() == tid)
                             .findFirst()

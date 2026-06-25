@@ -1633,4 +1633,10 @@ export class BoardPage implements OnInit {
     return Math.max(0, maxHp - (pokemon.damageCounters ?? 0) * 10);
   }
 
+  getWaterEnergiesInDiscard(): number {
+    const discard = this.gameState()?.player?.discardPile;
+    if (!discard) return 0;
+    return discard.filter((c: any) => c.name && c.name.toLowerCase() === 'water energy').length;
+  }
+
 }

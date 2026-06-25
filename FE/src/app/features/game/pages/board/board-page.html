@@ -110,10 +110,9 @@
                 {{ msg.senderName }} @if (msg.senderId === myPlayerId()) { (You) }
               </span>
               <div
-                [class.bg-cyber-indigo/10]="msg.senderId === myPlayerId()"
-                [class.border-cyber-indigo/20]="msg.senderId === myPlayerId()"
-                [class.bg-electric-purple/10]="msg.senderId !== myPlayerId()"
-                [class.border-electric-purple/20]="msg.senderId !== myPlayerId()"
+                [ngClass]="msg.senderId === myPlayerId()
+                  ? 'bg-cyber-indigo/10 border-cyber-indigo/20'
+                  : 'bg-electric-purple/10 border-electric-purple/20'"
                 class="border rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight break-words"
               >
                 {{ msg.content }}
@@ -618,6 +617,15 @@
     (close)="closeMultiTargetSelection()"
   >
     <div class="flex flex-col gap-3">
+      @if (multiTargetTitle().includes('SEAFARING')) {
+        <div class="flex items-center gap-2 p-3 bg-blue-500/10 border border-blue-500/30 rounded-xl mb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"></span>
+          <span class="text-xs font-outfit font-medium text-blue-300">
+            Water Energies in Discard Pile: {{ getWaterEnergiesInDiscard() }}
+          </span>
+        </div>
+      }
+
       <p class="text-xs text-slate-400 font-sans mb-2">
         {{ multiTargetDescription() }} (Selected: {{ selectedMultiTargetUuids().length }}/{{ multiTargetMaxCount() }})
       </p>
@@ -628,10 +636,9 @@
             type="button"
             (click)="toggleMultiTargetSelection(benchPk.uuid)"
             class="w-full p-4 rounded-xl border transition-all duration-200 cursor-pointer focus:outline-none flex items-center justify-between group"
-            [class.border-amber-500]="selectedMultiTargetUuids().includes(benchPk.uuid)"
-            [class.bg-amber-500\/5]="selectedMultiTargetUuids().includes(benchPk.uuid)"
-            [class.border-white\/8]="!selectedMultiTargetUuids().includes(benchPk.uuid)"
-            [class.bg-white\/3]="!selectedMultiTargetUuids().includes(benchPk.uuid)"
+            [ngClass]="selectedMultiTargetUuids().includes(benchPk.uuid)
+              ? 'border-amber-500 bg-amber-500/5'
+              : 'border-white/8 bg-white/3'"
           >
             <div class="flex items-center gap-3">
               <img
@@ -736,10 +743,10 @@
             <div class="coin-wrapper-small">
               <div class="coin-small" [class]="coin.animClass">
                 <div class="side-small heads-small flex items-center justify-center rounded-full bg-void shadow-indigo-glow border border-indigo-500/30">
-                  <img src="CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" />
+                  <img src="/CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" />
                 </div>
                 <div class="side-small tails-small flex items-center justify-center rounded-full bg-void shadow-purple-glow border border-purple-500/30">
-                  <img src="CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" />
+                  <img src="/CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" />
                 </div>
               </div>
             </div>
