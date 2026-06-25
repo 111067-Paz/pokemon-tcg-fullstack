@@ -27,6 +27,8 @@ export interface DeclareAttackRequest extends BaseActionRequest {
   type: 'DECLARE_ATTACK';
   attackIndex: number;    // Índice del ataque seleccionado (0 o 1)
   targetPokemonId?: string; // Opcional, si el ataque permite elegir un objetivo en la banca
+  chosenAttackIndex?: number;
+  chooseOption?: boolean;
 }
 
 export interface DrawCardRequest extends BaseActionRequest {
@@ -67,6 +69,8 @@ export interface UseAbilityRequest extends BaseActionRequest {
   type: 'USE_ABILITY';
   pokemonId: string;       // ID de la instancia del Pokémon que posee la habilidad
   abilityIndex: number;    // Índice de la habilidad en la lista de abilities de la carta
+  sourcePokemonId?: string;
+  targetPokemonId?: string;
 }
 
 export interface EvolvePokemonRequest extends BaseActionRequest {
@@ -86,6 +90,16 @@ export interface ResolveMulliganRequest extends BaseActionRequest {
   needsMulligan: boolean;
 }
 
+export interface SetupPlacementRequest extends BaseActionRequest {
+  type: 'SETUP_PLACEMENT';
+  activeCardId: string;     // instanceId (UUID) de la carta básica elegida como Activo
+  benchCardIds: string[];   // instanceIds (UUID) de las cartas básicas elegidas para la Banca
+}
+
+export interface SurrenderRequest extends BaseActionRequest {
+  type: 'SURRENDER';
+}
+
 export type GameActionRequest =
   | AttachEnergyRequest
   | PlayBasicPokemonRequest
@@ -100,7 +114,9 @@ export type GameActionRequest =
   | UseAbilityRequest
   | EvolvePokemonRequest
   | SelectActivePokemonRequest
-  | ResolveMulliganRequest;
+  | ResolveMulliganRequest
+  | SetupPlacementRequest
+  | SurrenderRequest;
 
 /**
  * Dispatcher service to send actions from the UI to the backend via WebSocket.
@@ -135,7 +151,9 @@ export class ActionService {
       payload = {
         type: 'DECLARE_ATTACK',
         attackIndex: action.attackIndex,
-        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null,
+        chosenAttackIndex: action.chosenAttackIndex !== undefined ? action.chosenAttackIndex : null,
+        chooseOption: action.chooseOption !== undefined ? action.chooseOption : null
       };
     } else if (action.type === 'END_TURN') {
       payload = {
@@ -177,18 +195,31 @@ export class ActionService {
       payload = {
         type: 'USE_ABILITY',
         pokemonId: this.getJavaUuidHashCode(action.pokemonId),
-        abilityIndex: action.abilityIndex
+        abilityIndex: action.abilityIndex,
+        sourcePokemonId: action.sourcePokemonId ? this.getJavaUuidHashCode(action.sourcePokemonId) : null,
+        targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null
       };
     } else if (action.type === 'MULLIGAN_DECISION') {
       payload = {
         type: 'MULLIGAN_DECISION',
         needsMulligan: action.needsMulligan
       };
+    } else if (action.type === 'SETUP_PLACEMENT') {
+      // Backend matches cards by their instance UUID (raw string), like PLAY_BASIC_POKEMON
+      payload = {
+        type: 'SETUP_PLACEMENT',
+        activeCardId: action.activeCardId,
+        benchCardIds: action.benchCardIds || []
+      };
     } else if (action.type === 'EVOLVE_POKEMON') {
       payload = {
         type: 'EVOLVE_POKEMON',
         cardId: action.evolutionCardId,
         targetPokemonId: this.getJavaUuidHashCode(action.pokemonInPlayId)
+      };
+    } else if (action.type === 'SURRENDER') {
+      payload = {
+        type: 'SURRENDER'
       };
     }
 

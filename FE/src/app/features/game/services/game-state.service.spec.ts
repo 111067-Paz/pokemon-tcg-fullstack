@@ -51,14 +51,20 @@ describe('GameStateService', () => {
     expect(service.matchStatus()).toBe('SETUP');
   });
 
-  it('should compute setupStep as COIN_FLIP when status is SETUP', () => {
+  it('should compute setupStep as READY when status is SETUP', () => {
     service.gameState.update(state => ({ ...state, status: 'SETUP' }));
-    expect(service.setupStep()).toBe('COIN_FLIP');
+    expect(service.setupStep()).toBe('READY');
   });
+
 
   it('should compute setupStep as MULLIGAN when status is MULLIGAN_PENDING', () => {
     service.gameState.update(state => ({ ...state, status: 'MULLIGAN_PENDING' }));
     expect(service.setupStep()).toBe('MULLIGAN');
+  });
+
+  it('should compute setupStep as ACTIVE_SETUP when status is SETUP_PLACEMENT', () => {
+    service.gameState.update(state => ({ ...state, status: 'SETUP_PLACEMENT' }));
+    expect(service.setupStep()).toBe('ACTIVE_SETUP');
   });
 
   it('should compute setupStep as READY when status is ACTIVE', () => {

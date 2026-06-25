@@ -8,11 +8,9 @@ class MatchStatusTest {
 
     @Test
     void testMatchStatusValues() {
-        assertEquals(6, MatchStatus.values().length);
+        assertEquals(4, MatchStatus.values().length);
         assertEquals(MatchStatus.WAITING, MatchStatus.valueOf("WAITING"));
         assertEquals(MatchStatus.SETUP, MatchStatus.valueOf("SETUP"));
-        assertEquals(MatchStatus.COIN_FLIP_PENDING, MatchStatus.valueOf("COIN_FLIP_PENDING"));
-        assertEquals(MatchStatus.MULLIGAN_PENDING, MatchStatus.valueOf("MULLIGAN_PENDING"));
         assertEquals(MatchStatus.ACTIVE, MatchStatus.valueOf("ACTIVE"));
         assertEquals(MatchStatus.FINISHED, MatchStatus.valueOf("FINISHED"));
     }
@@ -34,11 +32,12 @@ class VictoryTypeTest {
 
     @Test
     void testVictoryTypeValues() {
-        assertEquals(4, VictoryType.values().length);
+        assertEquals(5, VictoryType.values().length);
         assertEquals(VictoryType.PRIZES, VictoryType.valueOf("PRIZES"));
         assertEquals(VictoryType.KNOCKOUT_NO_BENCH, VictoryType.valueOf("KNOCKOUT_NO_BENCH"));
         assertEquals(VictoryType.DECK_OUT, VictoryType.valueOf("DECK_OUT"));
         assertEquals(VictoryType.SUDDEN_DEATH, VictoryType.valueOf("SUDDEN_DEATH"));
+        assertEquals(VictoryType.SURRENDER, VictoryType.valueOf("SURRENDER"));
     }
 }
 
@@ -46,7 +45,7 @@ class GameActionTypeTest {
 
     @Test
     void testGameActionTypeValues() {
-        assertEquals(19, GameActionType.values().length);
+        assertEquals(21, GameActionType.values().length);
         assertEquals(GameActionType.DRAW_CARD, GameActionType.valueOf("DRAW_CARD"));
         assertEquals(GameActionType.PLAY_BASIC_POKEMON, GameActionType.valueOf("PLAY_BASIC_POKEMON"));
         assertEquals(GameActionType.EVOLVE_POKEMON, GameActionType.valueOf("EVOLVE_POKEMON"));
@@ -66,5 +65,7 @@ class GameActionTypeTest {
         assertEquals(GameActionType.RETREAT, GameActionType.valueOf("RETREAT"));
         assertEquals(GameActionType.GAME_END, GameActionType.valueOf("GAME_END"));
         assertEquals(GameActionType.MULLIGAN_DECISION, GameActionType.valueOf("MULLIGAN_DECISION"));
+        assertEquals(GameActionType.SETUP_PLACEMENT, GameActionType.valueOf("SETUP_PLACEMENT"));
+        assertEquals(GameActionType.SURRENDER, GameActionType.valueOf("SURRENDER"));
     }
 }

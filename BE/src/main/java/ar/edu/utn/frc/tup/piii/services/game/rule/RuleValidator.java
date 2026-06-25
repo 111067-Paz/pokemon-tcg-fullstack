@@ -3,13 +3,15 @@ package ar.edu.utn.frc.tup.piii.services.game.rule;
 import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
+import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.services.game.*;
 import ar.edu.utn.frc.tup.piii.services.game.action.*;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategy;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
 import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
@@ -28,6 +30,7 @@ public class RuleValidator {
 
     private final TurnManager turnManager;
     private final MulliganService mulliganService;
+    private final CardEffectStrategyResolver cardEffectStrategyResolver;
 
     /**
      * Validates a complete game action against the current state and player.
@@ -37,12 +40,21 @@ public class RuleValidator {
             return validateResolveMulligan(state, playerId);
         }
 
+        if (action instanceof SetupPlacement placement) {
+            return validateSetupPlacement(state, placement, playerId);
+        }
+
+        if (action instanceof Surrender) {
+            return validateSurrender(state, playerId);
+        }
+
         // 1. Validate Active Player
         if (!Objects.equals(state.getActivePlayerId(), playerId)) {
             return ValidationResult.fail(RuleViolation.NOT_YOUR_TURN, "It is not your turn.");
         }
 
         TurnPhaseState phaseState = turnManager.currentPhaseState(state);
+        PlayerState player = getPlayerState(state, playerId);
 
         // 2. Validate Action based on Current Phase State Capabilities
         boolean allowedByPhase = switch (action) {
@@ -57,7 +69,7 @@ public class RuleValidator {
             case Retreat ignored -> phaseState.canRetreat();
             case UseAbility ignored -> phaseState.canUseAbility();
             case DeclareAttack ignored -> phaseState.canAttack();
-            case EndTurn ignored -> phaseState.canEndTurn();
+            case EndTurn ignored -> phaseState.canEndTurn() || (player != null && player.getActivePokemon() == null);
             default -> false;
         };
 
@@ -221,6 +233,16 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.ALREADY_PLAYED_STADIUM, "You have already played a Stadium card this turn.");
         }
 
+        // Forest's Curse (Trevenant): while the opponent's Active Pokemon has this ability,
+        // this player cannot play any Item card.
+        if (expectedSubtype == TrainerSubtype.ITEM) {
+            PokemonInPlay opponentActive = getOpponentPlayerState(state, playerId).getActivePokemon();
+            if (hasAbility(opponentActive, "Forest's Curse")) {
+                return ValidationResult.fail(RuleViolation.BLOCKED_BY_ABILITY,
+                        "Opponent's Trevenant prevents you from playing Item cards (Forest's Curse).");
+            }
+        }
+
         return ValidationResult.ok();
     }
 
@@ -290,6 +312,10 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Attack index " + index + " not found on Active Pokemon.");
         }
 
+        if (active.getDisabledAttackIndex() != null && active.getDisabledAttackIndex() == index) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "This attack is disabled this turn due to Torment.");
+        }
+
         AttackDTO attack = attacks.get(index);
 
         // Validate energy cost requirements
@@ -333,10 +359,6 @@ public class RuleValidator {
     }
 
     public ValidationResult validateUseAbility(GameState state, UseAbility action, Long playerId) {
-        if (state.getTurnFlags().isHasUsedAbility()) {
-            return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "You have already used an Ability this turn.");
-        }
-
         PlayerState player = getPlayerState(state, playerId);
         Optional<PokemonInPlay> pokemonOpt = findPokemonInPlay(player, action.pokemonId());
         if (pokemonOpt.isEmpty()) {
@@ -344,12 +366,39 @@ public class RuleValidator {
         }
 
         PokemonInPlay pokemon = pokemonOpt.get();
+        if (state.getTurnFlags().getUsedAbilityPokemonIds() != null
+                && state.getTurnFlags().getUsedAbilityPokemonIds().contains(pokemon.getInPlayId())) {
+            return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "This Pokémon has already used its ability this turn.");
+        }
+
         List<AbilityDTO> abilities = pokemon.getBaseCard().getCardDefinition().getAbilities();
         if (abilities == null || action.abilityIndex() < 0 || action.abilityIndex() >= abilities.size()) {
             return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Ability index " + action.abilityIndex() + " not found on target Pokemon.");
         }
 
-        return ValidationResult.ok();
+        CardDTO cardDef = pokemon.getBaseCard().getCardDefinition();
+        CardEffectStrategy strategy = cardEffectStrategyResolver.resolve(cardDef);
+
+        if (!strategy.isTurnLimitBypassed()) {
+            if (state.getTurnFlags().isHasUsedAbility()) {
+                return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "You have already used an Ability this turn.");
+            }
+        }
+
+        UUID targetUuid = null;
+        UUID sourceUuid = null;
+        if (action.targetPokemonId() != null) {
+            targetUuid = findPokemonInPlay(player, action.targetPokemonId())
+                    .map(PokemonInPlay::getInPlayId)
+                    .orElse(null);
+        }
+        if (action.sourcePokemonId() != null) {
+            sourceUuid = findPokemonInPlay(player, action.sourcePokemonId())
+                    .map(PokemonInPlay::getInPlayId)
+                    .orElse(null);
+        }
+
+        return strategy.validate(state, playerId, cardDef, targetUuid, sourceUuid);
     }
 
     // --- Helpers ---
@@ -359,6 +408,24 @@ public class RuleValidator {
             return state.getPlayer1State();
         }
         return state.getPlayer2State();
+    }
+
+    private PlayerState getOpponentPlayerState(GameState state, Long playerId) {
+        if (Objects.equals(state.getPlayer1State().getUserId(), playerId)) {
+            return state.getPlayer2State();
+        }
+        return state.getPlayer1State();
+    }
+
+    private boolean hasAbility(PokemonInPlay pokemon, String abilityName) {
+        if (pokemon == null || pokemon.getBaseCard() == null || pokemon.getBaseCard().getCardDefinition() == null) {
+            return false;
+        }
+        List<AbilityDTO> abilities = pokemon.getBaseCard().getCardDefinition().getAbilities();
+        if (abilities == null) {
+            return false;
+        }
+        return abilities.stream().anyMatch(a -> abilityName.equalsIgnoreCase(a.getName()));
     }
 
     private Optional<CardInstance> findCardInHand(PlayerState player, String cardIdStr) {
@@ -423,6 +490,78 @@ public class RuleValidator {
             return wildcards;
         }
         return def.getEnergyType() != null ? List.of(def.getEnergyType()) : List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
+    }
+
+    private ValidationResult validateSetupPlacement(GameState state, SetupPlacement action, Long playerId) {
+        if (state.getStatus() != ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Game is not in SETUP_PLACEMENT status.");
+        }
+
+        if (!Objects.equals(state.getPlayer1State().getUserId(), playerId) &&
+                !Objects.equals(state.getPlayer2State().getUserId(), playerId)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Player is not in this match.");
+        }
+
+        PlayerState player = getPlayerState(state, playerId);
+
+        // A player may only place once
+        if (player.getActivePokemon() != null) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "You have already placed your Pokemon.");
+        }
+
+        // An Active Pokemon is mandatory
+        if (action.activeCardId() == null) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "You must choose an Active Pokemon.");
+        }
+
+        Optional<CardInstance> activeCardOpt = findCardInHand(player, action.activeCardId());
+        if (activeCardOpt.isEmpty()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "The chosen Active Pokemon is not in your hand.");
+        }
+        if (!isBasicPokemon(activeCardOpt.get().getCardDefinition())) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Only a Basic Pokemon can be placed as Active.");
+        }
+
+        List<String> benchCardIds = action.benchCardIds() != null ? action.benchCardIds() : List.of();
+        if (benchCardIds.size() > 5) {
+            return ValidationResult.fail(RuleViolation.BENCH_FULL, "The Bench can hold at most 5 Pokemon.");
+        }
+
+        for (String benchId : benchCardIds) {
+            if (Objects.equals(benchId, action.activeCardId())) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "A card cannot be both Active and on the Bench.");
+            }
+            Optional<CardInstance> benchCardOpt = findCardInHand(player, benchId);
+            if (benchCardOpt.isEmpty()) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "A chosen Bench Pokemon is not in your hand.");
+            }
+            if (!isBasicPokemon(benchCardOpt.get().getCardDefinition())) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Only Basic Pokemon can be placed on the Bench.");
+            }
+        }
+
+        return ValidationResult.ok();
+    }
+
+    private ValidationResult validateSurrender(GameState state, Long playerId) {
+        if (state.getStatus() == ar.edu.utn.frc.tup.piii.enums.GameStatus.WAITING
+                || state.getStatus() == ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "There is no ongoing game to surrender.");
+        }
+
+        if (!Objects.equals(state.getPlayer1State().getUserId(), playerId) &&
+                !Objects.equals(state.getPlayer2State().getUserId(), playerId)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Player is not in this match.");
+        }
+
+        return ValidationResult.ok();
+    }
+
+    private boolean isBasicPokemon(CardDTO card) {
+        return card != null
+                && card.getSupertype() == CardSupertype.POKEMON
+                && card.getSubtypes() != null
+                && card.getSubtypes().stream().anyMatch(s -> s.equalsIgnoreCase("Basic"));
     }
 
     private ValidationResult validateResolveMulligan(GameState state, Long playerId) {

@@ -83,8 +83,51 @@ class GameSetupServiceTest {
         GameState result = gameSetupService.initializeDecksAndDraw(matchId, p1Id, new ArrayList<>(deck), p2Id, new ArrayList<>(deck));
 
         assertNotNull(result);
-        assertEquals(GameStatus.ACTIVE, result.getStatus()); // No mulligan needed -> ACTIVE
+        assertEquals(GameStatus.SETUP_PLACEMENT, result.getStatus()); // No mulligan -> wait for interactive placement
+        assertNull(result.getPlayer1State().getActivePokemon()); // Not auto-promoted anymore
         verify(mulliganService, times(2)).needsMulligan(any());
+    }
+
+    @Test
+    void testApplyPlacement_OnlyOnePlayerPlaced_StaysInPlacement() {
+        when(coinFlipService.flip()).thenReturn(CoinFlipResult.HEADS);
+        when(mulliganService.needsMulligan(any())).thenReturn(false);
+
+        GameState state = gameSetupService.initializeDecksAndDraw(
+                1L, 10L, new ArrayList<>(createMockDeck()), 20L, new ArrayList<>(createMockDeck()));
+        assertEquals(GameStatus.SETUP_PLACEMENT, state.getStatus());
+
+        String activeId = state.getPlayer1State().getHand().get(0).getInstanceId().toString();
+        String benchId = state.getPlayer1State().getHand().get(1).getInstanceId().toString();
+
+        gameSetupService.applyPlacement(state, 10L, activeId, List.of(benchId));
+
+        assertNotNull(state.getPlayer1State().getActivePokemon());
+        assertTrue(state.getPlayer1State().getActivePokemon().isActive());
+        assertEquals(1, state.getPlayer1State().getBench().size());
+        assertEquals(5, state.getPlayer1State().getHand().size()); // 7 - active - 1 bench
+        assertEquals(GameStatus.SETUP_PLACEMENT, state.getStatus()); // P2 has not placed yet
+    }
+
+    @Test
+    void testApplyPlacement_BothPlayersPlaced_FinalizesToActive() {
+        when(coinFlipService.flip()).thenReturn(CoinFlipResult.HEADS);
+        when(mulliganService.needsMulligan(any())).thenReturn(false);
+
+        GameState state = gameSetupService.initializeDecksAndDraw(
+                1L, 10L, new ArrayList<>(createMockDeck()), 20L, new ArrayList<>(createMockDeck()));
+
+        String p1Active = state.getPlayer1State().getHand().get(0).getInstanceId().toString();
+        String p2Active = state.getPlayer2State().getHand().get(0).getInstanceId().toString();
+
+        gameSetupService.applyPlacement(state, 10L, p1Active, List.of());
+        assertEquals(GameStatus.SETUP_PLACEMENT, state.getStatus());
+
+        gameSetupService.applyPlacement(state, 20L, p2Active, List.of());
+        assertEquals(GameStatus.ACTIVE, state.getStatus());
+        assertEquals(10L, state.getActivePlayerId()); // Coin flip heads -> p1 (10L) starts
+        assertEquals(6, state.getPlayer1State().getPrizeCards().size());
+        assertEquals(6, state.getPlayer2State().getPrizeCards().size());
     }
 
     @Test

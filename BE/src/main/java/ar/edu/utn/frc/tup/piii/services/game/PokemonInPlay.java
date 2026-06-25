@@ -26,7 +26,11 @@ public class PokemonInPlay {
     private Set<SpecialCondition> conditions = new HashSet<>();
     private int turnEnteredPlay;
     private boolean isActive;
-        //TODO: REVISAR LOGICA NO DEBERIA IR ACA VA EN SERVIS FIX TEMPORAL
+    
+    // Temporary status fields for attacks
+    private boolean hardenActive;
+    private boolean immuneToAttacks;
+    private Integer disabledAttackIndex;
     /**
      * Backward-compatible constructor for existing tests.
      * Prevents compilation breakage by mapping parameters to the unifed Flyweight CardInstance structure.
@@ -58,9 +62,33 @@ public class PokemonInPlay {
         this.baseCard = new CardInstance(UUID.randomUUID(), dto);
     }
 
+    public PokemonInPlay(UUID inPlayId, CardInstance baseCard, int currentHp, int damageCounters,
+                         List<CardInstance> attachedEnergies, CardInstance attachedTool,
+                         List<CardInstance> preEvolutions, Set<SpecialCondition> conditions,
+                         int turnEnteredPlay, boolean isActive) {
+        this.inPlayId = inPlayId;
+        this.baseCard = baseCard;
+        this.currentHp = currentHp;
+        this.damageCounters = damageCounters;
+        this.attachedEnergies = attachedEnergies;
+        this.attachedTool = attachedTool;
+        this.preEvolutions = preEvolutions;
+        this.conditions = conditions;
+        this.turnEnteredPlay = turnEnteredPlay;
+        this.isActive = isActive;
+    }
+
     public void takeDamage(int counters) {
         this.damageCounters += counters;
         this.currentHp = Math.max(0, this.currentHp - (counters * 10));
+    }
+
+    public void heal(int points) {
+        int maxHp = baseCard != null && baseCard.getCardDefinition() != null && baseCard.getCardDefinition().getHp() != null
+                ? baseCard.getCardDefinition().getHp() : 100;
+        int countersToHeal = points / 10;
+        this.damageCounters = Math.max(0, this.damageCounters - countersToHeal);
+        this.currentHp = Math.min(maxHp, this.currentHp + points);
     }
 
     public boolean isKnockedOut() {

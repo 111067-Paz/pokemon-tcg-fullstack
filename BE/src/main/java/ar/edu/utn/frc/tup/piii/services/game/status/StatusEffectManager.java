@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -78,8 +79,12 @@ public class StatusEffectManager {
             return;
         }
 
-        if (requiresCoinFlip(effectText) && !coinFlipper.flipCoin()) {
-            return;
+        if (requiresCoinFlip(effectText)) {
+            boolean isHeads = coinFlipper.flipCoin();
+            context.getEvents().add(new GameEvent("COIN_FLIP", "Attack effect flip: " + (isHeads ? "HEADS" : "TAILS"), context.getAttackerPlayer().getUserId()));
+            if (!isHeads) {
+                return;
+            }
         }
 
         if (affectsBothActivePokemon(effectText)) {
@@ -138,6 +143,7 @@ public class StatusEffectManager {
 
         if (attacker.getConditions().contains(SpecialCondition.CONFUSED)) {
             boolean isHeads = coinFlipper.flipCoin();
+            context.getEvents().add(new GameEvent("COIN_FLIP", "Confusion flip: " + (isHeads ? "HEADS" : "TAILS"), context.getAttackerPlayer().getUserId()));
             if (!isHeads) {
                 // TAILS -> Attack fails, attacker receives 3 damage counters, turn ends.
                 context.setAttackFailed(true);

@@ -3,7 +3,6 @@ package ar.edu.utn.frc.tup.piii.services.game.rule;
 import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
@@ -15,6 +14,9 @@ import ar.edu.utn.frc.tup.piii.services.game.action.*;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import ar.edu.utn.frc.tup.piii.services.game.turn.TurnPhaseState;
 import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategy;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.FairyTransferStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,6 +40,12 @@ class RuleValidatorTest {
 
     @Mock
     private MulliganService mulliganService;
+
+    @Mock
+    private CardEffectStrategyResolver cardEffectStrategyResolver;
+
+    @Mock
+    private CardEffectStrategy cardEffectStrategy;
 
     @InjectMocks
     private RuleValidator ruleValidator;
@@ -295,8 +303,12 @@ class RuleValidatorTest {
         PokemonInPlay activePip = new PokemonInPlay();
         activePip.setInPlayId(activeId);
         AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
-        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        CardDTO cardDef = CardDTO.builder().name("Delphox").abilities(List.of(ability)).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
         player1.setActivePokemon(activePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+        when(cardEffectStrategy.validate(any(), any(), any(), any(), any())).thenReturn(ValidationResult.ok());
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
         assertTrue(result.valid());
@@ -312,8 +324,12 @@ class RuleValidatorTest {
         PokemonInPlay activePip = new PokemonInPlay();
         activePip.setInPlayId(activeId);
         AbilityDTO ability = AbilityDTO.builder().name("Mystical Fire").build();
-        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Delphox").abilities(List.of(ability)).build()));
+        CardDTO cardDef = CardDTO.builder().name("Delphox").abilities(List.of(ability)).build();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
         player1.setActivePokemon(activePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(cardEffectStrategy);
+        when(cardEffectStrategy.isTurnLimitBypassed()).thenReturn(false);
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility((long) activeId.hashCode(), 0));
         assertFalse(result.valid());
@@ -326,6 +342,94 @@ class RuleValidatorTest {
         when(turnPhaseState.canUseAbility()).thenReturn(true);
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new UseAbility(999L, 0));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateUseAbility_FairyTransfer_Success() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+        turnFlags.setHasUsedAbility(true); // Should be bypassed
+
+        UUID aromatisseId = UUID.randomUUID();
+        PokemonInPlay aromatissePip = new PokemonInPlay();
+        aromatissePip.setInPlayId(aromatisseId);
+        AbilityDTO ability = AbilityDTO.builder().name("Fairy Transfer").build();
+        CardDTO cardDef = CardDTO.builder().name("Aromatisse").abilities(List.of(ability)).build();
+        aromatissePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(aromatissePip);
+
+        UUID sourceId = UUID.randomUUID();
+        PokemonInPlay sourcePip = new PokemonInPlay();
+        sourcePip.setInPlayId(sourceId);
+        CardDTO fairyEnergy = CardDTO.builder().supertype(CardSupertype.ENERGY).energyType(EnergyType.FAIRY).build();
+        sourcePip.getAttachedEnergies().add(new CardInstance(UUID.randomUUID(), fairyEnergy));
+        player1.getBench().add(sourcePip);
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        player1.getBench().add(targetPip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(new FairyTransferStrategy());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new UseAbility((long) aromatisseId.hashCode(), 0, (long) sourceId.hashCode(), (long) targetId.hashCode()));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateUseAbility_FairyTransfer_NoFairyEnergy() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        UUID aromatisseId = UUID.randomUUID();
+        PokemonInPlay aromatissePip = new PokemonInPlay();
+        aromatissePip.setInPlayId(aromatisseId);
+        AbilityDTO ability = AbilityDTO.builder().name("Fairy Transfer").build();
+        CardDTO cardDef = CardDTO.builder().name("Aromatisse").abilities(List.of(ability)).build();
+        aromatissePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(aromatissePip);
+
+        UUID sourceId = UUID.randomUUID();
+        PokemonInPlay sourcePip = new PokemonInPlay();
+        sourcePip.setInPlayId(sourceId);
+        // Attachment is NOT Fairy Energy
+        CardDTO waterEnergy = CardDTO.builder().supertype(CardSupertype.ENERGY).energyType(EnergyType.WATER).build();
+        sourcePip.getAttachedEnergies().add(new CardInstance(UUID.randomUUID(), waterEnergy));
+        player1.getBench().add(sourcePip);
+
+        UUID targetId = UUID.randomUUID();
+        PokemonInPlay targetPip = new PokemonInPlay();
+        targetPip.setInPlayId(targetId);
+        player1.getBench().add(targetPip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(new FairyTransferStrategy());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new UseAbility((long) aromatisseId.hashCode(), 0, (long) sourceId.hashCode(), (long) targetId.hashCode()));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.INSUFFICIENT_ENERGY, result.errorCode());
+    }
+
+    @Test
+    void validateUseAbility_FairyTransfer_MissingTargets() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canUseAbility()).thenReturn(true);
+
+        UUID aromatisseId = UUID.randomUUID();
+        PokemonInPlay aromatissePip = new PokemonInPlay();
+        aromatissePip.setInPlayId(aromatisseId);
+        AbilityDTO ability = AbilityDTO.builder().name("Fairy Transfer").build();
+        CardDTO cardDef = CardDTO.builder().name("Aromatisse").abilities(List.of(ability)).build();
+        aromatissePip.setBaseCard(new CardInstance(UUID.randomUUID(), cardDef));
+        player1.setActivePokemon(aromatissePip);
+
+        when(cardEffectStrategyResolver.resolve(cardDef)).thenReturn(new FairyTransferStrategy());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new UseAbility((long) aromatisseId.hashCode(), 0, null, null));
         assertFalse(result.valid());
         assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
     }
@@ -344,6 +448,56 @@ class RuleValidatorTest {
         player1.getHand().add(new CardInstance(cardId, cardDef));
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validatePlayTrainer_Item_BlockedByOpponentForestsCurse() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, itemDef));
+
+        AbilityDTO forestsCurse = AbilityDTO.builder().name("Forest's Curse").build();
+        CardDTO trevenantDef = CardDTO.builder().name("Trevenant").abilities(List.of(forestsCurse)).build();
+        PokemonInPlay opponentActive = new PokemonInPlay();
+        opponentActive.setInPlayId(UUID.randomUUID());
+        opponentActive.setBaseCard(new CardInstance(UUID.randomUUID(), trevenantDef));
+        player2.setActivePokemon(opponentActive);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.BLOCKED_BY_ABILITY, result.errorCode());
+    }
+
+    @Test
+    void validatePlayTrainer_Item_AllowedWhenOpponentActiveHasNoForestsCurse() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, itemDef));
+
+        CardDTO pikachuDef = CardDTO.builder().name("Pikachu").build();
+        PokemonInPlay opponentActive = new PokemonInPlay();
+        opponentActive.setInPlayId(UUID.randomUUID());
+        opponentActive.setBaseCard(new CardInstance(UUID.randomUUID(), pikachuDef));
+        player2.setActivePokemon(opponentActive);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+
         assertTrue(result.valid());
     }
 
@@ -777,5 +931,140 @@ class RuleValidatorTest {
         assertFalse(result.valid());
         assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
         assertEquals("You do not need a mulligan.", result.message());
+    }
+
+    private CardDTO basicPokemon(String name) {
+        return CardDTO.builder()
+                .name(name)
+                .supertype(CardSupertype.POKEMON)
+                .subtypes(List.of("Basic"))
+                .build();
+    }
+
+    @Test
+    void validateSetupPlacement_Success() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        UUID activeId = UUID.randomUUID();
+        UUID benchId = UUID.randomUUID();
+        player1.getHand().add(new CardInstance(activeId, basicPokemon("Pikachu")));
+        player1.getHand().add(new CardInstance(benchId, basicPokemon("Bulbasaur")));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(activeId.toString(), List.of(benchId.toString())));
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSetupPlacement_WrongStatus() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(UUID.randomUUID().toString(), List.of()));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSetupPlacement_ActiveNotBasic() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        UUID activeId = UUID.randomUUID();
+        CardDTO stage1 = CardDTO.builder()
+                .name("Raichu")
+                .supertype(CardSupertype.POKEMON)
+                .subtypes(List.of("Stage 1"))
+                .build();
+        player1.getHand().add(new CardInstance(activeId, stage1));
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(activeId.toString(), List.of()));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSetupPlacement_AlreadyPlaced() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        player1.setActivePokemon(new PokemonInPlay());
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(UUID.randomUUID().toString(), List.of()));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSetupPlacement_BenchTooLarge() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+        UUID activeId = UUID.randomUUID();
+        player1.getHand().add(new CardInstance(activeId, basicPokemon("Pikachu")));
+
+        List<String> sixBench = List.of("a", "b", "c", "d", "e", "f");
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id,
+                new SetupPlacement(activeId.toString(), sixBench));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.BENCH_FULL, result.errorCode());
+    }
+
+    @Test
+    void validateEndTurn_AllowedInDrawPhase_WhenActiveIsNull() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEndTurn()).thenReturn(false);
+
+        player1.setActivePokemon(null);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EndTurn());
+        assertTrue(result.valid());
+    }
+    void validateSurrender_Success_DuringActive() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+        gameState.setActivePlayerId(p2Id); // Surrendering player need not be the active one
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSurrender_Success_DuringSetup() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenWaiting() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.WAITING);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenAlreadyFinished() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenPlayerNotInMatch() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, 999L, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
     }
 }

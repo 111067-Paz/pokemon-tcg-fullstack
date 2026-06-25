@@ -104,18 +104,16 @@ class PokemonTcgApiClientTest {
   }
 
   @Test
-  @DisplayName("getCardsBySet returns empty list when RestTemplate throws exception")
-  void getCardsBySet_restTemplateThrows_returnsEmpty() {
+  @DisplayName("getCardsBySet throws ExternalServiceException when RestTemplate throws exception")
+  void getCardsBySet_restTemplateThrows_throwsExternalServiceException() {
     // GIVEN
     when(restTemplate.getForObject(anyString(), eq(PokemonTcgApiResponse.class)))
             .thenThrow(new RuntimeException("Network error"));
 
-    // WHEN
-    List<PokemonTcgCardResponse> result = client.getCardsBySet("xy1");
-
-    // THEN
-    assertNotNull(result);
-    assertTrue(result.isEmpty());
+    // WHEN & THEN
+    assertThrows(ar.edu.utn.frc.tup.piii.exceptions.ExternalServiceException.class, () -> {
+        client.getCardsBySet("xy1");
+    });
     verify(restTemplate, times(1)).getForObject(anyString(), eq(PokemonTcgApiResponse.class));
   }
 

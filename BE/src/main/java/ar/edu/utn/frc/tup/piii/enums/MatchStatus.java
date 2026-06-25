@@ -6,8 +6,6 @@ package ar.edu.utn.frc.tup.piii.enums;
 public enum MatchStatus {
     WAITING,
     SETUP,
-    COIN_FLIP_PENDING,
-    MULLIGAN_PENDING,
     ACTIVE,
     FINISHED
 }

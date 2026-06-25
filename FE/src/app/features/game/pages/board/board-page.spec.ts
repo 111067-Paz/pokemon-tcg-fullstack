@@ -49,7 +49,8 @@ describe('BoardPageComponent', () => {
         coinFlipResult: null
       }),
       matchStatus: mockMatchStatus,
-      setupStep: signal('COIN_FLIP'),
+      setupStep: signal('ACTIVE_SETUP'),
+
       isMyTurn: signal(true),
       currentPhase: signal('DRAW'),
       zoomedCard: signal(null)

@@ -71,6 +71,9 @@ public class TurnManager {
         // 2. Process Knockouts
         knockoutService.checkAndProcessKnockouts(state);
 
+        // Auto-promote fallback ONLY for the player whose turn is ending
+        autoPromoteIfNull(endingPlayerState);
+
         // 3. Check victory conditions
         victoryConditionChecker.check(state).ifPresentOrElse(
                 victory -> {
@@ -88,6 +91,23 @@ public class TurnManager {
                         state.setActivePlayerId(player2Id);
                     } else {
                         state.setActivePlayerId(player1Id);
+                    }
+
+                    // Reset temporary status on the new active player's Pokemon
+                    PlayerState newActivePlayer = player1Id.equals(state.getActivePlayerId())
+                            ? state.getPlayer1State()
+                            : state.getPlayer2State();
+                    if (newActivePlayer.getActivePokemon() != null) {
+                        newActivePlayer.getActivePokemon().setHardenActive(false);
+                        newActivePlayer.getActivePokemon().setImmuneToAttacks(false);
+                    }
+
+                    // Reset disabled attack index on the player who is leaving the active turn
+                    PlayerState oldActivePlayer = player1Id.equals(state.getActivePlayerId())
+                            ? state.getPlayer2State()
+                            : state.getPlayer1State();
+                    if (oldActivePlayer.getActivePokemon() != null) {
+                        oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
                     }
 
                     // Increment turn number
@@ -112,5 +132,13 @@ public class TurnManager {
                     });
                 }
         );
+    }
+
+    private void autoPromoteIfNull(PlayerState player) {
+        if (player != null && player.getActivePokemon() == null && player.getBench() != null && !player.getBench().isEmpty()) {
+            PokemonInPlay replacement = player.getBench().remove(0);
+            replacement.setActive(true);
+            player.setActivePokemon(replacement);
+        }
     }
 }

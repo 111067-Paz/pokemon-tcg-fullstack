@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {LOBBY_TRANSPORT} from '../../models/lobby.transport';
@@ -12,7 +12,10 @@ import { AuthService } from '../../../../core/services/auth.service';
   imports: [CommonModule, FormsModule],
   templateUrl: './lobby-page.html',
   styleUrl: './lobby-page.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)'
+  }
 })
 export class LobbyPage {
   private readonly lobbyService = inject(LOBBY_TRANSPORT);
@@ -36,6 +39,16 @@ export class LobbyPage {
   newRoomName = signal('');
   selectedDeckId = signal('');
   joinRoomId = signal('');
+
+  // Custom accessible deck dropdown (WAI-ARIA Listbox Pattern)
+  readonly isDeckDropdownOpen = signal<boolean>(false);
+  readonly focusedDeckIndex = signal<number>(-1);
+  @ViewChildren('deckOption') deckOptions!: QueryList<ElementRef<HTMLButtonElement>>;
+  @ViewChild('deckTrigger') deckTrigger!: ElementRef<HTMLButtonElement>;
+
+  readonly selectedDeck = computed(() =>
+    this.myDecks().find(d => String(d.id) === this.selectedDeckId()) ?? null
+  );
 
   // Current room derived
   currentRoom = computed(() => {
@@ -66,11 +79,15 @@ export class LobbyPage {
       });
     }
 
-    // Reactive effect: Navigate to the Game Arena only when the match is fully ACTIVE
+    // Reactive effect: navigate to the Game Arena once the match has started.
+    // The game now begins at the interactive setup stages (coin flip / mulligan / placement),
+    // not directly at ACTIVE, so we redirect as soon as the room leaves the lobby phases.
+    const startedStatuses = ['ACTIVE'];
     effect(() => {
       const room = this.currentRoom();
-      if (room && room.status === 'ACTIVE') {
-        console.log(`[Lobby Effect] Room status is ACTIVE. Redirecting to game for match: ${room.id}`);
+      const allReady = room && room.players.length === 2 && room.players.every(p => p.isReady);
+      if (room && (startedStatuses.includes(room.status) || allReady)) {
+        console.log(`[Lobby Effect] Room status is ${room.status} and allReady=${allReady}. Redirecting to game for match: ${room.id}`);
         this.router.navigate(['/game', room.id]);
       }
     });
@@ -149,5 +166,102 @@ export class LobbyPage {
   onLogoutClick(): void {
     this.authService.logout();
     this.router.navigate(['/home']);
+  }
+
+  // --- Custom deck dropdown (WAI-ARIA Listbox Pattern) ---
+
+  toggleDeckDropdown(): void {
+    if (this.myDecks().length === 0) return;
+    const wasOpen = this.isDeckDropdownOpen();
+    if (wasOpen) {
+      this.closeDeckDropdown();
+      return;
+    }
+    this.isDeckDropdownOpen.set(true);
+    const currentIndex = Math.max(0, this.myDecks().findIndex(d => String(d.id) === this.selectedDeckId()));
+    this.focusedDeckIndex.set(currentIndex);
+    requestAnimationFrame(() => this.focusDeckOption(currentIndex));
+  }
+
+  // Closes the dropdown and returns focus to the trigger button, as required by the
+  // WAI-ARIA Collapsible Listbox pattern (focus must never be lost when the popup unmounts).
+  closeDeckDropdown(): void {
+    const wasOpen = this.isDeckDropdownOpen();
+    this.isDeckDropdownOpen.set(false);
+    this.focusedDeckIndex.set(-1);
+    if (wasOpen) {
+      this.deckTrigger?.nativeElement.focus();
+    }
+  }
+
+  selectDeck(deckId: string): void {
+    this.selectedDeckId.set(deckId);
+    this.closeDeckDropdown();
+  }
+
+  isDeckSelected(deck: DeckSummaryDTO): boolean {
+    return this.selectedDeckId() === String(deck.id);
+  }
+
+  // Selection-follows-focus model (WAI-ARIA APG default for single-select listboxes):
+  // every arrow/Home/End move updates the real selection immediately, matching how a
+  // native <select> behaves. The dropdown stays open so the user keeps browsing; Enter/
+  // Space (native button activation) or a click just closes it on the already-applied value.
+  onDeckKeydown(event: KeyboardEvent): void {
+    const totalOptions = this.myDecks().length;
+    if (totalOptions === 0) return;
+
+    switch (event.key) {
+      case 'ArrowDown': {
+        event.preventDefault();
+        const nextIndex = (this.focusedDeckIndex() + 1) % totalOptions;
+        this.previewSelectDeck(nextIndex);
+        break;
+      }
+      case 'ArrowUp': {
+        event.preventDefault();
+        const prevIndex = (this.focusedDeckIndex() - 1 + totalOptions) % totalOptions;
+        this.previewSelectDeck(prevIndex);
+        break;
+      }
+      case 'Home':
+        event.preventDefault();
+        this.previewSelectDeck(0);
+        break;
+      case 'End':
+        event.preventDefault();
+        this.previewSelectDeck(totalOptions - 1);
+        break;
+      case 'Escape':
+        event.preventDefault();
+        this.closeDeckDropdown();
+        break;
+    }
+  }
+
+  private previewSelectDeck(index: number): void {
+    const deck = this.myDecks()[index];
+    if (!deck) return;
+    this.focusedDeckIndex.set(index);
+    this.selectedDeckId.set(String(deck.id));
+    this.focusDeckOption(index);
+  }
+
+  // Closes the floating deck menu if the user clicks anywhere else in the document.
+  // Does NOT steal focus back to the trigger here: the user's click already moved
+  // focus/intent elsewhere, so forcing it back would fight the browser's own behavior.
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.custom-select-container')) {
+      this.isDeckDropdownOpen.set(false);
+      this.focusedDeckIndex.set(-1);
+    }
+  }
+
+  private focusDeckOption(index: number): void {
+    const options = this.deckOptions?.toArray();
+    if (options && options[index]) {
+      options[index].nativeElement.focus();
+    }
   }
 }

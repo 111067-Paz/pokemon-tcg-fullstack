@@ -35,13 +35,6 @@ public class KnockoutService {
 
             // Remove from active slot
             player.setActivePokemon(null);
-
-            // Auto-promote first benched Pokémon if available
-            if (!player.getBench().isEmpty()) {
-                PokemonInPlay replacement = player.getBench().remove(0);
-                replacement.setActive(true);
-                player.setActivePokemon(replacement);
-            }
         }
 
         // Also check bench just in case collateral damage knocked them out

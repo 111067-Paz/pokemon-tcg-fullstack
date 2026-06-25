@@ -40,6 +40,12 @@ public class DamageCalculator {
         if (defender.getAttachedTool() != null && "Hard Charm".equalsIgnoreCase(defender.getAttachedTool().getCardDefinition().getName())) {
             damage -= 20;
         }
+        if (defender.isImmuneToAttacks()) {
+            damage = 0;
+        }
+        if (defender.isHardenActive() && damage <= 60) {
+            damage = 0;
+        }
 
         // 6. Minimum 0
         damage = Math.max(0, damage);

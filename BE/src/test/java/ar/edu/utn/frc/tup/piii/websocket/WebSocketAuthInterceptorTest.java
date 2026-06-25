@@ -80,12 +80,10 @@ public class WebSocketAuthInterceptorTest {
         when(jwtService.extractEmail(token)).thenReturn(email);
         when(jwtService.isTokenValid(token, email)).thenReturn(false);
 
-        // Act
-        Message<?> result = webSocketAuthInterceptor.preSend(message, messageChannel);
-
-        // Assert
-        StompHeaderAccessor resultAccessor = StompHeaderAccessor.getAccessor(result, StompHeaderAccessor.class);
-        assertNull(resultAccessor.getUser());
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
         verify(userDetailsService, never()).loadUserByUsername(anyString());
     }
 
@@ -117,11 +115,9 @@ public class WebSocketAuthInterceptorTest {
 
         when(jwtService.extractEmail(token)).thenThrow(new RuntimeException("JWT error"));
 
-        // Act
-        Message<?> result = webSocketAuthInterceptor.preSend(message, messageChannel);
-
-        // Assert
-        StompHeaderAccessor resultAccessor = StompHeaderAccessor.getAccessor(result, StompHeaderAccessor.class);
-        assertNull(resultAccessor.getUser()); // Should not throw exception, just leave user null
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
     }
 }

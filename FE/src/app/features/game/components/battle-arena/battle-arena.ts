@@ -24,6 +24,7 @@ export class BattleArenaComponent {
 
   readonly isLogOpen = input<boolean>(false);
   readonly isChatOpen = input<boolean>(false);
+  readonly openPromotion = output<void>();
 
   readonly gameState = this.gameStateService.gameState;
   readonly isMyTurn = this.gameStateService.isMyTurn;
@@ -49,6 +50,20 @@ export class BattleArenaComponent {
   readonly player = computed(() => this.gameState().player);
   readonly opponent = computed(() => this.gameState().opponent);
 
+  readonly shouldPromptPromotion = computed(() => {
+    const state = this.gameState();
+    if (!state) return false;
+    return state.status === 'ACTIVE' && 
+           state.player && 
+           state.phase !== 'DRAW' &&
+           state.player.active === null && 
+           state.player.bench.some(p => p !== null);
+  });
+
+  triggerPromotionOpen(): void {
+    this.openPromotion.emit();
+  }
+
   // Bench slots of both players
   readonly playerBench = computed(() => this.player().bench);
   readonly opponentBench = computed(() => this.opponent().bench);
@@ -60,11 +75,17 @@ export class BattleArenaComponent {
   readonly isHoveredBoard = signal<boolean>(false);
 
   currentHp(pokemon: PokemonState): number {
+    if (!pokemon.card) {
+      return 60; // Fallback for face-down cards
+    }
     const maxHp = Number(pokemon.card.hp) || 0;
     return Math.max(0, maxHp - pokemon.damageCounters * 10);
   }
 
   hpPercent(pokemon: PokemonState): number {
+    if (!pokemon.card) {
+      return 100; // Fallback for face-down cards
+    }
     const maxHp = Number(pokemon.card.hp) || 0;
     if (maxHp <= 0) {
       return 0;

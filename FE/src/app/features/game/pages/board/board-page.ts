@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component,
-  DestroyRef, inject, OnInit, signal, computed, ElementRef, ViewChild, HostListener
+  DestroyRef, inject, OnInit, signal, ElementRef, ViewChild, HostListener,
+  computed, effect
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -83,6 +84,11 @@ export class BoardPage implements OnInit {
   // Match logs state
   readonly matchLogs = signal<MatchLogEntry[]>([]);
 
+  // Coin Flip Overlay State
+  readonly activeCoins = signal<{ result: 'HEADS' | 'TAILS', animClass: string }[] | null>(null);
+  readonly showCoinOverlay = signal<boolean>(false);
+  private coinFlipTimeout: any = null;
+
   // ViewChild references for auto-scrolling
   @ViewChild('chatMessagesContainer') private chatMessagesContainer?: ElementRef;
   @ViewChild('logsContainer') private logsContainer?: ElementRef;
@@ -96,6 +102,27 @@ export class BoardPage implements OnInit {
   // Retreat selection states
   readonly isRetreatSelectionOpen = signal(false);
   readonly availableBenchPokemon = signal<any[]>([]);
+
+  // Promotion selection states
+  readonly isPromotionModalDismissed = signal(false);
+
+  readonly shouldPromptPromotion = computed(() => {
+    const state = this.gameState();
+    if (!state) return false;
+    return state.status === 'ACTIVE' && 
+           state.player && 
+           state.phase !== 'DRAW' &&
+           state.player.active === null && 
+           state.player.bench.some(p => p !== null);
+  });
+
+  readonly isPromotionSelectorOpen = computed(() => this.shouldPromptPromotion() && !this.isPromotionModalDismissed());
+
+  private readonly promotionResetEffect = effect(() => {
+    if (this.shouldPromptPromotion()) {
+      this.isPromotionModalDismissed.set(false);
+    }
+  });
 
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
@@ -138,6 +165,24 @@ export class BoardPage implements OnInit {
     this.currentPhase() === 'MAIN' &&
     this.abilityCta() !== null
   );
+  // Ability target selection states
+  readonly isAbilityTargetSelectionOpen = signal(false);
+  readonly abilityTargetSelectionStep = signal<'source' | 'target'>('source');
+  readonly abilitySourcePokemonId = signal<string | null>(null);
+  readonly abilityTargetOptions = signal<any[]>([]);
+  readonly abilityTargetTitle = signal('');
+  readonly abilityTargetDescription = signal('');
+  readonly pendingAbilityPokemonId = signal<string | null>(null);
+  readonly pendingAbilityIndex = signal<number>(0);
+
+  // Simisage's Torment selection states
+  readonly isTormentSelectionOpen = signal(false);
+  readonly tormentOptions = signal<{ index: number; name: string }[]>([]);
+  private pendingTormentAttackIndex = 0;
+
+  // Gogoat's Charge Dash selection states
+  readonly isChargeDashPromptOpen = signal(false);
+  private pendingChargeDashAttackIndex = 0;
 
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
@@ -176,18 +221,46 @@ export class BoardPage implements OnInit {
     canvas.height = rect.height;
   }
 
-  // Sincronización de animación de moneda
+  // Control visual del inicio del combate persistido en localStorage para evitar parpadeos en F5
+  readonly battleStarted = signal<boolean>(false);
   readonly showStartAnimation = signal<boolean>(true);
 
+  onStartGameConfirmed(): void {
+    const matchId = this.route.snapshot.paramMap.get('matchId');
+    if (matchId) {
+      localStorage.setItem(`tcg_battle_started_${matchId}`, 'true');
+    }
+    this.battleStarted.set(true);
+  }
+
   onStartAnimationContinue(): void {
+    const matchId = this.route.snapshot.paramMap.get('matchId');
+    if (matchId) {
+      localStorage.setItem(`tcg_coin_flip_shown_${matchId}`, 'true');
+    }
     this.showStartAnimation.set(false);
   }
+
+
 
   ngOnInit(): void {
     const matchId = this.route.snapshot.paramMap.get('matchId');
     console.log(`[BoardPage] Route matchId: ${matchId}`);
 
     if (matchId) {
+      // Hydrate state from localStorage
+      const wasStarted = localStorage.getItem(`tcg_battle_started_${matchId}`) === 'true';
+      this.battleStarted.set(wasStarted);
+      this.showStartAnimation.set(localStorage.getItem(`tcg_coin_flip_shown_${matchId}`) !== 'true');
+
+      if (wasStarted) {
+        // Pre-set status to ACTIVE to avoid layout flickering (flickering between setup-arena and battle-arena)
+        this.gameStateService.gameState.update(state => ({
+          ...state,
+          status: 'ACTIVE'
+        }));
+      }
+
       // Update the matchId in mock state in case it's used for display
       this.gameStateService.gameState.update(state => ({
         ...state,
@@ -251,7 +324,7 @@ export class BoardPage implements OnInit {
         this.http.get<any[]>(`/api/matches/${matchId}/events`, { headers }).subscribe({
           next: (logs) => {
             const mappedLogs = logs.map(l => this.mapLogEntryDto(l));
-            
+
             // Build initial setup logs
             const initialLogs: MatchLogEntry[] = [];
             initialLogs.push({
@@ -290,6 +363,8 @@ export class BoardPage implements OnInit {
               this.alertService.showError(event.message, 'INVALID ACTION');
             } else if (event.type === 'ATTACK_RESOLVED') {
               this.triggerAttackAnimation(event);
+            } else if (event.type === 'COIN_FLIP') {
+              this.triggerCoinFlipAnimation(event);
             } else if (event.type === 'ABILITY_USED' && String(event.playerId) === playerId) {
               this.alertService.showSuccess(event.message, 'ABILITY USED');
             } else if (event.type === 'ABILITY_FAILED' && String(event.playerId) === playerId) {
@@ -334,8 +409,12 @@ export class BoardPage implements OnInit {
     if (!backendState) return;
 
     // The backend GameStateDTO structure (from WebSocketEventPublisher):
-    // { matchId, status, turnNumber, activePlayerId, turnPhase, myView (PlayerViewDTO), opponentView (OpponentViewDTO) }
     const bs = backendState as any;
+    console.log('[BoardPage Debug] bs.status:', bs.status, 'bs.coinFlipResult:', bs.coinFlipResult);
+
+    const oldState = this.gameStateService.gameState();
+    const oldPlayerPrizes = oldState?.player?.prizes?.length ?? 0;
+    const oldOpponentPrizes = oldState?.opponent?.prizesCount ?? 0;
 
     this.gameStateService.gameState.update(currentFrontendState => {
       const updated = { ...currentFrontendState };
@@ -448,6 +527,29 @@ export class BoardPage implements OnInit {
 
       return updated;
     });
+
+    const newState = this.gameStateService.gameState();
+    if (oldState && oldState.status === 'ACTIVE' && newState && newState.status === 'ACTIVE') {
+      const newPlayerPrizes = newState.player?.prizes?.length ?? 0;
+      const newOpponentPrizes = newState.opponent?.prizesCount ?? 0;
+
+      if (oldPlayerPrizes > 0 && newPlayerPrizes < oldPlayerPrizes) {
+        const diff = oldPlayerPrizes - newPlayerPrizes;
+        const oldHandIds = new Set((oldState.player?.hand ?? []).map((c: any) => c.id));
+        const newCards = (newState.player?.hand ?? []).filter((c: any) => !oldHandIds.has(c.id));
+
+        if (newCards.length > 0) {
+          const cardNames = newCards.map((c: any) => c.name).join(', ');
+          this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}: ${cardNames}!`, 'PRIZE TAKEN');
+        } else {
+          this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+        }
+      }
+      if (oldOpponentPrizes > 0 && newOpponentPrizes < oldOpponentPrizes) {
+        const diff = oldOpponentPrizes - newOpponentPrizes;
+        this.alertService.showWarning(`Opponent took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+      }
+    }
   }
 
   private mapBackendCard(card: any): any {
@@ -893,10 +995,72 @@ export class BoardPage implements OnInit {
       return;
     }
 
+    if (attackName && attackName.toLowerCase() === 'torment') {
+      this.openTormentSelectionModal(attackIndex);
+      return;
+    }
+
+    if (attackName && attackName.toLowerCase() === 'charge dash') {
+      this.openChargeDashPrompt(attackIndex);
+      return;
+    }
+
     this.actionService.dispatch(this.gameState().matchId, {
       type: 'DECLARE_ATTACK',
       playerId: this.gameState().player.id,
       attackIndex: attackIndex
+    });
+  }
+
+  openTormentSelectionModal(attackIndex: number): void {
+    this.pendingTormentAttackIndex = attackIndex;
+    const opponentActive = this.gameState().opponent.active;
+    if (opponentActive && opponentActive.card && opponentActive.card.attacks) {
+      const options = opponentActive.card.attacks.map((att: any, idx: number) => ({
+        index: idx,
+        name: att.name
+      }));
+      this.tormentOptions.set(options);
+      this.isTormentSelectionOpen.set(true);
+    } else {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DECLARE_ATTACK',
+        playerId: this.gameState().player.id,
+        attackIndex: attackIndex
+      });
+    }
+  }
+
+  closeTormentSelection(): void {
+    this.isTormentSelectionOpen.set(false);
+  }
+
+  selectTormentOption(opponentAttackIndex: number): void {
+    this.isTormentSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingTormentAttackIndex,
+      chosenAttackIndex: opponentAttackIndex
+    });
+  }
+
+  openChargeDashPrompt(attackIndex: number): void {
+    this.pendingChargeDashAttackIndex = attackIndex;
+    this.isChargeDashPromptOpen.set(true);
+  }
+
+  closeChargeDashPrompt(): void {
+    this.isChargeDashPromptOpen.set(false);
+  }
+
+  selectChargeDashOption(useBoost: boolean): void {
+    this.isChargeDashPromptOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingChargeDashAttackIndex,
+      chooseOption: useBoost
     });
   }
 
@@ -918,6 +1082,33 @@ export class BoardPage implements OnInit {
       attackIndex: this.pendingSwitchAttackIndex,
       targetPokemonId: target.uuid
     });
+  }
+
+  triggerCoinFlipAnimation(event: any): void {
+    if (this.coinFlipTimeout) {
+      clearTimeout(this.coinFlipTimeout);
+      this.coinFlipTimeout = null;
+    }
+
+    const message = event.message || '';
+    const matches = message.match(/\b(HEADS|TAILS)\b/gi);
+    if (matches && matches.length > 0) {
+      const outcomes = matches.map((m: string) => m.toUpperCase() as 'HEADS' | 'TAILS');
+      const coins = outcomes.map((res: 'HEADS' | 'TAILS') => ({
+        result: res,
+        animClass: res === 'HEADS' ? 'animate-flip-heads' : 'animate-flip-tails'
+      }));
+
+      this.activeCoins.set(coins);
+      this.showCoinOverlay.set(true);
+
+      this.coinFlipTimeout = setTimeout(() => {
+        this.showCoinOverlay.set(false);
+        this.coinFlipTimeout = setTimeout(() => {
+          this.activeCoins.set(null);
+        }, 300);
+      }, 3500);
+    }
   }
 
   triggerAttackAnimation(event: any): void {
@@ -1153,4 +1344,191 @@ export class BoardPage implements OnInit {
       this.isAbilitySelectionOpen.set(true);
     }
   }
+  isCardOnActive(cardId: string): boolean | null {
+    const active = this.gameState().player.active;
+    return active && active.card.id === cardId;
+  }
+
+  isCardInPlay(cardId: string): boolean {
+    return this.isCardOnActive(cardId) || this.isCardOnBench(cardId);
+  }
+
+  findPokemonInPlayByCardId(cardId: string): any {
+    const active = this.gameState().player.active;
+    if (active && active.card.id === cardId) {
+      return active;
+    }
+    return this.gameState().player.bench.find((p: any) => p && p.card.id === cardId);
+  }
+
+  useAbilityFromCard(cardId: string, abilityIndex: number, abilityName: string): void {
+    const pip = this.findPokemonInPlayByCardId(cardId);
+    if (!pip) return;
+
+    this.gameStateService.closeZoom();
+    this.openAbilityTargetSelection(pip.uuid, abilityIndex, abilityName);
+  }
+
+  openAbilityTargetSelection(pokemonId: string, abilityIndex: number, abilityName: string): void {
+    const active = this.gameState().player.active;
+    const bench = this.gameState().player.bench.filter((p: any) => p !== null);
+    const allMyPokemon = [active, ...bench].filter((p: any) => p !== null);
+
+    if (abilityName.toLowerCase() === 'fairy transfer') {
+      const sources = allMyPokemon.filter((p: any) => {
+        return p.attachedEnergies && p.attachedEnergies.some((e: any) =>
+          e.types && e.types.includes('FAIRY')
+        );
+      });
+
+      if (sources.length === 0) {
+        this.alertService.showWarning('No Pokémon has Fairy Energy attached.', 'FAIRY TRANSFER');
+        return;
+      }
+
+      this.pendingAbilityPokemonId.set(pokemonId);
+      this.pendingAbilityIndex.set(abilityIndex);
+      this.abilityTargetSelectionStep.set('source');
+      this.abilityTargetTitle.set('FAIRY TRANSFER - SOURCE');
+      this.abilityTargetDescription.set('Select a Pokémon to move Fairy Energy FROM:');
+
+      const options = sources.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+      this.isAbilityTargetSelectionOpen.set(true);
+    } else if (abilityName.toLowerCase() === 'water shuriken') {
+      const opponentActive = this.gameState().opponent.active;
+      const opponentBench = this.gameState().opponent.bench.filter((p: any) => p !== null);
+      const allOpponentPokemon = [opponentActive, ...opponentBench].filter((p: any) => p !== null);
+
+      if (allOpponentPokemon.length === 0) {
+        this.alertService.showWarning('Opponent has no Pokémon in play.', 'WATER SHURIKEN');
+        return;
+      }
+
+      this.pendingAbilityPokemonId.set(pokemonId);
+      this.pendingAbilityIndex.set(abilityIndex);
+      this.abilityTargetSelectionStep.set('target');
+      this.abilityTargetTitle.set('WATER SHURIKEN - TARGET');
+      this.abilityTargetDescription.set('Select an opponent\'s Pokémon to put 3 damage counters on:');
+
+      const options = allOpponentPokemon.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+      this.isAbilityTargetSelectionOpen.set(true);
+    } else {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'USE_ABILITY',
+        playerId: this.gameState().player.id,
+        pokemonId: pokemonId,
+        abilityIndex: abilityIndex
+      });
+    }
+  }
+
+  selectAbilityTarget(uuid: string): void {
+    if (this.abilityTargetSelectionStep() === 'source') {
+      this.abilitySourcePokemonId.set(uuid);
+      this.abilityTargetSelectionStep.set('target');
+      this.abilityTargetTitle.set('FAIRY TRANSFER - TARGET');
+      this.abilityTargetDescription.set('Select a Pokémon to move Fairy Energy TO:');
+
+      const active = this.gameState().player.active;
+      const bench = this.gameState().player.bench.filter((p: any) => p !== null);
+      const allMyPokemon = [active, ...bench].filter((p: any) => p !== null);
+
+      const options = allMyPokemon.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+    } else {
+      const matchId = this.gameState().matchId;
+      const playerId = this.gameState().player.id;
+      const pokemonId = this.pendingAbilityPokemonId();
+      const abilityIndex = this.pendingAbilityIndex();
+      const sourceId = this.abilitySourcePokemonId();
+
+      this.isAbilityTargetSelectionOpen.set(false);
+      this.pendingAbilityPokemonId.set(null);
+      this.abilitySourcePokemonId.set(null);
+
+      if (pokemonId !== null) {
+        this.actionService.dispatch(matchId, {
+          type: 'USE_ABILITY',
+          playerId: playerId,
+          pokemonId: pokemonId,
+          abilityIndex: abilityIndex,
+          sourcePokemonId: sourceId,
+          targetPokemonId: uuid
+        });
+      }
+    }
+  }
+
+  closeAbilityTargetSelection(): void {
+    this.isAbilityTargetSelectionOpen.set(false);
+    this.pendingAbilityPokemonId.set(null);
+    this.abilitySourcePokemonId.set(null);
+  }
+
+  closePromotionSelector(): void {
+    this.isPromotionModalDismissed.set(true);
+  }
+
+  openPromotionSelector(): void {
+    this.isPromotionModalDismissed.set(false);
+  }
+
+  selectPromotionTarget(target: any): void {
+    this.closePromotionSelector();
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'RETREAT',
+        playerId: this.gameState().player.id,
+        replacementPokemonId: target.uuid
+      });
+    } else {
+      // Offline mode fallback
+      const idx = this.gameState().player.bench.findIndex(p => p && p.uuid === target.uuid);
+      if (idx !== -1) {
+        this.gameStateService.gameState.update(state => {
+          const bPokemon = state.player.bench[idx]!;
+          const newBench = [...state.player.bench];
+          newBench[idx] = null;
+          return {
+            ...state,
+            player: {
+              ...state.player,
+              active: bPokemon,
+              bench: this.padBench(newBench)
+            }
+          };
+        });
+      }
+    }
+  }
+
+  currentHp(pokemon: any): number {
+    if (!pokemon || !pokemon.card) return 0;
+    const maxHp = Number(pokemon.card.hp) || 0;
+    return Math.max(0, maxHp - (pokemon.damageCounters ?? 0) * 10);
+  }
+
 }

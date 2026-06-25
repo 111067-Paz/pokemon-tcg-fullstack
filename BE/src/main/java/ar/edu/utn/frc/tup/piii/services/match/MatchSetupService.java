@@ -15,6 +15,7 @@ import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
 import ar.edu.utn.frc.tup.piii.services.GamePersistenceService;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.setup.GameSetupService;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
 import ar.edu.utn.frc.tup.piii.mappers.CardDtoMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -122,13 +123,19 @@ public class MatchSetupService {
         }
         gamePersistenceService.saveSnapshot(match.getId(), snapshotJson);
 
-        // Transition match to MULLIGAN_PENDING or ACTIVE depending on initial game state status
-        MatchStatus initialMatchStatus = MatchStatus.valueOf(initialState.getStatus().name());
+        // Transition match to SETUP or ACTIVE depending on initial game state status
+        MatchStatus initialMatchStatus = switch (initialState.getStatus()) {
+            case WAITING -> MatchStatus.WAITING;
+            case SETUP, COIN_FLIP_PENDING, MULLIGAN_PENDING, SETUP_PLACEMENT -> MatchStatus.SETUP;
+            case ACTIVE -> MatchStatus.ACTIVE;
+            case FINISHED -> MatchStatus.FINISHED;
+        };
         match.setStatus(initialMatchStatus);
         log.info("[MatchSetup] Match {} transitioned to {}", match.getId(), initialMatchStatus);
 
-        // Broadcast initial game state to both players via WebSocket
-        webSocketEventPublisher.publishGameResult(match.getId(), initialState, null);
+        // Broadcast initial game state and GAME_STARTED event to both players via WebSocket
+        List<GameEvent> startEvents = List.of(new GameEvent("GAME_STARTED", "The game has started!", null));
+        webSocketEventPublisher.publishGameResult(match.getId(), initialState, startEvents);
     }
 
     /**

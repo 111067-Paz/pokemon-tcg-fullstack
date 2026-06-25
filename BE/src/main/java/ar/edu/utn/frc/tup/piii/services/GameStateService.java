@@ -29,7 +29,7 @@ public class GameStateService {
             state.getActivePlayerId(),
             state.getTurnPhase(),
             mapToPlayerView(myState),
-            mapToOpponentView(opponentState),
+            mapToOpponentView(opponentState, state.getStatus()),
             state.isFirstTurnOfGame(),
             state.getCoinFlipResult(),
             state.getTurnFlags(),
@@ -51,19 +51,37 @@ public class GameStateService {
         );
     }
 
-    private OpponentViewDTO mapToOpponentView(PlayerState ps) {
+    private OpponentViewDTO mapToOpponentView(PlayerState ps, ar.edu.utn.frc.tup.piii.enums.GameStatus status) {
         if (ps == null) {
             return null;
         }
+        boolean hideDetails = (status != ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE && status != ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED);
+
         return new OpponentViewDTO(
             ps.getUserId(),
             ps.getHand().size(), // Only size!
             ps.getDeck().size(),
             ps.getPrizeCards().size(),
             ps.getDiscardPile().stream().map(this::mapCard).collect(Collectors.toList()),
-            mapPokemon(ps.getActivePokemon()),
-            ps.getBench().stream().map(this::mapPokemon).collect(Collectors.toList()),
+            hideDetails ? mapPokemonFaceDown(ps.getActivePokemon()) : mapPokemon(ps.getActivePokemon()),
+            ps.getBench().stream()
+                .map(p -> hideDetails ? mapPokemonFaceDown(p) : mapPokemon(p))
+                .collect(Collectors.toList()),
             ps.getMulliganCount()
+        );
+    }
+
+    private PokemonInPlayDTO mapPokemonFaceDown(PokemonInPlay p) {
+        if (p == null) return null;
+        return new PokemonInPlayDTO(
+            p.getInPlayId(),
+            null, // baseCard is null (face down)
+            p.getCurrentHp(),
+            p.getDamageCounters(),
+            java.util.List.of(), // energies hidden
+            null, // tool hidden
+            java.util.List.of(),
+            p.isActive()
         );
     }
 

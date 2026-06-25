@@ -47,10 +47,21 @@
                 @if (p) {
                   <div class="flex flex-col items-center gap-0.5">
                     <article
-                      (click)="gameStateService.zoomCard(p.card)"
-                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                      [attr.role]="p.card ? 'button' : null"
+                      [attr.aria-label]="p.card ? p.card.name : 'Face down Pokémon'"
+                      (click)="p.card ? gameStateService.zoomCard(p.card) : null"
+                      class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-glass-navy shadow relative flex flex-col justify-center items-center overflow-hidden transition-transform duration-200"
+                      [class.cursor-zoom-in]="p.card"
+                      [class.hover:scale-105]="p.card"
                     >
-                      <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                      @if (p.card) {
+                        <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                      } @else {
+                        <!-- Card Back Design (Boca abajo) -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
+                          <span class="text-[8px] font-outfit font-black text-cyan-400 tracking-tighter drop-shadow-md animate-pulse">POKÉMON</span>
+                        </div>
+                      }
                       <!-- Damage placeholder (for Member 7) -->
                       @if (p.damageCounters > 0) {
                         <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
@@ -91,10 +102,22 @@
           @if (opponent().active; as active) {
             <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
               <article
-                (click)="gameStateService.zoomCard(active.card)"
-                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-transform duration-200"
+                [attr.role]="active.card ? 'button' : null"
+                [attr.aria-label]="active.card ? active.card.name : 'Face down Pokémon'"
+                (click)="active.card ? gameStateService.zoomCard(active.card) : null"
+                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden transition-transform duration-200"
+                [class.cursor-zoom-in]="active.card"
+                [class.hover:scale-105]="active.card"
               >
-                <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                @if (active.card) {
+                  <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                } @else {
+                  <!-- Card Back Design (Boca abajo) -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
+                    <span class="text-xs font-outfit font-black text-cyan-400 tracking-tighter drop-shadow-md animate-pulse">POKÉMON</span>
+                    <span class="text-[8px] font-mono text-slate-400 mt-0.5 uppercase">Face down</span>
+                  </div>
+                }
                 <!-- Damage or status -->
                 @if (active.damageCounters > 0) {
                   <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold">
@@ -401,16 +424,29 @@
               }
             </div>
           } @else {
-            <div 
-              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono transition-all duration-200"
-              [class.drag-hover-active]="isHoveredActive()"
-              (dragover)="onDragOver($event)"
-              (dragenter)="onDragEnterActive()"
-              (dragleave)="onDragLeaveActive()"
-              (drop)="onDropActive($event)"
-            >
-              Empty
-            </div>
+            @if (shouldPromptPromotion()) {
+              <button 
+                type="button"
+                (click)="triggerPromotionOpen()"
+                class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-purple-500 bg-purple-500/10 flex flex-col items-center justify-center text-[9px] text-purple-300 font-sans font-bold hover:bg-purple-500/20 active:scale-95 transition-all duration-200 cursor-pointer animate-pulse"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 mb-0.5 text-purple-400">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Promote
+              </button>
+            } @else {
+              <div 
+                class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono transition-all duration-200"
+                [class.drag-hover-active]="isHoveredActive()"
+                (dragover)="onDragOver($event)"
+                (dragenter)="onDragEnterActive()"
+                (dragleave)="onDragLeaveActive()"
+                (drop)="onDropActive($event)"
+              >
+                Empty
+              </div>
+            }
           }
         </section>
 
