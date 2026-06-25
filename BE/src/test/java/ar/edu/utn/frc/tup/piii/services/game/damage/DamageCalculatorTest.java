@@ -158,7 +158,7 @@ class DamageCalculatorTest {
     @Test
     void calculate_shouldApplyFurCoatReduction() {
         java.util.List<ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO> abilities = new java.util.ArrayList<>();
-        abilities.add(ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO.builder().name("Fur Coat").type("Ability").build());
+        abilities.add(ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO.builder().name("Fur Coat").abilityType("Ability").build());
         
         CardDTO defenderCardDef = CardDTO.builder()
                 .name("Furfrou")
