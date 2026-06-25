@@ -1,6 +1,6 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component,
-  DestroyRef, inject, OnInit, signal, ElementRef, ViewChild, HostListener
+  DestroyRef, inject, OnInit, signal, computed, ElementRef, ViewChild, HostListener
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -99,12 +99,45 @@ export class BoardPage implements OnInit {
 
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
-  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string }[]>([]);
+  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string[] }[]>([]);
 
   // Forced-switch target selection states (e.g. Volbeat's "Luring Glow")
   readonly isSwitchTargetSelectionOpen = signal(false);
   readonly switchTargetOptions = signal<any[]>([]);
   private pendingSwitchAttackIndex = 0;
+
+  // Ability selection modal state
+  readonly isAbilitySelectionOpen = signal(false);
+
+  // Data-driven computed signals for active Pokemon abilities
+  // Derives typed ability objects from the card model — no switch on ability names
+  readonly activeAbilities = computed(() => {
+    const active = this.gameState().player.active;
+    if (!active?.card.abilities?.length) return [];
+    return active.card.abilities
+      .filter((ab: any) => ab.optional === true || (ab.optional === undefined && (ab.effectText ?? ab.text ?? '').toLowerCase().includes('you may')))
+      .map((ab: any, index: number) => ({
+        index,
+        name: ab.name as string,
+        text: (ab.effectText ?? ab.text ?? ab.description ?? '') as string,
+        canUse: this.gameState().turnFlags.canUseAbility
+      }));
+  });
+
+  // Determines FAB behavior: null = hide, 'direct' = dispatch immediately, 'select' = open selection modal
+  readonly abilityCta = computed(() => {
+    const abs = this.activeAbilities();
+    if (abs.length === 0) return null;
+    return abs.length === 1 ? 'direct' : 'select';
+  });
+
+  // Guards the ability FAB render: only visible during MAIN phase when it's my turn
+  readonly isAbilityFabVisible = computed(() =>
+    this.isMyTurn() &&
+    this.gameState().status === 'ACTIVE' &&
+    this.currentPhase() === 'MAIN' &&
+    this.abilityCta() !== null
+  );
 
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
@@ -842,7 +875,7 @@ export class BoardPage implements OnInit {
     });
   }
 
-  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string }[]): void {
+  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string[] }[]): void {
     this.attackOptions.set(options);
     this.isAttackSelectionOpen.set(true);
   }
@@ -1056,7 +1089,7 @@ export class BoardPage implements OnInit {
         index: index,
         name: att.name,
         damage: damageVal ? String(damageVal) : '0',
-        cost: Array.isArray(costArray) ? costArray.join(', ') : String(costArray)
+        cost: Array.isArray(costArray) ? costArray.map((c: any) => String(c)) : []
       };
     });
 
@@ -1093,5 +1126,31 @@ export class BoardPage implements OnInit {
 
   simulateToggleTurn(): void {
     this.gameStateService.switchTurn();
+  }
+
+  // Dispatches a USE_ABILITY action for the given ability index.
+  // Single dispatch point used by both the FAB and the Zoom Modal — DRY.
+  useAbility(abilityIndex: number): void {
+    const state = this.gameState();
+    const active = state.player.active;
+    if (!active) return;
+    this.isAbilitySelectionOpen.set(false);
+    this.gameStateService.closeZoom();
+    this.actionService.dispatch(state.matchId, {
+      type: 'USE_ABILITY',
+      playerId: state.player.id,
+      pokemonId: active.uuid,
+      abilityIndex
+    });
+  }
+
+  handleAbilityFabClick(): void {
+    const cta = this.abilityCta();
+    if (!cta) return;
+    if (cta === 'direct') {
+      this.useAbility(0);
+    } else {
+      this.isAbilitySelectionOpen.set(true);
+    }
   }
 }

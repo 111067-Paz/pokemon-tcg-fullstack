@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output, input } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
 import { PokemonState, CardDTO } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
@@ -20,9 +20,30 @@ export class BattleArenaComponent {
 
   readonly onAttack = output<void>();
   readonly onRetreat = output<void>();
+  readonly onUseAbility = output<void>();
+
+  readonly isLogOpen = input<boolean>(false);
+  readonly isChatOpen = input<boolean>(false);
 
   readonly gameState = this.gameStateService.gameState;
   readonly isMyTurn = this.gameStateService.isMyTurn;
+  readonly currentPhase = this.gameStateService.currentPhase;
+
+  readonly isAbilityFabVisible = computed(() => {
+    const active = this.player().active;
+    if (!active?.card?.abilities?.length) return false;
+
+    // Verificar si hay al menos una habilidad activa/opcional
+    const hasOptional = active.card.abilities.some((ab: any) =>
+      ab.optional === true || (ab.optional === undefined && (ab.effectText ?? ab.text ?? ab.description ?? '').toLowerCase().includes('you may'))
+    );
+
+    return this.isMyTurn() &&
+           this.gameState().status === 'ACTIVE' &&
+           this.currentPhase() === 'MAIN' &&
+           this.gameState().turnFlags.canUseAbility &&
+           hasOptional;
+  });
 
   // Reactive computed signals to simplify templates
   readonly player = computed(() => this.gameState().player);
@@ -305,6 +326,28 @@ export class BattleArenaComponent {
         playerId: this.player().id,
         stadiumCardId: card.id
       });
+    }
+  }
+
+  drawCard(): void {
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DRAW_CARD',
+        playerId: this.player().id
+      });
+    } else {
+      this.gameStateService.executeDrawCard();
+    }
+  }
+
+  endTurn(): void {
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'END_TURN',
+        playerId: this.player().id
+      });
+    } else {
+      this.gameStateService.switchTurn();
     }
   }
 }

@@ -36,7 +36,7 @@ export class ActionBarComponent {
   readonly openRetreat = output<any[]>();
 
   // Attack selection output event (emitted when there's more than one attack to choose from)
-  readonly openAttackSelection = output<{ index: number; name: string; damage: string; cost: string }[]>();
+  readonly openAttackSelection = output<{ index: number; name: string; damage: string; cost: string[] }[]>();
 
   // Forced-switch target selection output event (emitted when the single available attack requires choosing an opponent's Benched Pokémon)
   readonly openSwitchTargetSelection = output<number>();
