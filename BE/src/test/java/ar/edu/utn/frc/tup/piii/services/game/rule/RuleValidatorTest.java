@@ -453,6 +453,56 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validatePlayTrainer_Item_BlockedByOpponentForestsCurse() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, itemDef));
+
+        AbilityDTO forestsCurse = AbilityDTO.builder().name("Forest's Curse").build();
+        CardDTO trevenantDef = CardDTO.builder().name("Trevenant").abilities(List.of(forestsCurse)).build();
+        PokemonInPlay opponentActive = new PokemonInPlay();
+        opponentActive.setInPlayId(UUID.randomUUID());
+        opponentActive.setBaseCard(new CardInstance(UUID.randomUUID(), trevenantDef));
+        player2.setActivePokemon(opponentActive);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.BLOCKED_BY_ABILITY, result.errorCode());
+    }
+
+    @Test
+    void validatePlayTrainer_Item_AllowedWhenOpponentActiveHasNoForestsCurse() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, itemDef));
+
+        CardDTO pikachuDef = CardDTO.builder().name("Pikachu").build();
+        PokemonInPlay opponentActive = new PokemonInPlay();
+        opponentActive.setInPlayId(UUID.randomUUID());
+        opponentActive.setBaseCard(new CardInstance(UUID.randomUUID(), pikachuDef));
+        player2.setActivePokemon(opponentActive);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+
+        assertTrue(result.valid());
+    }
+
+    @Test
     void validatePlayTrainer_SupporterLimitReached() {
         when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
         when(turnPhaseState.canPlayTrainer()).thenReturn(true);
