@@ -247,4 +247,14 @@ class GameActionRequestTest {
         assertNotNull(r3.getBenchCardIds());
         assertTrue(r3.getBenchCardIds().isEmpty());
     }
+
+    @Test
+    void surrender_deserializesAndConverts() throws Exception {
+        String json = "{\"type\":\"SURRENDER\"}";
+        GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
+        assertInstanceOf(SurrenderRequest.class, request);
+        assertEquals(GameActionType.SURRENDER, request.getType());
+        ar.edu.utn.frc.tup.piii.services.game.action.Surrender action = (ar.edu.utn.frc.tup.piii.services.game.action.Surrender) request.toAction();
+        assertNotNull(action);
+    }
 }
