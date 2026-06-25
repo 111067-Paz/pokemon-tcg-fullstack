@@ -363,6 +363,10 @@ export class BoardPage implements OnInit {
     const bs = backendState as any;
     console.log('[BoardPage Debug] bs.status:', bs.status, 'bs.coinFlipResult:', bs.coinFlipResult);
 
+    const oldState = this.gameStateService.gameState();
+    const oldPlayerPrizes = oldState?.player?.prizes?.length ?? 0;
+    const oldOpponentPrizes = oldState?.opponent?.prizesCount ?? 0;
+
     this.gameStateService.gameState.update(currentFrontendState => {
       const updated = { ...currentFrontendState };
 
@@ -474,6 +478,21 @@ export class BoardPage implements OnInit {
 
       return updated;
     });
+
+    const newState = this.gameStateService.gameState();
+    if (oldState && oldState.status === 'ACTIVE' && newState && newState.status === 'ACTIVE') {
+      const newPlayerPrizes = newState.player?.prizes?.length ?? 0;
+      const newOpponentPrizes = newState.opponent?.prizesCount ?? 0;
+
+      if (oldPlayerPrizes > 0 && newPlayerPrizes < oldPlayerPrizes) {
+        const diff = oldPlayerPrizes - newPlayerPrizes;
+        this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+      }
+      if (oldOpponentPrizes > 0 && newOpponentPrizes < oldOpponentPrizes) {
+        const diff = oldOpponentPrizes - newOpponentPrizes;
+        this.alertService.showWarning(`Opponent took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+      }
+    }
   }
 
   private mapBackendCard(card: any): any {
