@@ -9,7 +9,7 @@ class ModifierHandlerTest {
 
     @Test
     void process_shouldCallNextHandler() {
-        ModifierHandler handler = new ModifierHandler();
+        ModifierHandler handler = new ModifierHandler(new java.util.ArrayList<>());
         AttackHandler nextHandler = mock(AttackHandler.class);
         handler.setNextHandler(nextHandler);
 

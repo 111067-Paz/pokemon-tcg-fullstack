@@ -62,9 +62,16 @@ class GameEngineIntegrationTest {
         ConfusionCheckHandler cch = new ConfusionCheckHandler(realStatusEffectManager);
         SelectionHandler sh = new SelectionHandler(new ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipService());
         PreAttackHandler pah = new PreAttackHandler();
-        ModifierHandler mh = new ModifierHandler();
+        List<AttackEffectStrategy> preStrategies = List.of(
+                new ChargeDashPreDamageModifier()
+        );
+        ModifierHandler mh = new ModifierHandler(preStrategies);
         DamageCalculationHandler dch = new DamageCalculationHandler(damageCalculator);
-        PostDamageHandler pdh = new PostDamageHandler(realStatusEffectManager, Collections.emptyList());
+        List<AttackEffectStrategy> postStrategies = List.of(
+                new WoodHammerAttackEffect(),
+                new ChargeDashPostDamageEffect()
+        );
+        PostDamageHandler pdh = new PostDamageHandler(realStatusEffectManager, Collections.emptyList(), postStrategies);
         KnockoutCheckHandler kch = new KnockoutCheckHandler(realKnockoutService);
         VictoryCheckHandler vch = new VictoryCheckHandler(realVictoryConditionChecker);
         EndTurnHandler eth = new EndTurnHandler(turnManager);
@@ -212,5 +219,108 @@ class GameEngineIntegrationTest {
         assertFalse(resultAttack.getUpdatedState().getTurnFlags().isHasDrawn()); // Reseteó flags
         assertFalse(resultAttack.getUpdatedState().getTurnFlags().isHasAttachedEnergy());
         assertEquals(TurnPhase.DRAW, resultAttack.getUpdatedState().getTurnPhase()); // Transicionó automáticamente a DRAW
+    }
+
+    @Test
+    void testQuilladinWoodHammerSelfDamageIntegration() {
+        PokemonInPlay activeP1 = gameState.getPlayer1State().getActivePokemon();
+        activeP1.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                .name("Quilladin")
+                .hp(90)
+                .attacks(List.of(new AttackDTO(1L, "Wood Hammer", 70, List.of(EnergyType.GRASS), "This Pokémon does 10 damage to itself.")))
+                .build()));
+        activeP1.setCurrentHp(90);
+        activeP1.setDamageCounters(0);
+        activeP1.setAttachedEnergies(new ArrayList<>(List.of(
+                new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                        .supertype(CardSupertype.ENERGY)
+                        .energyType(EnergyType.GRASS)
+                        .build())
+        )));
+
+        PokemonInPlay activeP2 = gameState.getPlayer2State().getActivePokemon();
+        activeP2.setBaseCard(new CardInstance(activeP2.getBaseCard().getInstanceId(), CardDTO.builder()
+                .name("Charmander")
+                .hp(150)
+                .build()));
+        activeP2.setCurrentHp(150);
+
+        gameState.setTurnPhase(TurnPhase.ATTACK);
+
+        GameResult result = gameEngine.processAction(gameState, p1Id, new DeclareAttack(0));
+
+        PokemonInPlay p1ActiveAfter = result.getUpdatedState().getPlayer1State().getActivePokemon();
+        assertEquals(1, p1ActiveAfter.getDamageCounters());
+        assertEquals(80, p1ActiveAfter.getCurrentHp());
+    }
+
+    @Test
+    void testGogoatChargeDashWithBoostIntegration() {
+        PokemonInPlay activeP1 = gameState.getPlayer1State().getActivePokemon();
+        activeP1.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                .name("Gogoat")
+                .hp(110)
+                .attacks(List.of(new AttackDTO(1L, "Charge Dash", 70, List.of(EnergyType.GRASS), "You may do 20 more damage. If you do, this Pokémon does 20 damage to itself.")))
+                .build()));
+        activeP1.setCurrentHp(110);
+        activeP1.setDamageCounters(0);
+        activeP1.setAttachedEnergies(new ArrayList<>(List.of(
+                new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                        .supertype(CardSupertype.ENERGY)
+                        .energyType(EnergyType.GRASS)
+                        .build())
+        )));
+
+        PokemonInPlay activeP2 = gameState.getPlayer2State().getActivePokemon();
+        activeP2.setBaseCard(new CardInstance(activeP2.getBaseCard().getInstanceId(), CardDTO.builder()
+                .name("Charmander")
+                .hp(150)
+                .build()));
+        activeP2.setCurrentHp(150);
+
+        gameState.setTurnPhase(TurnPhase.ATTACK);
+
+        GameResult result = gameEngine.processAction(gameState, p1Id, new DeclareAttack(0, null, null, true));
+
+        assertEquals(9, result.getUpdatedState().getPlayer2State().getActivePokemon().getDamageCounters());
+
+        PokemonInPlay p1ActiveAfter = result.getUpdatedState().getPlayer1State().getActivePokemon();
+        assertEquals(2, p1ActiveAfter.getDamageCounters());
+        assertEquals(90, p1ActiveAfter.getCurrentHp());
+    }
+
+    @Test
+    void testGogoatChargeDashWithoutBoostIntegration() {
+        PokemonInPlay activeP1 = gameState.getPlayer1State().getActivePokemon();
+        activeP1.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                .name("Gogoat")
+                .hp(110)
+                .attacks(List.of(new AttackDTO(1L, "Charge Dash", 70, List.of(EnergyType.GRASS), "")))
+                .build()));
+        activeP1.setCurrentHp(110);
+        activeP1.setDamageCounters(0);
+        activeP1.setAttachedEnergies(new ArrayList<>(List.of(
+                new CardInstance(UUID.randomUUID(), CardDTO.builder()
+                        .supertype(CardSupertype.ENERGY)
+                        .energyType(EnergyType.GRASS)
+                        .build())
+        )));
+
+        PokemonInPlay activeP2 = gameState.getPlayer2State().getActivePokemon();
+        activeP2.setBaseCard(new CardInstance(activeP2.getBaseCard().getInstanceId(), CardDTO.builder()
+                .name("Charmander")
+                .hp(150)
+                .build()));
+        activeP2.setCurrentHp(150);
+
+        gameState.setTurnPhase(TurnPhase.ATTACK);
+
+        GameResult result = gameEngine.processAction(gameState, p1Id, new DeclareAttack(0, null, null, false));
+
+        assertEquals(7, result.getUpdatedState().getPlayer2State().getActivePokemon().getDamageCounters());
+
+        PokemonInPlay p1ActiveAfter = result.getUpdatedState().getPlayer1State().getActivePokemon();
+        assertEquals(0, p1ActiveAfter.getDamageCounters());
+        assertEquals(110, p1ActiveAfter.getCurrentHp());
     }
 }

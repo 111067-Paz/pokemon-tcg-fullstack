@@ -312,6 +312,10 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Attack index " + index + " not found on Active Pokemon.");
         }
 
+        if (active.getDisabledAttackIndex() != null && active.getDisabledAttackIndex() == index) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "This attack is disabled this turn due to Torment.");
+        }
+
         AttackDTO attack = attacks.get(index);
 
         // Validate energy cost requirements

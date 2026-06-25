@@ -475,6 +475,69 @@
     </div>
   </app-modal>
 
+  <!-- Torment Attack Selection Modal -->
+  <app-modal
+    [isOpen]="isTormentSelectionOpen()"
+    title="SELECT OPPONENT'S ATTACK TO DISABLE"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeTormentSelection()"
+  >
+    <div class="flex flex-col gap-3">
+      <p class="text-xs text-slate-400 font-sans mb-2">
+        Choose one of the opponent's Active Pokémon's attacks to disable for their next turn:
+      </p>
+      @for (option of tormentOptions(); track option.index) {
+        <button
+          type="button"
+          (click)="selectTormentOption(option.index)"
+          class="w-full p-4 rounded-xl border border-white/8 hover:border-amber-500/30 bg-white/3 hover:bg-amber-500/5 text-left flex items-center justify-between group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500"
+        >
+          <div>
+            <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
+              {{ option.name }}
+            </span>
+          </div>
+          <svg class="w-5 h-5 text-slate-500 group-hover:text-amber-400 transform group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      }
+    </div>
+  </app-modal>
+
+  <!-- Charge Dash Optional Boost Modal -->
+  <app-modal
+    [isOpen]="isChargeDashPromptOpen()"
+    title="USE CHARGE DASH OPTIONAL BOOST?"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeChargeDashPrompt()"
+  >
+    <div class="flex flex-col gap-4 text-center p-2">
+      <p class="text-sm text-slate-300 font-sans">
+        Would you like to do <strong class="text-amber-400">20 more damage</strong>?<br/>
+        <span class="text-xs text-red-400">(If you do, this Pokémon will deal 20 damage to itself)</span>
+      </p>
+      <div class="flex gap-3 justify-center mt-2">
+        <button
+          type="button"
+          (click)="selectChargeDashOption(true)"
+          class="px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold font-outfit transition-all duration-150 cursor-pointer"
+        >
+          Yes (+20 Damage)
+        </button>
+        <button
+          type="button"
+          (click)="selectChargeDashOption(false)"
+          class="px-6 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold font-outfit border border-white/10 transition-all duration-150 cursor-pointer"
+        >
+          No (Normal Damage)
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
   <!-- Ability Target Selection Modal -->
   <app-modal 
     [isOpen]="isAbilityTargetSelectionOpen()" 
@@ -521,6 +584,29 @@
       }
     </div>
   </app-modal>
+
+  <!-- Coin flip overlay for attacks (floating side-by-side coin flip results) -->
+  @if (showCoinOverlay() && activeCoins()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-none transition-all duration-300" [class.opacity-0]="!showCoinOverlay()" [class.opacity-100]="showCoinOverlay()">
+      <div class="bg-slate-900/90 backdrop-blur-md border border-white/10 p-6 rounded-2xl shadow-indigo-glow flex flex-col items-center gap-4 animate-scale-up pointer-events-auto max-w-sm">
+        <h4 class="font-outfit font-bold text-xs text-cyber-indigo uppercase tracking-widest animate-pulse">Lanzamiento de Moneda</h4>
+        <div class="flex gap-4 justify-center items-center">
+          @for (coin of activeCoins(); track $index) {
+            <div class="coin-wrapper-small">
+              <div class="coin-small" [class]="coin.animClass">
+                <div class="side-small heads-small flex items-center justify-center rounded-full bg-void shadow-indigo-glow border border-indigo-500/30">
+                  <img src="CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" />
+                </div>
+                <div class="side-small tails-small flex items-center justify-center rounded-full bg-void shadow-purple-glow border border-purple-500/30">
+                  <img src="CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" />
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
 
   <!-- Full-screen transparent canvas for dynamic particle animations -->
   <canvas #particlesCanvas class="absolute inset-0 w-full h-full pointer-events-none z-[100]"></canvas>

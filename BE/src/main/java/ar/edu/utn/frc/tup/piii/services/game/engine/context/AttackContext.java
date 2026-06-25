@@ -3,27 +3,33 @@ package ar.edu.utn.frc.tup.piii.services.game.engine.context;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
 public class AttackContext {
+    private final List<GameEvent> events = new ArrayList<>();
     private final GameState gameState;
     private final PlayerState attackerPlayer;
     private final PlayerState defenderPlayer;
     private final PokemonInPlay activeAttacker;
     private final PokemonInPlay activeDefender;
     
-    // We stub the chosen attack using a String or a minimal representation for MVP
     private final String attackName;
-    private final int baseDamage;
+    private int baseDamage;
     private final String effectText;
 
     private int calculatedDamage = 0;
     private boolean attackFailed = false;
     private boolean turnEnded = false;
     private Long targetPokemonId;
+    private Integer chosenAttackIndex;
+    private Boolean chooseOption;
 
     public AttackContext(GameState gameState, Long attackerId, String attackName, int baseDamage) {
         this(gameState, attackerId, attackName, baseDamage, null);

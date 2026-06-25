@@ -83,6 +83,11 @@ export class BoardPage implements OnInit {
   // Match logs state
   readonly matchLogs = signal<MatchLogEntry[]>([]);
 
+  // Coin Flip Overlay State
+  readonly activeCoins = signal<{ result: 'HEADS' | 'TAILS', animClass: string }[] | null>(null);
+  readonly showCoinOverlay = signal<boolean>(false);
+  private coinFlipTimeout: any = null;
+
   // ViewChild references for auto-scrolling
   @ViewChild('chatMessagesContainer') private chatMessagesContainer?: ElementRef;
   @ViewChild('logsContainer') private logsContainer?: ElementRef;
@@ -136,6 +141,15 @@ export class BoardPage implements OnInit {
   readonly abilityTargetDescription = signal('');
   readonly pendingAbilityPokemonId = signal<string | null>(null);
   readonly pendingAbilityIndex = signal<number>(0);
+
+  // Simisage's Torment selection states
+  readonly isTormentSelectionOpen = signal(false);
+  readonly tormentOptions = signal<{ index: number; name: string }[]>([]);
+  private pendingTormentAttackIndex = 0;
+
+  // Gogoat's Charge Dash selection states
+  readonly isChargeDashPromptOpen = signal(false);
+  private pendingChargeDashAttackIndex = 0;
 
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
@@ -316,6 +330,8 @@ export class BoardPage implements OnInit {
               this.alertService.showError(event.message, 'INVALID ACTION');
             } else if (event.type === 'ATTACK_RESOLVED') {
               this.triggerAttackAnimation(event);
+            } else if (event.type === 'COIN_FLIP') {
+              this.triggerCoinFlipAnimation(event);
             } else if (event.type === 'ABILITY_USED' && String(event.playerId) === playerId) {
               this.alertService.showSuccess(event.message, 'ABILITY USED');
             } else if (event.type === 'ABILITY_FAILED' && String(event.playerId) === playerId) {
@@ -946,10 +962,72 @@ export class BoardPage implements OnInit {
       return;
     }
 
+    if (attackName && attackName.toLowerCase() === 'torment') {
+      this.openTormentSelectionModal(attackIndex);
+      return;
+    }
+
+    if (attackName && attackName.toLowerCase() === 'charge dash') {
+      this.openChargeDashPrompt(attackIndex);
+      return;
+    }
+
     this.actionService.dispatch(this.gameState().matchId, {
       type: 'DECLARE_ATTACK',
       playerId: this.gameState().player.id,
       attackIndex: attackIndex
+    });
+  }
+
+  openTormentSelectionModal(attackIndex: number): void {
+    this.pendingTormentAttackIndex = attackIndex;
+    const opponentActive = this.gameState().opponent.active;
+    if (opponentActive && opponentActive.card && opponentActive.card.attacks) {
+      const options = opponentActive.card.attacks.map((att: any, idx: number) => ({
+        index: idx,
+        name: att.name
+      }));
+      this.tormentOptions.set(options);
+      this.isTormentSelectionOpen.set(true);
+    } else {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DECLARE_ATTACK',
+        playerId: this.gameState().player.id,
+        attackIndex: attackIndex
+      });
+    }
+  }
+
+  closeTormentSelection(): void {
+    this.isTormentSelectionOpen.set(false);
+  }
+
+  selectTormentOption(opponentAttackIndex: number): void {
+    this.isTormentSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingTormentAttackIndex,
+      chosenAttackIndex: opponentAttackIndex
+    });
+  }
+
+  openChargeDashPrompt(attackIndex: number): void {
+    this.pendingChargeDashAttackIndex = attackIndex;
+    this.isChargeDashPromptOpen.set(true);
+  }
+
+  closeChargeDashPrompt(): void {
+    this.isChargeDashPromptOpen.set(false);
+  }
+
+  selectChargeDashOption(useBoost: boolean): void {
+    this.isChargeDashPromptOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingChargeDashAttackIndex,
+      chooseOption: useBoost
     });
   }
 
@@ -971,6 +1049,33 @@ export class BoardPage implements OnInit {
       attackIndex: this.pendingSwitchAttackIndex,
       targetPokemonId: target.uuid
     });
+  }
+
+  triggerCoinFlipAnimation(event: any): void {
+    if (this.coinFlipTimeout) {
+      clearTimeout(this.coinFlipTimeout);
+      this.coinFlipTimeout = null;
+    }
+
+    const message = event.message || '';
+    const matches = message.match(/\b(HEADS|TAILS)\b/gi);
+    if (matches && matches.length > 0) {
+      const outcomes = matches.map((m: string) => m.toUpperCase() as 'HEADS' | 'TAILS');
+      const coins = outcomes.map((res: 'HEADS' | 'TAILS') => ({
+        result: res,
+        animClass: res === 'HEADS' ? 'animate-flip-heads' : 'animate-flip-tails'
+      }));
+
+      this.activeCoins.set(coins);
+      this.showCoinOverlay.set(true);
+
+      this.coinFlipTimeout = setTimeout(() => {
+        this.showCoinOverlay.set(false);
+        this.coinFlipTimeout = setTimeout(() => {
+          this.activeCoins.set(null);
+        }, 300);
+      }, 3500);
+    }
   }
 
   triggerAttackAnimation(event: any): void {

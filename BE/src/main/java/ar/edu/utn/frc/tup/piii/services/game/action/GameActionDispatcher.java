@@ -289,9 +289,12 @@ public class GameActionDispatcher {
                         AttackDTO attack = attacks.get(index);
                         AttackContext ctx = new AttackContext(state, playerId, attack.getName(), attack.getBaseDamage(), attack.getEffectText());
                         ctx.setTargetPokemonId(declare.targetPokemonId());
+                        ctx.setChosenAttackIndex(declare.chosenAttackIndex());
+                        ctx.setChooseOption(declare.chooseOption());
 
                         // Process the CoR Chain
                         attackChainBuilder.buildChain().process(ctx);
+                        events.addAll(ctx.getEvents());
 
                         if (ctx.isAttackFailed()) {
                             // ConfusionCheckHandler stops the chain before reaching EndTurnHandler,

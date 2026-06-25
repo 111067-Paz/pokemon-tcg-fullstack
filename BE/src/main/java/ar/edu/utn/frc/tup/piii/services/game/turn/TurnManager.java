@@ -93,6 +93,23 @@ public class TurnManager {
                         state.setActivePlayerId(player1Id);
                     }
 
+                    // Reset temporary status on the new active player's Pokemon
+                    PlayerState newActivePlayer = player1Id.equals(state.getActivePlayerId())
+                            ? state.getPlayer1State()
+                            : state.getPlayer2State();
+                    if (newActivePlayer.getActivePokemon() != null) {
+                        newActivePlayer.getActivePokemon().setHardenActive(false);
+                        newActivePlayer.getActivePokemon().setImmuneToAttacks(false);
+                    }
+
+                    // Reset disabled attack index on the player who is leaving the active turn
+                    PlayerState oldActivePlayer = player1Id.equals(state.getActivePlayerId())
+                            ? state.getPlayer2State()
+                            : state.getPlayer1State();
+                    if (oldActivePlayer.getActivePokemon() != null) {
+                        oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
+                    }
+
                     // Increment turn number
                     state.setTurnNumber(state.getTurnNumber() + 1);
 
