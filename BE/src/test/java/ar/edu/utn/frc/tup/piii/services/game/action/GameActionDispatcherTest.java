@@ -799,4 +799,30 @@ class GameActionDispatcherTest {
         assertEquals(1, events.size());
         assertEquals("MULLIGAN", events.get(0).getType());
     }
+
+    @Test
+    void dispatch_Surrender_Player1Surrenders_Player2Wins() {
+        state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p1Id, new Surrender());
+
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED, state.getStatus());
+        assertEquals(p2Id, state.getWinnerId());
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.VictoryType.SURRENDER, state.getVictoryType());
+        assertEquals(1, events.size());
+        assertEquals("GAME_FINISHED", events.get(0).getType());
+    }
+
+    @Test
+    void dispatch_Surrender_Player2Surrenders_Player1Wins() {
+        state.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        List<GameEvent> events = gameActionDispatcher.dispatch(state, p2Id, new Surrender());
+
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED, state.getStatus());
+        assertEquals(p1Id, state.getWinnerId());
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.VictoryType.SURRENDER, state.getVictoryType());
+        assertEquals(1, events.size());
+        assertEquals("GAME_FINISHED", events.get(0).getType());
+    }
 }

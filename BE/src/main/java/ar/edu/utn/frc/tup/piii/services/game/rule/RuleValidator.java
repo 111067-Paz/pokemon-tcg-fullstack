@@ -45,6 +45,10 @@ public class RuleValidator {
             return validateSetupPlacement(state, placement, playerId);
         }
 
+        if (action instanceof Surrender) {
+            return validateSurrender(state, playerId);
+        }
+
         // 1. Validate Active Player
         if (!Objects.equals(state.getActivePlayerId(), playerId)) {
             return ValidationResult.fail(RuleViolation.NOT_YOUR_TURN, "It is not your turn.");
@@ -502,6 +506,20 @@ public class RuleValidator {
             if (!isBasicPokemon(benchCardOpt.get().getCardDefinition())) {
                 return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Only Basic Pokemon can be placed on the Bench.");
             }
+        }
+
+        return ValidationResult.ok();
+    }
+
+    private ValidationResult validateSurrender(GameState state, Long playerId) {
+        if (state.getStatus() == ar.edu.utn.frc.tup.piii.enums.GameStatus.WAITING
+                || state.getStatus() == ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "There is no ongoing game to surrender.");
+        }
+
+        if (!Objects.equals(state.getPlayer1State().getUserId(), playerId) &&
+                !Objects.equals(state.getPlayer2State().getUserId(), playerId)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Player is not in this match.");
         }
 
         return ValidationResult.ok();

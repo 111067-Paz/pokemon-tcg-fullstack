@@ -23,5 +23,6 @@ public enum GameActionType {
     RETREAT,
     GAME_END,
     MULLIGAN_DECISION,
-    SETUP_PLACEMENT
+    SETUP_PLACEMENT,
+    SURRENDER
 }

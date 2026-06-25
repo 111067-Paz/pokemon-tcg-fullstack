@@ -356,6 +356,16 @@ public class GameActionDispatcher {
                 turnManager.endTurn(state);
                 events.add(new GameEvent("TURN_ENDED", "Player ended their turn.", playerId));
             }
+            case Surrender ignored -> {
+                PlayerState opponent = state.getPlayer1State().getUserId().equals(playerId)
+                        ? state.getPlayer2State()
+                        : state.getPlayer1State();
+
+                state.setStatus(GameStatus.FINISHED);
+                state.setWinnerId(opponent.getUserId());
+                state.setVictoryType(ar.edu.utn.frc.tup.piii.enums.VictoryType.SURRENDER);
+                events.add(new GameEvent("GAME_FINISHED", "Player surrendered. Winner ID: " + opponent.getUserId() + " via SURRENDER", opponent.getUserId()));
+            }
             default -> {}
         }
 
