@@ -186,6 +186,51 @@ class TurnManagerTest {
     }
 
     @Test
+    void endTurn_AutoPromotesFirstBenchedPokemon_WhenActiveIsNull() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
+        PokemonInPlay benched1 = new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Charmander", "Fire");
+        PokemonInPlay benched2 = new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Pikachu", "Lightning");
+
+        p1.setActivePokemon(null);
+        p1.setBench(new java.util.ArrayList<>(java.util.List.of(benched1, benched2)));
+
+        gameState.setActivePlayerId(1L);
+        gameState.setFirstTurnOfGame(false);
+
+        turnManager.endTurn(gameState);
+
+        assertNotNull(p1.getActivePokemon());
+        assertEquals(benched1, p1.getActivePokemon());
+        assertTrue(benched1.isActive());
+        assertEquals(1, p1.getBench().size());
+        assertEquals(benched2, p1.getBench().get(0));
+    }
+
+    @Test
+    void endTurn_DoesNotAutoPromoteOpponentBenchedPokemon_WhenActiveIsNull() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
+        PokemonInPlay benched1 = new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Charmander", "Fire");
+
+        p1.setActivePokemon(new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Squirtle", "Water"));
+
+        p2.setActivePokemon(null);
+        p2.setBench(new java.util.ArrayList<>(java.util.List.of(benched1)));
+
+        gameState.setActivePlayerId(1L);
+        gameState.setFirstTurnOfGame(false);
+
+        turnManager.endTurn(gameState);
+
+        assertNull(p2.getActivePokemon());
+        assertEquals(1, p2.getBench().size());
+        assertEquals(benched1, p2.getBench().get(0));
+    }
+
+
+
+    @Test
     void drawPhaseState_Capabilities() {
         TurnPhaseState state = new DrawPhaseState();
         assertTrue(state.canDraw());

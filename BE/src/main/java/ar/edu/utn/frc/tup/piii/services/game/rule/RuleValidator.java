@@ -3,7 +3,6 @@ package ar.edu.utn.frc.tup.piii.services.game.rule;
 import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
@@ -55,6 +54,7 @@ public class RuleValidator {
         }
 
         TurnPhaseState phaseState = turnManager.currentPhaseState(state);
+        PlayerState player = getPlayerState(state, playerId);
 
         // 2. Validate Action based on Current Phase State Capabilities
         boolean allowedByPhase = switch (action) {
@@ -69,7 +69,7 @@ public class RuleValidator {
             case Retreat ignored -> phaseState.canRetreat();
             case UseAbility ignored -> phaseState.canUseAbility();
             case DeclareAttack ignored -> phaseState.canAttack();
-            case EndTurn ignored -> phaseState.canEndTurn();
+            case EndTurn ignored -> phaseState.canEndTurn() || (player != null && player.getActivePokemon() == null);
             default -> false;
         };
 

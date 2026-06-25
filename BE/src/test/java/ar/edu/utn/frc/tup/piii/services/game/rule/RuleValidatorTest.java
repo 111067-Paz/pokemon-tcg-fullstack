@@ -3,7 +3,6 @@ package ar.edu.utn.frc.tup.piii.services.game.rule;
 import ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.AttackDTO;
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
-import ar.edu.utn.frc.tup.piii.dtos.game.action.*;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.EnergyType;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
@@ -1012,6 +1011,15 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validateEndTurn_AllowedInDrawPhase_WhenActiveIsNull() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canEndTurn()).thenReturn(false);
+
+        player1.setActivePokemon(null);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EndTurn());
+        assertTrue(result.valid());
+    }
     void validateSurrender_Success_DuringActive() {
         gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
         gameState.setActivePlayerId(p2Id); // Surrendering player need not be the active one
