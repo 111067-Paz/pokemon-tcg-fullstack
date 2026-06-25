@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, output, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output, input, effect } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
 import { PokemonState, CardDTO } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
@@ -73,6 +73,86 @@ export class BattleArenaComponent {
   readonly hoveredSlotIndex = signal<number | null>(null);
   readonly isHoveredActive = signal<boolean>(false);
   readonly isHoveredBoard = signal<boolean>(false);
+
+  // Evolution Animation Tracking
+  readonly evolvingUuids = signal<Set<string>>(new Set());
+  private lastPokemonMap = new Map<string, string>();
+
+  constructor() {
+    effect(() => {
+      const state = this.gameState();
+      if (state) {
+        this.checkEvolutions(state);
+      }
+    });
+  }
+
+  private getPokemonUuidMap(state: any): Map<string, string> {
+    const map = new Map<string, string>();
+    if (!state) return map;
+
+    // Player Active
+    if (state.player?.active?.card) {
+      map.set(state.player.active.uuid, state.player.active.card.id);
+    }
+    // Player Bench
+    if (state.player?.bench) {
+      state.player.bench.forEach((p: any) => {
+        if (p?.card) map.set(p.uuid, p.card.id);
+      });
+    }
+    // Opponent Active
+    if (state.opponent?.active?.card) {
+      map.set(state.opponent.active.uuid, state.opponent.active.card.id);
+    }
+    // Opponent Bench
+    if (state.opponent?.bench) {
+      state.opponent.bench.forEach((p: any) => {
+        if (p?.card) map.set(p.uuid, p.card.id);
+      });
+    }
+
+    return map;
+  }
+
+  private checkEvolutions(state: any): void {
+    const currentMap = this.getPokemonUuidMap(state);
+
+    // If it's the first run, initialize last map and do not animate
+    if (this.lastPokemonMap.size === 0) {
+      this.lastPokemonMap = currentMap;
+      return;
+    }
+
+    // Compare with the previous map
+    currentMap.forEach((cardId, uuid) => {
+      const prevCardId = this.lastPokemonMap.get(uuid);
+      if (prevCardId && prevCardId !== cardId) {
+        // Pokémon evolved!
+        this.triggerEvolutionAnimation(uuid);
+      }
+    });
+
+    // Update the last map for the next run
+    this.lastPokemonMap = currentMap;
+  }
+
+  triggerEvolutionAnimation(uuid: string): void {
+    this.evolvingUuids.update(set => {
+      const next = new Set(set);
+      next.add(uuid);
+      return next;
+    });
+
+    setTimeout(() => {
+      this.evolvingUuids.update(set => {
+        const next = new Set(set);
+        next.delete(uuid);
+        return next;
+      });
+    }, 1800);
+  }
+
 
   currentHp(pokemon: PokemonState): number {
     if (!pokemon.card) {
