@@ -37,7 +37,9 @@ public class PostDamageHandler extends AttackHandler {
 
     private void applyPassiveAbilities(AttackContext context) {
         PokemonInPlay defender = context.getActiveDefender();
-        invokePassiveStrategies(context, defender);
+        if (defender != null && !defender.isAbilitiesDisabled()) {
+            invokePassiveStrategies(context, defender);
+        }
     }
 
     private void invokePassiveStrategies(AttackContext context, PokemonInPlay pokemon) {

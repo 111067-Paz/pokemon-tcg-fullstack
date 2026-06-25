@@ -108,7 +108,12 @@ public class TurnManager {
                             : state.getPlayer1State();
                     if (oldActivePlayer.getActivePokemon() != null) {
                         oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
+                        oldActivePlayer.getActivePokemon().setRetreatBlocked(false);
                     }
+
+                    // Decrement and clear abilities disabled status
+                    decrementAbilitiesDisabledCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementAbilitiesDisabledCount(state.getPlayer2State(), oldActivePlayer.getUserId());
 
                     // Increment turn number
                     state.setTurnNumber(state.getTurnNumber() + 1);
@@ -139,6 +144,31 @@ public class TurnManager {
             PokemonInPlay replacement = player.getBench().remove(0);
             replacement.setActive(true);
             player.setActivePokemon(replacement);
+        }
+    }
+
+    private void decrementAbilitiesDisabledCount(PlayerState player, Long sourcePlayerId) {
+        if (player == null) return;
+        PokemonInPlay active = player.getActivePokemon();
+        if (active != null) {
+            decrementPokemonAbilitiesDisabled(active, sourcePlayerId);
+        }
+        if (player.getBench() != null) {
+            for (PokemonInPlay benchPk : player.getBench()) {
+                decrementPokemonAbilitiesDisabled(benchPk, sourcePlayerId);
+            }
+        }
+    }
+
+    private void decrementPokemonAbilitiesDisabled(PokemonInPlay pokemon, Long sourcePlayerId) {
+        if (pokemon.getAbilitiesDisabledTurnCount() != null && pokemon.getAbilitiesDisabledTurnCount() > 0) {
+            if (sourcePlayerId.equals(pokemon.getAbilitiesDisabledSourcePlayerId())) {
+                int newCount = pokemon.getAbilitiesDisabledTurnCount() - 1;
+                pokemon.setAbilitiesDisabledTurnCount(newCount);
+                if (newCount <= 0) {
+                    pokemon.setAbilitiesDisabledSourcePlayerId(null);
+                }
+            }
         }
     }
 }

@@ -31,6 +31,13 @@ public class PokemonInPlay {
     private boolean hardenActive;
     private boolean immuneToAttacks;
     private Integer disabledAttackIndex;
+    private Integer abilitiesDisabledTurnCount;
+    private Long abilitiesDisabledSourcePlayerId;
+    private boolean retreatBlocked;
+
+    public boolean isAbilitiesDisabled() {
+        return abilitiesDisabledTurnCount != null && abilitiesDisabledTurnCount > 0;
+    }
     /**
      * Backward-compatible constructor for existing tests.
      * Prevents compilation breakage by mapping parameters to the unifed Flyweight CardInstance structure.

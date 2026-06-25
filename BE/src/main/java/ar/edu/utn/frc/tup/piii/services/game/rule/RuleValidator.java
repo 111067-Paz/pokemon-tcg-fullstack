@@ -259,6 +259,10 @@ public class RuleValidator {
             if (active.getConditions().contains(SpecialCondition.ASLEEP) || active.getConditions().contains(SpecialCondition.PARALYZED)) {
                 return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot retreat.");
             }
+
+            if (active.isRetreatBlocked()) {
+                return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon cannot retreat due to an effect.");
+            }
         }
 
         // Must have a bench replacement
@@ -366,6 +370,10 @@ public class RuleValidator {
         }
 
         PokemonInPlay pokemon = pokemonOpt.get();
+        if (pokemon.isAbilitiesDisabled()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "This Pokémon's Abilities are disabled.");
+        }
+
         if (state.getTurnFlags().getUsedAbilityPokemonIds() != null
                 && state.getTurnFlags().getUsedAbilityPokemonIds().contains(pokemon.getInPlayId())) {
             return ValidationResult.fail(RuleViolation.ALREADY_USED_ABILITY, "This Pokémon has already used its ability this turn.");
@@ -424,7 +432,7 @@ public class RuleValidator {
     }
 
     private boolean hasAbility(PokemonInPlay pokemon, String abilityName) {
-        if (pokemon == null || pokemon.getBaseCard() == null || pokemon.getBaseCard().getCardDefinition() == null) {
+        if (pokemon == null || pokemon.isAbilitiesDisabled() || pokemon.getBaseCard() == null || pokemon.getBaseCard().getCardDefinition() == null) {
             return false;
         }
         List<AbilityDTO> abilities = pokemon.getBaseCard().getCardDefinition().getAbilities();
