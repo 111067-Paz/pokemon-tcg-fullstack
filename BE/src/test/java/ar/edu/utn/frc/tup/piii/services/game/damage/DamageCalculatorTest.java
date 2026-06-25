@@ -76,6 +76,32 @@ class DamageCalculatorTest {
     }
 
     @Test
+    void calculate_shouldUseDynamicWeaknessMultiplier_whenCardDefinesIt() {
+        defender.setWeakness("Fire");
+        defender.setWeaknessMult(3); // non-default multiplier from the card
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Ember", 30);
+
+        damageCalculator.calculate(attackContext);
+
+        // 30 base * 3 weakness = 90 (dynamic, not the hardcoded x2)
+        assertEquals(90, attackContext.getCalculatedDamage());
+        assertEquals(9, defender.getDamageCounters());
+    }
+
+    @Test
+    void calculate_shouldUseDynamicResistanceValue_whenCardDefinesIt() {
+        defender.setResistance("Fire");
+        defender.setResistanceValue(-30); // non-default resistance from the card
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Ember", 50);
+
+        damageCalculator.calculate(attackContext);
+
+        // 50 base - 30 resistance = 20 (dynamic, not the hardcoded -20)
+        assertEquals(20, attackContext.getCalculatedDamage());
+        assertEquals(2, defender.getDamageCounters());
+    }
+
+    @Test
     void calculate_shouldNotAllowNegativeDamage() {
         defender.setResistance("Fire");
         attackContext = new AttackContext(attackContext.getGameState(), 1L, "Ember", 10);

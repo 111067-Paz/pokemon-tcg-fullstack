@@ -21,19 +21,21 @@ public class DamageCalculator {
             damage += 20;
         }
         
-        // 3. Weakness x2
+        // 3. Weakness: multiply by the card's own weaknessMult (fallback x2 for the xy1 ruleset)
         boolean hasNoWeakness = false;
         if (state != null && state.getStadiumCard() != null && "Shadow Circle".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
             hasNoWeakness = defender.getAttachedEnergies().stream()
                     .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS);
         }
         if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
-            damage *= 2;
+            Integer weaknessMult = defender.getWeaknessMult();
+            damage *= (weaknessMult != null ? weaknessMult : 2);
         }
 
-        // 4. Resistance -20
+        // 4. Resistance: subtract the card's own resistanceValue (stored negative; fallback -20 for xy1)
         if (defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
-            damage -= 20;
+            Integer resistanceValue = defender.getResistanceValue();
+            damage += (resistanceValue != null ? resistanceValue : -20);
         }
 
         // 5. Defender modifiers

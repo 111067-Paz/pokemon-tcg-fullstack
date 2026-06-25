@@ -5,31 +5,18 @@ import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.passive.PostDamagePassiveStrategy;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
+@RequiredArgsConstructor
 public class PostDamageHandler extends AttackHandler {
 
     private final StatusEffectManager statusEffectManager;
     private final List<PostDamagePassiveStrategy> passiveStrategies;
     private final List<AttackEffectStrategy> strategies;
-
-    public PostDamageHandler(StatusEffectManager statusEffectManager, List<PostDamagePassiveStrategy> passiveStrategies) {
-        this.statusEffectManager = statusEffectManager;
-        this.passiveStrategies = passiveStrategies;
-        this.strategies = new java.util.ArrayList<>();
-    }
-
-    @Autowired
-    public PostDamageHandler(StatusEffectManager statusEffectManager, List<PostDamagePassiveStrategy> passiveStrategies, List<AttackEffectStrategy> strategies) {
-        this.statusEffectManager = statusEffectManager;
-        this.passiveStrategies = passiveStrategies;
-        this.strategies = strategies;
-    }
 
     @Override
     public void process(AttackContext context) {
@@ -68,4 +55,3 @@ public class PostDamageHandler extends AttackHandler {
         }
     }
 }
-
