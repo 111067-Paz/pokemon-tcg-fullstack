@@ -325,6 +325,14 @@ public class GameActionDispatcher {
                             targetUuid = findPokemonInPlay(player, useAbility.targetPokemonId())
                                     .map(PokemonInPlay::getInPlayId)
                                     .orElse(null);
+                            if (targetUuid == null) {
+                                PlayerState opponent = state.getPlayer1State().getUserId().equals(playerId)
+                                        ? state.getPlayer2State()
+                                        : state.getPlayer1State();
+                                targetUuid = findPokemonInPlay(opponent, useAbility.targetPokemonId())
+                                        .map(PokemonInPlay::getInPlayId)
+                                        .orElse(null);
+                            }
                         }
                         if (useAbility.sourcePokemonId() != null) {
                             sourceUuid = findPokemonInPlay(player, useAbility.sourcePokemonId())

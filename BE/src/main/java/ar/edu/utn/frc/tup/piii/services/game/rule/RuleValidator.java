@@ -391,6 +391,12 @@ public class RuleValidator {
             targetUuid = findPokemonInPlay(player, action.targetPokemonId())
                     .map(PokemonInPlay::getInPlayId)
                     .orElse(null);
+            if (targetUuid == null) {
+                PlayerState opponent = getOpponentPlayerState(state, playerId);
+                targetUuid = findPokemonInPlay(opponent, action.targetPokemonId())
+                        .map(PokemonInPlay::getInPlayId)
+                        .orElse(null);
+            }
         }
         if (action.sourcePokemonId() != null) {
             sourceUuid = findPokemonInPlay(player, action.sourcePokemonId())
