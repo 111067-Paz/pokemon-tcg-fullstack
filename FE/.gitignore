@@ -44,3 +44,6 @@ Thumbs.db
 
 BE/docs/devDocs
 BE/docs/task_plan_ptm4.md
+/src/app/features/game/pages/effects-demo/effects-demo.ts
+/src/app/features/game/pages/effects-demo/effects-demo.html
+/src/app/features/game/pages/effects-demo/effects-demo.css
