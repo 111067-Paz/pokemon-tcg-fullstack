@@ -64,7 +64,12 @@ class PostDamageHandlerTest {
 
     @Test
     void process_shouldApplyAttackEffectAndInvokeStrategies() {
-        AbilityDTO dummyAbility = new AbilityDTO(1L, "Dummy Ability", "Ability", "Effect");
+        AbilityDTO dummyAbility = AbilityDTO.builder()
+                .id(1L)
+                .name("Dummy Ability")
+                .abilityType("Ability")
+                .effectText("Effect")
+                .build();
         defender.getBaseCard().getCardDefinition().setAbilities(List.of(dummyAbility));
 
         when(dummyStrategy.supports("Dummy Ability")).thenReturn(true);

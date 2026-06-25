@@ -261,7 +261,7 @@
 
             @if (isCardInPlay(card.id) && card.abilities && card.abilities.length > 0) {
               @for (ab of card.abilities; track ab.name; let idx = $index) {
-                @if (ab.optional === true || (ab.optional === undefined && (ab.effectText ?? ab.text ?? ab.description ?? '').toLowerCase().includes('you may'))) {
+                @if (ab.optional === true || (ab.optional === undefined && (ab.effectText ?? '').toLowerCase().includes('you may'))) {
                   <button 
                     type="button"
                     [disabled]="!gameState().turnFlags.canUseAbility"
