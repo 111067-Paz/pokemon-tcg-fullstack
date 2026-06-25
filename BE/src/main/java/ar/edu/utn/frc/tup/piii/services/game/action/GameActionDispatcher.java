@@ -9,6 +9,7 @@ import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.*;
+import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategy;
 import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackChainBuilder;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
@@ -314,35 +315,39 @@ public class GameActionDispatcher {
                     if (abilities != null && abilityIndex >= 0 && abilityIndex < abilities.size()) {
                         AbilityDTO ability = abilities.get(abilityIndex);
                         CardDTO sourceCard = source.getBaseCard().getCardDefinition();
+                        int handSizeBefore = player.getHand().size();
+                        UUID targetUuid = null;
+                        UUID sourceUuid = null;
+                        if (useAbility.targetPokemonId() != null) {
+                            targetUuid = findPokemonInPlay(player, useAbility.targetPokemonId())
+                                    .map(PokemonInPlay::getInPlayId)
+                                    .orElse(null);
+                        }
+                        if (useAbility.sourcePokemonId() != null) {
+                            sourceUuid = findPokemonInPlay(player, useAbility.sourcePokemonId())
+                                    .map(PokemonInPlay::getInPlayId)
+                                    .orElse(null);
+                        }
+
+                        CardEffectStrategy strategy;
                         try {
-                            int handSizeBefore = player.getHand().size();
-                            UUID targetUuid = null;
-                            UUID sourceUuid = null;
-                            if (useAbility.targetPokemonId() != null) {
-                                targetUuid = findPokemonInPlay(player, useAbility.targetPokemonId())
-                                        .map(PokemonInPlay::getInPlayId)
-                                        .orElse(null);
-                            }
-                            if (useAbility.sourcePokemonId() != null) {
-                                sourceUuid = findPokemonInPlay(player, useAbility.sourcePokemonId())
-                                        .map(PokemonInPlay::getInPlayId)
-                                        .orElse(null);
-                            }
-
-                            cardEffectStrategyResolver.resolve(sourceCard).execute(state, playerId, sourceCard, targetUuid, sourceUuid);
-
-                            if (!"Fairy Transfer".equalsIgnoreCase(ability.getName())) {
-                                state.getTurnFlags().setHasUsedAbility(true);
-                            }
-
-                            String baseMessage = "Used ability: " + ability.getName() + " from " + sourceCard.getName();
-                            if (player.getHand().size() == handSizeBefore && handSizeBefore >= 6) {
-                                events.add(new GameEvent("ABILITY_USED", baseMessage + " - you already have 6 or more cards in hand, no cards were drawn.", playerId));
-                            } else {
-                                events.add(new GameEvent("ABILITY_USED", baseMessage, playerId));
-                            }
+                            strategy = cardEffectStrategyResolver.resolve(sourceCard);
                         } catch (IllegalArgumentException e) {
                             events.add(new GameEvent("ABILITY_FAILED", "Ability " + ability.getName() + " is not yet implemented.", playerId));
+                            break;
+                        }
+
+                        strategy.execute(state, playerId, sourceCard, targetUuid, sourceUuid);
+
+                        if (!"Fairy Transfer".equalsIgnoreCase(ability.getName())) {
+                            state.getTurnFlags().setHasUsedAbility(true);
+                        }
+
+                        String baseMessage = "Used ability: " + ability.getName() + " from " + sourceCard.getName();
+                        if (player.getHand().size() == handSizeBefore && handSizeBefore >= 6) {
+                            events.add(new GameEvent("ABILITY_USED", baseMessage + " - you already have 6 or more cards in hand, no cards were drawn.", playerId));
+                        } else {
+                            events.add(new GameEvent("ABILITY_USED", baseMessage, playerId));
                         }
                     }
                 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frc.tup.piii.external;
 
+import ar.edu.utn.frc.tup.piii.exceptions.ExternalServiceException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -94,6 +95,7 @@ public class PokemonTcgApiClient {
             log.info("Successfully fetched {} cards for set: {}", allCards.size(), setCode);
         } catch (Exception exception) {
             log.error("Error fetching cards from Pokemon TCG API for set: {}", setCode, exception);
+            throw new ExternalServiceException("Failed to fetch cards from external Pokemon TCG API for set: " + setCode, exception);
         }
 
         return allCards;
