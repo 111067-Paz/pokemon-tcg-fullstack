@@ -44,6 +44,10 @@ public class RuleValidator {
             return validateSetupPlacement(state, placement, playerId);
         }
 
+        if (action instanceof Surrender) {
+            return validateSurrender(state, playerId);
+        }
+
         // 1. Validate Active Player
         if (!Objects.equals(state.getActivePlayerId(), playerId)) {
             return ValidationResult.fail(RuleViolation.NOT_YOUR_TURN, "It is not your turn.");
@@ -229,6 +233,16 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.ALREADY_PLAYED_STADIUM, "You have already played a Stadium card this turn.");
         }
 
+        // Forest's Curse (Trevenant): while the opponent's Active Pokemon has this ability,
+        // this player cannot play any Item card.
+        if (expectedSubtype == TrainerSubtype.ITEM) {
+            PokemonInPlay opponentActive = getOpponentPlayerState(state, playerId).getActivePokemon();
+            if (hasAbility(opponentActive, "Forest's Curse")) {
+                return ValidationResult.fail(RuleViolation.BLOCKED_BY_ABILITY,
+                        "Opponent's Trevenant prevents you from playing Item cards (Forest's Curse).");
+            }
+        }
+
         return ValidationResult.ok();
     }
 
@@ -392,6 +406,24 @@ public class RuleValidator {
         return state.getPlayer2State();
     }
 
+    private PlayerState getOpponentPlayerState(GameState state, Long playerId) {
+        if (Objects.equals(state.getPlayer1State().getUserId(), playerId)) {
+            return state.getPlayer2State();
+        }
+        return state.getPlayer1State();
+    }
+
+    private boolean hasAbility(PokemonInPlay pokemon, String abilityName) {
+        if (pokemon == null || pokemon.getBaseCard() == null || pokemon.getBaseCard().getCardDefinition() == null) {
+            return false;
+        }
+        List<AbilityDTO> abilities = pokemon.getBaseCard().getCardDefinition().getAbilities();
+        if (abilities == null) {
+            return false;
+        }
+        return abilities.stream().anyMatch(a -> abilityName.equalsIgnoreCase(a.getName()));
+    }
+
     private Optional<CardInstance> findCardInHand(PlayerState player, String cardIdStr) {
         if (cardIdStr == null) {
             return Optional.empty();
@@ -502,6 +534,20 @@ public class RuleValidator {
             if (!isBasicPokemon(benchCardOpt.get().getCardDefinition())) {
                 return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Only Basic Pokemon can be placed on the Bench.");
             }
+        }
+
+        return ValidationResult.ok();
+    }
+
+    private ValidationResult validateSurrender(GameState state, Long playerId) {
+        if (state.getStatus() == ar.edu.utn.frc.tup.piii.enums.GameStatus.WAITING
+                || state.getStatus() == ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "There is no ongoing game to surrender.");
+        }
+
+        if (!Objects.equals(state.getPlayer1State().getUserId(), playerId) &&
+                !Objects.equals(state.getPlayer2State().getUserId(), playerId)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Player is not in this match.");
         }
 
         return ValidationResult.ok();

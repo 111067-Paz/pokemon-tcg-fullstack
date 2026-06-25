@@ -94,6 +94,10 @@ export interface SetupPlacementRequest extends BaseActionRequest {
   benchCardIds: string[];   // instanceIds (UUID) de las cartas básicas elegidas para la Banca
 }
 
+export interface SurrenderRequest extends BaseActionRequest {
+  type: 'SURRENDER';
+}
+
 export type GameActionRequest =
   | AttachEnergyRequest
   | PlayBasicPokemonRequest
@@ -109,7 +113,8 @@ export type GameActionRequest =
   | EvolvePokemonRequest
   | SelectActivePokemonRequest
   | ResolveMulliganRequest
-  | SetupPlacementRequest;
+  | SetupPlacementRequest
+  | SurrenderRequest;
 
 /**
  * Dispatcher service to send actions from the UI to the backend via WebSocket.
@@ -207,6 +212,10 @@ export class ActionService {
         type: 'EVOLVE_POKEMON',
         cardId: action.evolutionCardId,
         targetPokemonId: this.getJavaUuidHashCode(action.pokemonInPlayId)
+      };
+    } else if (action.type === 'SURRENDER') {
+      payload = {
+        type: 'SURRENDER'
       };
     }
 

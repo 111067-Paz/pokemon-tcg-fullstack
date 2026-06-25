@@ -6,7 +6,7 @@ export type TurnPhase = 'DRAW' | 'MAIN' | 'ATTACK' | 'BETWEEN_TURNS';
 
 export type SpecialCondition = 'ASLEEP' | 'BURNED' | 'CONFUSED' | 'PARALYZED' | 'POISONED';
 
-export type VictoryType = 'PRIZES' | 'KNOCKOUT_NO_BENCH' | 'DECK_OUT' | 'SUDDEN_DEATH';
+export type VictoryType = 'PRIZES' | 'KNOCKOUT_NO_BENCH' | 'DECK_OUT' | 'SUDDEN_DEATH' | 'SURRENDER';
 
 export interface CardDTO {
   id: string;

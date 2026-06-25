@@ -452,6 +452,56 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validatePlayTrainer_Item_BlockedByOpponentForestsCurse() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, itemDef));
+
+        AbilityDTO forestsCurse = AbilityDTO.builder().name("Forest's Curse").build();
+        CardDTO trevenantDef = CardDTO.builder().name("Trevenant").abilities(List.of(forestsCurse)).build();
+        PokemonInPlay opponentActive = new PokemonInPlay();
+        opponentActive.setInPlayId(UUID.randomUUID());
+        opponentActive.setBaseCard(new CardInstance(UUID.randomUUID(), trevenantDef));
+        player2.setActivePokemon(opponentActive);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.BLOCKED_BY_ABILITY, result.errorCode());
+    }
+
+    @Test
+    void validatePlayTrainer_Item_AllowedWhenOpponentActiveHasNoForestsCurse() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder()
+                .name("Potion")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, itemDef));
+
+        CardDTO pikachuDef = CardDTO.builder().name("Pikachu").build();
+        PokemonInPlay opponentActive = new PokemonInPlay();
+        opponentActive.setInPlayId(UUID.randomUUID());
+        opponentActive.setBaseCard(new CardInstance(UUID.randomUUID(), pikachuDef));
+        player2.setActivePokemon(opponentActive);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+
+        assertTrue(result.valid());
+    }
+
+    @Test
     void validatePlayTrainer_SupporterLimitReached() {
         when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
         when(turnPhaseState.canPlayTrainer()).thenReturn(true);
@@ -969,5 +1019,52 @@ class RuleValidatorTest {
 
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new EndTurn());
         assertTrue(result.valid());
+    }
+    void validateSurrender_Success_DuringActive() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+        gameState.setActivePlayerId(p2Id); // Surrendering player need not be the active one
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSurrender_Success_DuringSetup() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.SETUP_PLACEMENT);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertTrue(result.valid());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenWaiting() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.WAITING);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenAlreadyFinished() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.FINISHED);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+    }
+
+    @Test
+    void validateSurrender_Fails_WhenPlayerNotInMatch() {
+        gameState.setStatus(ar.edu.utn.frc.tup.piii.enums.GameStatus.ACTIVE);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, 999L, new Surrender());
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
     }
 }
