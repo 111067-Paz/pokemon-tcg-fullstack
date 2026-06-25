@@ -14,7 +14,7 @@ public class QuickAttackDamageModifier implements AttackEffectStrategy {
 
     @Override
     public boolean supports(String attackName) {
-        return "Quick Attack".equalsIgnoreCase(attackName);
+        return "Quick Attack".equalsIgnoreCase(attackName) || "Water Splash".equalsIgnoreCase(attackName);
     }
 
     @Override

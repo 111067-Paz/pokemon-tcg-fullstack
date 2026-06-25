@@ -21,32 +21,34 @@ public class DamageCalculator {
             damage += 20;
         }
         
-        // 3. Weakness: multiply by the card's own weaknessMult (fallback x2 for the xy1 ruleset)
-        boolean hasNoWeakness = false;
-        if (state != null && state.getStadiumCard() != null && "Shadow Circle".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
-            hasNoWeakness = defender.getAttachedEnergies().stream()
-                    .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS);
-        }
-        if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
-            Integer weaknessMult = defender.getWeaknessMult();
-            damage *= (weaknessMult != null ? weaknessMult : 2);
-        }
+        // 3. Weakness x2, Resistance, and Defender modifiers (bypassed by Mist Slash)
+        if (!"Mist Slash".equalsIgnoreCase(ctx.getAttackName())) {
+            boolean hasNoWeakness = false;
+            if (state != null && state.getStadiumCard() != null && "Shadow Circle".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
+                hasNoWeakness = defender.getAttachedEnergies().stream()
+                        .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS);
+            }
+            if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
+                Integer weaknessMult = defender.getWeaknessMult();
+                damage *= (weaknessMult != null ? weaknessMult : 2);
+            }
 
-        // 4. Resistance: subtract the card's own resistanceValue (stored negative; fallback -20 for xy1)
-        if (defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
-            Integer resistanceValue = defender.getResistanceValue();
-            damage += (resistanceValue != null ? resistanceValue : -20);
-        }
+            // 4. Resistance: subtract the card's own resistanceValue (stored negative; fallback -20 for xy1)
+            if (defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
+                Integer resistanceValue = defender.getResistanceValue();
+                damage += (resistanceValue != null ? resistanceValue : -20);
+            }
 
-        // 5. Defender modifiers
-        if (defender.getAttachedTool() != null && "Hard Charm".equalsIgnoreCase(defender.getAttachedTool().getCardDefinition().getName())) {
-            damage -= 20;
-        }
-        if (defender.isImmuneToAttacks()) {
-            damage = 0;
-        }
-        if (defender.isHardenActive() && damage <= 60) {
-            damage = 0;
+            // 5. Defender modifiers
+            if (defender.getAttachedTool() != null && "Hard Charm".equalsIgnoreCase(defender.getAttachedTool().getCardDefinition().getName())) {
+                damage -= 20;
+            }
+            if (defender.isImmuneToAttacks()) {
+                damage = 0;
+            }
+            if (defender.isHardenActive() && damage <= 60) {
+                damage = 0;
+            }
         }
 
         // 6. Minimum 0

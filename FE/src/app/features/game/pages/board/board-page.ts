@@ -133,6 +133,15 @@ export class BoardPage implements OnInit {
   readonly switchTargetOptions = signal<any[]>([]);
   private pendingSwitchAttackIndex = 0;
 
+  // Multi-target selection states (for Lapras and M-Blastoise-EX)
+  readonly isMultiTargetSelectionOpen = signal(false);
+  readonly multiTargetTitle = signal('');
+  readonly multiTargetDescription = signal('');
+  readonly multiTargetOptions = signal<any[]>([]);
+  readonly multiTargetMaxCount = signal(1);
+  readonly selectedMultiTargetUuids = signal<string[]>([]);
+  private pendingMultiTargetAttackIndex = 0;
+
   // Ability selection modal state
   readonly isAbilitySelectionOpen = signal(false);
 
@@ -1009,6 +1018,34 @@ export class BoardPage implements OnInit {
       return;
     }
 
+    if (attackName && attackName.toLowerCase() === 'seafaring') {
+      const options = this.gameState().player.bench.filter(p => p !== null);
+      if (options.length > 0) {
+        this.openMultiTargetSelectionModal(
+          attackIndex,
+          'SEAFARING: SELECT ENERGY TARGETS',
+          'Choose up to 3 of your Benched Pokémon to prioritize for attaching Water Energy (one for each heads flipped):',
+          options,
+          3
+        );
+        return;
+      }
+    }
+
+    if (attackName && attackName.toLowerCase() === 'hydro bombard') {
+      const options = this.gameState().opponent.bench.filter(p => p !== null);
+      if (options.length > 0) {
+        this.openMultiTargetSelectionModal(
+          attackIndex,
+          'HYDRO BOMBARD: SELECT BENCH TARGETS',
+          'Choose 2 of your opponent\'s Benched Pokémon to deal 30 damage to each:',
+          options,
+          2
+        );
+        return;
+      }
+    }
+
     if (attackName && attackName.toLowerCase() === 'magma mantle') {
       this.openMagmaMantlePrompt(attackIndex);
       return;
@@ -1037,6 +1074,43 @@ export class BoardPage implements OnInit {
       playerId: this.gameState().player.id,
       attackIndex: this.pendingMagmaMantleAttackIndex,
       chooseOption: useDiscard
+    });
+  }
+
+  openMultiTargetSelectionModal(attackIndex: number, title: string, description: string, options: any[], maxCount: number): void {
+    this.pendingMultiTargetAttackIndex = attackIndex;
+    this.multiTargetTitle.set(title);
+    this.multiTargetDescription.set(description);
+    this.multiTargetOptions.set(options);
+    this.multiTargetMaxCount.set(maxCount);
+    this.selectedMultiTargetUuids.set([]);
+    this.isMultiTargetSelectionOpen.set(true);
+  }
+
+  closeMultiTargetSelection(): void {
+    this.isMultiTargetSelectionOpen.set(false);
+  }
+
+  toggleMultiTargetSelection(uuid: string): void {
+    const selected = [...this.selectedMultiTargetUuids()];
+    const index = selected.indexOf(uuid);
+    if (index > -1) {
+      selected.splice(index, 1);
+    } else {
+      if (selected.length < this.multiTargetMaxCount()) {
+        selected.push(uuid);
+      }
+    }
+    this.selectedMultiTargetUuids.set(selected);
+  }
+
+  confirmMultiTargetSelection(): void {
+    this.isMultiTargetSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingMultiTargetAttackIndex,
+      targetPokemonIds: this.selectedMultiTargetUuids()
     });
   }
 

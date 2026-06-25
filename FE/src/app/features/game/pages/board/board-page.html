@@ -609,6 +609,76 @@
     </div>
   </app-modal>
 
+  <!-- Multi-target Selection Modal -->
+  <app-modal
+    [isOpen]="isMultiTargetSelectionOpen()"
+    [title]="multiTargetTitle()"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeMultiTargetSelection()"
+  >
+    <div class="flex flex-col gap-3">
+      <p class="text-xs text-slate-400 font-sans mb-2">
+        {{ multiTargetDescription() }} (Selected: {{ selectedMultiTargetUuids().length }}/{{ multiTargetMaxCount() }})
+      </p>
+
+      <div class="flex flex-col gap-3 max-h-[350px] overflow-y-auto pr-1">
+        @for (benchPk of multiTargetOptions(); track benchPk.uuid) {
+          <button
+            type="button"
+            (click)="toggleMultiTargetSelection(benchPk.uuid)"
+            class="w-full p-4 rounded-xl border transition-all duration-200 cursor-pointer focus:outline-none flex items-center justify-between group"
+            [class.border-amber-500]="selectedMultiTargetUuids().includes(benchPk.uuid)"
+            [class.bg-amber-500\/5]="selectedMultiTargetUuids().includes(benchPk.uuid)"
+            [class.border-white\/8]="!selectedMultiTargetUuids().includes(benchPk.uuid)"
+            [class.bg-white\/3]="!selectedMultiTargetUuids().includes(benchPk.uuid)"
+          >
+            <div class="flex items-center gap-3">
+              <img
+                [src]="benchPk.card?.imageUrlSmall || ''"
+                [alt]="benchPk.card?.name || ''"
+                class="w-10 h-14 object-contain rounded-md"
+              />
+              <div class="text-left">
+                <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
+                  {{ benchPk.card?.name || '' }}
+                </span>
+                <span class="block text-[10px] font-mono text-slate-400 mt-0.5">
+                  HP: {{ benchPk.card?.hp ?? 'N/A' }} | Damage: {{ (benchPk.damageCounters ?? 0) * 10 }}
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center">
+              @if (selectedMultiTargetUuids().includes(benchPk.uuid)) {
+                <span class="text-amber-500 font-bold font-mono text-xs">✓ SELECTED</span>
+              } @else {
+                <span class="text-slate-500 text-xs">SELECT</span>
+              }
+            </div>
+          </button>
+        }
+      </div>
+
+      <div class="flex justify-end gap-3 mt-4">
+        <button
+          type="button"
+          (click)="closeMultiTargetSelection()"
+          class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-white/10 transition-all cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          (click)="confirmMultiTargetSelection()"
+          [disabled]="selectedMultiTargetUuids().length === 0"
+          class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900 font-bold text-sm transition-all cursor-pointer"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
   <!-- Ability Target Selection Modal -->
   <app-modal 
     [isOpen]="isAbilityTargetSelectionOpen()" 

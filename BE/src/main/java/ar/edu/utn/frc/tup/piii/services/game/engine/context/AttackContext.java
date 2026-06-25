@@ -30,6 +30,7 @@ public class AttackContext {
     private Long targetPokemonId;
     private Integer chosenAttackIndex;
     private Boolean chooseOption;
+    private List<Long> targetPokemonIds;
 
     public AttackContext(GameState gameState, Long attackerId, String attackName, int baseDamage) {
         this(gameState, attackerId, attackName, baseDamage, null);

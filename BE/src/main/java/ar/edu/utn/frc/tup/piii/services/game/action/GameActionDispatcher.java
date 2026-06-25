@@ -291,6 +291,7 @@ public class GameActionDispatcher {
                         ctx.setTargetPokemonId(declare.targetPokemonId());
                         ctx.setChosenAttackIndex(declare.chosenAttackIndex());
                         ctx.setChooseOption(declare.chooseOption());
+                        ctx.setTargetPokemonIds(declare.targetPokemonIds());
 
                         // Process the CoR Chain
                         attackChainBuilder.buildChain().process(ctx);

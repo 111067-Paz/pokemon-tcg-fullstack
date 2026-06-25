@@ -29,6 +29,7 @@ export interface DeclareAttackRequest extends BaseActionRequest {
   targetPokemonId?: string; // Opcional, si el ataque permite elegir un objetivo en la banca
   chosenAttackIndex?: number;
   chooseOption?: boolean;
+  targetPokemonIds?: string[];
 }
 
 export interface DrawCardRequest extends BaseActionRequest {
@@ -153,7 +154,8 @@ export class ActionService {
         attackIndex: action.attackIndex,
         targetPokemonId: action.targetPokemonId ? this.getJavaUuidHashCode(action.targetPokemonId) : null,
         chosenAttackIndex: action.chosenAttackIndex !== undefined ? action.chosenAttackIndex : null,
-        chooseOption: action.chooseOption !== undefined ? action.chooseOption : null
+        chooseOption: action.chooseOption !== undefined ? action.chooseOption : null,
+        targetPokemonIds: action.targetPokemonIds ? action.targetPokemonIds.map((uuid: string) => this.getJavaUuidHashCode(uuid)) : null
       };
     } else if (action.type === 'END_TURN') {
       payload = {
