@@ -538,6 +538,38 @@
     </div>
   </app-modal>
 
+  <!-- Magma Mantle Optional Boost Modal -->
+  <app-modal
+    [isOpen]="isMagmaMantlePromptOpen()"
+    title="DISCARD TOP CARD FOR MAGMA MANTLE?"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeMagmaMantlePrompt()"
+  >
+    <div class="flex flex-col gap-4 text-center p-2">
+      <p class="text-sm text-slate-300 font-sans">
+        Would you like to discard the top card of your deck?<br/>
+        <span class="text-xs text-amber-400">(If it is a Fire Energy card, this attack does 50 more damage!)</span>
+      </p>
+      <div class="flex gap-3 justify-center mt-2">
+        <button
+          type="button"
+          (click)="selectMagmaMantleOption(true)"
+          class="px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold font-outfit transition-all duration-150 cursor-pointer"
+        >
+          Yes (Discard)
+        </button>
+        <button
+          type="button"
+          (click)="selectMagmaMantleOption(false)"
+          class="px-6 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold font-outfit border border-white/10 transition-all duration-150 cursor-pointer"
+        >
+          No (Normal Attack)
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
   <!-- Ability Target Selection Modal -->
   <app-modal 
     [isOpen]="isAbilityTargetSelectionOpen()" 

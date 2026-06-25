@@ -151,6 +151,10 @@ export class BoardPage implements OnInit {
   readonly isChargeDashPromptOpen = signal(false);
   private pendingChargeDashAttackIndex = 0;
 
+  // Magcargo's Magma Mantle selection states
+  readonly isMagmaMantlePromptOpen = signal(false);
+  private pendingMagmaMantleAttackIndex = 0;
+
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
 
@@ -972,10 +976,34 @@ export class BoardPage implements OnInit {
       return;
     }
 
+    if (attackName && attackName.toLowerCase() === 'magma mantle') {
+      this.openMagmaMantlePrompt(attackIndex);
+      return;
+    }
+
     this.actionService.dispatch(this.gameState().matchId, {
       type: 'DECLARE_ATTACK',
       playerId: this.gameState().player.id,
       attackIndex: attackIndex
+    });
+  }
+
+  openMagmaMantlePrompt(attackIndex: number): void {
+    this.pendingMagmaMantleAttackIndex = attackIndex;
+    this.isMagmaMantlePromptOpen.set(true);
+  }
+
+  closeMagmaMantlePrompt(): void {
+    this.isMagmaMantlePromptOpen.set(false);
+  }
+
+  selectMagmaMantleOption(useDiscard: boolean): void {
+    this.isMagmaMantlePromptOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingMagmaMantleAttackIndex,
+      chooseOption: useDiscard
     });
   }
 
