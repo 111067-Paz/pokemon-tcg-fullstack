@@ -37,6 +37,7 @@ export interface Ability {
   name: string;
   abilityType?: string;
   effectText?: string;
+  optional?: boolean;
 }
 
 export interface CardFilters {

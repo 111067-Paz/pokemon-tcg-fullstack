@@ -139,31 +139,119 @@ export class GameStateService {
 
 
   // Estado del juego centralizado reactivo
+  // TODO: REMOVE AFTER TESTING — mock state with ability test data
   readonly gameState = signal<GameState>({
     matchId: 'match-1234',
-    status: 'SETUP',
-    currentPlayerId: '',
-    turnNumber: 0,
-    phase: 'DRAW',
-    turnFlags: { ...INITIAL_TURN_FLAGS, canDrawCard: false },
+    status: 'ACTIVE',
+    currentPlayerId: 'player-1',
+    turnNumber: 3,
+    phase: 'MAIN',
+    turnFlags: {
+      ...INITIAL_TURN_FLAGS,
+      canDrawCard: false,
+      hasDrawnCard: true,
+      canPlayBasicPokemon: true,
+      canAttachEnergy: true,
+      canPlayTrainer: true,
+      canRetreat: true,
+      canAttack: true,
+      canEndTurn: true,
+      canUseAbility: true   // ← TEST: ability FAB should appear
+    },
     player: {
       id: 'player-1',
       name: 'Tomas (You)',
-      active: null,
-      bench: Array(5).fill(null),
+      active: {
+        uuid: 'test-gengar-uuid-001',
+        card: {
+          id: 'xy4-34',
+          name: 'Gengar EX',
+          supertype: 'Pokémon',
+          subtypes: ['Basic', 'EX'],
+          hp: '170',
+          types: ['Psychic'],
+          imageUrl: 'https://images.pokemontcg.io/xy4/34.png',
+          imageUrlSmall: 'https://images.pokemontcg.io/xy4/34.png',
+          imageUrlHiRes: 'https://images.pokemontcg.io/xy4/34_hires.png',
+          abilities: [
+            {
+              name: 'Shadow Steal',
+              abilityType: 'Ability',
+              effectText: 'Once during your turn (before your attack), you may move a Special Energy card from your opponent\'s Active Pokémon to one of their Benched Pokémon.'
+            },
+            {
+              name: 'Hollow Cry',
+              abilityType: 'Ability',
+              effectText: 'Once during your turn (before your attack), if this Pokémon is your Active Pokémon, you may discard the top card of each player\'s deck.'
+            }
+          ],
+          attacks: [
+            { name: 'Night Attack', damage: '60', cost: ['Psychic', 'Colorless'] },
+            { name: 'Terror Strike', damage: '130', cost: ['Psychic', 'Psychic', 'Colorless'] }
+          ]
+        },
+        damageCounters: 3,
+        specialConditions: [],
+        attachedEnergies: [
+          { id: 'energy-psy-1', name: 'Psychic Energy', supertype: 'Energy', subtypes: ['Basic'], types: ['Psychic'], imageUrl: '', imageUrlSmall: '', imageUrlHiRes: '' }
+        ],
+        isRevealed: true
+      },
+      bench: [
+        {
+          uuid: 'test-bench-001',
+          card: {
+            id: 'xy1-54',
+            name: 'Pikachu',
+            supertype: 'Pokémon',
+            subtypes: ['Basic'],
+            hp: '60',
+            types: ['Lightning'],
+            imageUrl: 'https://images.pokemontcg.io/xy1/54.png',
+            imageUrlSmall: 'https://images.pokemontcg.io/xy1/54.png',
+            imageUrlHiRes: 'https://images.pokemontcg.io/xy1/54.png',
+            abilities: [],
+            attacks: []
+          },
+          damageCounters: 0,
+          specialConditions: [],
+          attachedEnergies: [],
+          isRevealed: true
+        },
+        null, null, null, null
+      ],
       hand: [],
       prizes: Array(6).fill(null).map(() => ({ isRevealed: false })),
-      deckCount: 53,
+      deckCount: 43,
       discardPile: []
     },
     opponent: {
       id: 'player-2',
       name: 'Ash Ketchum',
-      active: null,
+      active: {
+        uuid: 'opp-charizard-001',
+        card: {
+          id: 'xy1-11',
+          name: 'Charizard EX',
+          supertype: 'Pokémon',
+          subtypes: ['Basic', 'EX'],
+          hp: '180',
+          types: ['Fire'],
+          imageUrl: 'https://images.pokemontcg.io/xy1/11.png',
+          imageUrlSmall: 'https://images.pokemontcg.io/xy1/11.png',
+          imageUrlHiRes: 'https://images.pokemontcg.io/xy1/11_hires.png',
+          abilities: [],
+          attacks: []
+        },
+        damageCounters: 5,
+        specialConditions: ['BURNED'],
+        attachedEnergies: [],
+        isRevealed: true
+      },
       bench: Array(5).fill(null),
-      handCount: 0,
-      prizesCount: 6,
-      deckCount: 60,
+      handCount: 4,
+      prizesCount: 5,
+      deckCount: 38,
       discardPile: []
     },
     winnerId: null,
@@ -172,8 +260,9 @@ export class GameStateService {
     mulligansCount: { player: 0, opponent: 0 },
     mulliganRevealedCards: [],
     mulliganExtraDraws: 0,
-    timeRemaining: 120
+    timeRemaining: 95
   });
+
 
   // Señales Computadas Útiles
   readonly isMyTurn = computed(() => {
@@ -192,6 +281,7 @@ export class GameStateService {
     if (user) {
       this.gameState.update(state => ({
         ...state,
+        currentPlayerId: user.userId.toString(),
         player: {
           ...state.player,
           id: user.userId.toString(),

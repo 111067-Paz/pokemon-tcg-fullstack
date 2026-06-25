@@ -71,6 +71,7 @@ export class BoardPage implements OnInit {
   readonly matchStatus = this.gameStateService.matchStatus;
   readonly isMyTurn = this.gameStateService.isMyTurn;
   readonly myPlayerId = this.gameStateService.myPlayerId;
+  readonly currentPhase = this.gameStateService.currentPhase;
 
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
@@ -125,13 +126,45 @@ export class BoardPage implements OnInit {
 
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
-  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string }[]>([]);
+  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string[] }[]>([]);
 
   // Forced-switch target selection states (e.g. Volbeat's "Luring Glow")
   readonly isSwitchTargetSelectionOpen = signal(false);
   readonly switchTargetOptions = signal<any[]>([]);
   private pendingSwitchAttackIndex = 0;
 
+  // Ability selection modal state
+  readonly isAbilitySelectionOpen = signal(false);
+
+  // Data-driven computed signals for active Pokemon abilities
+  // Derives typed ability objects from the card model — no switch on ability names
+  readonly activeAbilities = computed(() => {
+    const active = this.gameState().player.active;
+    if (!active?.card.abilities?.length) return [];
+    return active.card.abilities
+      .filter((ab: any) => ab.optional === true || (ab.optional === undefined && (ab.effectText ?? ab.text ?? '').toLowerCase().includes('you may')))
+      .map((ab: any, index: number) => ({
+        index,
+        name: ab.name as string,
+        text: (ab.effectText ?? ab.text ?? ab.description ?? '') as string,
+        canUse: this.gameState().turnFlags.canUseAbility
+      }));
+  });
+
+  // Determines FAB behavior: null = hide, 'direct' = dispatch immediately, 'select' = open selection modal
+  readonly abilityCta = computed(() => {
+    const abs = this.activeAbilities();
+    if (abs.length === 0) return null;
+    return abs.length === 1 ? 'direct' : 'select';
+  });
+
+  // Guards the ability FAB render: only visible during MAIN phase when it's my turn
+  readonly isAbilityFabVisible = computed(() =>
+    this.isMyTurn() &&
+    this.gameState().status === 'ACTIVE' &&
+    this.currentPhase() === 'MAIN' &&
+    this.abilityCta() !== null
+  );
   // Ability target selection states
   readonly isAbilityTargetSelectionOpen = signal(false);
   readonly abilityTargetSelectionStep = signal<'source' | 'target'>('source');
@@ -948,7 +981,7 @@ export class BoardPage implements OnInit {
     });
   }
 
-  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string }[]): void {
+  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string[] }[]): void {
     this.attackOptions.set(options);
     this.isAttackSelectionOpen.set(true);
   }
@@ -1258,6 +1291,87 @@ export class BoardPage implements OnInit {
     };
   }
 
+  isCardActive(cardId: string): boolean {
+    const active = this.gameState().player.active;
+    return active ? active.card.id === cardId : false;
+  }
+
+  openAttackSelectionFromZoom(card: any): void {
+    this.gameStateService.closeZoom();
+    const active = this.gameState().player.active;
+    if (!active || !active.card.attacks) return;
+
+    const options = active.card.attacks.map((att: any, index: number) => {
+      const damageVal = att.baseDamage !== undefined && att.baseDamage !== null ? att.baseDamage : att.damage;
+      const costArray = att.energyCost || att.cost || [];
+      return {
+        index: index,
+        name: att.name,
+        damage: damageVal ? String(damageVal) : '0',
+        cost: Array.isArray(costArray) ? costArray.map((c: any) => String(c)) : []
+      };
+    });
+
+    this.openAttackSelectionModal(options);
+  }
+
+  openRetreatSelectionFromZoom(card: any): void {
+    this.gameStateService.closeZoom();
+    const bench = this.gameState().player.bench.filter(p => p !== null);
+    this.openRetreatSelection(bench);
+  }
+
+  drawCard(): void {
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DRAW_CARD',
+        playerId: this.gameState().player.id
+      });
+    } else {
+      this.gameStateService.executeDrawCard();
+    }
+  }
+
+  endTurn(): void {
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'END_TURN',
+        playerId: this.gameState().player.id
+      });
+    } else {
+      this.gameStateService.switchTurn();
+    }
+  }
+
+  simulateToggleTurn(): void {
+    this.gameStateService.switchTurn();
+  }
+
+  // Dispatches a USE_ABILITY action for the given ability index.
+  // Single dispatch point used by both the FAB and the Zoom Modal — DRY.
+  useAbility(abilityIndex: number): void {
+    const state = this.gameState();
+    const active = state.player.active;
+    if (!active) return;
+    this.isAbilitySelectionOpen.set(false);
+    this.gameStateService.closeZoom();
+    this.actionService.dispatch(state.matchId, {
+      type: 'USE_ABILITY',
+      playerId: state.player.id,
+      pokemonId: active.uuid,
+      abilityIndex
+    });
+  }
+
+  handleAbilityFabClick(): void {
+    const cta = this.abilityCta();
+    if (!cta) return;
+    if (cta === 'direct') {
+      this.useAbility(0);
+    } else {
+      this.isAbilitySelectionOpen.set(true);
+    }
+  }
   isCardOnActive(cardId: string): boolean | null {
     const active = this.gameState().player.active;
     return active && active.card.id === cardId;

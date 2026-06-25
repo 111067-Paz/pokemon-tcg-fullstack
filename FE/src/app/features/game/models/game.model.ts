@@ -20,7 +20,7 @@ export interface CardDTO {
   imageUrlSmall: string;
   imageUrlHiRes: string;
   attacks?: any[];
-  abilities?: { name: string; abilityType?: string; effectText?: string }[];
+  abilities?: { name: string; abilityType?: string; effectText?: string; optional?: boolean }[];
   evolvesFrom?: string;
 }
 

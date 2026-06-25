@@ -33,4 +33,9 @@ public class AbilityDTO {
      * Effect text describing what this ability does.
      */
     private String effectText;
+
+    /**
+     * Whether this ability is optional and manually triggered by the player (e.g. contains "you may").
+     */
+    private Boolean optional;
 }

@@ -57,7 +57,13 @@
               
               @if (selectedActiveCard(); as active) {
                 <div class="relative w-24 sm:w-28 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow flex items-center justify-center overflow-hidden">
-                  <img [src]="active.imageUrl" [alt]="active.name" class="w-full h-full object-contain" />
+                  <!-- Card Back Design -->
+                  <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+                    <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-black/30 flex flex-col items-center justify-center p-2">
+                      <span class="text-[9px] font-mono text-slate-200 uppercase tracking-wider bg-black/60 px-1.5 py-0.5 rounded shadow-sm">Active (Face Down)</span>
+                    </div>
+                  </div>
                   <!-- Remove active button -->
                   <button
                     type="button"
@@ -84,9 +90,14 @@
                   <li>
                     @if (slot) {
                       <div class="relative w-16 sm:w-20 aspect-[2.5/3.5] rounded-md border border-electric-purple bg-glass-navy shadow-purple-glow flex items-center justify-center overflow-hidden">
-                        <img [src]="slot.imageUrl" [alt]="slot.name" class="w-full h-full object-contain" />
-                        <button
-                          type="button"
+                        <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+                          <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
+                          <div class="absolute inset-0 bg-black/30 flex flex-col items-center justify-center p-1">
+                            <span class="text-[7px] font-mono text-slate-200 uppercase tracking-widest bg-black/60 px-1 py-0.5 rounded shadow-sm">Bench</span>
+                          </div>
+                        </div>
+                        <button 
+                          type="button" 
                           (click)="onRemoveBench($index)"
                           class="absolute top-0.5 right-0.5 h-4.5 w-4.5 bg-crimson-laser rounded-full flex items-center justify-center text-white text-[9px] cursor-pointer"
                           aria-label="Remove from bench"
