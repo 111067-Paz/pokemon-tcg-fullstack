@@ -43,7 +43,7 @@
         <section role="region" aria-label="Opponent's Bench" class="w-full">
           <ul class="flex justify-center gap-2 list-none p-0 m-0">
             @for (p of opponentBench(); track $index) {
-              <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
+              <li class="flex-1 max-w-[50px] sm:max-w-[62px] relative">
                 @if (p) {
                   <div class="flex flex-col items-center gap-0.5">
                     <article
@@ -92,6 +92,12 @@
                     Slot {{ $index + 1 }}
                   </div>
                 }
+                <!-- Knockout Overlay -->
+                @if (knockedOutSlots().get('opponent-bench-' + $index); as imgUrl) {
+                  <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+                    <img [src]="imgUrl" class="w-full h-full object-contain" />
+                  </div>
+                }
               </li>
             }
           </ul>
@@ -100,8 +106,9 @@
         <!-- Opponent Active Pokémon -->
         <section role="region" aria-label="Opponent's Active Pokémon" class="flex flex-col items-center">
           <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block mb-0.5">Active Pokémon</span>
-          @if (opponent().active; as active) {
-            <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
+          <div class="relative w-16 sm:w-20">
+            @if (opponent().active; as active) {
+              <div class="flex flex-col items-center gap-1 w-full">
               <article
                 [attr.role]="active.card ? 'button' : null"
                 [attr.aria-label]="active.card ? active.card.name : 'Face down Pokémon'"
@@ -201,6 +208,13 @@
               Empty
             </div>
           }
+          <!-- Knockout Overlay -->
+          @if (knockedOutSlots().get('opponent-active'); as imgUrl) {
+            <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+              <img [src]="imgUrl" class="w-full h-full object-contain" />
+            </div>
+          }
+          </div>
         </section>
       </div>
 
@@ -289,8 +303,9 @@
             [class.mb-0.5]="!isAbilityFabVisible()"
             [class.mb-14]="isAbilityFabVisible()"
           >My Active Pokémon</span>
-          @if (player().active; as active) {
-            <div class="flex flex-col items-center gap-1 w-16 sm:w-20">
+          <div class="relative w-16 sm:w-20">
+            @if (player().active; as active) {
+              <div class="flex flex-col items-center gap-1 w-full">
               <div class="relative w-full group/active-container">
                 <article
                   (click)="gameStateService.zoomCard(active.card)"
@@ -451,13 +466,20 @@
               </div>
             }
           }
+          <!-- Knockout Overlay -->
+          @if (knockedOutSlots().get('player-active'); as imgUrl) {
+            <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+              <img [src]="imgUrl" class="w-full h-full object-contain" />
+            </div>
+          }
+          </div>
         </section>
 
         <!-- My Bench -->
         <section role="region" aria-label="My Bench" class="w-full">
           <ul class="flex justify-center gap-2 list-none p-0 m-0">
             @for (p of playerBench(); track $index) {
-              <li class="flex-1 max-w-[50px] sm:max-w-[62px]">
+              <li class="flex-1 max-w-[50px] sm:max-w-[62px] relative">
                 @if (p) {
                   <div class="flex flex-col items-center gap-0.5">
                     <article
@@ -505,6 +527,12 @@
                     (drop)="onDropBench($event, $index)"
                   >
                     Slot {{ $index + 1 }}
+                  </div>
+                }
+                <!-- Knockout Overlay -->
+                @if (knockedOutSlots().get('player-bench-' + $index); as imgUrl) {
+                  <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+                    <img [src]="imgUrl" class="w-full h-full object-contain" />
                   </div>
                 }
               </li>
