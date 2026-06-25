@@ -71,6 +71,9 @@ public class TurnManager {
         // 2. Process Knockouts
         knockoutService.checkAndProcessKnockouts(state);
 
+        // Auto-promote fallback ONLY for the player whose turn is ending
+        autoPromoteIfNull(endingPlayerState);
+
         // 3. Check victory conditions
         victoryConditionChecker.check(state).ifPresentOrElse(
                 victory -> {
@@ -112,5 +115,13 @@ public class TurnManager {
                     });
                 }
         );
+    }
+
+    private void autoPromoteIfNull(PlayerState player) {
+        if (player != null && player.getActivePokemon() == null && player.getBench() != null && !player.getBench().isEmpty()) {
+            PokemonInPlay replacement = player.getBench().remove(0);
+            replacement.setActive(true);
+            player.setActivePokemon(replacement);
+        }
     }
 }
