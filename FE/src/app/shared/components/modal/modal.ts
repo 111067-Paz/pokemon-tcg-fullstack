@@ -34,6 +34,7 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
   readonly closeOnBackdropClick = input<boolean>(true);
   readonly closeOnEscape = input<boolean>(true);
   readonly customClass = input<string>('');
+  readonly showCloseButton = input<boolean>(true);
 
   // 3. Properties & State
   readonly titleId = `modal-title-${crypto.randomUUID().substring(0, 8)}`;

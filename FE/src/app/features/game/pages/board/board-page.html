@@ -359,9 +359,8 @@
     [isOpen]="isPromotionSelectorOpen()" 
     title="SELECT YOUR NEW ACTIVE POKEMON" 
     customClass="max-w-4xl"
-    [closeOnBackdropClick]="true" 
-    [closeOnEscape]="true" 
-    (close)="closePromotionSelector()"
+    [closeOnBackdropClick]="false" 
+    [closeOnEscape]="false"
   >
     <div class="flex flex-col gap-5">
       <p class="text-xs text-slate-400 font-sans">
@@ -399,16 +398,6 @@
             </div>
           }
         }
-      </div>
-
-      <div modal-actions class="flex justify-end pt-2">
-        <button 
-          type="button"
-          (click)="closePromotionSelector()"
-          class="px-5 py-2 rounded-xl font-outfit text-xs font-bold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 active:scale-98 transition-all cursor-pointer focus:outline-none"
-        >
-          CANCEL
-        </button>
       </div>
     </div>
   </app-modal>
