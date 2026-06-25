@@ -56,10 +56,10 @@ export class BattleArenaComponent {
   readonly shouldPromptPromotion = computed(() => {
     const state = this.gameState();
     if (!state) return false;
-    return state.status === 'ACTIVE' && 
-           state.player && 
+    return state.status === 'ACTIVE' &&
+           state.player &&
            state.phase !== 'DRAW' &&
-           state.player.active === null && 
+           state.player.active === null &&
            state.player.bench.some(p => p !== null);
   });
 
@@ -88,6 +88,13 @@ export class BattleArenaComponent {
         this.checkEvolutions(state);
       }
     });
+  }
+
+  // Robust identity key for a card: id is preferred, but it can arrive empty from the
+  // backend view, so we fall back to imageUrl (always present — the card image renders)
+  // and finally name. This guarantees evolution (e.g. Pikachu -> Raichu) is detected.
+  private cardKey(card: any): string {
+    return String(card?.id || card?.imageUrl || card?.name || '');
   }
 
   private getPokemonUuidMap(state: any): Map<string, string> {
@@ -147,10 +154,10 @@ export class BattleArenaComponent {
       return next;
     });
 
-    // Clear the flag when the 1.8s animation ends. Using timer + takeUntilDestroyed
+    // Clear the flag when the 1.2s animation ends. Using timer + takeUntilDestroyed
     // cancels the pending timeout if the component is destroyed mid-animation
     // (e.g. the player leaves the match), avoiding updates on a dead component.
-    timer(1800)
+    timer(1200)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.evolvingUuids.update(set => {
@@ -439,24 +446,18 @@ export class BattleArenaComponent {
   }
 
   drawCard(): void {
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'DRAW_CARD',
-        playerId: this.player().id
-      });
-    } else {
-      this.gameStateService.executeDrawCard();
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DRAW_CARD',
+      playerId: this.player().id
+    });
   }
 
   endTurn(): void {
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'END_TURN',
-        playerId: this.player().id
-      });
-    } else {
-      this.gameStateService.switchTurn();
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'END_TURN',
+      playerId: this.player().id
+    });
   }
 }
