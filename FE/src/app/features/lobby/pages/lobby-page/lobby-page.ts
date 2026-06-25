@@ -40,6 +40,10 @@ export class LobbyPage {
   selectedDeckId = signal('');
   joinRoomId = signal('');
 
+  // Idempotency guard for the navigate-on-match-start effect (TECH-2: prevents
+  // router.navigate from firing repeatedly across polling/WebSocket-driven reruns).
+  private hasNavigatedToGame = false;
+
   // Custom accessible deck dropdown (WAI-ARIA Listbox Pattern)
   readonly isDeckDropdownOpen = signal<boolean>(false);
   readonly focusedDeckIndex = signal<number>(-1);
@@ -82,11 +86,16 @@ export class LobbyPage {
     // Reactive effect: navigate to the Game Arena once the match has started.
     // The game now begins at the interactive setup stages (coin flip / mulligan / placement),
     // not directly at ACTIVE, so we redirect as soon as the room leaves the lobby phases.
+    // Guarded so it fires exactly once: rooms$ updates both from polling (every 5s) and from
+    // WebSocket topic pushes, so the condition can stay true across several effect reruns
+    // before navigation actually unmounts this component — without the guard, router.navigate
+    // gets called again on every one of those reruns (TECH-2).
     const startedStatuses = ['ACTIVE'];
     effect(() => {
       const room = this.currentRoom();
       const allReady = room && room.players.length === 2 && room.players.every(p => p.isReady);
-      if (room && (startedStatuses.includes(room.status) || allReady)) {
+      if (room && (startedStatuses.includes(room.status) || allReady) && !this.hasNavigatedToGame) {
+        this.hasNavigatedToGame = true;
         console.log(`[Lobby Effect] Room status is ${room.status} and allReady=${allReady}. Redirecting to game for match: ${room.id}`);
         this.router.navigate(['/game', room.id]);
       }

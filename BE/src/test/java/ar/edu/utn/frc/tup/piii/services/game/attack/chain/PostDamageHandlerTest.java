@@ -58,7 +58,7 @@ class PostDamageHandlerTest {
         List<PostDamagePassiveStrategy> strategies = new ArrayList<>();
         strategies.add(dummyStrategy);
 
-        postDamageHandler = new PostDamageHandler(statusEffectManager, strategies);
+        postDamageHandler = new PostDamageHandler(statusEffectManager, strategies, new ArrayList<>());
         postDamageHandler.setNextHandler(nextHandler);
     }
 

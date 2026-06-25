@@ -1,24 +1,16 @@
 package ar.edu.utn.frc.tup.piii.services.game.attack.chain;
 
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
+@RequiredArgsConstructor
 public class ModifierHandler extends AttackHandler {
 
     private final List<AttackEffectStrategy> strategies;
-
-    public ModifierHandler() {
-        this.strategies = new java.util.ArrayList<>();
-    }
-
-    @Autowired
-    public ModifierHandler(List<AttackEffectStrategy> strategies) {
-        this.strategies = strategies;
-    }
 
     @Override
     public void process(AttackContext context) {
@@ -32,4 +24,3 @@ public class ModifierHandler extends AttackHandler {
         handleNext(context);
     }
 }
-

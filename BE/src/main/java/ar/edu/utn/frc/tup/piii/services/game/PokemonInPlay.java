@@ -115,8 +115,13 @@ public class PokemonInPlay {
     }
 
     public Integer getWeaknessMult() {
-        return baseCard != null && baseCard.getCardDefinition() != null 
+        return baseCard != null && baseCard.getCardDefinition() != null
                 ? baseCard.getCardDefinition().getWeaknessMult() : null;
+    }
+
+    public void setWeaknessMult(Integer weaknessMult) {
+        ensureCardDefinitionExists();
+        baseCard.getCardDefinition().setWeaknessMult(weaknessMult);
     }
 
     public String getResistance() {
@@ -130,8 +135,13 @@ public class PokemonInPlay {
     }
 
     public Integer getResistanceValue() {
-        return baseCard != null && baseCard.getCardDefinition() != null 
+        return baseCard != null && baseCard.getCardDefinition() != null
                 ? baseCard.getCardDefinition().getResistanceValue() : null;
+    }
+
+    public void setResistanceValue(Integer resistanceValue) {
+        ensureCardDefinitionExists();
+        baseCard.getCardDefinition().setResistanceValue(resistanceValue);
     }
 
     public String getType() {
