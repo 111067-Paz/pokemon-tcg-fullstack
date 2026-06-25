@@ -253,6 +253,16 @@ class StatusEffectManagerTest {
         assertDoesNotThrow(() -> statusEffectManager.applyAttackEffect(context));
     }
 
+    @Test
+    void applyAttackEffect_whenDefenderIsImmune_doesNotApplyCondition() {
+        AttackContext context = contextWithEffectText("The Defending Pokemon is now Poisoned.");
+        context.getActiveDefender().setImmuneToAttacks(true);
+
+        statusEffectManager.applyAttackEffect(context);
+
+        assertFalse(context.getActiveDefender().getConditions().contains(SpecialCondition.POISONED));
+    }
+
     private AttackContext contextWithEffectText(String effectText) {
         return new AttackContext(attackContext.getGameState(), 1L, attackContext.getAttackName(), attackContext.getBaseDamage(), effectText);
     }

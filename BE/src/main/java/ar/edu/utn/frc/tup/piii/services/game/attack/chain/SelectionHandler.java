@@ -21,10 +21,22 @@ public class SelectionHandler extends AttackHandler {
 
         if (attack != null && attack.conditionMet(context, coinFlipper)) {
             if (attack.switchesAttacker()) {
-                performSwitch(context.getAttackerPlayer(), context.getTargetPokemonId());
+                Long targetId = context.getTargetPokemonId();
+                if (targetId == null && context.getTargetPokemonIds() != null && !context.getTargetPokemonIds().isEmpty()) {
+                    targetId = context.getTargetPokemonIds().get(0);
+                }
+                performSwitch(context.getAttackerPlayer(), targetId);
             }
             if (attack.switchesDefender()) {
-                Long defenderTargetId = attack.isDefenderTargetChosenByAttacker() ? context.getTargetPokemonId() : null;
+                Long defenderTargetId = null;
+                if (attack.isDefenderTargetChosenByAttacker()) {
+                    defenderTargetId = context.getTargetPokemonId();
+                    if (defenderTargetId == null && context.getTargetPokemonIds() != null && !context.getTargetPokemonIds().isEmpty()) {
+                        defenderTargetId = context.getTargetPokemonIds().get(0);
+                    }
+                } else if (context.getTargetPokemonIds() != null && context.getTargetPokemonIds().size() > 1) {
+                    defenderTargetId = context.getTargetPokemonIds().get(1);
+                }
                 performSwitch(context.getDefenderPlayer(), defenderTargetId);
             }
         }

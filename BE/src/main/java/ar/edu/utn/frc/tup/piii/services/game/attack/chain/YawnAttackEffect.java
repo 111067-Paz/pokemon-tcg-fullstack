@@ -21,7 +21,7 @@ public class YawnAttackEffect implements AttackEffectStrategy {
         }
 
         PokemonInPlay defender = context.getActiveDefender();
-        if (defender != null) {
+        if (defender != null && !defender.isImmuneToAttacks()) {
             defender.applyCondition(SpecialCondition.ASLEEP);
             context.getEvents().add(new GameEvent("DECLARE_ATTACK", 
                     defender.getBaseCard().getCardDefinition().getName() + " is now Asleep.", 

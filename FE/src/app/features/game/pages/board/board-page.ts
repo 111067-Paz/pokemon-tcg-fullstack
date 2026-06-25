@@ -1051,6 +1051,24 @@ export class BoardPage implements OnInit {
       return;
     }
 
+    if (attackName && (
+      attackName.toLowerCase() === 'rapid spin' ||
+      attackName.toLowerCase() === 'bounce' ||
+      attackName.toLowerCase() === 'energy glide'
+    )) {
+      const options = this.gameState().player.bench.filter(p => p !== null);
+      if (options.length > 0) {
+        this.openMultiTargetSelectionModal(
+          attackIndex,
+          `${attackName.toUpperCase()}: SELECT BENCH TARGET`,
+          `Choose one of your Benched Pokémon to switch with your Active Pokémon:`,
+          options,
+          1
+        );
+        return;
+      }
+    }
+
     this.actionService.dispatch(this.gameState().matchId, {
       type: 'DECLARE_ATTACK',
       playerId: this.gameState().player.id,

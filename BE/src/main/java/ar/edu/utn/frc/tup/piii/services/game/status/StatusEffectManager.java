@@ -94,7 +94,7 @@ public class StatusEffectManager {
     }
 
     private void applyConditionIfPresent(PokemonInPlay pokemon, SpecialCondition condition) {
-        if (pokemon != null) {
+        if (pokemon != null && !pokemon.isImmuneToAttacks()) {
             applyCondition(pokemon, condition);
         }
     }

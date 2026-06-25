@@ -195,4 +195,30 @@ class SelectionHandlerTest {
         assertEquals(attackerActive, p1.getActivePokemon());
         verify(nextHandler, times(1)).process(ctx);
     }
+
+    @Test
+    void process_RapidSpin_WithTargetPokemonIds_SwitchesBothAttackerAndDefender() {
+        PokemonInPlay attackerActive = p1.getActivePokemon();
+        PokemonInPlay attackerBenchTarget = new PokemonInPlay(UUID.randomUUID(), 60, false, "Bulbasaur", "Grass");
+        p1.getBench().add(attackerBenchTarget);
+
+        PokemonInPlay defenderActive = p2.getActivePokemon();
+        PokemonInPlay defenderBenchTarget = new PokemonInPlay(UUID.randomUUID(), 70, false, "Squirtle", "Water");
+        p2.getBench().add(defenderBenchTarget);
+
+        AttackContext ctx = new AttackContext(attackContext.getGameState(), 1L, "Rapid Spin", 0);
+        
+        java.util.List<Long> targetIds = new java.util.ArrayList<>();
+        targetIds.add((long) attackerBenchTarget.getInPlayId().hashCode());
+        targetIds.add((long) defenderBenchTarget.getInPlayId().hashCode());
+        ctx.setTargetPokemonIds(targetIds);
+
+        selectionHandler.process(ctx);
+
+        assertEquals(attackerBenchTarget, p1.getActivePokemon());
+        assertTrue(p1.getBench().contains(attackerActive));
+        assertEquals(defenderBenchTarget, p2.getActivePokemon());
+        assertTrue(p2.getBench().contains(defenderActive));
+        verify(nextHandler, times(1)).process(ctx);
+    }
 }
