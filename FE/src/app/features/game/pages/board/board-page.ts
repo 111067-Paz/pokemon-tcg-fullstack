@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component,
-  DestroyRef, inject, OnInit, signal, ElementRef, ViewChild, HostListener
+  DestroyRef, inject, OnInit, signal, ElementRef, ViewChild, HostListener,
+  computed, effect
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -95,6 +96,27 @@ export class BoardPage implements OnInit {
   // Retreat selection states
   readonly isRetreatSelectionOpen = signal(false);
   readonly availableBenchPokemon = signal<any[]>([]);
+
+  // Promotion selection states
+  readonly isPromotionModalDismissed = signal(false);
+
+  readonly shouldPromptPromotion = computed(() => {
+    const state = this.gameState();
+    if (!state) return false;
+    return state.status === 'ACTIVE' && 
+           state.player && 
+           state.phase !== 'DRAW' &&
+           state.player.active === null && 
+           state.player.bench.some(p => p !== null);
+  });
+
+  readonly isPromotionSelectorOpen = computed(() => this.shouldPromptPromotion() && !this.isPromotionModalDismissed());
+
+  private readonly promotionResetEffect = effect(() => {
+    if (this.shouldPromptPromotion()) {
+      this.isPromotionModalDismissed.set(false);
+    }
+  });
 
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
@@ -1218,6 +1240,49 @@ export class BoardPage implements OnInit {
     this.isAbilityTargetSelectionOpen.set(false);
     this.pendingAbilityPokemonId.set(null);
     this.abilitySourcePokemonId.set(null);
+  }
+
+  closePromotionSelector(): void {
+    this.isPromotionModalDismissed.set(true);
+  }
+
+  openPromotionSelector(): void {
+    this.isPromotionModalDismissed.set(false);
+  }
+
+  selectPromotionTarget(target: any): void {
+    this.closePromotionSelector();
+    if (this.wsService.isConnected()) {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'RETREAT',
+        playerId: this.gameState().player.id,
+        replacementPokemonId: target.uuid
+      });
+    } else {
+      // Offline mode fallback
+      const idx = this.gameState().player.bench.findIndex(p => p && p.uuid === target.uuid);
+      if (idx !== -1) {
+        this.gameStateService.gameState.update(state => {
+          const bPokemon = state.player.bench[idx]!;
+          const newBench = [...state.player.bench];
+          newBench[idx] = null;
+          return {
+            ...state,
+            player: {
+              ...state.player,
+              active: bPokemon,
+              bench: this.padBench(newBench)
+            }
+          };
+        });
+      }
+    }
+  }
+
+  currentHp(pokemon: any): number {
+    if (!pokemon || !pokemon.card) return 0;
+    const maxHp = Number(pokemon.card.hp) || 0;
+    return Math.max(0, maxHp - (pokemon.damageCounters ?? 0) * 10);
   }
 
 }

@@ -368,16 +368,29 @@
               }
             </div>
           } @else {
-            <div 
-              class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono transition-all duration-200"
-              [class.drag-hover-active]="isHoveredActive()"
-              (dragover)="onDragOver($event)"
-              (dragenter)="onDragEnterActive()"
-              (dragleave)="onDragLeaveActive()"
-              (drop)="onDropActive($event)"
-            >
-              Empty
-            </div>
+            @if (shouldPromptPromotion()) {
+              <button 
+                type="button"
+                (click)="triggerPromotionOpen()"
+                class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-purple-500 bg-purple-500/10 flex flex-col items-center justify-center text-[9px] text-purple-300 font-sans font-bold hover:bg-purple-500/20 active:scale-95 transition-all duration-200 cursor-pointer animate-pulse"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 mb-0.5 text-purple-400">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Promote
+              </button>
+            } @else {
+              <div 
+                class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex items-center justify-center text-[10px] text-slate-600 font-mono transition-all duration-200"
+                [class.drag-hover-active]="isHoveredActive()"
+                (dragover)="onDragOver($event)"
+                (dragenter)="onDragEnterActive()"
+                (dragleave)="onDragLeaveActive()"
+                (drop)="onDropActive($event)"
+              >
+                Empty
+              </div>
+            }
           }
         </section>
 
