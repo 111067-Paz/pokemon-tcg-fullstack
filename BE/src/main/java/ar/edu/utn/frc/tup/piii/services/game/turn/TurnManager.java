@@ -124,6 +124,14 @@ public class TurnManager {
                     decrementXBlastDisabledCount(state.getPlayer1State(), oldActivePlayer.getUserId());
                     decrementXBlastDisabledCount(state.getPlayer2State(), oldActivePlayer.getUserId());
 
+                    // Decrement and clear King's Shield disabled status
+                    decrementKingsShieldCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementKingsShieldCount(state.getPlayer2State(), oldActivePlayer.getUserId());
+
+                    // Decrement and clear Metal Wallop boost status
+                    decrementMetalWallopCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementMetalWallopCount(state.getPlayer2State(), oldActivePlayer.getUserId());
+
                     // Increment turn number
                     state.setTurnNumber(state.getTurnNumber() + 1);
 
@@ -191,6 +199,34 @@ public class TurnManager {
                 player.getActivePokemon().setXBlastDisabledTurnsLeft(null);
             } else {
                 player.getActivePokemon().setXBlastDisabledTurnsLeft(left);
+            }
+        }
+    }
+
+    private void decrementKingsShieldCount(PlayerState player, Long oldActivePlayerId) {
+        if (player == null || !player.getUserId().equals(oldActivePlayerId)) {
+            return;
+        }
+        if (player.getActivePokemon() != null && player.getActivePokemon().getKingsShieldDisabledTurnsLeft() != null) {
+            int left = player.getActivePokemon().getKingsShieldDisabledTurnsLeft() - 1;
+            if (left <= 0) {
+                player.getActivePokemon().setKingsShieldDisabledTurnsLeft(null);
+            } else {
+                player.getActivePokemon().setKingsShieldDisabledTurnsLeft(left);
+            }
+        }
+    }
+
+    private void decrementMetalWallopCount(PlayerState player, Long oldActivePlayerId) {
+        if (player == null || !player.getUserId().equals(oldActivePlayerId)) {
+            return;
+        }
+        if (player.getActivePokemon() != null && player.getActivePokemon().getMetalWallopTurnsLeft() != null) {
+            int left = player.getActivePokemon().getMetalWallopTurnsLeft() - 1;
+            if (left <= 0) {
+                player.getActivePokemon().setMetalWallopTurnsLeft(null);
+            } else {
+                player.getActivePokemon().setMetalWallopTurnsLeft(left);
             }
         }
     }

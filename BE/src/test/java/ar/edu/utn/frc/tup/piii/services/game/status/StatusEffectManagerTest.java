@@ -271,7 +271,7 @@ class StatusEffectManagerTest {
         PlayerState player = new PlayerState();
         player.setUserId(1L);
         player.setBench(new ArrayList<>());
-        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 60, false, "Clefairy", "Fairy");
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Clefairy", "Fairy");
         player.setActivePokemon(active);
         
         CardInstance fairyEnergy = new CardInstance(UUID.randomUUID(), 
@@ -291,10 +291,10 @@ class StatusEffectManagerTest {
         PlayerState player = new PlayerState();
         player.setUserId(1L);
         player.setBench(new ArrayList<>());
-        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 60, false, "Clefairy", "Fairy");
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Clefairy", "Fairy");
         player.setActivePokemon(active);
         
-        PokemonInPlay slurpuff = new PokemonInPlay(UUID.randomUUID(), 90, false, "Slurpuff", "Fairy");
+        PokemonInPlay slurpuff = PokemonInPlayTestHelper.make(90, false, "Slurpuff", "Fairy");
         player.getBench().add(slurpuff);
 
         statusEffectManager.applyCondition(player, active, SpecialCondition.POISONED);
@@ -307,7 +307,7 @@ class StatusEffectManagerTest {
         PlayerState player = new PlayerState();
         player.setUserId(1L);
         player.setBench(new ArrayList<>());
-        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 60, false, "Clefairy", "Fairy");
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Clefairy", "Fairy");
         player.setActivePokemon(active);
         
         CardInstance fairyEnergy = new CardInstance(UUID.randomUUID(), 
@@ -317,7 +317,7 @@ class StatusEffectManagerTest {
                         .build());
         active.getAttachedEnergies().add(fairyEnergy);
 
-        PokemonInPlay slurpuff = new PokemonInPlay(UUID.randomUUID(), 90, false, "Slurpuff", "Fairy");
+        PokemonInPlay slurpuff = PokemonInPlayTestHelper.make(90, false, "Slurpuff", "Fairy");
         player.getBench().add(slurpuff);
 
         statusEffectManager.applyCondition(player, active, SpecialCondition.POISONED);
