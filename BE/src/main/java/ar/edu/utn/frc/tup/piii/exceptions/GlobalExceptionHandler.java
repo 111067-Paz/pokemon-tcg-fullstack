@@ -131,6 +131,14 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "Account is disabled.");
     }
 
+    // ── Invalid State Transitions ──────────────────────────────────────
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorApi> handleIllegalState(IllegalStateException ex) {
+        log.warn("Illegal state transition: {}", ex.getMessage());
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     // ── Concurrency y Optimistic Locking ──────────────────────────────
 
     @ExceptionHandler(ConcurrentActionException.class)
