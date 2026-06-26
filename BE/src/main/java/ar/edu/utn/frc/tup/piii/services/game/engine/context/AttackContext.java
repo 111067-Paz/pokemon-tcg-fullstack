@@ -45,8 +45,8 @@ public class AttackContext {
             this.attackerPlayer = gameState.getPlayer2State();
             this.defenderPlayer = gameState.getPlayer1State();
         }
-        this.activeAttacker = attackerPlayer.getActivePokemon();
-        this.activeDefender = defenderPlayer.getActivePokemon();
+        this.activeAttacker = attackerPlayer != null ? attackerPlayer.getActivePokemon() : null;
+        this.activeDefender = defenderPlayer != null ? defenderPlayer.getActivePokemon() : null;
         this.attackName = attackName;
         this.baseDamage = baseDamage;
         this.effectText = effectText;

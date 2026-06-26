@@ -114,4 +114,19 @@ class GameEngineTest {
         assertEquals(1, result.getEvents().size());
         assertEquals("INVALID_ACTION", result.getEvents().get(0).getType());
     }
+
+    @Test
+    void processAction_SuddenDeath_FinishesGameWithNoWinner() {
+        stubValidActionDispatch();
+        state.setStatus(GameStatus.ACTIVE);
+        VictoryResult suddenDeathResult = new VictoryResult(null, VictoryType.SUDDEN_DEATH);
+        when(victoryConditionChecker.check(state)).thenReturn(Optional.of(suddenDeathResult));
+
+        GameResult result = gameEngine.processAction(state, playerId, action);
+
+        assertEquals(GameStatus.FINISHED, result.getUpdatedState().getStatus());
+        assertNull(result.getUpdatedState().getWinnerId());
+        assertEquals(VictoryType.SUDDEN_DEATH, result.getUpdatedState().getVictoryType());
+        assertTrue(result.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_END")));
+    }
 }

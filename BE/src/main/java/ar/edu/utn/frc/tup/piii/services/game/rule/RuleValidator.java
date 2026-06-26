@@ -158,8 +158,9 @@ public class RuleValidator {
         }
         PokemonInPlay target = targetOpt.get();
 
-        // Check first turn of game
-        if (state.isFirstTurnOfGame()) {
+        // Check first turn of game or active player's first turn (e.g. Turn 2 for player 2)
+        boolean isFirstTurn = state.isFirstTurnOfGame() || (state.getTurnNumber() == 2 && Objects.equals(playerId, state.getPlayer2State().getUserId()));
+        if (isFirstTurn) {
             return ValidationResult.fail(RuleViolation.CANNOT_EVOLVE_FIRST_TURN, "You cannot evolve a Pokemon on the first turn of the game.");
         }
 
@@ -494,6 +495,9 @@ public class RuleValidator {
             return List.of();
         }
         CardDTO def = ci.getCardDefinition();
+        if (def.getSupertype() != null && def.getSupertype() != ar.edu.utn.frc.tup.piii.enums.CardSupertype.ENERGY) {
+            return List.of();
+        }
         if (def.getName() != null && def.getName().equalsIgnoreCase("Double Colorless Energy")) {
             return List.of(ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS, ar.edu.utn.frc.tup.piii.enums.EnergyType.COLORLESS);
         }
