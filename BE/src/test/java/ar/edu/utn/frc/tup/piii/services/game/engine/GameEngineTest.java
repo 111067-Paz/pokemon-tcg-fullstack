@@ -86,7 +86,7 @@ class GameEngineTest {
         assertEquals(GameStatus.FINISHED, result.getUpdatedState().getStatus());
         assertEquals(playerId, result.getUpdatedState().getWinnerId());
         assertEquals(VictoryType.PRIZES, result.getUpdatedState().getVictoryType());
-        assertTrue(result.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_FINISHED")));
+        assertTrue(result.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_END")));
     }
 
     @Test
@@ -98,7 +98,7 @@ class GameEngineTest {
         GameResult result = gameEngine.processAction(state, playerId, action);
 
         assertEquals(GameStatus.ACTIVE, result.getUpdatedState().getStatus());
-        assertTrue(result.getEvents().stream().noneMatch(e -> e.getType().equals("GAME_FINISHED")));
+        assertTrue(result.getEvents().stream().noneMatch(e -> e.getType().equals("GAME_END")));
     }
 
     @Test
