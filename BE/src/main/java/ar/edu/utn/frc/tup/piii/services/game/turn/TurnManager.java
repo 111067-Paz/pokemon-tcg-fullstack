@@ -112,12 +112,17 @@ public class TurnManager {
                     if (oldActivePlayer.getActivePokemon() != null) {
                         oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
                         oldActivePlayer.getActivePokemon().setRetreatBlocked(false);
+                        oldActivePlayer.getActivePokemon().setAttackBlocked(false);
                         oldActivePlayer.getActivePokemon().setMoonblastEffectActive(false);
                     }
 
                     // Decrement and clear abilities disabled status
                     decrementAbilitiesDisabledCount(state.getPlayer1State(), oldActivePlayer.getUserId());
                     decrementAbilitiesDisabledCount(state.getPlayer2State(), oldActivePlayer.getUserId());
+
+                    // Decrement and clear X Blast disabled status
+                    decrementXBlastDisabledCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementXBlastDisabledCount(state.getPlayer2State(), oldActivePlayer.getUserId());
 
                     // Increment turn number
                     state.setTurnNumber(state.getTurnNumber() + 1);
@@ -172,6 +177,20 @@ public class TurnManager {
                 if (newCount <= 0) {
                     pokemon.setAbilitiesDisabledSourcePlayerId(null);
                 }
+            }
+        }
+    }
+
+    private void decrementXBlastDisabledCount(PlayerState player, Long oldActivePlayerId) {
+        if (player == null || !player.getUserId().equals(oldActivePlayerId)) {
+            return;
+        }
+        if (player.getActivePokemon() != null && player.getActivePokemon().getXBlastDisabledTurnsLeft() != null) {
+            int left = player.getActivePokemon().getXBlastDisabledTurnsLeft() - 1;
+            if (left <= 0) {
+                player.getActivePokemon().setXBlastDisabledTurnsLeft(null);
+            } else {
+                player.getActivePokemon().setXBlastDisabledTurnsLeft(left);
             }
         }
     }

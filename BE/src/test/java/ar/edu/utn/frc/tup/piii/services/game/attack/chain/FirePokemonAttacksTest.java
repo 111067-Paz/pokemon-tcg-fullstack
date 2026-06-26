@@ -9,6 +9,9 @@ import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
+import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
+import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
+import org.mockito.Mockito;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -198,7 +201,8 @@ class FirePokemonAttacksTest {
 
     @Test
     void testYawnAttackEffect() {
-        YawnAttackEffect strategy = new YawnAttackEffect();
+        StatusEffectManager statusEffectManager = new StatusEffectManager(Mockito.mock(CoinFlipper.class));
+        YawnAttackEffect strategy = new YawnAttackEffect(statusEffectManager);
         assertTrue(strategy.supports("Yawn"));
 
         AttackContext context = new AttackContext(gameState, 1L, "Yawn", 0);

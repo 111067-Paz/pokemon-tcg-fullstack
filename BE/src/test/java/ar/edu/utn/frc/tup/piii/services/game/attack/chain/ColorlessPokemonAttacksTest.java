@@ -92,7 +92,8 @@ class ColorlessPokemonAttacksTest {
 
     @Test
     void testHypnoHeadbuttAttackEffect() {
-        HypnoHeadbuttAttackEffect strategy = new HypnoHeadbuttAttackEffect();
+        StatusEffectManager statusEffectManager = new StatusEffectManager(coinFlipper);
+        HypnoHeadbuttAttackEffect strategy = new HypnoHeadbuttAttackEffect(statusEffectManager);
         assertTrue(strategy.supports("Hypno Headbutt"));
         assertTrue(strategy.isPreDamage());
 
