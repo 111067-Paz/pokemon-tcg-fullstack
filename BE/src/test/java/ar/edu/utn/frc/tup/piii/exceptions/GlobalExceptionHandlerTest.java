@@ -191,6 +191,15 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
+  void handleIllegalState_shouldReturn409() {
+    IllegalStateException ex = new IllegalStateException("Match 1 is not in SETUP status. Current: WAITING");
+    ResponseEntity<ErrorApi> response = handler.handleIllegalState(ex);
+
+    assertEquals(409, response.getStatusCode().value());
+    assertEquals("Match 1 is not in SETUP status. Current: WAITING", response.getBody().getMessage());
+  }
+
+  @Test
   void handleConcurrentAction_shouldReturn409() {
     ConcurrentActionException ex = new ConcurrentActionException("Match is locked by another action");
     ResponseEntity<ErrorApi> response = handler.handleConcurrentAction(ex);

@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, effect } from '@angular/core';
 import { WebsocketService } from './websocket.service';
 
 // Polymorphic action types (Strictly typed, zero `any`)
@@ -126,6 +126,32 @@ export type GameActionRequest =
 export class ActionService {
   private wsService = inject(WebsocketService);
 
+  // Tracks the most recently dispatched action so it can be retried once if the
+  // backend rejects it with a 409 (optimistic-lock conflict on the match row —
+  // e.g. two players confirming SETUP_PLACEMENT at the same instant). Without
+  // this, the WS dispatch is fire-and-forget: the losing player's action is
+  // silently dropped server-side and the match can get stuck forever waiting
+  // for an action that already "succeeded" from the client's point of view.
+  private lastDispatch: { matchId: string; payload: unknown } | null = null;
+  private retriedLastDispatch = false;
+
+  constructor() {
+    effect(() => {
+      const error = this.wsService.lastActionError();
+      if (!error || !this.lastDispatch || this.retriedLastDispatch) {
+        return;
+      }
+      if (error.status === 409) {
+        this.retriedLastDispatch = true;
+        const { matchId, payload } = this.lastDispatch;
+        console.warn('[ActionService] Action conflicted (409), retrying once:', error.message);
+        setTimeout(() => {
+          this.wsService.send(`/app/matches/${matchId}/actions`, payload);
+        }, 300 + Math.random() * 300);
+      }
+    });
+  }
+
   dispatch(matchId: string, action: any): void {
     if (!this.wsService.isConnected()) {
       console.warn('[ActionService] Cannot dispatch action: WebSocket is disconnected');
@@ -226,6 +252,8 @@ export class ActionService {
     }
 
     this.wsService.send(`/app/matches/${matchId}/actions`, payload);
+    this.lastDispatch = { matchId, payload };
+    this.retriedLastDispatch = false;
     console.log(`[ActionService] Action dispatched to match ${matchId}:`, payload);
   }
 
