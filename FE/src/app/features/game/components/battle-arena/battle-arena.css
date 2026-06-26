@@ -99,3 +99,98 @@
   30% { opacity: 0.7; }
   100% { opacity: 0.7; }
 }
+
+.playmat-container {
+  background-image: radial-gradient(circle at center, rgba(10, 15, 30, 0.15) 0%, rgba(5, 7, 15, 0.55) 100%), url('/Battle-Arena-Background.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 1rem;
+}
+
+.text-shadow-sm {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.text-shadow-md {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Height-based responsiveness for short viewports (Zoom or small screens) --- */
+@media (max-height: 800px) {
+  .playmat-container {
+    gap: 0.35rem !important;
+  }
+
+  section[aria-label="Opponent's Field"],
+  section[aria-label="My Field"] {
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+  }
+
+  .active-pokemon-slot {
+    width: 3.5rem !important; /* 56px instead of 80px */
+  }
+
+  .bench-pokemon-slot {
+    max-width: 44px !important; /* 44px instead of 62px */
+  }
+
+  section[aria-label$="Prizes"] .grid > div {
+    width: 1.5rem !important; /* 24px instead of 32px */
+  }
+
+  section[aria-label$="Deck and Discard"] .aspect-\[2\.5\/3\.5\] {
+    width: 2rem !important; /* 32px instead of 44px */
+  }
+
+  .hand-card-item {
+    width: 3.5rem !important; /* 56px instead of 72px */
+  }
+
+  section[aria-label="Your Hand"] {
+    padding: 0.25rem 0.5rem !important;
+  }
+}
+
+@media (max-height: 640px) {
+  .playmat-container {
+    gap: 0.15rem !important;
+  }
+
+  section[aria-label="Opponent's Field"],
+  section[aria-label="My Field"] {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+  }
+
+  .active-pokemon-slot {
+    width: 3rem !important; /* 48px */
+  }
+
+  .bench-pokemon-slot {
+    max-width: 36px !important;
+  }
+
+  section[aria-label$="Prizes"] .grid > div {
+    width: 1.25rem !important; /* 20px */
+  }
+
+  section[aria-label$="Deck and Discard"] .aspect-\[2\.5\/3\.5\] {
+    width: 1.75rem !important; /* 28px */
+  }
+
+  .hand-card-item {
+    width: 2.75rem !important; /* 44px */
+  }
+
+  span.uppercase.tracking-widest,
+  span.text-\[8px\].font-mono,
+  span.text-\[10px\].font-mono {
+    display: none !important;
+  }
+
+  header.border-b {
+    padding-bottom: 0.15rem !important;
+  }
+}
