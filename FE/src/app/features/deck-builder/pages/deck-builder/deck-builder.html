@@ -54,7 +54,7 @@
           <span class="text-slate-400 text-sm font-sans">Searching cards...</span>
         </div>
       } @else {
-        <!-- Reutilización del Componente CardItemComponent del Miembro 1 con animaciones 3D y brillo holográfico -->
+        <!-- Reuse of CardItemComponent (Member 1) with 3D animations and holographic glow -->
         <ul class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 list-none p-0 m-0">
           @for (card of catalogCardsResource.value() || []; track card.id) {
             <li class="flex flex-col gap-2">

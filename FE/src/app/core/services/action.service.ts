@@ -9,14 +9,14 @@ export interface BaseActionRequest {
 
 export interface AttachEnergyRequest extends BaseActionRequest {
   type: 'ATTACH_ENERGY';
-  pokemonId: string;      // ID de la instancia del Pokémon en mesa
-  energyCardId: string;   // ID de la carta de Energía en mano
+  pokemonId: string;      // Instance ID of the Pokémon on the board
+  energyCardId: string;   // ID of the Energy card in hand
 }
 
 export interface PlayBasicPokemonRequest extends BaseActionRequest {
   type: 'PLAY_BASIC_POKEMON';
-  pokemonCardId: string;  // ID de la carta Pokémon en mano
-  benchIndex: number;     // Índice del slot de banca (0 a 4)
+  pokemonCardId: string;  // ID of the Pokémon card in hand
+  benchIndex: number;     // Bench slot index (0 to 4)
 }
 
 export interface EndTurnRequest extends BaseActionRequest {
@@ -25,15 +25,15 @@ export interface EndTurnRequest extends BaseActionRequest {
 
 export interface DeclareAttackRequest extends BaseActionRequest {
   type: 'DECLARE_ATTACK';
-  attackIndex: number;    // Índice del ataque seleccionado (0 o 1)
-  targetPokemonId?: string; // Opcional, si el ataque permite elegir un objetivo en la banca
+  attackIndex: number;    // Index of the selected attack (0 or 1)
+  targetPokemonId?: string; // Optional, if the attack allows choosing a target on the bench
   chosenAttackIndex?: number;
   chooseOption?: boolean;
   targetPokemonIds?: string[];
 }
 
 export interface DrawCardRequest extends BaseActionRequest {
-  type: 'DRAW_CARD';      // Robar carta en la fase de robar (si el flujo requiere acción explícita)
+  type: 'DRAW_CARD';      // Draw a card during the draw phase (if the flow requires an explicit action)
 }
 
 export interface PlayItemRequest extends BaseActionRequest {
@@ -61,29 +61,29 @@ export interface AttachToolRequest extends BaseActionRequest {
 
 export interface RetreatPokemonRequest extends BaseActionRequest {
   type: 'RETREAT_POKEMON';
-  activePokemonId: string;        // ID de la instancia del Pokémon activo que se retira
-  targetBenchPokemonId: string;   // ID del Pokémon de la banca que va a pasar a ser activo
-  energyCardIdsToDiscard: string[]; // IDs de las cartas de energía unidas que se descartan como costo
+  activePokemonId: string;        // Instance ID of the active Pokémon that retreats
+  targetBenchPokemonId: string;   // ID of the bench Pokémon that will become active
+  energyCardIdsToDiscard: string[]; // IDs of the attached energy cards discarded as retreat cost
 }
 
 export interface UseAbilityRequest extends BaseActionRequest {
   type: 'USE_ABILITY';
-  pokemonId: string;       // ID de la instancia del Pokémon que posee la habilidad
-  abilityIndex: number;    // Índice de la habilidad en la lista de abilities de la carta
+  pokemonId: string;       // Instance ID of the Pokémon that owns the ability
+  abilityIndex: number;    // Index of the ability in the card's ability list
   sourcePokemonId?: string;
   targetPokemonId?: string;
 }
 
 export interface EvolvePokemonRequest extends BaseActionRequest {
   type: 'EVOLVE_POKEMON';
-  pokemonInPlayId: string; // ID de la instancia en juego (activo o banca) que va a evolucionar
-  evolutionCardId: string; // ID de la carta de evolución en la mano
+  pokemonInPlayId: string; // Instance ID of the in-play Pokémon (active or bench) to evolve
+  evolutionCardId: string; // ID of the evolution card in hand
 }
 
 export interface SelectActivePokemonRequest extends BaseActionRequest {
   type: 'SELECT_ACTIVE_POKEMON';
-  pokemonCardId: string;   // ID de la carta (si es desde la mano en setup) o de la instancia (si es desde la banca)
-  isFromBench: boolean;    // true si se promueve desde banca (tras un K.O.), false si se coloca de la mano (setup inicial)
+  pokemonCardId: string;   // Card ID (from hand during setup) or instance ID (from bench)
+  isFromBench: boolean;    // true if promoted from bench (after a K.O.), false if placed from hand (initial setup)
 }
 
 export interface ResolveMulliganRequest extends BaseActionRequest {
@@ -93,8 +93,8 @@ export interface ResolveMulliganRequest extends BaseActionRequest {
 
 export interface SetupPlacementRequest extends BaseActionRequest {
   type: 'SETUP_PLACEMENT';
-  activeCardId: string;     // instanceId (UUID) de la carta básica elegida como Activo
-  benchCardIds: string[];   // instanceIds (UUID) de las cartas básicas elegidas para la Banca
+  activeCardId: string;     // instanceId (UUID) of the basic card chosen as Active
+  benchCardIds: string[];   // instanceIds (UUID) of the basic cards chosen for the Bench
 }
 
 export interface SurrenderRequest extends BaseActionRequest {
