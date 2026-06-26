@@ -304,6 +304,10 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon is asleep or paralyzed and cannot attack.");
         }
 
+        if (active.isAttackBlocked()) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "Your Active Pokemon cannot attack this turn.");
+        }
+
         // Find the attack in the active's card definition
         CardDTO activeCard = active.getBaseCard().getCardDefinition();
         List<AttackDTO> attacks = activeCard.getAttacks();
@@ -321,6 +325,10 @@ public class RuleValidator {
         }
 
         AttackDTO attack = attacks.get(index);
+
+        if ("X Blast".equalsIgnoreCase(attack.getName()) && active.getXBlastDisabledTurnsLeft() != null && active.getXBlastDisabledTurnsLeft() > 0) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "This Pokemon cannot use X Blast this turn.");
+        }
 
         // Validate energy cost requirements
         List<CardInstance> attached = active.getAttachedEnergies();
