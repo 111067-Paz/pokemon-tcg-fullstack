@@ -30,146 +30,72 @@
   box-shadow: inset 0 0 30px rgba(99, 102, 241, 0.1) !important;
 }
 
-/* --- Evolution Animation System --- */
-
+/* --- Evolution Animation System (Simple & GPU-Accelerated) --- */
 .evolution-active {
-  animation: evolve-shake-3d 1.8s cubic-bezier(.25, .8, .25, 1) forwards;
+  animation: evolve-simple 1.2s ease-in-out forwards;
   position: relative;
-  z-index: 99 !important; /* Ensure it floats above everything */
-  will-change: transform, filter; /* Optimizes GPU rendering */
+  z-index: 50 !important;
+  will-change: transform;
   transform-style: preserve-3d;
 }
 
-/* Electric Shockwave Ring (Cyan/Blue) */
-.evolution-active::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 120px;
-  height: 120px;
-  transform: translate(-50%, -50%) scale(0.1);
-  border: 3px double #00f0ff;
-  border-radius: 50%;
-  box-shadow: 
-    0 0 20px #00f0ff, 
-    0 0 40px #3b82f6,
-    inset 0 0 20px #00f0ff;
-  opacity: 0;
-  z-index: 30;
-  pointer-events: none;
-  animation: evolve-electric-wave 1.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-  will-change: transform, opacity;
-}
-
-/* Starburst / Cross Lens Flare at Climax */
 .evolution-active::after {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(6,182,212,0.8) 20%, rgba(99,102,241,0) 60%);
-  transform: translate(-50%, -50%) scale(0.1) rotate(0deg);
-  opacity: 0;
-  z-index: 40;
+  inset: 0;
+  background: rgba(34, 211, 238, 0.45); /* Cyan overlay flash */
+  border-radius: inherit;
   pointer-events: none;
-  animation: evolve-lens-flare 1.8s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+  animation: evolve-flash 1.2s ease-in-out forwards;
+  will-change: opacity;
+}
+
+@keyframes evolve-simple {
+  0% { transform: scale(1) rotateY(0deg); }
+  50% { transform: scale(1.12) rotateY(180deg); }
+  100% { transform: scale(1) rotateY(360deg); }
+}
+
+@keyframes evolve-flash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.7; }
+}
+
+/* --- Knockout Animation System (Simple & Fall Effect - GPU-Accelerated) --- */
+.knockout-active {
+  animation: knockout-card 0.9s cubic-bezier(.25, .8, .25, 1) forwards;
   will-change: transform, opacity;
+  position: relative;
 }
 
-/* Scale and white silhouette flash swap */
-.evolution-active img {
-  animation: evolve-card-swap 1.8s cubic-bezier(.25, .8, .25, 1) forwards;
-  will-change: filter;
+.knockout-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(239, 68, 68, 0.55); /* Red overlay tint */
+  border-radius: inherit;
+  pointer-events: none;
+  animation: knockout-red 0.9s ease-out forwards;
+  will-change: opacity;
 }
 
-/* Keyframes for GPU-accelerated 3D shaking, rising, and 360-degree Y-rotation */
-@keyframes evolve-shake-3d {
-  0% { 
-    transform: scale(1) translate3d(0, 0, 0) rotateY(0deg); 
-    filter: drop-shadow(0 0 0 rgba(0,0,0,0)); 
+@keyframes knockout-card {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0);
   }
-  15% { 
-    transform: scale(1.1) translate3d(-3px, -2px, 20px) rotate(-1.5deg); 
-    filter: drop-shadow(0 4px 15px rgba(6,182,212,0.4)); 
+  30% {
+    opacity: 0.9;
+    transform: scale(1.04) translateY(-4px);
   }
-  30% { 
-    transform: scale(1.05) translate3d(3px, 2px, 15px) rotate(1.5deg); 
-  }
-  45% { 
-    transform: scale(1.2) translate3d(-4px, 3px, 30px) rotate(-2deg); 
-    filter: drop-shadow(0 8px 25px rgba(99,102,241,0.6)); 
-  }
-  60% { 
-    transform: scale(1.15) translate3d(4px, -1px, 20px) rotate(2deg); 
-  }
-  /* The Climax: Giant scale-up and 360 Y-spin */
-  65% {
-    transform: scale(1.4) translate3d(0, 0, 50px) rotateY(0deg);
-    filter: drop-shadow(0 15px 40px rgba(255,255,255,0.8));
-  }
-  75% { 
-    transform: scale(1.4) translate3d(0, 0, 50px) rotateY(360deg); 
-    filter: drop-shadow(0 20px 50px #fff); 
-  }
-  /* Return to normal */
-  90% { 
-    transform: scale(1.08) translate3d(0, 0, 10px) rotateY(360deg); 
-    filter: drop-shadow(0 8px 15px rgba(6,182,212,0.3)); 
-  }
-  100% { 
-    transform: scale(1) translate3d(0, 0, 0) rotateY(360deg); 
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15)); 
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(35px) rotate(12deg);
   }
 }
 
-/* Keyframes for the electric shockwave */
-@keyframes evolve-electric-wave {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
-  63% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-  65% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
-  80% { opacity: 0.8; transform: translate(-50%, -50%) scale(2.8); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.5); }
+@keyframes knockout-red {
+  0% { opacity: 0; }
+  30% { opacity: 0.7; }
+  100% { opacity: 0.7; }
 }
-
-/* Keyframes for the starburst / lens flare */
-@keyframes evolve-lens-flare {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(0deg); }
-  63% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
-  66% { opacity: 1; transform: translate(-50%, -50%) scale(1.5) rotate(45deg); }
-  72% { opacity: 1; transform: translate(-50%, -50%) scale(2.5) rotate(90deg); }
-  85% { opacity: 0.3; transform: translate(-50%, -50%) scale(3.0) rotate(135deg); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.5) rotate(180deg); }
-}
-
-/* Card swap silhouette using white flash and flip scale */
-@keyframes evolve-card-swap {
-  0% { filter: brightness(1) contrast(1); }
-  60% { filter: brightness(0) invert(1); } /* Turns solid glowing white */
-  65% { filter: brightness(0) invert(1); }
-  75% { filter: brightness(10) contrast(10); } /* New card glows in during Y-spin */
-  88% { filter: brightness(2) contrast(1.2); }
-  100% { filter: brightness(1) contrast(1); }
-}
-
-/* Accessibility (WCAG 2.3.3): users who prefer reduced motion get a calm fade
-   instead of the 3D shake / 360 spin / brightness flashes. */
-@media (prefers-reduced-motion: reduce) {
-  .evolution-active {
-    animation: evolve-reduced-fade 0.6s ease-out forwards;
-  }
-  .evolution-active::before,
-  .evolution-active::after,
-  .evolution-active img {
-    animation: none;
-  }
-}
-
-@keyframes evolve-reduced-fade {
-  0% { opacity: 0.6; }
-  100% { opacity: 1; }
-}
-
-

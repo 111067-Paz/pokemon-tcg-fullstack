@@ -11,8 +11,13 @@
   </header>
 
   <!-- CONTENIDO DINÁMICO POR PASOS -->
-
-
+  @if (gameState().status === 'WAITING') {
+    <div class="flex-1 flex flex-col items-center justify-center py-12 gap-4">
+      <span class="inline-block h-10 w-10 rounded-full border-4 border-cyber-indigo border-t-transparent animate-spin"></span>
+      <h3 class="font-outfit font-bold text-sm text-slate-200">Loading Game Session...</h3>
+      <p class="text-xs text-slate-400 font-sans max-w-xs text-center">Syncing with the server and waiting for connection to establish.</p>
+    </div>
+  } @else {
   <!-- STEP 3: Mulligan Active Modal -->
   @if (setupStep() === 'MULLIGAN') {
     <div class="flex-1 flex flex-col items-center justify-center py-8">
@@ -240,5 +245,6 @@
       </button>
     </div>
   }
+}
 
 </section>

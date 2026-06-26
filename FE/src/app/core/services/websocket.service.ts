@@ -92,6 +92,14 @@ export class WebsocketService {
   }
 
   subscribeToMatch(matchId: string, playerId: string): void {
+    // When switching to a DIFFERENT match, drop the cached state of the previous
+    // one. `gameState` is a singleton signal exposed via toObservable (ReplaySubject),
+    // so without this the new match's board would replay the previous match's last
+    // state (e.g. a FINISHED/VICTORY view) for one frame before real state arrives.
+    if (this.activeMatchId !== matchId) {
+      this.gameState.set(null);
+    }
+
     this.activeMatchId = matchId;
     this.activePlayerId = playerId;
 

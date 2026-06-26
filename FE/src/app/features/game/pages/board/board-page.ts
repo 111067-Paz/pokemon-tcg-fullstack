@@ -272,6 +272,11 @@ export class BoardPage implements OnInit {
           ...state,
           status: 'ACTIVE'
         }));
+      } else {
+        // Clear any leftover state from a previous match (e.g. stale 'FINISHED'
+        // status and old board) so the new match doesn't briefly flash the
+        // previous match's victory screen while its WS state is in flight.
+        this.gameStateService.resetState();
       }
 
       // Update the matchId in mock state in case it's used for display
@@ -764,16 +769,13 @@ export class BoardPage implements OnInit {
       return;
     }
 
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(matchId, {
-        type: 'PLAY_BASIC_POKEMON',
-        playerId: playerId,
-        pokemonCardId: card.id,
-        benchIndex: firstEmptyIndex
-      });
-    } else {
-      console.warn('[BoardPage] Offline mode: Action not sent (WebSocket disconnected)');
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(matchId, {
+      type: 'PLAY_BASIC_POKEMON',
+      playerId: playerId,
+      pokemonCardId: card.id,
+      benchIndex: firstEmptyIndex
+    });
     this.gameStateService.closeZoom();
   }
 
@@ -787,16 +789,13 @@ export class BoardPage implements OnInit {
       return;
     }
 
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(matchId, {
-        type: 'ATTACH_ENERGY',
-        playerId: playerId,
-        pokemonId: active.uuid,
-        energyCardId: card.id
-      });
-    } else {
-      console.warn('[BoardPage] Offline mode: Action not sent (WebSocket disconnected)');
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(matchId, {
+      type: 'ATTACH_ENERGY',
+      playerId: playerId,
+      pokemonId: active.uuid,
+      energyCardId: card.id
+    });
     this.gameStateService.closeZoom();
   }
 
@@ -811,40 +810,12 @@ export class BoardPage implements OnInit {
     const matchId = this.gameState().matchId;
     const playerId = this.gameState().player.id;
 
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(matchId, {
-        type: 'RETREAT',
-        playerId: playerId,
-        replacementPokemonId: benchPokemon.uuid
-      });
-    } else {
-      const idx = this.gameState().player.bench.findIndex(p => p && p.card.id === card.id);
-      if (idx !== -1) {
-        this.gameState.update(state => {
-          const activePokemon = state.player.active;
-          const bPokemon = state.player.bench[idx]!;
-          const newBench = [...state.player.bench];
-          if (activePokemon) {
-            newBench[idx] = activePokemon;
-          } else {
-            newBench[idx] = null;
-          }
-          return {
-            ...state,
-            turnFlags: {
-              ...state.turnFlags,
-              canRetreat: activePokemon ? false : state.turnFlags.canRetreat,
-              hasRetreated: activePokemon ? true : state.turnFlags.hasRetreated
-            },
-            player: {
-              ...state.player,
-              active: bPokemon,
-              bench: newBench
-            }
-          };
-        });
-      }
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(matchId, {
+      type: 'RETREAT',
+      playerId: playerId,
+      replacementPokemonId: benchPokemon.uuid
+    });
     this.gameStateService.closeZoom();
   }
 
@@ -927,47 +898,34 @@ export class BoardPage implements OnInit {
     const matchId = this.gameState().matchId;
     const playerId = this.gameState().player.id;
 
-    if (this.wsService.isConnected()) {
-      const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
-      if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
-        this.actionService.dispatch(matchId, {
-          type: 'ATTACH_TOOL',
-          playerId: playerId,
-          toolCardId: card.id,
-          targetPokemonId: targetId
-        });
-      } else if (subtypesLower.includes('item')) {
-        this.actionService.dispatch(matchId, {
-          type: 'PLAY_ITEM',
-          playerId: playerId,
-          itemCardId: card.id,
-          targetPokemonId: targetId
-        });
-      } else if (subtypesLower.includes('supporter')) {
-        this.actionService.dispatch(matchId, {
-          type: 'PLAY_SUPPORTER',
-          playerId: playerId,
-          supporterCardId: card.id,
-          targetPokemonId: targetId
-        });
-      } else if (subtypesLower.includes('stadium')) {
-        this.actionService.dispatch(matchId, {
-          type: 'PLAY_STADIUM',
-          playerId: playerId,
-          stadiumCardId: card.id
-        });
-      }
-    } else {
-      // Modo offline: simplemente removemos la carta de la mano
-      this.gameState.update(state => {
-        const newHand = state.player.hand.filter(c => c.id !== card.id);
-        return {
-          ...state,
-          player: {
-            ...state.player,
-            hand: newHand
-          }
-        };
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
+    if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+      this.actionService.dispatch(matchId, {
+        type: 'ATTACH_TOOL',
+        playerId: playerId,
+        toolCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('item')) {
+      this.actionService.dispatch(matchId, {
+        type: 'PLAY_ITEM',
+        playerId: playerId,
+        itemCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('supporter')) {
+      this.actionService.dispatch(matchId, {
+        type: 'PLAY_SUPPORTER',
+        playerId: playerId,
+        supporterCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('stadium')) {
+      this.actionService.dispatch(matchId, {
+        type: 'PLAY_STADIUM',
+        playerId: playerId,
+        stadiumCardId: card.id
       });
     }
   }
@@ -1414,29 +1372,17 @@ export class BoardPage implements OnInit {
   }
 
   drawCard(): void {
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'DRAW_CARD',
-        playerId: this.gameState().player.id
-      });
-    } else {
-      this.gameStateService.executeDrawCard();
-    }
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DRAW_CARD',
+      playerId: this.gameState().player.id
+    });
   }
 
   endTurn(): void {
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'END_TURN',
-        playerId: this.gameState().player.id
-      });
-    } else {
-      this.gameStateService.switchTurn();
-    }
-  }
-
-  simulateToggleTurn(): void {
-    this.gameStateService.switchTurn();
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'END_TURN',
+      playerId: this.gameState().player.id
+    });
   }
 
   // Dispatches a USE_ABILITY action for the given ability index.
@@ -1618,31 +1564,11 @@ export class BoardPage implements OnInit {
 
   selectPromotionTarget(target: any): void {
     this.closePromotionSelector();
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'RETREAT',
-        playerId: this.gameState().player.id,
-        replacementPokemonId: target.uuid
-      });
-    } else {
-      // Offline mode fallback
-      const idx = this.gameState().player.bench.findIndex(p => p && p.uuid === target.uuid);
-      if (idx !== -1) {
-        this.gameStateService.gameState.update(state => {
-          const bPokemon = state.player.bench[idx]!;
-          const newBench = [...state.player.bench];
-          newBench[idx] = null;
-          return {
-            ...state,
-            player: {
-              ...state.player,
-              active: bPokemon,
-              bench: this.padBench(newBench)
-            }
-          };
-        });
-      }
-    }
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'RETREAT',
+      playerId: this.gameState().player.id,
+      replacementPokemonId: target.uuid
+    });
   }
 
   currentHp(pokemon: any): number {
