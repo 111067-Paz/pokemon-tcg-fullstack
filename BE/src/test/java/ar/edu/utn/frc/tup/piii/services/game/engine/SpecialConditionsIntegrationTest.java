@@ -79,9 +79,9 @@ class SpecialConditionsIntegrationTest {
         VictoryConditionChecker realVictoryConditionChecker = new VictoryConditionChecker();
         MulliganService realMulliganService = new MulliganService();
         MatchCoinFlipService matchCoinFlipService = mock(MatchCoinFlipService.class);
-        GameSetupService realGameSetupService = new GameSetupService(matchCoinFlipService, realMulliganService);
-
         TurnManager turnManager = new TurnManager(realStatusEffectManager, realKnockoutService, realVictoryConditionChecker);
+        GameSetupService realGameSetupService = new GameSetupService(matchCoinFlipService, realMulliganService, turnManager);
+
         CardEffectStrategyResolver strategyResolver = mock(CardEffectStrategyResolver.class);
         RuleValidator ruleValidator = new RuleValidator(turnManager, realMulliganService, strategyResolver);
 

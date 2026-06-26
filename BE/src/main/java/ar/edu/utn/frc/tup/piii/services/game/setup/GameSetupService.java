@@ -9,6 +9,7 @@ import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,7 @@ public class GameSetupService {
 
     private final MatchCoinFlipService coinFlipService;
     private final MulliganService mulliganService;
+    private final TurnManager turnManager;
 
     /**
      * Sets up a new game state for a match (legacy synchronous method).
@@ -140,6 +142,7 @@ public class GameSetupService {
         }
 
         gameState.setStatus(GameStatus.ACTIVE);
+        turnManager.startTurn(gameState);
     }
 
     private PlayerState getPlayerState(GameState state, Long playerId) {

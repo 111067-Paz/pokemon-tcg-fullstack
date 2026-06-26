@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,9 @@ class GameSetupServiceTest {
 
     @Mock
     private MulliganService mulliganService;
+
+    @Mock
+    private TurnManager turnManager;
 
     @InjectMocks
     private GameSetupService gameSetupService;
@@ -69,6 +73,7 @@ class GameSetupServiceTest {
         verify(mulliganService, times(2)).needsMulligan(any());
         verify(mulliganService, never()).applyMulligan(any(), any());
         verify(coinFlipService, times(1)).flip();
+        verify(turnManager, times(1)).startTurn(any(GameState.class));
     }
 
     @Test
@@ -129,6 +134,7 @@ class GameSetupServiceTest {
         assertEquals(10L, state.getActivePlayerId()); // Coin flip heads -> p1 (10L) starts
         assertEquals(6, state.getPlayer1State().getPrizeCards().size());
         assertEquals(6, state.getPlayer2State().getPrizeCards().size());
+        verify(turnManager, times(1)).startTurn(any(GameState.class));
     }
 
     @Test
