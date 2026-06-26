@@ -54,7 +54,7 @@ public class GameEngine {
                 String msg = result.getWinnerId() != null
                         ? "Game ended. Winner ID: " + result.getWinnerId() + " via " + result.getVictoryType()
                         : "Game ended in Sudden Death!";
-                events.add(new GameEvent("GAME_FINISHED", msg, result.getWinnerId()));
+                events.add(new GameEvent("GAME_END", msg, result.getWinnerId()));
             }
         }
 

@@ -354,4 +354,47 @@ public class MatchPlayServiceTest {
         assertEquals(MatchStatus.ACTIVE, matchEntity.getStatus());
         verify(matchRepository, never()).save(any());
     }
+
+    @Test
+    public void testExecutePlayerAction_GameEndLogsSuccessfully() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{\"actionType\":\"SURRENDER\"}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        GameEvent mockEvent = new GameEvent("GAME_END", "Game ended. Winner ID: 10 via SURRENDER", playerId);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of(mockEvent));
+
+        when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        verify(gameLogService).logAction(
+            eq(matchId),
+            eq(1),
+            eq(GameActionType.GAME_END),
+            eq(playerId),
+            eq("{\"actionType\":\"SURRENDER\"}"),
+            eq("Game ended. Winner ID: 10 via SURRENDER")
+        );
+        verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
+    }
 }
