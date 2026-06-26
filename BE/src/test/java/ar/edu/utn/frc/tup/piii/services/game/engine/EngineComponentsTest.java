@@ -109,13 +109,13 @@ class EngineComponentsTest {
         assertThat(state.getStatus()).isEqualTo(GameStatus.FINISHED);
         assertThat(state.getWinnerId()).isEqualTo(1L);
         assertThat(state.getVictoryType()).isEqualTo(ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES);
-        assertThat(resultWinner.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_FINISHED"))).isTrue();
+        assertThat(resultWinner.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_END"))).isTrue();
 
         // 4. Sudden Death victory check (no winner ID)
         state.setStatus(GameStatus.ACTIVE);
         VictoryResult suddenDeathResult = new VictoryResult(null, ar.edu.utn.frc.tup.piii.enums.VictoryType.SUDDEN_DEATH);
         when(victoryChecker.check(state)).thenReturn(Optional.of(suddenDeathResult));
         GameResult resultSudden = engine.processAction(state, 1L, action);
-        assertThat(resultSudden.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_FINISHED"))).isTrue();
+        assertThat(resultSudden.getEvents().stream().anyMatch(e -> e.getType().equals("GAME_END"))).isTrue();
     }
 }
