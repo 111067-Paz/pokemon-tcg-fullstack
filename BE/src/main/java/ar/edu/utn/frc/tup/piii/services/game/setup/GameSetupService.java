@@ -129,6 +129,11 @@ public class GameSetupService {
         PlayerState player1 = gameState.getPlayer1State();
         PlayerState player2 = gameState.getPlayer2State();
 
+        // RF-01a: bonus cards accrued from the opponent's mulligans are drawn only now,
+        // once both players have placed their Active Pokemon, before prizes are dealt.
+        mulliganService.grantPendingBonusDraws(player1);
+        mulliganService.grantPendingBonusDraws(player2);
+
         separatePrizeCards(player1);
         separatePrizeCards(player2);
 

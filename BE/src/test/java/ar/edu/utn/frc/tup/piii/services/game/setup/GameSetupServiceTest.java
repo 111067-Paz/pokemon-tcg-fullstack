@@ -134,7 +134,10 @@ class GameSetupServiceTest {
         assertEquals(10L, state.getActivePlayerId()); // Coin flip heads -> p1 (10L) starts
         assertEquals(6, state.getPlayer1State().getPrizeCards().size());
         assertEquals(6, state.getPlayer2State().getPrizeCards().size());
-        verify(turnManager, times(1)).startTurn(any(GameState.class));
+
+        // RF-01a: bonus draws from mulligans are granted once, at setup finalization
+        verify(mulliganService, times(1)).grantPendingBonusDraws(state.getPlayer1State());
+        verify(mulliganService, times(1)).grantPendingBonusDraws(state.getPlayer2State());
     }
 
     @Test

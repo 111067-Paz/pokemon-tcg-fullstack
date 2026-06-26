@@ -144,9 +144,11 @@ public class GameFlowIntegrationTest {
         // Apply 1 Mulligan for Player 1
         mulliganService.applyMulligan(initialSetup.getPlayer1State(), initialSetup.getPlayer2State());
 
-        // Player 1 mulligan count increased, and Player 2 drew an extra card (7 + 1 = 8 in hand)
+        // Player 1 mulligan count increased, and Player 2 accrues (but does not yet draw) the extra card.
+        // RF-01a: the bonus card is only drawn once both players place their Active Pokemon.
         assertEquals(1, initialSetup.getPlayer1State().getMulliganCount());
-        assertEquals(8, initialSetup.getPlayer2State().getHand().size());
+        assertEquals(7, initialSetup.getPlayer2State().getHand().size());
+        assertEquals(1, initialSetup.getPlayer2State().getPendingMulliganBonusDraws());
         assertEquals(7, initialSetup.getPlayer1State().getHand().size());
     }
 
