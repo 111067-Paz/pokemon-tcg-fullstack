@@ -228,6 +228,11 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.ALREADY_PLAYED_SUPPORTER, "You have already played a Supporter card this turn.");
         }
 
+        // Supporter blocked by Krookodile's Bother
+        if (expectedSubtype == TrainerSubtype.SUPPORTER && player.isSupporterBlocked()) {
+            return ValidationResult.fail(RuleViolation.BLOCKED_BY_ABILITY, "You cannot play Supporter cards this turn due to Bother.");
+        }
+
         // Stadium limit: 1 per turn
         if (expectedSubtype == TrainerSubtype.STADIUM && state.getTurnFlags().isHasPlayedStadium()) {
             return ValidationResult.fail(RuleViolation.ALREADY_PLAYED_STADIUM, "You have already played a Stadium card this turn.");
