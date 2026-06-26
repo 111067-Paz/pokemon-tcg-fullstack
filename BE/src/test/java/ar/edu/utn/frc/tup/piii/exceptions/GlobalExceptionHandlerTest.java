@@ -172,21 +172,21 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  @DisplayName("handleDeckValidation returns 404 with error payload")
-  void handleDeckValidation_returnsNotFound() {
+  @DisplayName("handleDeckValidation returns 400 with error payload")
+  void handleDeckValidation_returnsBadRequest() {
     // GIVEN
     GlobalExceptionHandler handler = new GlobalExceptionHandler();
-    DeckValidationException exception = new DeckValidationException("Deck with id 1 was not found.");
+    DeckValidationException exception = new DeckValidationException("Deck with id 1 is not valid for match play.");
 
     // WHEN
     ResponseEntity<ErrorApi> response = handler.handleDeckValidation(exception);
 
     // THEN
-    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
     assertNotNull(response.getBody());
-    assertEquals(HttpStatus.NOT_FOUND.value(), response.getBody().getStatus());
-    assertEquals("Not Found", response.getBody().getError());
-    assertEquals("Deck with id 1 was not found.", response.getBody().getMessage());
+    assertEquals(HttpStatus.BAD_REQUEST.value(), response.getBody().getStatus());
+    assertEquals("Bad Request", response.getBody().getError());
+    assertEquals("Deck with id 1 is not valid for match play.", response.getBody().getMessage());
     assertNotNull(response.getBody().getTimestamp());
   }
 

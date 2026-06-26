@@ -112,6 +112,52 @@ public class MatchPlayServiceTest {
     }
 
     @Test
+    @DisplayName("executePlayerAction: si la publicacion WebSocket falla, el snapshot y el log ya persistidos NO se revierten")
+    public void executePlayerAction_whenWebSocketPublishFails_doesNotPropagateAndKeepsPersistedState() throws Exception {
+        // GIVEN: el pipeline completo (snapshot + log) se ejecuta normalmente, pero la
+        // publicacion WS lanza una excepcion (ej. broker caido / fallo de transporte transitorio).
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{\"actionType\":\"DRAW_CARD\"}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        GameEvent mockEvent = new GameEvent("DRAW_CARD", "Test Message", playerId);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of(mockEvent));
+
+        when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        doThrow(new org.springframework.messaging.MessagingException("Broker unreachable"))
+                .when(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
+
+        // WHEN: no debe propagar la excepcion (si lo hiciera, @Transactional revertiria
+        // el snapshot y el log ya escritos por una falla de transporte no relacionada con los datos)
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        // THEN: el snapshot y el log de auditoria ya se efectivizaron antes del intento de publicacion
+        verify(gamePersistenceService).saveSnapshot(matchId, mockJson);
+        verify(gameLogService).logAction(eq(matchId), eq(1), eq(GameActionType.DRAW_CARD), eq(10L), eq("{\"actionType\":\"DRAW_CARD\"}"), eq("Test Message"));
+        verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
+    }
+
+    @Test
     public void testExecutePlayerActionSnapshotNotFound() {
         Long matchId = 1L;
         Long playerId = 10L;
