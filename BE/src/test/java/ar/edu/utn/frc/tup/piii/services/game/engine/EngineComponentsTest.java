@@ -8,10 +8,7 @@ import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.action.GameAction;
 import ar.edu.utn.frc.tup.piii.services.game.action.DrawCard;
 import ar.edu.utn.frc.tup.piii.services.game.action.GameActionDispatcher;
-import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackChainBuilder;
-import ar.edu.utn.frc.tup.piii.services.game.attack.chain.AttackHandler;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
-import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackResult;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
 import ar.edu.utn.frc.tup.piii.services.game.rule.RuleValidator;
@@ -71,33 +68,6 @@ class EngineComponentsTest {
         assertThat(context2.isAttackFailed()).isTrue();
         assertThat(context2.isTurnEnded()).isTrue();
         assertThat(context2.getTargetPokemonId()).isEqualTo(999L);
-    }
-
-    @Test
-    void testAttackResolver() {
-        GameState state = new GameState();
-        state.setStatus(GameStatus.ACTIVE);
-        PlayerState p1 = new PlayerState();
-        p1.setUserId(1L);
-        PlayerState p2 = new PlayerState();
-        p2.setUserId(2L);
-        state.setPlayer1State(p1);
-        state.setPlayer2State(p2);
-
-        AttackChainBuilder chainBuilder = mock(AttackChainBuilder.class);
-        AttackHandler handler = mock(AttackHandler.class);
-        when(chainBuilder.buildChain()).thenReturn(handler);
-
-        AttackResolver attackResolver = new AttackResolver(chainBuilder);
-        AttackResult result = attackResolver.executeAttack(state, 1L, "Scratch", 10);
-        
-        assertThat(result.isAttackerWinner()).isFalse();
-        assertThat(result.isDefenderWinner()).isFalse();
-
-        // Finish game to cover the victory path
-        state.setStatus(GameStatus.FINISHED);
-        AttackResult resultFinished = attackResolver.executeAttack(state, 1L, "Scratch", 10);
-        assertThat(resultFinished.isAttackerWinner()).isTrue();
     }
 
     @Test

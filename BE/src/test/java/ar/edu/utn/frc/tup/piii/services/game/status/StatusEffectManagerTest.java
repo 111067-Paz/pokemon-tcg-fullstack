@@ -6,6 +6,7 @@ import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,13 +35,13 @@ class StatusEffectManagerTest {
 
     @BeforeEach
     void setUp() {
-        attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Pikachu", "Lightning");
+        attacker = PokemonInPlayTestHelper.make(60, false, "Pikachu", "Lightning");
         PlayerState p1 = new PlayerState();
         p1.setUserId(1L);
         p1.setActivePokemon(attacker);
         PlayerState p2 = new PlayerState();
         p2.setUserId(2L);
-        p2.setActivePokemon(new PokemonInPlay(UUID.randomUUID(), 60, false, "Charmander", "Fire"));
+        p2.setActivePokemon(PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire"));
 
         GameState gameState = new GameState();
         gameState.setMatchId(1L);

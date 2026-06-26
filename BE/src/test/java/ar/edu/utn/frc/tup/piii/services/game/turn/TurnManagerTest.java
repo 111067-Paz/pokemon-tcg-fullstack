@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
 import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
 import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
@@ -189,8 +190,8 @@ class TurnManagerTest {
     void endTurn_AutoPromotesFirstBenchedPokemon_WhenActiveIsNull() {
         when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
 
-        PokemonInPlay benched1 = new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Charmander", "Fire");
-        PokemonInPlay benched2 = new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Pikachu", "Lightning");
+        PokemonInPlay benched1 = PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire");
+        PokemonInPlay benched2 = PokemonInPlayTestHelper.make(60, false, "Pikachu", "Lightning");
 
         p1.setActivePokemon(null);
         p1.setBench(new java.util.ArrayList<>(java.util.List.of(benched1, benched2)));
@@ -211,9 +212,9 @@ class TurnManagerTest {
     void endTurn_DoesNotAutoPromoteOpponentBenchedPokemon_WhenActiveIsNull() {
         when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
 
-        PokemonInPlay benched1 = new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Charmander", "Fire");
+        PokemonInPlay benched1 = PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire");
 
-        p1.setActivePokemon(new PokemonInPlay(java.util.UUID.randomUUID(), 60, false, "Squirtle", "Water"));
+        p1.setActivePokemon(PokemonInPlayTestHelper.make(60, false, "Squirtle", "Water"));
 
         p2.setActivePokemon(null);
         p2.setBench(new java.util.ArrayList<>(java.util.List.of(benched1)));

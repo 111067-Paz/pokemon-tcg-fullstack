@@ -6,16 +6,16 @@ import org.springframework.stereotype.Service;
 import java.util.Random;
 
 /**
- * Service responsible for simulating a coin flip.
- * Used during game setup to determine the starting player and for various card effects.
+ * Service responsible for simulating a coin flip at the match level.
+ * Used during game setup to determine the starting player and for various card effects
+ * that require a HEADS/TAILS result.
  */
-//TODO : COIN FLIP DUPLICADO APLICADO PARA FIX TEMPORAL PARA COMPILACION
-@Service("setupCoinFlipService")
-public class CoinFlipService {
+@Service
+public class MatchCoinFlipService {
 
     private final Random random;
 
-    public CoinFlipService() {
+    public MatchCoinFlipService() {
         this.random = new Random();
     }
 

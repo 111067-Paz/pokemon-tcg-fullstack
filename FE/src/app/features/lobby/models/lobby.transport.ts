@@ -11,11 +11,8 @@ export const LOBBY_TRANSPORT = new InjectionToken<LobbyTransport>('LobbyTranspor
 
 /**
  * Transport abstraction for lobby operations.
- * This interface allows swapping the mock implementation
- * with a real WebSocket transport later without touching consumers.
- *
- * TODO (Member 4): Replace LobbyMockService with real WebSocket + STOMP implementation.
- * The interface contract must remain identical.
+ * Implemented by LobbyWebSocketService (real WebSocket + STOMP), wired
+ * via LOBBY_TRANSPORT in app.config.ts.
  */
 export interface LobbyTransport {
   readonly connectionState$: Observable<ConnectionState>;

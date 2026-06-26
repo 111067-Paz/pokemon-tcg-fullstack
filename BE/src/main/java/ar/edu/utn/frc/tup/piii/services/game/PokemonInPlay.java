@@ -41,36 +41,6 @@ public class PokemonInPlay {
     public boolean isAbilitiesDisabled() {
         return abilitiesDisabledTurnCount != null && abilitiesDisabledTurnCount > 0;
     }
-    /**
-     * Backward-compatible constructor for existing tests.
-     * Prevents compilation breakage by mapping parameters to the unifed Flyweight CardInstance structure.
-     */
-    public PokemonInPlay(UUID inPlayId, int hp, boolean isEx, String name, String type) {
-        this.inPlayId = inPlayId;
-        this.currentHp = hp;
-        this.damageCounters = 0;
-        this.isActive = false;
-
-        ar.edu.utn.frc.tup.piii.enums.EnergyType energyEnum = null;
-        if (type != null) {
-            try {
-                energyEnum = ar.edu.utn.frc.tup.piii.enums.EnergyType.valueOf(type.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                // Fallback for custom strings
-            }
-        }
-
-        CardDTO dto = CardDTO.builder()
-                .name(name)
-                .hp(hp)
-                .supertype(ar.edu.utn.frc.tup.piii.enums.CardSupertype.POKEMON)
-                .pokemonType(energyEnum)
-                .isEx(isEx)
-                .isMega(false)
-                .build();
-
-        this.baseCard = new CardInstance(UUID.randomUUID(), dto);
-    }
 
     public PokemonInPlay(UUID inPlayId, CardInstance baseCard, int currentHp, int damageCounters,
                          List<CardInstance> attachedEnergies, CardInstance attachedTool,

@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.services.game.attack.chain;
 
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
@@ -40,11 +41,11 @@ class VictoryCheckHandlerTest {
     void setUp() {
         PlayerState p1 = new PlayerState();
         p1.setUserId(1L);
-        p1.setActivePokemon(new PokemonInPlay(UUID.randomUUID(), 60, false, "Charmander", "Fire"));
+        p1.setActivePokemon(PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire"));
 
         PlayerState p2 = new PlayerState();
         p2.setUserId(2L);
-        p2.setActivePokemon(new PokemonInPlay(UUID.randomUUID(), 60, false, "Bulbasaur", "Grass"));
+        p2.setActivePokemon(PokemonInPlayTestHelper.make(60, false, "Bulbasaur", "Grass"));
 
         GameState gameState = new GameState();
         gameState.setMatchId(1L);
