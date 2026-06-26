@@ -6,6 +6,7 @@ import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +25,8 @@ class DamageCalculatorTest {
     void setUp() {
         damageCalculator = new DamageCalculator();
 
-        attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Charmander", "Fire");
-        defender = new PokemonInPlay(UUID.randomUUID(), 60, false, "Bulbasaur", "Grass");
+        attacker = PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire");
+        defender = PokemonInPlayTestHelper.make(60, false, "Bulbasaur", "Grass");
         PlayerState p1 = new PlayerState();
         p1.setUserId(1L);
         p1.setActivePokemon(attacker);

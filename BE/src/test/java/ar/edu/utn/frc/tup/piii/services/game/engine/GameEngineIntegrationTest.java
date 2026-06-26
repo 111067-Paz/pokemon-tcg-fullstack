@@ -11,9 +11,10 @@ import ar.edu.utn.frc.tup.piii.services.game.action.*;
 import ar.edu.utn.frc.tup.piii.services.game.action.effect.CardEffectStrategyResolver;
 import ar.edu.utn.frc.tup.piii.services.game.attack.chain.*;
 import ar.edu.utn.frc.tup.piii.services.game.damage.DamageCalculator;
+import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipService;
 import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
 import ar.edu.utn.frc.tup.piii.services.game.rule.RuleValidator;
-import ar.edu.utn.frc.tup.piii.services.game.setup.CoinFlipService;
+import ar.edu.utn.frc.tup.piii.services.game.setup.MatchCoinFlipService;
 import ar.edu.utn.frc.tup.piii.services.game.setup.GameSetupService;
 import ar.edu.utn.frc.tup.piii.services.game.setup.MulliganService;
 import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
@@ -49,7 +50,7 @@ class GameEngineIntegrationTest {
         KnockoutService realKnockoutService = new KnockoutService();
         VictoryConditionChecker realVictoryConditionChecker = new VictoryConditionChecker();
         MulliganService realMulliganService = new MulliganService();
-        CoinFlipService coinFlipService = mock(CoinFlipService.class);
+        MatchCoinFlipService coinFlipService = mock(MatchCoinFlipService.class);
         GameSetupService realGameSetupService = new GameSetupService(coinFlipService, realMulliganService);
 
         TurnManager turnManager = new TurnManager(realStatusEffectManager, realKnockoutService, realVictoryConditionChecker);

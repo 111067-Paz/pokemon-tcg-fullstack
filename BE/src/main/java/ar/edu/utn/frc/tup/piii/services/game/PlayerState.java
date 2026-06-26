@@ -22,7 +22,7 @@ public class PlayerState {
     private PokemonInPlay activePokemon;
     private List<PokemonInPlay> bench = new ArrayList<>();
     private int mulliganCount;
-        //TODO: REVISAR  TEMPORAL PARA QUE NO ROMPA
+
     public void takePrizeCards(int count) {
         for (int i = 0; i < count; i++) {
             if (!prizeCards.isEmpty()) {

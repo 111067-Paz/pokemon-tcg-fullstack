@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.enums.CoinFlipResult;
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
+import ar.edu.utn.frc.tup.piii.services.game.setup.MatchCoinFlipService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -20,7 +21,7 @@ import static org.mockito.Mockito.*;
 class GameSetupServiceTest {
 
     @Mock
-    private CoinFlipService coinFlipService;
+    private MatchCoinFlipService coinFlipService;
 
     @Mock
     private MulliganService mulliganService;

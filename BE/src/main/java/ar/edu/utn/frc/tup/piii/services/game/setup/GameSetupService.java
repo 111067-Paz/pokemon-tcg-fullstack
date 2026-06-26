@@ -27,7 +27,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class GameSetupService {
 
-    private final CoinFlipService coinFlipService;
+    private final MatchCoinFlipService coinFlipService;
     private final MulliganService mulliganService;
 
     /**
