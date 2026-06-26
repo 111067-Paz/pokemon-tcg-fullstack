@@ -38,6 +38,8 @@ public class PokemonInPlay {
     private Integer xBlastDisabledTurnsLeft;
     private boolean mentalPanicActive;
     private boolean moonblastEffectActive;
+    private Integer kingsShieldDisabledTurnsLeft;
+    private Integer metalWallopTurnsLeft;
 
     public boolean isAbilitiesDisabled() {
         return abilitiesDisabledTurnCount != null && abilitiesDisabledTurnCount > 0;

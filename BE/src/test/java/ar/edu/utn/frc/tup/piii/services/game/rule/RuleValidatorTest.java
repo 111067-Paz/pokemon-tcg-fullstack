@@ -654,6 +654,31 @@ class RuleValidatorTest {
     }
 
     @Test
+    void validateDeclareAttack_KingsShieldBlocked() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canAttack()).thenReturn(true);
+
+        AttackDTO attack = new AttackDTO(1L, "King's Shield", 50, List.of(EnergyType.COLORLESS), "");
+        CardDTO activeDef = CardDTO.builder()
+                .name("Aegislash")
+                .attacks(List.of(attack))
+                .build();
+        PokemonInPlay activePip = new PokemonInPlay();
+        activePip.setBaseCard(new CardInstance(UUID.randomUUID(), activeDef));
+        activePip.setConditions(new HashSet<>());
+        activePip.setKingsShieldDisabledTurnsLeft(1); // Block active
+
+        CardInstance energyInstance = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Energy").energyType(EnergyType.FIRE).build());
+        activePip.setAttachedEnergies(List.of(energyInstance));
+        player1.setActivePokemon(activePip);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new DeclareAttack(0));
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+        assertEquals("This Pokemon cannot use King's Shield this turn.", result.message());
+    }
+
+    @Test
     void validateDeclareAttack_DoubleColorlessEnergy_Success() {
         when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
         when(turnPhaseState.canAttack()).thenReturn(true);

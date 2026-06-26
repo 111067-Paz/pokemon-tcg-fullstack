@@ -336,6 +336,10 @@ public class RuleValidator {
             return ValidationResult.fail(RuleViolation.WRONG_PHASE, "This Pokemon cannot use X Blast this turn.");
         }
 
+        if ("King's Shield".equalsIgnoreCase(attack.getName()) && active.getKingsShieldDisabledTurnsLeft() != null && active.getKingsShieldDisabledTurnsLeft() > 0) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE, "This Pokemon cannot use King's Shield this turn.");
+        }
+
         // Validate energy cost requirements
         List<CardInstance> attached = active.getAttachedEnergies();
         List<ar.edu.utn.frc.tup.piii.enums.EnergyType> cost = attack.getEnergyCost();
