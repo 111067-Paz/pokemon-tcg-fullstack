@@ -100,12 +100,15 @@ public class TurnManager {
                     if (newActivePlayer.getActivePokemon() != null) {
                         newActivePlayer.getActivePokemon().setHardenActive(false);
                         newActivePlayer.getActivePokemon().setImmuneToAttacks(false);
+                        newActivePlayer.getActivePokemon().setMentalPanicActive(false);
+                        newActivePlayer.getActivePokemon().setAttackBlocked(false);
                     }
 
                     // Reset disabled attack index on the player who is leaving the active turn
                     PlayerState oldActivePlayer = player1Id.equals(state.getActivePlayerId())
                             ? state.getPlayer2State()
                             : state.getPlayer1State();
+                    oldActivePlayer.setSupporterBlocked(false);
                     if (oldActivePlayer.getActivePokemon() != null) {
                         oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
                         oldActivePlayer.getActivePokemon().setRetreatBlocked(false);

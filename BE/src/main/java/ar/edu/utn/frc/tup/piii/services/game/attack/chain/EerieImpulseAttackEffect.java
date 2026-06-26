@@ -22,7 +22,7 @@ public class EerieImpulseAttackEffect implements AttackEffectStrategy {
 
     @Override
     public boolean supports(String attackName) {
-        return "Eerie Impulse".equalsIgnoreCase(attackName) || "Onda Anómala".equalsIgnoreCase(attackName);
+        return "Eerie Impulse".equalsIgnoreCase(attackName);
     }
 
     @Override

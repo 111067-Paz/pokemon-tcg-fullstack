@@ -34,6 +34,8 @@ public class PokemonInPlay {
     private Integer abilitiesDisabledTurnCount;
     private Long abilitiesDisabledSourcePlayerId;
     private boolean retreatBlocked;
+    private boolean mentalPanicActive;
+    private boolean attackBlocked;
 
     public boolean isAbilitiesDisabled() {
         return abilitiesDisabledTurnCount != null && abilitiesDisabledTurnCount > 0;

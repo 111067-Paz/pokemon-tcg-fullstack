@@ -13,7 +13,7 @@ public class CircleCircuitAttackEffect implements AttackEffectStrategy {
 
     @Override
     public boolean supports(String attackName) {
-        return "Circle Circuit".equalsIgnoreCase(attackName) || "Circuito Circular".equalsIgnoreCase(attackName);
+        return "Circle Circuit".equalsIgnoreCase(attackName);
     }
 
     @Override

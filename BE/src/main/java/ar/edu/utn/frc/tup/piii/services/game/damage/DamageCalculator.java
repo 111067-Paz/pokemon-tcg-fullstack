@@ -34,7 +34,7 @@ public class DamageCalculator {
             }
 
             // 4. Resistance: subtract the card's own resistanceValue (stored negative; fallback -20 for xy1)
-            if (defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
+            if (!"Puncture".equalsIgnoreCase(ctx.getAttackName()) && defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
                 Integer resistanceValue = defender.getResistanceValue();
                 damage += (resistanceValue != null ? resistanceValue : -20);
             }

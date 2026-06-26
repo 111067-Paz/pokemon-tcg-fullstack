@@ -16,7 +16,7 @@ public class ElectronCrushAttackEffect implements AttackEffectStrategy {
 
     @Override
     public boolean supports(String attackName) {
-        return "Electron Crush".equalsIgnoreCase(attackName) || "Machaque Electrón".equalsIgnoreCase(attackName);
+        return "Electron Crush".equalsIgnoreCase(attackName);
     }
 
     @Override

@@ -24,7 +24,7 @@ public class EnergyGlideAttackEffect implements AttackEffectStrategy {
 
     @Override
     public boolean supports(String attackName) {
-        return "Energy Glide".equalsIgnoreCase(attackName) || "Planeo de Energía".equalsIgnoreCase(attackName);
+        return "Energy Glide".equalsIgnoreCase(attackName);
     }
 
     @Override
