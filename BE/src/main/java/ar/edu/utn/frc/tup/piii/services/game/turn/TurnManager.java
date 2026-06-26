@@ -112,6 +112,7 @@ public class TurnManager {
                     if (oldActivePlayer.getActivePokemon() != null) {
                         oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
                         oldActivePlayer.getActivePokemon().setRetreatBlocked(false);
+                        oldActivePlayer.getActivePokemon().setMoonblastEffectActive(false);
                     }
 
                     // Decrement and clear abilities disabled status

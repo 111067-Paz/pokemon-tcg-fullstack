@@ -20,6 +20,9 @@ public class DamageCalculator {
         if (attacker.getAttachedTool() != null && "Muscle Band".equalsIgnoreCase(attacker.getAttachedTool().getCardDefinition().getName())) {
             damage += 20;
         }
+        if (attacker.isMoonblastEffectActive()) {
+            damage -= 20;
+        }
         
         // 3. Weakness x2, Resistance, and Defender modifiers (bypassed by Mist Slash)
         if (!"Mist Slash".equalsIgnoreCase(ctx.getAttackName())) {
@@ -28,15 +31,18 @@ public class DamageCalculator {
                 hasNoWeakness = defender.getAttachedEnergies().stream()
                         .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS);
             }
-            if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
-                Integer weaknessMult = defender.getWeaknessMult();
-                damage *= (weaknessMult != null ? weaknessMult : 2);
-            }
+            
+            if (!"Rock Wrecker".equalsIgnoreCase(ctx.getAttackName())) {
+                if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
+                    Integer weaknessMult = defender.getWeaknessMult();
+                    damage *= (weaknessMult != null ? weaknessMult : 2);
+                }
 
-            // 4. Resistance: subtract the card's own resistanceValue (stored negative; fallback -20 for xy1)
-            if (!"Puncture".equalsIgnoreCase(ctx.getAttackName()) && defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
-                Integer resistanceValue = defender.getResistanceValue();
-                damage += (resistanceValue != null ? resistanceValue : -20);
+                // 4. Resistance: subtract the card's own resistanceValue (stored negative; fallback -20 for xy1)
+                if (!"Puncture".equalsIgnoreCase(ctx.getAttackName()) && defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
+                    Integer resistanceValue = defender.getResistanceValue();
+                    damage += (resistanceValue != null ? resistanceValue : -20);
+                }
             }
 
             // 5. Defender modifiers
