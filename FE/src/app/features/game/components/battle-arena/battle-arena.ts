@@ -56,10 +56,10 @@ export class BattleArenaComponent {
   readonly shouldPromptPromotion = computed(() => {
     const state = this.gameState();
     if (!state) return false;
-    return state.status === 'ACTIVE' && 
-           state.player && 
+    return state.status === 'ACTIVE' &&
+           state.player &&
            state.phase !== 'DRAW' &&
-           state.player.active === null && 
+           state.player.active === null &&
            state.player.bench.some(p => p !== null);
   });
 
@@ -77,67 +77,77 @@ export class BattleArenaComponent {
   readonly isHoveredActive = signal<boolean>(false);
   readonly isHoveredBoard = signal<boolean>(false);
 
-  // Evolution Animation Tracking
+  // Evolution & Knockout Animation Tracking
   readonly evolvingUuids = signal<Set<string>>(new Set());
-  private lastPokemonMap = new Map<string, string>();
+  readonly knockedOutSlots = signal<Map<string, string>>(new Map()); // slotKey -> imageUrl
+  private lastSlotPokemonMap = new Map<string, any>();
 
   constructor() {
     effect(() => {
       const state = this.gameState();
-      if (state) {
-        this.checkEvolutions(state);
-      }
+      if (state) this.checkStateChanges(state);
     });
   }
 
-  private getPokemonUuidMap(state: any): Map<string, string> {
-    const map = new Map<string, string>();
+  // Robust identity key for a card
+  private cardKey(card: any): string {
+    return String(card?.id || card?.imageUrl || card?.name || '');
+  }
+
+  private getSlotPokemonMap(state: any): Map<string, any> {
+    const map = new Map<string, any>();
     if (!state) return map;
-
-    // Player Active
-    if (state.player?.active?.card) {
-      map.set(state.player.active.uuid, state.player.active.card.id);
-    }
-    // Player Bench
-    if (state.player?.bench) {
-      state.player.bench.forEach((p: any) => {
-        if (p?.card) map.set(p.uuid, p.card.id);
-      });
-    }
-    // Opponent Active
-    if (state.opponent?.active?.card) {
-      map.set(state.opponent.active.uuid, state.opponent.active.card.id);
-    }
-    // Opponent Bench
-    if (state.opponent?.bench) {
-      state.opponent.bench.forEach((p: any) => {
-        if (p?.card) map.set(p.uuid, p.card.id);
-      });
-    }
-
+    const add = (k: string, p: any) => p && map.set(k, p);
+    add('player-active', state.player?.active);
+    state.player?.bench?.forEach((p: any, i: number) => add(`player-bench-${i}`, p));
+    add('opponent-active', state.opponent?.active);
+    state.opponent?.bench?.forEach((p: any, i: number) => add(`opponent-bench-${i}`, p));
     return map;
   }
 
-  private checkEvolutions(state: any): void {
-    const currentMap = this.getPokemonUuidMap(state);
+  private checkStateChanges(state: any): void {
+    const currentMap = this.getSlotPokemonMap(state);
 
-    // If it's the first run, initialize last map and do not animate
-    if (this.lastPokemonMap.size === 0) {
-      this.lastPokemonMap = currentMap;
-      return;
+    if (this.lastSlotPokemonMap.size > 0) {
+      // 1. Detect Evolutions (same slot, same uuid, different card)
+      currentMap.forEach((curr, key) => {
+        const prev = this.lastSlotPokemonMap.get(key);
+        if (prev?.uuid === curr.uuid && this.cardKey(prev.card) !== this.cardKey(curr.card)) {
+          this.triggerEvolutionAnimation(curr.uuid);
+        }
+      });
+
+      // 2. Detect Knockouts (pokemon was in slot but now is gone completely from board)
+      this.lastSlotPokemonMap.forEach((prev, key) => {
+        const curr = currentMap.get(key);
+        if (prev && (!curr || curr.uuid !== prev.uuid)) {
+          const stillExists = Array.from(currentMap.values()).some(p => p.uuid === prev.uuid);
+          if (!stillExists && prev.card) {
+            this.triggerKnockoutAnimation(key, prev.card.imageUrl);
+          }
+        }
+      });
     }
 
-    // Compare with the previous map
-    currentMap.forEach((cardId, uuid) => {
-      const prevCardId = this.lastPokemonMap.get(uuid);
-      if (prevCardId && prevCardId !== cardId) {
-        // Pokémon evolved!
-        this.triggerEvolutionAnimation(uuid);
-      }
+    this.lastSlotPokemonMap = currentMap;
+  }
+
+  triggerKnockoutAnimation(slotKey: string, imageUrl: string): void {
+    this.knockedOutSlots.update(map => {
+      const next = new Map(map);
+      next.set(slotKey, imageUrl);
+      return next;
     });
 
-    // Update the last map for the next run
-    this.lastPokemonMap = currentMap;
+    timer(900)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.knockedOutSlots.update(map => {
+          const next = new Map(map);
+          next.delete(slotKey);
+          return next;
+        });
+      });
   }
 
   triggerEvolutionAnimation(uuid: string): void {
@@ -147,10 +157,10 @@ export class BattleArenaComponent {
       return next;
     });
 
-    // Clear the flag when the 1.8s animation ends. Using timer + takeUntilDestroyed
+    // Clear the flag when the 1.2s animation ends. Using timer + takeUntilDestroyed
     // cancels the pending timeout if the component is destroyed mid-animation
     // (e.g. the player leaves the match), avoiding updates on a dead component.
-    timer(1800)
+    timer(1200)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.evolvingUuids.update(set => {
@@ -439,24 +449,18 @@ export class BattleArenaComponent {
   }
 
   drawCard(): void {
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'DRAW_CARD',
-        playerId: this.player().id
-      });
-    } else {
-      this.gameStateService.executeDrawCard();
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DRAW_CARD',
+      playerId: this.player().id
+    });
   }
 
   endTurn(): void {
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(this.gameState().matchId, {
-        type: 'END_TURN',
-        playerId: this.player().id
-      });
-    } else {
-      this.gameStateService.switchTurn();
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'END_TURN',
+      playerId: this.player().id
+    });
   }
 }

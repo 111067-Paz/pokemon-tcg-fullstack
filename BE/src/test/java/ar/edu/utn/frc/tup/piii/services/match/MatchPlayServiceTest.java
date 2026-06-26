@@ -15,9 +15,15 @@ import ar.edu.utn.frc.tup.piii.websocket.WebSocketEventPublisher;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
+import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -25,12 +31,15 @@ import org.mockito.MockitoAnnotations;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+@Tag("unit")
+@DisplayName("MatchPlayService")
 public class MatchPlayServiceTest {
 
     @InjectMocks
@@ -206,5 +215,143 @@ public class MatchPlayServiceTest {
         // Verify that gameLogService is NOT called for null playerId
         verify(gameLogService, never()).logAction(any(), any(), any(), any(), any(), any());
         verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
+    }
+
+    // --- MatchEntity.status sync (GameStatus -> MatchStatus), lines 101-113 of MatchPlayService ---
+    // Gap previo: ningun test fijaba GameState.status en el estado actualizado, por lo que el
+    // bloque entero de sincronizacion quedaba sin ejecutar (status siempre null -> guard en false).
+
+    @ParameterizedTest(name = "GameStatus.{0} -> MatchStatus.{1}")
+    @DisplayName("executePlayerAction: sincroniza MatchEntity.status segun el GameStatus del snapshot actualizado")
+    @CsvSource({
+            "WAITING, WAITING",
+            "SETUP, SETUP",
+            "COIN_FLIP_PENDING, SETUP",
+            "MULLIGAN_PENDING, SETUP",
+            "SETUP_PLACEMENT, SETUP",
+            "ACTIVE, ACTIVE",
+            "FINISHED, FINISHED"
+    })
+    public void executePlayerAction_whenUpdatedStatusChanges_syncsMatchEntityStatusAndPersists(
+            GameStatus updatedGameStatus, MatchStatus expectedMatchStatus) throws Exception {
+        // GIVEN: el match en BD arranca en un status que nunca coincide con el esperado,
+        // para forzar que la rama "match.getStatus() != newMatchStatus" sea verdadera.
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        matchEntity.setStatus(null);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        mockUpdatedState.setStatus(updatedGameStatus);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of());
+
+        when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        // WHEN
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        // THEN: el MatchEntity persistido refleja el nuevo status y se guarda explicitamente
+        assertEquals(expectedMatchStatus, matchEntity.getStatus());
+        verify(matchRepository).save(matchEntity);
+    }
+
+    @Test
+    @DisplayName("executePlayerAction: cuando MatchEntity.status ya coincide con el GameStatus mapeado, no vuelve a persistir")
+    public void executePlayerAction_whenMatchStatusAlreadyMatchesMappedStatus_doesNotPersistAgain() throws Exception {
+        // GIVEN: el match en BD ya esta FINISHED y el snapshot actualizado tambien reporta FINISHED
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        matchEntity.setStatus(MatchStatus.FINISHED);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        mockUpdatedState.setStatus(GameStatus.FINISHED);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of());
+
+        when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        // WHEN
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        // THEN: status sigue FINISHED y NO se llama a save() para el sync (la guarda de igualdad bloquea la escritura redundante)
+        assertEquals(MatchStatus.FINISHED, matchEntity.getStatus());
+        verify(matchRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("executePlayerAction: cuando el GameStatus actualizado es null, no toca MatchEntity.status")
+    public void executePlayerAction_whenUpdatedStatusIsNull_doesNotSyncMatchStatus() throws Exception {
+        // GIVEN: el snapshot actualizado no trae status (camino null del guard externo)
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        matchEntity.setStatus(MatchStatus.ACTIVE);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+        mockState.setTurnNumber(1);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(matchRepository.saveAndFlush(matchEntity)).thenReturn(matchEntity);
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        mockUpdatedState.setStatus(null);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of());
+
+        when(gameEngine.processAction(eq(mockState), eq(playerId), eq(mockAction))).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        // WHEN
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        // THEN: el status original se preserva intacto y no se dispara ningun save de sincronizacion
+        assertEquals(MatchStatus.ACTIVE, matchEntity.getStatus());
+        verify(matchRepository, never()).save(any());
     }
 }
