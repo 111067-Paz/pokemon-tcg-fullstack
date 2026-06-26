@@ -249,6 +249,12 @@ public class RuleValidator {
             }
         }
 
+        // Verify that a strategy exists for this card to prevent crashes
+        if (!cardEffectStrategyResolver.hasStrategyFor(card)) {
+            return ValidationResult.fail(RuleViolation.WRONG_PHASE,
+                    "No card effect strategy found for card: " + card.getName());
+        }
+
         return ValidationResult.ok();
     }
 

@@ -70,20 +70,26 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Autenticación — públicos
                         .requestMatchers("/api/auth/**").permitAll()
-                        // Catálogo de cartas — público (Member 1)
-                        .requestMatchers("/api/cards/**").permitAll()
+                        // Catálogo de cartas — público de lectura (GET) (Member 1)
+                        .requestMatchers(HttpMethod.GET, "/api/cards/**").permitAll()
                         // Registro público de jugadores (POST /api/players)
                         .requestMatchers(HttpMethod.POST, "/api/players").permitAll()
                         // Swagger / OpenAPI — público
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
+                                "/v3/api-docs",
                                 "/v3/api-docs/**"
                         ).permitAll()
                         // H2 console — solo desarrollo
                         .requestMatchers("/h2-console/**").permitAll()
-                        // TODO: temporalmente permitimos todo para pruebas. En producción volver a exigir autenticación.
-                        .anyRequest().permitAll()
+                        // WebSocket handshake público (autenticación delegada a interceptores)
+                        .requestMatchers("/ws/**").permitAll()
+                        // Health checks
+                        .requestMatchers("/api/health").permitAll()
+                        .requestMatchers("/actuator/**").permitAll()
+                        // Todo lo demás requiere autenticación por JWT
+                        .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

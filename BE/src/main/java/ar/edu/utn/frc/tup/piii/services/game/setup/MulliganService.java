@@ -33,7 +33,8 @@ public class MulliganService {
      * @param opponent The opponent who accrues an extra card, granted later at setup finalization.
      */
     public void applyMulligan(PlayerState player, PlayerState opponent) {
-        player.setMulliganCount(player.getMulliganCount() + 1);
+        int playerMulliganCountBefore = player.getMulliganCount();
+        player.setMulliganCount(playerMulliganCountBefore + 1);
         
         // 1. Return hand to deck
         List<CardInstance> currentDeck = new ArrayList<>(player.getDeck());
@@ -51,8 +52,11 @@ public class MulliganService {
             player.getHand().add(player.getDeck().pollFirst());
         }
 
-        // 4. Opponent accrues 1 extra card per mulligan, drawn once setup is finalized
-        opponent.setPendingMulliganBonusDraws(opponent.getPendingMulliganBonusDraws() + 1);
+        // 4. Opponent accrues 1 extra card per mulligan only if they do not need a mulligan
+        // and did not perform a mulligan in this or a later round.
+        if (!needsMulligan(opponent) && opponent.getMulliganCount() <= playerMulliganCountBefore) {
+            opponent.setPendingMulliganBonusDraws(opponent.getPendingMulliganBonusDraws() + 1);
+        }
     }
 
     /**

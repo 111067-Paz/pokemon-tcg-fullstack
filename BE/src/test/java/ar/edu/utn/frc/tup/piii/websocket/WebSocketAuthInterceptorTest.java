@@ -120,4 +120,31 @@ public class WebSocketAuthInterceptorTest {
             webSocketAuthInterceptor.preSend(message, messageChannel);
         });
     }
+
+    @Test
+    public void testPreSend_ConnectWithMissingToken() {
+        // Arrange
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.CONNECT);
+        accessor.setLeaveMutable(true);
+        Message<?> message = MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
+    }
+
+    @Test
+    public void testPreSend_ConnectWithMalformedToken() {
+        // Arrange
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.CONNECT);
+        accessor.setNativeHeader("Authorization", "invalid_format_token");
+        accessor.setLeaveMutable(true);
+        Message<?> message = MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
+    }
 }
