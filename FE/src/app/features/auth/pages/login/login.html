@@ -6,7 +6,7 @@
   [class.justify-center]="!embedded"
   [class.p-4]="!embedded"
 >
-  <!-- Semantic and Accessible Container -->
+  <!-- Accessible Container -->
   <article 
     class="w-full max-w-md mx-auto relative overflow-hidden"
     [class.bg-glass-navy/90]="!embedded"
@@ -38,7 +38,7 @@
       </header>
     }
 
-    <form (submit)="onSubmit(); $event.preventDefault()" class="space-y-5 relative z-10">
+    <form [formGroup]="authForm" (submit)="onSubmit(); $event.preventDefault()" class="space-y-5 relative z-10">
       
       <!-- Username Group (Only in Register Mode) -->
       @if (!isLoginMode()) {
@@ -49,16 +49,13 @@
           <input 
             id="username"
             type="text"
-            [value]="username()"
-            (input)="onUsernameChange(usernameInput.value)"
-            #usernameInput
+            formControlName="username"
             placeholder="Ej: AshKetchum"
-            [disabled]="isLoading()"
             class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
-            [class.border-crimson-laser]="isTouched() && !isUsernameValid()"
+            [class.border-crimson-laser]="authForm.get('username')?.touched && authForm.get('username')?.invalid && authForm.get('username')?.value"
             aria-required="true"
           />
-          @if (isTouched() && !isUsernameValid()) {
+          @if (authForm.get('username')?.touched && authForm.get('username')?.invalid && authForm.get('username')?.value) {
             <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
               ⚠️ {{ 'AUTH.USERNAME_ERROR' | translate }}
             </span>
@@ -74,16 +71,13 @@
         <input 
           id="email"
           type="email"
-          [value]="email()"
-          (input)="onEmailChange(emailInput.value)"
-          #emailInput
+          formControlName="email"
           placeholder="Ej: entrenador@mail.com"
-          [disabled]="isLoading()"
           class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
-          [class.border-crimson-laser]="isTouched() && !isEmailValid()"
+          [class.border-crimson-laser]="authForm.get('email')?.touched && authForm.get('email')?.invalid && authForm.get('email')?.value"
           aria-required="true"
         />
-        @if (isTouched() && !isEmailValid()) {
+        @if (authForm.get('email')?.touched && authForm.get('email')?.invalid && authForm.get('email')?.value) {
           <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
             ⚠️ {{ 'AUTH.EMAIL_ERROR' | translate }}
           </span>
@@ -98,16 +92,13 @@
         <input 
           id="password"
           type="password"
-          [value]="password()"
-          (input)="onPasswordChange(passwordInput.value)"
-          #passwordInput
+          formControlName="password"
           placeholder="••••••••"
-          [disabled]="isLoading()"
           class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
-          [class.border-crimson-laser]="isTouched() && !isPasswordValid()"
+          [class.border-crimson-laser]="authForm.get('password')?.touched && authForm.get('password')?.invalid && authForm.get('password')?.value"
           aria-required="true"
         />
-        @if (isTouched() && !isPasswordValid()) {
+        @if (authForm.get('password')?.touched && authForm.get('password')?.invalid && authForm.get('password')?.value) {
           <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
             ⚠️ {{ 'AUTH.PASSWORD_ERROR' | translate }}
           </span>
@@ -124,7 +115,7 @@
       <!-- Action Button -->
       <button 
         type="submit" 
-        [disabled]="isLoading() || (isTouched() && !isValid())"
+        [disabled]="isLoading() || (authForm.touched && authForm.invalid)"
         class="w-full h-11 px-5 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 disabled:bg-white/5 disabled:text-white/20 disabled:pointer-events-none disabled:shadow-none cursor-pointer flex items-center justify-center gap-2 mt-2"
       >
         @if (isLoading()) {

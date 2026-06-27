@@ -73,7 +73,7 @@
     "REGISTER_DESC": "Create your trainer account to register in the league.",
     "USERNAME_ERROR": "Trainer name must be at least 3 characters long.",
     "EMAIL_ERROR": "Enter a valid email address.",
-    "PASSWORD_ERROR": "Password must be at least 4 characters long.",
+    "PASSWORD_ERROR": "Password must be at least 5 characters long.",
     "NEW_TRAINER": "New here?",
     "REGISTER_HERE": "Register here",
     "ALREADY_HAVE_ACCOUNT_SHORT": "Already have an account?",

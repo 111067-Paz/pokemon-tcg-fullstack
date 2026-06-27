@@ -108,7 +108,6 @@ Deck rules:
 - exactly 60 cards
 - max 4 copies by card name
 - Basic Energy has no copy limit
-- max 1 Ace Spec
 - at least 1 Basic Pokemon
 
 ### match

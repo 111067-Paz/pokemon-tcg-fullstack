@@ -73,7 +73,7 @@
     "REGISTER_DESC": "Crea tu cuenta de entrenador para registrarte en la liga.",
     "USERNAME_ERROR": "El nombre de entrenador debe tener al menos 3 caracteres.",
     "EMAIL_ERROR": "Ingresa un correo electrónico válido.",
-    "PASSWORD_ERROR": "La contraseña debe tener al menos 4 caracteres.",
+    "PASSWORD_ERROR": "La contraseña debe tener al menos 5 caracteres.",
     "NEW_TRAINER": "¿Sos nuevo?",
     "REGISTER_HERE": "Registrate acá",
     "ALREADY_HAVE_ACCOUNT_SHORT": "¿Ya tenés cuenta?",

@@ -6,6 +6,7 @@ import ar.edu.utn.frc.tup.piii.dtos.response.AuthResponse;
 import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.security.JwtService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,7 +34,7 @@ public class AuthController {
      * Registra un jugador nuevo y devuelve un JWT listo para usar.
      */
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@RequestBody CreateUserRequest request) {
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody CreateUserRequest request) {
         // Crea el usuario (hashea password internamente en UserServiceImpl)
         userService.create(request);
 
@@ -52,7 +53,7 @@ public class AuthController {
      * Verifica credenciales y devuelve un JWT.
      */
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         // Spring Security verifica email + password con BCrypt automáticamente
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.password())

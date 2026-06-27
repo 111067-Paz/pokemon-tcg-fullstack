@@ -1,17 +1,19 @@
-<main id="main-content" class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+<main id="main-content" class="h-full w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6 overflow-hidden">
 
 
 
-  <!-- Reactive Filters with Sticky behavior -->
-  <div class="sticky top-0 z-30 py-2 transition-all duration-300">
+  <!-- Reactive Filters -->
+  <div class="py-2">
     <app-card-filters 
       [totalCards]="cardsResource.value()?.length || 0" 
       (filtersChanged)="onFiltersChanged($event)"
     ></app-card-filters>
   </div>
 
-  <!-- Main Content Body (Sets stacking context under z-10 to not interfere with dropdown z-40) -->
-  <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
+  <!-- Scrollable Results Container -->
+  <div class="scrollable-catalog pr-2">
+    <!-- Main Content Body (Sets stacking context under z-10 to not interfere with dropdown z-40) -->
+    <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
 
     @if (cardsResource.isLoading()) {
       <!-- Skeleton Grid (Skeleton Shimmer Loader) of High Quality and Premium UI/UX -->
@@ -75,6 +77,7 @@
       }
     }
   </section>
+</div>
 
   <!-- Shared Accessible Modal for Card Detail -->
   <app-modal

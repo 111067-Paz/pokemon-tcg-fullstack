@@ -370,9 +370,6 @@ public class CardMapper {
             if ("Stadium".equalsIgnoreCase(subtype)) {
                 return TrainerSubtype.STADIUM;
             }
-            if ("Ace Spec".equalsIgnoreCase(subtype)) {
-                return TrainerSubtype.ACE_SPEC;
-            }
         }
 
         return TrainerSubtype.ITEM;

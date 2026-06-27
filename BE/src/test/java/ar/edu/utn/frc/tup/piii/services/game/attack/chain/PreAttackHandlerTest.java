@@ -19,7 +19,7 @@ class PreAttackHandlerTest {
 
     @BeforeEach
     void setUp() {
-        preAttackHandler = new PreAttackHandler();
+        preAttackHandler = new PreAttackHandler(mock(ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper.class));
         nextHandler = mock(AttackHandler.class);
         preAttackHandler.setNextHandler(nextHandler);
         PlayerState p1 = new PlayerState();
