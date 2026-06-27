@@ -128,7 +128,7 @@ class CardSpecificationsTest {
     }
 
     @Test
-    @DisplayName("hasStage: constructs evolutionary stage predicate for BASIC pokemon")
+    @DisplayName("hasStage: BASIC matches only the stage field, including Basic Pokemon-EX")
     void hasStage_should_constructStagePredicate_when_stageIsBasic() {
         Expression typeExpression = mock(Expression.class);
         when(cardRoot.type()).thenReturn(typeExpression);
@@ -138,18 +138,10 @@ class CardSpecificationsTest {
         when(criteriaBuilder.treat(cardRoot, PokemonCard.class)).thenReturn(treatedPokemonRoot);
 
         Path<Object> stagePath = mock(Path.class);
-        Path<Object> isExPath = mock(Path.class);
-        Path<Object> isMegaPath = mock(Path.class);
-
         when(treatedPokemonRoot.get("stage")).thenReturn(stagePath);
-        when(treatedPokemonRoot.get("isEx")).thenReturn(isExPath);
-        when(treatedPokemonRoot.get("isMega")).thenReturn(isMegaPath);
-
         when(criteriaBuilder.equal(stagePath, PokemonStage.BASIC)).thenReturn(mockPredicate);
-        when(criteriaBuilder.equal(isExPath, false)).thenReturn(mockPredicate);
-        when(criteriaBuilder.equal(isMegaPath, false)).thenReturn(mockPredicate);
 
-        when(criteriaBuilder.and(any(), any(), any(), any())).thenReturn(mockPredicate);
+        when(criteriaBuilder.and(any(), any())).thenReturn(mockPredicate);
 
         Specification<Card> specification = CardSpecifications.hasStage(PokemonStage.BASIC);
         Predicate result = specification.toPredicate(cardRoot, criteriaQuery, criteriaBuilder);
@@ -157,12 +149,12 @@ class CardSpecificationsTest {
         assertNotNull(result);
         verify(criteriaBuilder).equal(typeExpression, PokemonCard.class);
         verify(treatedPokemonRoot).get("stage");
-        verify(treatedPokemonRoot).get("isEx");
-        verify(treatedPokemonRoot).get("isMega");
+        verify(treatedPokemonRoot, org.mockito.Mockito.never()).get("isEx");
+        verify(treatedPokemonRoot, org.mockito.Mockito.never()).get("isMega");
     }
 
     @Test
-    @DisplayName("hasStage: constructs EX stage predicate excluding Mega versions")
+    @DisplayName("hasStage: EX matches every Pokemon-EX, including Mega-EX (non-exclusive with Mega filter)")
     void hasStage_should_constructExPredicate_when_stageIsEx() {
         Expression typeExpression = mock(Expression.class);
         when(cardRoot.type()).thenReturn(typeExpression);
@@ -173,21 +165,17 @@ class CardSpecificationsTest {
 
         Path<Object> stagePath = mock(Path.class);
         Path<Object> isExPath = mock(Path.class);
-        Path<Object> isMegaPath = mock(Path.class);
 
         when(treatedPokemonRoot.get("stage")).thenReturn(stagePath);
         when(treatedPokemonRoot.get("isEx")).thenReturn(isExPath);
-        when(treatedPokemonRoot.get("isMega")).thenReturn(isMegaPath);
 
         when(criteriaBuilder.equal(stagePath, PokemonStage.EX)).thenReturn(mockPredicate);
         when(criteriaBuilder.equal(isExPath, true)).thenReturn(mockPredicate);
-        when(criteriaBuilder.equal(isMegaPath, false)).thenReturn(mockPredicate);
 
         Predicate and1 = mock(Predicate.class);
-        Predicate and2 = mock(Predicate.class);
         Predicate or1 = mock(Predicate.class);
 
-        when(criteriaBuilder.and(any(), any())).thenReturn(and1).thenReturn(and2);
+        when(criteriaBuilder.and(any(), any())).thenReturn(and1);
         when(criteriaBuilder.or(any(), any())).thenReturn(or1);
 
         Specification<Card> specification = CardSpecifications.hasStage(PokemonStage.EX);
@@ -195,7 +183,7 @@ class CardSpecificationsTest {
 
         assertNotNull(result);
         verify(treatedPokemonRoot).get("isEx");
-        verify(treatedPokemonRoot).get("isMega");
+        verify(treatedPokemonRoot, org.mockito.Mockito.never()).get("isMega");
     }
 
     @Test
