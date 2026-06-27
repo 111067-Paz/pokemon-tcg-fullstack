@@ -116,4 +116,32 @@ describe('BoardPageComponent', () => {
     expect(component.isChatOpen()).toBeTrue();
     expect(component.hasUnreadMessages()).toBeFalse();
   });
+
+  it('should close chat when opening log on a tablet-sized viewport, to avoid overlapping panels', () => {
+    spyOnProperty(window, 'innerWidth').and.returnValue(1024 - 1);
+    component.toggleChat();
+    expect(component.isChatOpen()).toBeTrue();
+
+    component.toggleLog();
+    expect(component.isLogOpen()).toBeTrue();
+    expect(component.isChatOpen()).toBeFalse();
+  });
+
+  it('should close log when opening chat on a tablet-sized viewport, to avoid overlapping panels', () => {
+    spyOnProperty(window, 'innerWidth').and.returnValue(1024 - 1);
+    component.toggleLog();
+    expect(component.isLogOpen()).toBeTrue();
+
+    component.toggleChat();
+    expect(component.isChatOpen()).toBeTrue();
+    expect(component.isLogOpen()).toBeFalse();
+  });
+
+  it('should allow both panels open simultaneously on desktop-sized viewports', () => {
+    spyOnProperty(window, 'innerWidth').and.returnValue(1024);
+    component.toggleLog();
+    component.toggleChat();
+    expect(component.isLogOpen()).toBeTrue();
+    expect(component.isChatOpen()).toBeTrue();
+  });
 });

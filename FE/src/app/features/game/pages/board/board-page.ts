@@ -53,6 +53,7 @@ export interface MatchLogEntry {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BoardPage implements OnInit {
+  private static readonly TABLET_BREAKPOINT_PX = 1024;
   private readonly route = inject(ActivatedRoute);
   private readonly wsService = inject(WebsocketService);
   private readonly authService = inject(AuthService);
@@ -609,6 +610,9 @@ export class BoardPage implements OnInit {
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
     if (this.isLogOpen()) {
+      if (window.innerWidth < BoardPage.TABLET_BREAKPOINT_PX) {
+        this.isChatOpen.set(false);
+      }
       this.scrollToBottomLogs();
     }
   }
@@ -617,6 +621,9 @@ export class BoardPage implements OnInit {
     this.isChatOpen.update(v => !v);
     if (this.isChatOpen()) {
       this.hasUnreadMessages.set(false);
+      if (window.innerWidth < BoardPage.TABLET_BREAKPOINT_PX) {
+        this.isLogOpen.set(false);
+      }
       this.scrollToBottom();
     }
   }
