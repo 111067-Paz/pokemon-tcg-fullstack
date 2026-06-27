@@ -22,10 +22,5 @@ public enum TrainerSubtype {
     /**
      * Pokemon Tool trainer card subtype.
      */
-    POKEMON_TOOL,
-
-    /**
-     * Ace Spec trainer card subtype.
-     */
-    ACE_SPEC
+    POKEMON_TOOL
 }

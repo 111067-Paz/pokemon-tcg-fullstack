@@ -2,28 +2,38 @@ package ar.edu.utn.frc.tup.piii.services.game.damage;
 
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
-import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
+import ar.edu.utn.frc.tup.piii.services.game.attack.chain.ModifierHandler;
+import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
 class DamageCalculatorTest {
 
     private DamageCalculator damageCalculator;
+    private ModifierHandler modifierHandler;
     private AttackContext attackContext;
     private PokemonInPlay attacker;
     private PokemonInPlay defender;
 
     @BeforeEach
     void setUp() {
-        damageCalculator = new DamageCalculator();
+        modifierHandler = mock(ModifierHandler.class);
+        // Default behavior: return damage unmodified
+        when(modifierHandler.applyDefenderModifiers(any(), anyInt())).thenAnswer(invocation -> invocation.getArgument(1));
+
+        damageCalculator = new DamageCalculator(modifierHandler);
 
         attacker = PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire");
         defender = PokemonInPlayTestHelper.make(60, false, "Bulbasaur", "Grass");
@@ -40,6 +50,18 @@ class DamageCalculatorTest {
         gameState.setPlayer1State(p1);
         gameState.setPlayer2State(p2);
         attackContext = new AttackContext(gameState, 1L, "Ember", 0);
+    }
+
+    @Test
+    void calculate_shouldDelegateToModifierHandlerForDefenderModifiers() {
+        // Stub defender modifiers to subtract 20 damage
+        when(modifierHandler.applyDefenderModifiers(any(AttackContext.class), eq(30))).thenReturn(10);
+
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 30);
+        damageCalculator.calculate(attackContext);
+
+        assertEquals(10, attackContext.getCalculatedDamage());
+        verify(modifierHandler, times(1)).applyDefenderModifiers(attackContext, 30);
     }
 
     @Test
@@ -116,11 +138,12 @@ class DamageCalculatorTest {
 
     @Test
     void calculate_shouldApplyMuscleBandBonus() {
+        DamageCalculator fallbackCalculator = new DamageCalculator();
         CardDTO toolDef = CardDTO.builder().name("Muscle Band").build();
         attacker.setAttachedTool(new CardInstance(UUID.randomUUID(), toolDef));
 
         attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 20);
-        damageCalculator.calculate(attackContext);
+        fallbackCalculator.calculate(attackContext);
 
         assertEquals(40, attackContext.getCalculatedDamage());
         assertEquals(4, defender.getDamageCounters());
@@ -128,11 +151,12 @@ class DamageCalculatorTest {
 
     @Test
     void calculate_shouldApplyHardCharmReduction() {
+        DamageCalculator fallbackCalculator = new DamageCalculator();
         CardDTO toolDef = CardDTO.builder().name("Hard Charm").build();
         defender.setAttachedTool(new CardInstance(UUID.randomUUID(), toolDef));
 
         attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 30);
-        damageCalculator.calculate(attackContext);
+        fallbackCalculator.calculate(attackContext);
 
         assertEquals(10, attackContext.getCalculatedDamage());
         assertEquals(1, defender.getDamageCounters());
@@ -158,6 +182,7 @@ class DamageCalculatorTest {
 
     @Test
     void calculate_shouldApplyFurCoatReduction() {
+        DamageCalculator fallbackCalculator = new DamageCalculator();
         java.util.List<ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO> abilities = new java.util.ArrayList<>();
         abilities.add(ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO.builder().name("Fur Coat").abilityType("Ability").build());
         
@@ -173,7 +198,7 @@ class DamageCalculatorTest {
         defender.setDamageCounters(0);
 
         attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 40);
-        damageCalculator.calculate(attackContext);
+        fallbackCalculator.calculate(attackContext);
 
         // 40 base - 20 Fur Coat = 20
         assertEquals(20, attackContext.getCalculatedDamage());

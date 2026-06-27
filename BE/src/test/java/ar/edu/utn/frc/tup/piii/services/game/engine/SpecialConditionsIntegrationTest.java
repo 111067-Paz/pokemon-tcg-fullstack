@@ -90,7 +90,7 @@ class SpecialConditionsIntegrationTest {
         EnergyValidationHandler evh = new EnergyValidationHandler();
         ConfusionCheckHandler cch = new ConfusionCheckHandler(realStatusEffectManager);
         SelectionHandler sh = new SelectionHandler(new CoinFlipService());
-        PreAttackHandler pah = new PreAttackHandler();
+        PreAttackHandler pah = new PreAttackHandler(coinFlipper);
         ModifierHandler mh = new ModifierHandler(Collections.emptyList());
         DamageCalculationHandler dch = new DamageCalculationHandler(damageCalculator);
         PostDamageHandler pdh = new PostDamageHandler(realStatusEffectManager, Collections.emptyList(), Collections.emptyList());

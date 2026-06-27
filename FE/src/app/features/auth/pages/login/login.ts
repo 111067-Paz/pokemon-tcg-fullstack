@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, signal, computed, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, Input } from '@angular/core';
 import { Router } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './login.html',
   styleUrl: './login.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -13,80 +15,69 @@ import { AuthService } from '../../../../core/services/auth.service';
 export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder);
 
   @Input() embedded = false;
 
   private readonly _isLoginMode = signal(true);
   readonly isLoginMode = this._isLoginMode.asReadonly();
 
+  // Reactive Form Definition
+  readonly authForm: FormGroup = this.fb.group({
+    username: [{ value: '', disabled: true }, [
+      Validators.required,
+      Validators.minLength(3),
+      Validators.maxLength(20)
+    ]],
+    email: ['', [
+      Validators.required,
+      Validators.pattern(/^[a-zA-Z0-9_+&*-]+(?:\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,7}$/)
+    ]],
+    password: ['', [
+      Validators.required,
+      Validators.minLength(5)
+    ]]
+  });
+
   @Input('isLoginMode') set setLoginMode(val: boolean) {
     this._isLoginMode.set(val);
+    this.updateUsernameControlState(val);
   }
 
-  // Signals for form state
-  readonly email = signal('');
-  readonly password = signal('');
-  readonly username = signal('');
-
-  readonly isTouched = signal(false);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
-  // Computed signals for validation
-  readonly isEmailValid = computed(() => {
-    const emailVal = this.email().trim();
-    return emailVal.length >= 5 && emailVal.includes('@');
-  });
+  private updateUsernameControlState(isLogin: boolean): void {
+    const usernameControl = this.authForm.get('username');
+    if (!usernameControl) return;
 
-  readonly isPasswordValid = computed(() => {
-    return this.password().length >= 4;
-  });
-
-  readonly isUsernameValid = computed(() => {
-    return this.username().trim().length >= 3;
-  });
-
-  readonly isValid = computed(() => {
-    if (this.isLoginMode()) {
-      return this.isEmailValid() && this.isPasswordValid();
+    if (isLogin) {
+      usernameControl.disable();
     } else {
-      return this.isUsernameValid() && this.isEmailValid() && this.isPasswordValid();
+      usernameControl.enable();
     }
-  });
-
-  readonly hasError = computed(() => this.isTouched() && !this.isValid());
-
-  onEmailChange(value: string): void {
-    this.email.set(value);
-    this.errorMessage.set(null);
-  }
-
-  onPasswordChange(value: string): void {
-    this.password.set(value);
-    this.errorMessage.set(null);
-  }
-
-  onUsernameChange(value: string): void {
-    this.username.set(value);
-    this.errorMessage.set(null);
   }
 
   toggleMode(): void {
     this._isLoginMode.update(mode => !mode);
-    this.isTouched.set(false);
     this.errorMessage.set(null);
+    this.authForm.reset();
+    this.updateUsernameControlState(this.isLoginMode());
   }
 
   onSubmit(): void {
-    this.isTouched.set(true);
-    if (!this.isValid()) return;
+    this.authForm.markAllAsTouched();
+    if (this.authForm.invalid) return;
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
+    // getRawValue gets values even from disabled controls (e.g. username in login)
+    const { username, email, password } = this.authForm.getRawValue();
+
     const action$ = this.isLoginMode()
-      ? this.authService.login(this.email(), this.password())
-      : this.authService.register(this.username(), this.email(), this.password());
+      ? this.authService.login(email, password)
+      : this.authService.register(username, email, password);
 
     action$.subscribe({
       next: () => {

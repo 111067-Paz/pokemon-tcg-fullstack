@@ -211,4 +211,28 @@ class DeckServiceTest {
         assertTrue(deck.isValid());
         verify(deckRepository).save(deck);
     }
+
+    @Test
+    void createDefaultDeckForUser_Success() {
+        ar.edu.utn.frc.tup.piii.entities.PokemonCard pokemon = new ar.edu.utn.frc.tup.piii.entities.PokemonCard();
+        pokemon.setStage(ar.edu.utn.frc.tup.piii.enums.PokemonStage.BASIC);
+        pokemon.setName("Pikachu");
+
+        ar.edu.utn.frc.tup.piii.entities.EnergyCard energy = new ar.edu.utn.frc.tup.piii.entities.EnergyCard();
+        energy.setIsBasic(true);
+        energy.setName("Lightning Energy");
+
+        ar.edu.utn.frc.tup.piii.entities.TrainerCard trainer = new ar.edu.utn.frc.tup.piii.entities.TrainerCard();
+        trainer.setTrainerSubtype(ar.edu.utn.frc.tup.piii.enums.TrainerSubtype.ITEM);
+        trainer.setName("Switch");
+
+        List<Card> mockCards = List.of(pokemon, energy, trainer);
+        when(cardRepository.findAll()).thenReturn(mockCards);
+        when(deckRepository.save(any(Deck.class))).thenReturn(deck);
+
+        deckService.createDefaultDeckForUser(owner);
+
+        verify(deckRepository).save(any(Deck.class));
+        verify(deckCardRepository).saveAll(anyList());
+    }
 }

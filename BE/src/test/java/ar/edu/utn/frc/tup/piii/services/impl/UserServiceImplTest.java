@@ -7,9 +7,7 @@ import ar.edu.utn.frc.tup.piii.entities.User;
 import ar.edu.utn.frc.tup.piii.exceptions.UserNotFoundException;
 import ar.edu.utn.frc.tup.piii.mappers.UserMapper;
 import ar.edu.utn.frc.tup.piii.repositories.UserRepository;
-import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;
-import ar.edu.utn.frc.tup.piii.repositories.DeckCardRepository;
-import ar.edu.utn.frc.tup.piii.repositories.CardRepository;
+import ar.edu.utn.frc.tup.piii.services.DeckService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,11 +33,7 @@ class UserServiceImplTest {
     @Mock
     private PasswordEncoder passwordEncoder;
     @Mock
-    private DeckRepository deckRepository;
-    @Mock
-    private DeckCardRepository deckCardRepository;
-    @Mock
-    private CardRepository cardRepository;
+    private DeckService deckService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -272,29 +266,11 @@ class UserServiceImplTest {
     }
 
     @Test
-    void create_shouldCreateDefaultDeckWhenCardsExist() {
+    void create_shouldCreateDefaultDeckUsingDeckService() {
         // Arrange
-        ar.edu.utn.frc.tup.piii.entities.PokemonCard pokemon = new ar.edu.utn.frc.tup.piii.entities.PokemonCard();
-        pokemon.setStage(ar.edu.utn.frc.tup.piii.enums.PokemonStage.BASIC);
-        pokemon.setName("Pikachu");
-
-        ar.edu.utn.frc.tup.piii.entities.EnergyCard energy = new ar.edu.utn.frc.tup.piii.entities.EnergyCard();
-        energy.setIsBasic(true);
-        energy.setName("Lightning Energy");
-
-        ar.edu.utn.frc.tup.piii.entities.TrainerCard trainer = new ar.edu.utn.frc.tup.piii.entities.TrainerCard();
-        trainer.setTrainerSubtype(ar.edu.utn.frc.tup.piii.enums.TrainerSubtype.ITEM);
-        trainer.setName("Switch");
-
-        List<ar.edu.utn.frc.tup.piii.entities.Card> mockCards = List.of(pokemon, energy, trainer);
-        when(cardRepository.findAll()).thenReturn(mockCards);
-
         when(passwordEncoder.encode("rawPass")).thenReturn("encodedPass");
         when(userRepository.save(any(User.class))).thenReturn(user);
         when(userMapper.toDTO(user)).thenReturn(userDTO);
-
-        ar.edu.utn.frc.tup.piii.entities.Deck mockDeck = new ar.edu.utn.frc.tup.piii.entities.Deck("Base Deck", "Default starter deck", user);
-        when(deckRepository.save(any(ar.edu.utn.frc.tup.piii.entities.Deck.class))).thenReturn(mockDeck);
 
         CreateUserRequest request = new CreateUserRequest("testuser", "test@example.com", "rawPass");
 
@@ -303,7 +279,9 @@ class UserServiceImplTest {
 
         // Assert
         assertEquals(userDTO, result);
-        verify(deckRepository).save(any(ar.edu.utn.frc.tup.piii.entities.Deck.class));
-        verify(deckCardRepository).saveAll(anyList());
+        verify(passwordEncoder).encode("rawPass");
+        verify(userRepository).save(any(User.class));
+        verify(deckService).createDefaultDeckForUser(user);
+        verify(userMapper).toDTO(user);
     }
 }

@@ -9,6 +9,11 @@ import ar.edu.utn.frc.tup.piii.dtos.response.DeckSummaryDTO;
 import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.DeckCard;
 import ar.edu.utn.frc.tup.piii.entities.User;
+import ar.edu.utn.frc.tup.piii.entities.PokemonCard;
+import ar.edu.utn.frc.tup.piii.entities.EnergyCard;
+import ar.edu.utn.frc.tup.piii.entities.TrainerCard;
+import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
+import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
 import ar.edu.utn.frc.tup.piii.exceptions.CardNotInDeckException;
 import ar.edu.utn.frc.tup.piii.exceptions.CardNotFoundException;
 import ar.edu.utn.frc.tup.piii.exceptions.DeckNotFoundException;
@@ -18,6 +23,7 @@ import ar.edu.utn.frc.tup.piii.repositories.DeckCardRepository;
 import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;
 import ar.edu.utn.frc.tup.piii.services.DeckService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -47,7 +53,7 @@ public class DeckServiceImpl implements DeckService {
                            DeckCardRepository deckCardRepository,
                            CardRepository cardRepository,
                            DeckMapper deckMapper,
-                           UserService userService) {
+                           @Lazy UserService userService) {
         this.deckRepository     = deckRepository;
         this.deckCardRepository = deckCardRepository;
         this.cardRepository     = cardRepository;
@@ -263,6 +269,70 @@ public class DeckServiceImpl implements DeckService {
     public Deck getEntityById(Long deckId) {
         return deckRepository.findByIdWithCards(deckId)
                 .orElseThrow(() -> new DeckNotFoundException(deckId));
+    }
+
+    @Override
+    @Transactional
+    public void createDefaultDeckForUser(User user) {
+        List<Card> allCards = cardRepository.findAll();
+        if (allCards.isEmpty()) {
+            return; // No cards in database, skip default deck creation (useful in tests)
+        }
+
+        // Find Basic Pokemon
+        List<Card> basicPokemons = allCards.stream()
+                .filter(c -> c instanceof PokemonCard pc
+                        && pc.getStage() == PokemonStage.BASIC)
+                .toList();
+
+        // Find Basic Energy
+        List<Card> basicEnergies = allCards.stream()
+                .filter(c -> c instanceof EnergyCard ec
+                        && Boolean.TRUE.equals(ec.getIsBasic()))
+                .toList();
+
+        // Find Trainers
+        List<Card> trainers = allCards.stream()
+                .filter(c -> c instanceof TrainerCard)
+                .toList();
+
+        if (basicPokemons.isEmpty() || basicEnergies.isEmpty()) {
+            return; // Can't form a valid deck, skip
+        }
+
+        // Create a default deck named "Base Deck"
+        Deck deck = new Deck("Base Deck", "Default starter deck", user);
+        deck.setValid(true);
+        Deck savedDeck = deckRepository.save(deck);
+
+        List<DeckCard> deckCards = new ArrayList<>();
+        int currentCount = 0;
+
+        // 1. Add basic pokemons (4 copies of each up to 16 cards)
+        for (Card pokemon : basicPokemons) {
+            if (currentCount >= 16) break;
+            int qty = Math.min(4, 60 - currentCount);
+            deckCards.add(savedDeck.addCard(pokemon, qty));
+            currentCount += qty;
+        }
+
+        // 2. Add trainers (4 copies of each up to 16 cards)
+        for (Card trainer : trainers) {
+            if (currentCount >= 32) break;
+            int qty = Math.min(4, 60 - currentCount);
+            deckCards.add(savedDeck.addCard(trainer, qty));
+            currentCount += qty;
+        }
+
+        // 3. Fill the rest with basic energies (no copy limit)
+        Card energy = basicEnergies.get(0);
+        if (currentCount < 60) {
+            int qty = 60 - currentCount;
+            deckCards.add(savedDeck.addCard(energy, qty));
+            currentCount += qty;
+        }
+
+        deckCardRepository.saveAll(deckCards);
     }
 
     // ── PRIVATE ──────────────────────────────────────────────────────

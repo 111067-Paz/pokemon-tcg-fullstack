@@ -8,7 +8,7 @@
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
         <p class="text-slate-400 text-xs sm:text-sm font-sans mt-1">
-          Crea, edita y administra tus barajas para los duelos. Cada mazo debe tener exactamente 60 cartas.
+          {{ 'DECKS.DESC' | translate }}
         </p>
       </div>
 
@@ -17,7 +17,7 @@
         (click)="onCreateDeckClick()"
         class="h-10 px-5 font-outfit font-semibold text-xs text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 self-start sm:self-center"
       >
-        ➕ Crear Nuevo Mazo
+        ➕ {{ 'DECKS.CREATE_NEW' | translate }}
       </button>
     </header>
 
@@ -28,7 +28,7 @@
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
-        <span class="text-slate-400 text-sm font-sans">Cargando tus mazos...</span>
+        <span class="text-slate-400 text-sm font-sans">{{ 'DECKS.LOADING' | translate }}</span>
       </div>
     } @else {
       <!-- Empty State -->
@@ -37,16 +37,16 @@
           <div class="w-16 h-16 rounded-full bg-glass-navy border border-white/8 flex items-center justify-center text-2xl mb-4 shadow-inner">
             🎴
           </div>
-          <h2 class="font-outfit font-extrabold text-lg text-slate-200">No tienes mazos guardados</h2>
+          <h2 class="font-outfit font-extrabold text-lg text-slate-200">{{ 'DECKS.NO_DECKS' | translate }}</h2>
           <p class="text-slate-400 text-xs sm:text-sm font-sans max-w-sm mt-2">
-            ¡El primer paso de todo campeón es forjar su baraja! Haz clic en "Crear Nuevo Mazo" para diseñar tu estrategia.
+            {{ 'DECKS.NO_DECKS_DESC' | translate }}
           </p>
           <button
             type="button"
             (click)="onCreateDeckClick()"
             class="h-9 px-4 font-outfit font-semibold text-xs text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow mt-6 hover:scale-105 transition-all cursor-pointer"
           >
-            Comenzar a Construir
+            {{ 'DECKS.START_BUILDING' | translate }}
           </button>
         </article>
       } @else {
@@ -76,35 +76,35 @@
                     @if (deck.isValid) {
                       <span
                         class="px-2 py-0.5 text-[9px] font-bold font-mono tracking-wider text-neon-emerald border border-neon-emerald/30 bg-neon-emerald/5 rounded shadow-emerald-glow uppercase"
-                        aria-label="Mazo Válido"
+                        [attr.aria-label]="'DECKS.VALID' | translate"
                       >
-                        Válido
+                        {{ 'DECKS.VALID' | translate }}
                       </span>
                     } @else {
                       <span
                         class="px-2 py-0.5 text-[9px] font-bold font-mono tracking-wider text-vibrant-amber border border-vibrant-amber/20 bg-vibrant-amber/5 rounded uppercase"
-                        aria-label="Mazo Inválido"
+                        [attr.aria-label]="'DECKS.DRAFT' | translate"
                       >
-                        Borrador
+                        {{ 'DECKS.DRAFT' | translate }}
                       </span>
                     }
                   </header>
 
                   <p class="text-slate-400 text-xs font-sans line-clamp-2 leading-relaxed mb-4">
-                    {{ deck.description || 'Sin descripción adicional.' }}
+                    {{ deck.description || ('DECKS.NO_DESCRIPTION' | translate) }}
                   </p>
                 </div>
 
                 <footer class="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
                   <div class="flex items-center gap-1 text-[11px] font-mono text-slate-400 font-semibold" aria-label="Cantidad de cartas">
-                    🎴 <span>{{ deck.totalCards }} / 60</span> cartas
+                    🎴 <span>{{ deck.totalCards }} / 60</span> {{ 'LOBBY.CARDS' | translate }}
                   </div>
 
                   <!-- Danger button inside accessible container -->
                   <button
                     type="button"
                     (click)="handleDeleteDeck(deck, $event)"
-                    aria-label="Eliminar mazo"
+                    [attr.aria-label]="'DECKS.DELETE_DECK_ARIA' | translate"
                     class="h-7 w-7 text-xs text-slate-400 border border-transparent rounded-lg hover:text-crimson-laser hover:border-crimson-laser/20 hover:bg-crimson-laser/5 flex items-center justify-center transition-all cursor-pointer"
                   >
                     🗑️
@@ -121,13 +121,13 @@
   <!-- WAI-ARIA Modal for Creating Deck -->
   <app-modal
     [isOpen]="isCreateModalOpen()"
-    title="Crear Nuevo Mazo"
+    [title]="'DECKS.CREATE_NEW' | translate"
     (close)="onCloseCreateModal()"
   >
     <div class="space-y-4">
       <div class="flex flex-col gap-1.5">
         <label for="new-deck-name" class="font-outfit text-xs font-semibold text-slate-300">
-          Nombre del Mazo *
+          {{ 'DECKS.DECK_NAME' | translate }} *
         </label>
         <input
           id="new-deck-name"
@@ -135,7 +135,7 @@
           [value]="newDeckName()"
           (input)="onDeckNameInput(deckNameInput.value)"
           #deckNameInput
-          placeholder="Ej: Trueno Eléctrico"
+          [placeholder]="'DECKS.DECK_NAME_PLACEHOLDER' | translate"
           [disabled]="isCreating()"
           class="h-10 px-3 bg-void/50 border border-white/8 rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyber-indigo transition-all font-sans text-sm"
           aria-required="true"
@@ -144,14 +144,14 @@
 
       <div class="flex flex-col gap-1.5">
         <label for="new-deck-desc" class="font-outfit text-xs font-semibold text-slate-300">
-          Descripción (Opcional)
+          {{ 'DECKS.DESCRIPTION_OPTIONAL' | translate }}
         </label>
         <textarea
           id="new-deck-desc"
           [value]="newDeckDesc()"
           (input)="onDeckDescInput(deckDescInput.value)"
           #deckDescInput
-          placeholder="Escribe la estrategia de tu mazo..."
+          [placeholder]="'DECKS.DESCRIPTION_PLACEHOLDER' | translate"
           [disabled]="isCreating()"
           rows="3"
           class="p-3 bg-void/50 border border-white/8 rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyber-indigo transition-all font-sans text-sm resize-none"
@@ -167,7 +167,7 @@
         [disabled]="isCreating()"
         class="h-9 px-4 font-outfit font-semibold text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all cursor-pointer"
       >
-        Cancelar
+        {{ 'DECKS.BTN_CANCEL' | translate }}
       </button>
       <button
         type="button"
@@ -180,9 +180,9 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <span>Creando...</span>
+          <span>{{ 'LOBBY.PROCESSING' | translate }}</span>
         } @else {
-          <span>Crear Mazo</span>
+          <span>{{ 'DECKS.BTN_CREATE' | translate }}</span>
         }
       </button>
     </div>
@@ -191,12 +191,12 @@
   <!-- WAI-ARIA Modal for Deleting Deck -->
   <app-modal
     [isOpen]="isDeleteModalOpen()"
-    title="Delete Deck"
+    [title]="'DECKS.DELETE_TITLE' | translate"
     (close)="onCloseDeleteModal()"
   >
     <div class="space-y-4">
       <p class="text-sm text-slate-300 font-sans leading-relaxed">
-        Are you sure you want to delete the deck <strong class="text-white">"{{ deckNameToDelete() }}"</strong>? This action cannot be undone.
+        {{ 'DECKS.DELETE_CONFIRM_START' | translate }} <strong class="text-white">"{{ deckNameToDelete() }}"</strong>? {{ 'DECKS.DELETE_CONFIRM_END' | translate }}
       </p>
 
       @if (deleteError()) {
@@ -220,7 +220,7 @@
         [disabled]="isDeleting()"
         class="h-9 px-4 font-outfit font-semibold text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all cursor-pointer"
       >
-        Cancel
+        {{ 'DECKS.BTN_CANCEL' | translate }}
       </button>
       <button
         type="button"
@@ -233,9 +233,9 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <span>Deleting...</span>
+          <span>{{ 'LOBBY.PROCESSING' | translate }}</span>
         } @else {
-          <span>Delete Deck</span>
+          <span>{{ 'DECKS.BTN_DELETE' | translate }}</span>
         }
       </button>
     </div>

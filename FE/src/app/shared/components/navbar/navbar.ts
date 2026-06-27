@@ -5,6 +5,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ActionService } from '../../../core/services/action.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { GameStateService } from '../../../features/game/services/game-state.service';
+import { TranslationService, Language } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs/operators';
 import { ModalComponent } from '../modal/modal';
@@ -18,7 +20,7 @@ interface NavItem {
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, ModalComponent],
+  imports: [RouterLink, RouterLinkActive, ModalComponent, TranslatePipe],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -30,6 +32,7 @@ export class NavbarComponent {
   private readonly actionService = inject(ActionService);
   private readonly wsService = inject(WebsocketService);
   private readonly gameStateService = inject(GameStateService);
+  private readonly translationService = inject(TranslationService);
 
   // Track the current URL reactively
   readonly currentUrl = toSignal(
@@ -53,6 +56,12 @@ export class NavbarComponent {
   readonly isLogoutConfirm2Open = signal(false);
   readonly isSettingsModalOpen = signal(false);
 
+  // Active language signals and methods
+  readonly currentLang = this.translationService.currentLang;
+
+  setLanguage(lang: Language): void {
+    this.translationService.setLanguage(lang);
+  }
   togglePokemonSprites(): void {
     this.gameStateService.showPokemonSprites.set(!this.gameStateService.showPokemonSprites());
   }
@@ -72,24 +81,29 @@ export class NavbarComponent {
   // Normal navigation items
   readonly navItems: NavItem[] = [
     {
-      label: 'Home',
+      label: 'NAV.HOME',
       route: '/dashboard',
       ariaLabel: 'Go to Dashboard'
     },
     {
-      label: 'Pokedex',
+      label: 'NAV.POKEDEX',
       route: '/pokedex',
       ariaLabel: 'Go to Card Catalog'
     },
     {
-      label: 'Decks',
+      label: 'NAV.DECKS',
       route: '/decks',
       ariaLabel: 'Go to Deck Builder'
     },
     {
-      label: 'Lobby',
+      label: 'NAV.LOBBY',
       route: '/lobby',
       ariaLabel: 'Go to Match Lobby'
+    },
+    {
+      label: 'NAV.STATS',
+      route: '/stats',
+      ariaLabel: 'Go to Statistics and Leaderboard'
     }
   ];
 

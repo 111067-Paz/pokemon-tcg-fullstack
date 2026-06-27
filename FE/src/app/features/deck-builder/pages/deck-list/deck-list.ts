@@ -5,11 +5,12 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { DeckService, DeckSummaryDTO } from '../../../../core/services/deck.service';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { AlertService } from '../../../../core/services/alert.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-deck-list',
   standalone: true,
-  imports: [ModalComponent],
+  imports: [ModalComponent, TranslatePipe],
   templateUrl: './deck-list.html',
   styleUrl: './deck-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush
