@@ -118,6 +118,7 @@
     "WAITING": "Esperando...",
     "CARDS": "cartas",
     "RECONNECT_BTN": "Reconectarse",
+    "BTN_DELETE_MATCH": "Eliminar Partida",
     "JOIN_ROOM": "Unirse a la Sala",
     "READY": "LISTO",
     "NOT_READY": "NO LISTO",

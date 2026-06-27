@@ -25,6 +25,8 @@ export interface LobbyTransport {
   leaveRoom(roomId: string): Promise<void>;
   setReady(roomId: string, isReady: boolean): Promise<void>;
   reconnect(roomId: string, playerId: string): Promise<Room>;
+  deleteMatch(roomId: string): Promise<void>;
+  surrenderMatch(roomId: string): Promise<void>;
 
   disconnect(): void;
 }

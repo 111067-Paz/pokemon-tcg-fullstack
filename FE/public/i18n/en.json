@@ -118,6 +118,7 @@
     "WAITING": "Waiting...",
     "CARDS": "cards",
     "RECONNECT_BTN": "Reconnect",
+    "BTN_DELETE_MATCH": "Delete Match",
     "JOIN_ROOM": "Join Room",
     "READY": "READY",
     "NOT_READY": "NOT READY",
