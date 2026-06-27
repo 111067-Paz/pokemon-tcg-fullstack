@@ -13,6 +13,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
 
 import static org.mockito.Mockito.*;
 
@@ -94,5 +95,51 @@ public class WebSocketEventPublisherTest {
         
         verify(messagingTemplate).convertAndSend("/queue/matches/" + matchId + "/players/" + player1Id, p1View);
         verify(messagingTemplate, never()).convertAndSend(contains("/players/null"), any(Object.class));
+    }
+
+    @Test
+    public void testPublishGameResult_WithCoinFlipEvent_DelaysOthers() {
+        // Arrange
+        Long matchId = 100L;
+        Long player1Id = 1L;
+
+        GameState state = new GameState();
+        PlayerState p1State = new PlayerState();
+        p1State.setUserId(player1Id);
+        state.setPlayer1State(p1State);
+
+        GameEvent coinFlipEvent = new GameEvent("COIN_FLIP", "Flipped coin: HEADS", player1Id);
+        GameEvent damageEvent = new GameEvent("DAMAGE_APPLIED", "20 damage", player1Id);
+        List<GameEvent> events = List.of(coinFlipEvent, damageEvent);
+
+        GameStateDTO p1View = mock(GameStateDTO.class);
+        when(gameStateService.mapToDTO(state, player1Id)).thenReturn(p1View);
+
+        ScheduledExecutorService mockScheduler = mock(ScheduledExecutorService.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(webSocketEventPublisher, "scheduler", mockScheduler);
+
+        // Act
+        webSocketEventPublisher.publishGameResult(matchId, state, events);
+
+        // Assert
+        // Verify COIN_FLIP is sent immediately
+        verify(messagingTemplate).convertAndSend("/topic/matches/" + matchId, coinFlipEvent);
+        // Verify damage event is NOT sent immediately
+        verify(messagingTemplate, never()).convertAndSend("/topic/matches/" + matchId, damageEvent);
+        // Verify secure views are NOT sent immediately
+        verify(messagingTemplate, never()).convertAndSend(eq("/queue/matches/" + matchId + "/players/" + player1Id), any(Object.class));
+
+        // Verify scheduler is invoked to run after 3000 milliseconds
+        verify(mockScheduler).schedule(any(Runnable.class), eq(3000L), eq(java.util.concurrent.TimeUnit.MILLISECONDS));
+    }
+
+    @Test
+    public void testShutdown() {
+        ScheduledExecutorService mockScheduler = mock(ScheduledExecutorService.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(webSocketEventPublisher, "scheduler", mockScheduler);
+
+        webSocketEventPublisher.shutdown();
+
+        verify(mockScheduler).shutdown();
     }
 }

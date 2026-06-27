@@ -33,17 +33,17 @@
         @if (amIWinner() === true) {
           <div class="text-6xl mb-5 result-icon" aria-hidden="true">🏆</div>
           <h2 [id]="titleId" class="result-title result-title--victory font-outfit text-4xl font-black uppercase tracking-widest mb-6">
-            Victory!
+            {{ 'RESULT_MODAL.VICTORY' | translate }}
           </h2>
         } @else if (amIWinner() === false) {
           <div class="text-6xl mb-5 result-icon" aria-hidden="true">💀</div>
           <h2 [id]="titleId" class="result-title result-title--defeat font-outfit text-4xl font-black uppercase tracking-widest mb-6">
-            Defeat
+            {{ 'RESULT_MODAL.DEFEAT' | translate }}
           </h2>
         } @else {
           <div class="text-6xl mb-5 result-icon" aria-hidden="true">🤝</div>
           <h2 [id]="titleId" class="result-title result-title--draw font-outfit text-4xl font-black uppercase tracking-widest mb-6">
-            Sudden Death Draw
+            {{ 'RESULT_MODAL.SUDDEN_DEATH_DRAW' | translate }}
           </h2>
         }
 
@@ -63,10 +63,10 @@
           #primaryActionBtn
           type="button"
           (click)="goToLobby()"
-          [attr.aria-label]="amIWinner() === true ? 'Return to Lobby from Victory screen' : amIWinner() === false ? 'Return to Lobby from Defeat screen' : 'Return to Lobby'"
+          [attr.aria-label]="amIWinner() === true ? ('RESULT_MODAL.RETURN_LOBBY_VICTORY_ARIA' | translate) : amIWinner() === false ? ('RESULT_MODAL.RETURN_LOBBY_DEFEAT_ARIA' | translate) : ('RESULT_MODAL.RETURN_LOBBY_ARIA' | translate)"
           class="result-action-btn w-full h-12 font-outfit font-bold text-sm text-white uppercase tracking-wide bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          Return to Lobby
+          {{ 'RESULT_MODAL.RETURN_LOBBY' | translate }}
         </button>
 
         @if (amIWinner() !== null) {
@@ -76,7 +76,7 @@
             [class.result-tagline--victory]="amIWinner() === true"
             [class.result-tagline--defeat]="amIWinner() === false"
           >
-            {{ amIWinner() ? 'You won this battle' : 'You lost this battle' }}
+            {{ amIWinner() ? ('RESULT_MODAL.YOU_WON' | translate) : ('RESULT_MODAL.YOU_LOST' | translate) }}
           </p>
         }
       </div>

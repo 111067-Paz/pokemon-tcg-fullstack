@@ -14,6 +14,7 @@ public record LobbyMatchDTO(
     MatchStatus status,
     Long player1Id,
     String player1Username,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    String name
 ) {
 }

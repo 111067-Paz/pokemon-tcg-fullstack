@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, output, input, effect, DestroyRef } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timer } from 'rxjs';
 import { GameStateService } from '../../services/game-state.service';
@@ -6,10 +7,11 @@ import { PokemonState, CardDTO } from '../../models/game.model';
 import { ActionService } from '../../../../core/services/action.service';
 import { AlertService } from '../../../../core/services/alert.service';
 import { WebsocketService } from '../../../../core/services/websocket.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-battle-arena',
-  imports: [],
+  imports: [TranslatePipe, NgOptimizedImage],
   templateUrl: './battle-arena.html',
   styleUrl: './battle-arena.css',
   changeDetection: ChangeDetectionStrategy.OnPush

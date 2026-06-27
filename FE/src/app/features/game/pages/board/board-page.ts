@@ -18,9 +18,12 @@ import { BattleArenaComponent } from '../../components/battle-arena/battle-arena
 import { CoinFlipComponent } from '../../components/coin-flip/coin-flip';
 import { MatchResultModalComponent } from '../../components/match-result-modal/match-result-modal';
 
-import { NgClass } from '@angular/common';
+import { NgClass, NgOptimizedImage } from '@angular/common';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { ParticleEngine } from '../../services/particle-engine';
+import { CardDetailComponent } from '../../../pokedex/components/card-detail/card-detail.component';
+import { Card } from '../../../pokedex/domain/card.model';
+import { CardService } from '../../../pokedex/data-access/card.service';
 
 export interface ChatMessage {
   id: string;
@@ -37,6 +40,8 @@ export interface MatchLogEntry {
   type: string;
 }
 
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -46,7 +51,10 @@ export interface MatchLogEntry {
     CoinFlipComponent,
     MatchResultModalComponent,
     ModalComponent,
-    NgClass
+    NgClass,
+    CardDetailComponent,
+    TranslatePipe,
+    NgOptimizedImage
   ],
   templateUrl: './board-page.html',
   styleUrl: './board-page.css',
@@ -66,6 +74,10 @@ export class BoardPage implements OnInit {
   private currentMatch: any = null;
 
   readonly gameStateService = inject(GameStateService);
+  private readonly cardService = inject(CardService);
+
+  readonly selectedDetailCard = signal<Card | null>(null);
+  readonly isDetailModalOpen = computed(() => this.selectedDetailCard() !== null);
 
   // Reactive signals derived from global game state
   readonly gameState = this.gameStateService.gameState;
@@ -74,7 +86,6 @@ export class BoardPage implements OnInit {
   readonly myPlayerId = this.gameStateService.myPlayerId;
   readonly currentPhase = this.gameStateService.currentPhase;
 
-  // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
   readonly hasUnreadMessages = signal(false);
@@ -111,10 +122,10 @@ export class BoardPage implements OnInit {
   readonly shouldPromptPromotion = computed(() => {
     const state = this.gameState();
     if (!state) return false;
-    return state.status === 'ACTIVE' && 
-           state.player && 
+    return state.status === 'ACTIVE' &&
+           state.player &&
            state.phase !== 'DRAW' &&
-           state.player.active === null && 
+           state.player.active === null &&
            state.player.bench.some(p => p !== null);
   });
 
@@ -128,7 +139,7 @@ export class BoardPage implements OnInit {
 
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
-  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string[] }[]>([]);
+  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string[]; text?: string }[]>([]);
 
   // Forced-switch target selection states (e.g. Volbeat's "Luring Glow")
   readonly isSwitchTargetSelectionOpen = signal(false);
@@ -236,7 +247,7 @@ export class BoardPage implements OnInit {
     canvas.height = rect.height;
   }
 
-  // Control visual del inicio del combate persistido en localStorage para evitar parpadeos en F5
+  // Visual control of the start of the battle persisted in localStorage to prevent flickering on F5
   readonly battleStarted = signal<boolean>(false);
   readonly showStartAnimation = signal<boolean>(true);
 
@@ -256,7 +267,28 @@ export class BoardPage implements OnInit {
     this.showStartAnimation.set(false);
   }
 
-
+  constructor() {
+    effect(() => {
+      const zoomedCard = this.gameStateService.zoomedCard();
+      if (zoomedCard) {
+        this.cardService.getCards({ name: zoomedCard.name }).subscribe({
+          next: (cards) => {
+            if (cards && cards.length > 0) {
+              this.selectedDetailCard.set(cards[0]);
+            } else {
+              this.selectedDetailCard.set(null);
+            }
+          },
+          error: (err) => {
+            console.error('Error fetching card details:', err);
+            this.selectedDetailCard.set(null);
+          }
+        });
+      } else {
+        this.selectedDetailCard.set(null);
+      }
+    });
+  }
 
   ngOnInit(): void {
     const matchId = this.route.snapshot.paramMap.get('matchId');
@@ -611,7 +643,6 @@ export class BoardPage implements OnInit {
   // panels are each ~w-64/w-72 wide; having both open at once on a ~768-1024px
   // viewport overlaps the battle board underneath. Keep them mutually
   // exclusive on those viewports instead of stacking side by side.
-
 
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
@@ -970,7 +1001,7 @@ export class BoardPage implements OnInit {
     });
   }
 
-  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string[] }[]): void {
+  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string[]; text?: string }[]): void {
     this.attackOptions.set(options);
     this.isAttackSelectionOpen.set(true);
   }
@@ -1380,7 +1411,8 @@ export class BoardPage implements OnInit {
         index: index,
         name: att.name,
         damage: damageVal ? String(damageVal) : '0',
-        cost: Array.isArray(costArray) ? costArray.map((c: any) => String(c)) : []
+        cost: Array.isArray(costArray) ? costArray.map((c: any) => String(c)) : [],
+        text: att.text || att.effectText || ''
       };
     });
 

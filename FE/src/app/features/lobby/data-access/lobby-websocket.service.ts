@@ -30,12 +30,15 @@ export class LobbyWebSocketService implements LobbyTransport {
   }
 
   private readonly roomsSubject = new BehaviorSubject<Room[]>([]);
+  private readonly currentMatchesSubject = new BehaviorSubject<Room[]>([]);
   private readonly connectionSubject = new BehaviorSubject<ConnectionState>({
     status: 'disconnected'
   });
 
   readonly rooms$: Observable<Room[]> = this.roomsSubject.asObservable();
+  readonly currentMatches$: Observable<Room[]> = this.currentMatchesSubject.asObservable();
   readonly connectionState$: Observable<ConnectionState> = this.connectionSubject.asObservable();
+
 
   private pollingSubscription?: Subscription;
   private lobbyTopicSubscription?: any;
@@ -70,11 +73,21 @@ export class LobbyWebSocketService implements LobbyTransport {
           }
         }
 
-        return { availableMatches, activeMatch };
+        // 3. Fetch current matches for user
+        let currentMatches: any[] = [];
+        try {
+          currentMatches = await firstValueFrom(this.http.get<any[]>(`${this.apiPrefix}/current`, this.getHeaders()));
+        } catch (e) {
+          console.error('[Lobby] Failed to fetch current matches', e);
+        }
+
+        return { availableMatches, activeMatch, currentMatches };
       }),
       tap(result => console.log('[Lobby] Polled rooms result:', result))
     ).subscribe({
       next: (result) => {
+        this.currentMatchesSubject.next(result.currentMatches ? result.currentMatches.map(m => this.mapMatchToRoom(m)) : []);
+
         if (result.activeMatch && result.activeMatch.status === 'FINISHED') {
           console.log(`[Lobby] Active match ${result.activeMatch.id} is FINISHED. Clearing currentRoomId.`);
           if (this.lobbyTopicSubscription) {
@@ -105,6 +118,7 @@ export class LobbyWebSocketService implements LobbyTransport {
       }
     });
   }
+
 
   /**
    * Subscribes to the public match topic to receive real-time lobby events
@@ -209,7 +223,7 @@ export class LobbyWebSocketService implements LobbyTransport {
       throw new Error('Debe seleccionar un mazo válido para crear la partida.');
     }
 
-    const payload = { deckId: Number(deckId) };
+    const payload = { deckId: Number(deckId), name: name };
     const serverMatch = await firstValueFrom(
       this.http.post<any>(this.apiPrefix, payload, this.getHeaders())
     );
@@ -311,6 +325,42 @@ export class LobbyWebSocketService implements LobbyTransport {
     await this.triggerImmediateRefresh();
   }
 
+  async deleteMatch(roomId: string): Promise<void> {
+    const currentPlayer = this.authService.currentPlayer();
+    if (!currentPlayer) return;
+
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(`${this.apiPrefix}/${roomId}?userId=${currentPlayer.userId}`, this.getHeaders())
+      );
+      console.log(`[Lobby] Deleted match ${roomId}`);
+      
+      // Refresh matches list immediately
+      await this.triggerImmediateRefresh();
+    } catch (e) {
+      console.error('[Lobby] Failed to delete match', e);
+      throw e;
+    }
+  }
+
+  async surrenderMatch(roomId: string): Promise<void> {
+    const currentPlayer = this.authService.currentPlayer();
+    if (!currentPlayer) return;
+
+    try {
+      await firstValueFrom(
+        this.http.post<void>(`${this.apiPrefix}/${roomId}/surrender?userId=${currentPlayer.userId}`, {}, this.getHeaders())
+      );
+      console.log(`[Lobby] Surrendered match ${roomId}`);
+      
+      // Refresh matches list immediately
+      await this.triggerImmediateRefresh();
+    } catch (e) {
+      console.error('[Lobby] Failed to surrender match', e);
+      throw e;
+    }
+  }
+
   async setReady(roomId: string, isReady: boolean): Promise<void> {
     // POST to the backend which uses the JWT token to identify the player
     const url = `/api/game/${roomId}/setup/ready`;
@@ -376,7 +426,7 @@ export class LobbyWebSocketService implements LobbyTransport {
 
     return {
       id: String(match.id),
-      name: match.player1Username ? `Match of ${match.player1Username}` : `Match #${match.id}`,
+      name: match.name || (match.player1Username ? `Match of ${match.player1Username}` : `Match #${match.id}`),
       hostId: String(match.player1Id),
       players,
       maxPlayers: 2,
@@ -389,7 +439,7 @@ export class LobbyWebSocketService implements LobbyTransport {
     const hostId = lobbyMatch.player1Id ? String(lobbyMatch.player1Id) : '';
     return {
       id: String(lobbyMatch.id),
-      name: `Match of ${lobbyMatch.player1Username}`,
+      name: lobbyMatch.name || `Match of ${lobbyMatch.player1Username}`,
       hostId: hostId,
       players: [
         {
@@ -425,6 +475,13 @@ export class LobbyWebSocketService implements LobbyTransport {
       }
     }
 
+    let currentMatches: any[] = [];
+    try {
+      currentMatches = await firstValueFrom(this.http.get<any[]>(`${this.apiPrefix}/current`, this.getHeaders()));
+    } catch (e) {
+      console.error('[Lobby] Immediate refresh failed to fetch current matches', e);
+    }
+
     const rooms: Room[] = [];
     if (activeMatch) {
       rooms.push(this.mapMatchToRoom(activeMatch));
@@ -437,6 +494,8 @@ export class LobbyWebSocketService implements LobbyTransport {
     });
 
     this.roomsSubject.next(rooms);
+    this.currentMatchesSubject.next(currentMatches.map(m => this.mapMatchToRoom(m)));
     console.log('[Lobby] Immediate rooms refresh completed. Rooms count:', rooms.length);
   }
+
 }

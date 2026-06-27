@@ -4,23 +4,12 @@ import { Router } from '@angular/router';
 import { fromEvent } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { GameStateService } from '../../services/game-state.service';
-import { VictoryType } from '../../models/game.model';
-
-// Reason sentences are perspective-independent: they always name the winner and
-// the loser explicitly, instead of assuming "you"/"the opponent" — the same
-// VictoryType is shown to both players, so a one-sided phrasing ("the opponent
-// couldn't draw") reads as wrong/confusing to the player it actually happened to.
-const VICTORY_DESCRIPTIONS: Record<VictoryType, (winner: string, loser: string) => string> = {
-  PRIZES: (winner) => `${winner} took all the Prize cards.`,
-  KNOCKOUT_NO_BENCH: (winner, loser) => `${loser} had no Pokémon left to put into play, so ${winner} wins.`,
-  DECK_OUT: (winner, loser) => `${loser} couldn't draw a card because their deck ran out, so ${winner} wins.`,
-  SUDDEN_DEATH: () => 'Both players met a win condition on the same turn — the match ends in Sudden Death.',
-  SURRENDER: (winner, loser) => `${loser} surrendered the match, so ${winner} wins.`
-};
+import { TranslationService } from '../../../../core/services/translation.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-match-result-modal',
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './match-result-modal.html',
   styleUrl: './match-result-modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -28,6 +17,7 @@ const VICTORY_DESCRIPTIONS: Record<VictoryType, (winner: string, loser: string) 
 export class MatchResultModalComponent {
   private readonly router = inject(Router);
   private readonly gameStateService = inject(GameStateService);
+  private readonly translationService = inject(TranslationService);
   readonly gameState = this.gameStateService.gameState;
 
   readonly titleId = `match-result-title-${crypto.randomUUID().substring(0, 8)}`;
@@ -64,24 +54,46 @@ export class MatchResultModalComponent {
   // regardless of who is viewing, so the result reads the same and is equally
   // clear to the winner and the loser.
   readonly matchupSummary = computed(() => {
+    // Read currentLang signal to ensure reactivity
+    this.translationService.currentLang();
     if (this.isSuddenDeath()) {
-      return `${this.gameState().player.name} and ${this.gameState().opponent.name} tied.`;
+      return this.translationService.translate('RESULT_MODAL.TIED_MATCHUP')
+        .replace('{player1}', this.gameState().player.name)
+        .replace('{player2}', this.gameState().opponent.name);
     }
     const winner = this.winnerName();
     const loser = this.loserName();
-    return winner && loser ? `${winner} defeated ${loser}` : '';
+    if (winner && loser) {
+      return this.translationService.translate('RESULT_MODAL.DEFEATED_MATCHUP')
+        .replace('{winner}', winner)
+        .replace('{loser}', loser);
+    }
+    return '';
   });
 
   readonly resultDescription = computed(() => {
+    // Read currentLang signal to ensure reactivity
+    this.translationService.currentLang();
     const victoryType = this.gameState().victoryType;
     if (!victoryType) return '';
     if (victoryType === 'SUDDEN_DEATH') {
-      return VICTORY_DESCRIPTIONS.SUDDEN_DEATH('', '');
+      return this.translationService.translate('RESULT_MODAL.DESC_SUDDEN_DEATH');
     }
     const winner = this.winnerName();
     const loser = this.loserName();
     if (!winner || !loser) return '';
-    return VICTORY_DESCRIPTIONS[victoryType](winner, loser);
+
+    // Explicit map: backend enum value → i18n key
+    const keyMap: Record<string, string> = {
+      PRIZES: 'RESULT_MODAL.DESC_PRIZES',
+      KNOCKOUT_NO_BENCH: 'RESULT_MODAL.DESC_NO_BENCH',
+      DECK_OUT: 'RESULT_MODAL.DESC_DECK_OUT',
+      SURRENDER: 'RESULT_MODAL.DESC_SURRENDER'
+    };
+    const key = keyMap[victoryType] ?? 'RESULT_MODAL.DESC_PRIZES';
+    return this.translationService.translate(key)
+      .replace('{winner}', winner)
+      .replace('{loser}', loser);
   });
 
   constructor() {

@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.dtos.request.DeckRequest;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckResponse;
 import ar.edu.utn.frc.tup.piii.dtos.response.DeckSummaryDTO;
 import ar.edu.utn.frc.tup.piii.entities.Deck;
+import ar.edu.utn.frc.tup.piii.entities.User;
 
 import java.util.List;
 
@@ -55,4 +56,12 @@ public interface DeckService {
      * Usado por Member 3, Member 4 y Member 5.
      */
     Deck getEntityById(Long deckId);
+
+    /**
+     * Creates a default starter deck for a newly registered user.
+     * Excludes ACE_SPEC cards (which are removed from the project anyway).
+     *
+     * @param user the newly created user
+     */
+    void createDefaultDeckForUser(User user);
 }

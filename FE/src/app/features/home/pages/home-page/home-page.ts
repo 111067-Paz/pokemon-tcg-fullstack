@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, inject, signal, OnInit, OnDestroy }
 import { Router } from '@angular/router';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { LoginComponent } from '../../../auth/pages/login/login';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
   imports: [
     ModalComponent,
-    LoginComponent
+    LoginComponent,
+    TranslatePipe
   ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',

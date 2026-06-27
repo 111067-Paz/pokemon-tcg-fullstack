@@ -4,11 +4,12 @@ import { NgClass } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CardFilters } from '../../domain/card.model';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-card-filters',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass],
+  imports: [ReactiveFormsModule, NgClass, TranslatePipe],
   templateUrl: './card-filters.component.html',
   styleUrl: './card-filters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

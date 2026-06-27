@@ -88,19 +88,21 @@ class WaterPokemonAttacksTest {
 
     @Test
     void testClampCrushAttackEffect() {
-        ClampCrushAttackEffect strategy = new ClampCrushAttackEffect();
+        ClampCrushAttackEffect strategy = new ClampCrushAttackEffect(coinFlipper);
         assertTrue(strategy.supports("Clamp Crush"));
 
         CardInstance energy = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Fire Energy").build());
         defender.getAttachedEnergies().add(energy);
 
-        // If no coin flip event or coin flip tails
+        // If coin flip tails
+        when(coinFlipper.flipCoin()).thenReturn(false);
         AttackContext context = new AttackContext(gameState, 1L, "Clamp Crush", 30);
         strategy.execute(context);
         assertEquals(1, defender.getAttachedEnergies().size());
 
-        // If coin flip heads event is present
-        context.getEvents().add(new GameEvent("COIN_FLIP", "Attack effect flip: HEADS", 1L));
+        // If coin flip heads
+        when(coinFlipper.flipCoin()).thenReturn(true);
+        context = new AttackContext(gameState, 1L, "Clamp Crush", 30);
         strategy.execute(context);
         assertTrue(defender.getAttachedEnergies().isEmpty());
         assertEquals(1, player2.getDiscardPile().size());

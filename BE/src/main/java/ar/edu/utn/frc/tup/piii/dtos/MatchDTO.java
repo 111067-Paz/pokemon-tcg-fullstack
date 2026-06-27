@@ -21,6 +21,7 @@ public record MatchDTO(
     boolean player1Ready,
     boolean player2Ready,
     LocalDateTime createdAt,
-    LocalDateTime updatedAt
+    LocalDateTime updatedAt,
+    String name
 ) {
 }

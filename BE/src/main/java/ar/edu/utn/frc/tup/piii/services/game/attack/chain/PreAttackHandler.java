@@ -13,13 +13,8 @@ public class PreAttackHandler extends AttackHandler {
 
     private final CoinFlipper coinFlipper;
 
-    @Autowired
     public PreAttackHandler(CoinFlipper coinFlipper) {
         this.coinFlipper = coinFlipper;
-    }
-
-    public PreAttackHandler() {
-        this.coinFlipper = new CoinFlipService();
     }
 
     @Override

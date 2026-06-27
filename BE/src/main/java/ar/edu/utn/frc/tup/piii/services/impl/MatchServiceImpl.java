@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.dtos.CreateMatchRequest;
 import ar.edu.utn.frc.tup.piii.dtos.JoinMatchRequest;
 import ar.edu.utn.frc.tup.piii.dtos.LobbyMatchDTO;
 import ar.edu.utn.frc.tup.piii.dtos.MatchDTO;
+import ar.edu.utn.frc.tup.piii.dtos.response.MatchHistoryEntryDTO;
 import ar.edu.utn.frc.tup.piii.entities.Deck;
 import ar.edu.utn.frc.tup.piii.entities.MatchEntity;
 import ar.edu.utn.frc.tup.piii.entities.User;
@@ -61,6 +62,9 @@ public class MatchServiceImpl implements MatchService {
         matchEntity.setPlayer2(null);
         matchEntity.setDeck1(deck);
         matchEntity.setDeck2(null);
+        matchEntity.setName(request.name() != null && !request.name().isBlank()
+                ? request.name()
+                : "Match of " + player.getUsername());
 
         MatchEntity savedEntity = matchRepository.save(matchEntity);
         return matchMapper.toDTO(savedEntity);
@@ -137,6 +141,46 @@ public class MatchServiceImpl implements MatchService {
         }
 
         matchRepository.delete(matchEntity);
+    }
+
+    @Override
+    public List<MatchHistoryEntryDTO> getMatchHistory(Long userId) {
+        return matchRepository.findFinishedMatchesForUser(userId).stream()
+                .map(match -> toHistoryEntry(match, userId))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<MatchDTO> getCurrentMatches(Long userId) {
+        return matchRepository.findCurrentMatchesForUser(userId).stream()
+                .map(matchMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+
+    // Resolves WON/LOST/DRAW relative to the requesting user — never assumes
+    // "the opponent" or "the winner" without checking which side userId is on,
+    // since the same match reads as a win for one player and a loss for the
+    // other (see the equivalent perspective bug fixed on the FE result modal).
+    private MatchHistoryEntryDTO toHistoryEntry(MatchEntity match, Long userId) {
+        User opponent = Objects.equals(match.getPlayer1().getId(), userId) ? match.getPlayer2() : match.getPlayer1();
+
+        MatchHistoryEntryDTO.MatchResult result;
+        if (match.getWinner() == null) {
+            result = MatchHistoryEntryDTO.MatchResult.DRAW;
+        } else if (Objects.equals(match.getWinner().getId(), userId)) {
+            result = MatchHistoryEntryDTO.MatchResult.WON;
+        } else {
+            result = MatchHistoryEntryDTO.MatchResult.LOST;
+        }
+
+        return MatchHistoryEntryDTO.builder()
+                .matchId(match.getId())
+                .opponentUsername(opponent.getUsername())
+                .result(result)
+                .victoryType(match.getVictoryType())
+                .finishedAt(match.getUpdatedAt())
+                .build();
     }
 
     private void verifyDeckOwnership(Deck deck, Long userId) {
