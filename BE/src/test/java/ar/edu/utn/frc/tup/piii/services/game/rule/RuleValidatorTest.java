@@ -86,6 +86,9 @@ class RuleValidatorTest {
         gameState.setTurnPhase(TurnPhase.MAIN);
         gameState.setFirstTurnOfGame(false);
         gameState.setTurnNumber(2);
+
+        // Default lenient stubbing for trainer strategies to keep other tests passing
+        lenient().when(cardEffectStrategyResolver.hasStrategyFor(any(CardDTO.class))).thenReturn(true);
     }
 
     @Test
@@ -499,6 +502,29 @@ class RuleValidatorTest {
         ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
 
         assertTrue(result.valid());
+    }
+
+    @Test
+    void validatePlayTrainer_Item_NoStrategyFound() {
+        when(turnManager.currentPhaseState(gameState)).thenReturn(turnPhaseState);
+        when(turnPhaseState.canPlayTrainer()).thenReturn(true);
+
+        UUID cardId = UUID.randomUUID();
+        CardDTO itemDef = CardDTO.builder()
+                .name("Unknown Trainer Card")
+                .supertype(CardSupertype.TRAINER)
+                .trainerSubtype(TrainerSubtype.ITEM)
+                .build();
+        player1.getHand().add(new CardInstance(cardId, itemDef));
+
+        // Stub the resolver to return false for this specific card
+        when(cardEffectStrategyResolver.hasStrategyFor(itemDef)).thenReturn(false);
+
+        ValidationResult result = ruleValidator.validateAction(gameState, p1Id, new PlayItem(cardId.toString(), null));
+
+        assertFalse(result.valid());
+        assertEquals(RuleViolation.WRONG_PHASE, result.errorCode());
+        assertTrue(result.message().contains("No card effect strategy found"));
     }
 
     @Test

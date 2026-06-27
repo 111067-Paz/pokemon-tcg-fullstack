@@ -9,6 +9,7 @@ import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
+import ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,7 @@ public class GameSetupService {
 
     private final MatchCoinFlipService coinFlipService;
     private final MulliganService mulliganService;
+    private final TurnManager turnManager;
 
     /**
      * Sets up a new game state for a match (legacy synchronous method).
@@ -127,6 +129,11 @@ public class GameSetupService {
         PlayerState player1 = gameState.getPlayer1State();
         PlayerState player2 = gameState.getPlayer2State();
 
+        // RF-01a: bonus cards accrued from the opponent's mulligans are drawn only now,
+        // once both players have placed their Active Pokemon, before prizes are dealt.
+        mulliganService.grantPendingBonusDraws(player1);
+        mulliganService.grantPendingBonusDraws(player2);
+
         separatePrizeCards(player1);
         separatePrizeCards(player2);
 
@@ -140,6 +147,7 @@ public class GameSetupService {
         }
 
         gameState.setStatus(GameStatus.ACTIVE);
+        turnManager.startTurn(gameState);
     }
 
     private PlayerState getPlayerState(GameState state, Long playerId) {

@@ -155,8 +155,16 @@ public class MatchPlayService {
             }
         }
 
-        // d. Publish secure views and independent events via WebSocket
-        webSocketEventPublisher.publishGameResult(matchId, result.getUpdatedState(), result.getEvents());
+        // d. Publish secure views and independent events via WebSocket.
+        // This is a best-effort side effect, not caught up in the @Transactional boundary:
+        // the snapshot, status sync and audit log above are already valid and persisted.
+        // A transient WS/broker failure here must NOT roll back that already-correct state
+        // (the client can recover the latest state via reconnectPlayer/polling).
+        try {
+            webSocketEventPublisher.publishGameResult(matchId, result.getUpdatedState(), result.getEvents());
+        } catch (Exception e) {
+            log.error("Failed to publish WebSocket update for match {}: {}", matchId, e.getMessage(), e);
+        }
     }
 
     /**

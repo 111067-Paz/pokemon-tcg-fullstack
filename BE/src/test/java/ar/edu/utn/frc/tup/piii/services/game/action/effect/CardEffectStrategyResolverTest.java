@@ -33,4 +33,21 @@ class CardEffectStrategyResolverTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("No card effect strategy found for card: Ultra Ball");
     }
+
+    @Test
+    void hasStrategyFor_shouldReturnTrueForSupportedCards() {
+        CardDTO potion = CardDTO.builder().name("Potion").build();
+        CardDTO tierno = CardDTO.builder().name("Tierno").build();
+
+        assertThat(resolver.hasStrategyFor(potion)).isTrue();
+        assertThat(resolver.hasStrategyFor(tierno)).isTrue();
+    }
+
+    @Test
+    void hasStrategyFor_shouldReturnFalseForUnsupportedCardsAndNull() {
+        CardDTO ultraBall = CardDTO.builder().name("Ultra Ball").build();
+
+        assertThat(resolver.hasStrategyFor(ultraBall)).isFalse();
+        assertThat(resolver.hasStrategyFor(null)).isFalse();
+    }
 }

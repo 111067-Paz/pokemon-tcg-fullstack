@@ -70,11 +70,11 @@ public class GlobalExceptionHandler {
         log.warn("Deck validation error: {}", exception.getMessage());
         ErrorApi errorResponse = ErrorApi.builder()
                 .timestamp(LocalDateTime.now().format(FORMATTER))
-                .status(HttpStatus.NOT_FOUND.value())
-                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
                 .message(exception.getMessage())
                 .build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -129,6 +129,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DisabledException.class)
     public ResponseEntity<ErrorApi> handleDisabled(DisabledException ex) {
         return error(HttpStatus.UNAUTHORIZED, "Account is disabled.");
+    }
+
+    // ── Invalid State Transitions ──────────────────────────────────────
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorApi> handleIllegalState(IllegalStateException ex) {
+        log.warn("Illegal state transition: {}", ex.getMessage());
+        return error(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     // ── Concurrency y Optimistic Locking ──────────────────────────────

@@ -14,7 +14,8 @@ import java.util.List;
  * Service responsible for handling the Mulligan rule (RF-01a).
  * If a player's initial hand contains no Basic Pokemon, they must reveal their hand,
  * shuffle it back into their deck, and draw 7 new cards.
- * The opponent may draw an extra card for each mulligan.
+ * The opponent accrues an extra card per mulligan, drawn only once both players
+ * have placed their Active Pokemon (granted in GameSetupService.finalizeSetup).
  */
 @Service
 public class MulliganService {
@@ -29,10 +30,11 @@ public class MulliganService {
     /**
      * Applies a single mulligan step for a player.
      * @param player The player performing the mulligan.
-     * @param opponent The opponent who receives an extra card.
+     * @param opponent The opponent who accrues an extra card, granted later at setup finalization.
      */
     public void applyMulligan(PlayerState player, PlayerState opponent) {
-        player.setMulliganCount(player.getMulliganCount() + 1);
+        int playerMulliganCountBefore = player.getMulliganCount();
+        player.setMulliganCount(playerMulliganCountBefore + 1);
         
         // 1. Return hand to deck
         List<CardInstance> currentDeck = new ArrayList<>(player.getDeck());
@@ -50,10 +52,23 @@ public class MulliganService {
             player.getHand().add(player.getDeck().pollFirst());
         }
 
-        // 4. Opponent draws 1 extra card per mulligan
-        if (!opponent.getDeck().isEmpty()) {
-            opponent.getHand().add(opponent.getDeck().pollFirst());
+        // 4. Opponent accrues 1 extra card per mulligan only if they do not need a mulligan
+        // and did not perform a mulligan in this or a later round.
+        if (!needsMulligan(opponent) && opponent.getMulliganCount() <= playerMulliganCountBefore) {
+            opponent.setPendingMulliganBonusDraws(opponent.getPendingMulliganBonusDraws() + 1);
         }
+    }
+
+    /**
+     * Draws the cards accrued via {@link #applyMulligan} for a player and resets the counter.
+     * Must be called once both players have placed their Active Pokemon, before prizes are dealt.
+     */
+    public void grantPendingBonusDraws(PlayerState player) {
+        int pending = player.getPendingMulliganBonusDraws();
+        for (int i = 0; i < pending && !player.getDeck().isEmpty(); i++) {
+            player.getHand().add(player.getDeck().pollFirst());
+        }
+        player.setPendingMulliganBonusDraws(0);
     }
 
     /**

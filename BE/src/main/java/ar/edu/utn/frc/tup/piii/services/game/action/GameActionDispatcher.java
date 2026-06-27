@@ -51,7 +51,7 @@ public class GameActionDispatcher {
                         : state.getPlayer1State();
 
                 mulliganService.applyMulligan(player, opponent);
-                events.add(new GameEvent("MULLIGAN", "Player took a Mulligan. Opponent drew an extra card.", playerId));
+                events.add(new GameEvent("MULLIGAN", "Player took a Mulligan. Opponent will draw an extra card once setup is finalized.", playerId));
 
                 if (!mulliganService.needsMulligan(state.getPlayer1State()) && !mulliganService.needsMulligan(state.getPlayer2State())) {
                     state.setStatus(GameStatus.SETUP_PLACEMENT);

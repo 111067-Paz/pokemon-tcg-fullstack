@@ -1,0 +1,6 @@
+
+# Password del usuario de Neon (consola de Neon).
+spring.datasource.password=TU_PASSWORD_DE_NEON
+
+# Clave JWT en Base64, mínimo 256 bits. Generar una nueva, no reutilizar la del repo.
+jwt.secret=TU_JWT_SECRET_BASE64
