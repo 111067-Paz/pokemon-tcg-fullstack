@@ -325,6 +325,42 @@ export class LobbyWebSocketService implements LobbyTransport {
     await this.triggerImmediateRefresh();
   }
 
+  async deleteMatch(roomId: string): Promise<void> {
+    const currentPlayer = this.authService.currentPlayer();
+    if (!currentPlayer) return;
+
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(`${this.apiPrefix}/${roomId}?userId=${currentPlayer.userId}`, this.getHeaders())
+      );
+      console.log(`[Lobby] Deleted match ${roomId}`);
+      
+      // Refresh matches list immediately
+      await this.triggerImmediateRefresh();
+    } catch (e) {
+      console.error('[Lobby] Failed to delete match', e);
+      throw e;
+    }
+  }
+
+  async surrenderMatch(roomId: string): Promise<void> {
+    const currentPlayer = this.authService.currentPlayer();
+    if (!currentPlayer) return;
+
+    try {
+      await firstValueFrom(
+        this.http.post<void>(`${this.apiPrefix}/${roomId}/surrender?userId=${currentPlayer.userId}`, {}, this.getHeaders())
+      );
+      console.log(`[Lobby] Surrendered match ${roomId}`);
+      
+      // Refresh matches list immediately
+      await this.triggerImmediateRefresh();
+    } catch (e) {
+      console.error('[Lobby] Failed to surrender match', e);
+      throw e;
+    }
+  }
+
   async setReady(roomId: string, isReady: boolean): Promise<void> {
     // POST to the backend which uses the JWT token to identify the player
     const url = `/api/game/${roomId}/setup/ready`;

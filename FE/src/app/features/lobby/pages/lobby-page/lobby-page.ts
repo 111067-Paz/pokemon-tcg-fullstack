@@ -192,6 +192,30 @@ export class LobbyPage {
     }
   }
 
+  async deleteMatch(roomId: string): Promise<void> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    try {
+      await this.lobbyService.deleteMatch(roomId);
+    } catch (err: any) {
+      this.errorMessage.set(err.message ?? 'Failed to delete match');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async surrenderMatch(roomId: string): Promise<void> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    try {
+      await this.lobbyService.surrenderMatch(roomId);
+    } catch (err: any) {
+      this.errorMessage.set(err.message ?? 'Failed to surrender match');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
   goToGame(matchId: string): void {
     this.router.navigate(['/game', matchId]);
   }

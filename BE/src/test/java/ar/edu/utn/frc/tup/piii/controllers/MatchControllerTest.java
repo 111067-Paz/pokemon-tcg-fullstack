@@ -10,6 +10,7 @@ import ar.edu.utn.frc.tup.piii.exceptions.PlayerAlreadyInMatchException;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
+import ar.edu.utn.frc.tup.piii.services.match.MatchPlayService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,11 +50,14 @@ class MatchControllerTest {
     @Mock
     private GameLogService gameLogService;
 
+    @Mock
+    private MatchPlayService matchPlayService;
+
     private MatchController matchController;
 
     @BeforeEach
     void setUp() {
-        matchController = new MatchController(matchService, userService, gameLogService);
+        matchController = new MatchController(matchService, userService, gameLogService, matchPlayService);
     }
 
     @Test

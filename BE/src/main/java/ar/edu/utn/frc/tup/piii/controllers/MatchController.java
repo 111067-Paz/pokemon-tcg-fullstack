@@ -10,6 +10,8 @@ import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
+import ar.edu.utn.frc.tup.piii.services.match.MatchPlayService;
+import ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -37,11 +39,13 @@ public class MatchController {
     private final MatchService matchService;
     private final UserService userService;
     private final GameLogService gameLogService;
+    private final MatchPlayService matchPlayService;
 
-    public MatchController(MatchService matchService, UserService userService, GameLogService gameLogService) {
+    public MatchController(MatchService matchService, UserService userService, GameLogService gameLogService, MatchPlayService matchPlayService) {
         this.matchService = matchService;
         this.userService = userService;
         this.gameLogService = gameLogService;
+        this.matchPlayService = matchPlayService;
     }
 
     /**
@@ -178,6 +182,15 @@ public class MatchController {
         Long userId = resolveAuthenticatedUserId(userDetails);
         matchService.deleteMatch(id, userId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/surrender")
+    @Operation(summary = "Surrender match from Lobby", description = "Allows a player to surrender an active match directly from the Lobby")
+    public ResponseEntity<Void> surrenderMatch(@PathVariable Long id,
+                                               @AuthenticationPrincipal UserDetails userDetails) {
+        Long userId = resolveAuthenticatedUserId(userDetails);
+        matchPlayService.executePlayerAction(id, userId, new SurrenderRequest());
+        return ResponseEntity.ok().build();
     }
 
     private Long resolveAuthenticatedUserId(UserDetails userDetails) {
