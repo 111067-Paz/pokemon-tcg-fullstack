@@ -257,9 +257,11 @@
         >
           <div class="flex items-center gap-3">
             <img
-              [src]="option.imageUrlSmall"
+              [ngSrc]="option.imageUrlSmall"
               [alt]="option.name"
               class="w-10 h-14 object-contain rounded-md"
+              width="40"
+              height="56"
             />
             <div>
               <div class="flex items-center gap-2">
@@ -304,9 +306,11 @@
         >
           <div class="flex items-center gap-3">
             <img
-              [src]="benchPk.card.imageUrlSmall"
+              [ngSrc]="benchPk.card.imageUrlSmall"
               [alt]="benchPk.card.name"
               class="w-10 h-14 object-contain rounded-md"
+              width="40"
+              height="56"
             />
             <div>
               <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-pink-300 transition-colors">
@@ -353,9 +357,11 @@
               
               <div class="relative w-36 h-48 flex items-center justify-center bg-slate-950/40 rounded-lg p-1.5 border border-white/5 group-hover:border-emerald-500/20 transition-colors">
                 <img 
-                  [src]="benchPk.card.imageUrlSmall" 
+                  [ngSrc]="benchPk.card.imageUrlSmall" 
                   [alt]="benchPk.card.name" 
                   class="w-full h-full object-contain rounded-md filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)] transform group-hover:scale-105 transition-transform duration-300"
+                  width="144"
+                  height="192"
                 />
               </div>
 
@@ -455,9 +461,11 @@
         >
           <div class="flex items-center gap-3">
             <img
-              [src]="benchPk.card.imageUrlSmall"
+              [ngSrc]="benchPk.card.imageUrlSmall"
               [alt]="benchPk.card.name"
               class="w-10 h-14 object-contain rounded-md"
+              width="40"
+              height="56"
             />
             <div>
               <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
@@ -605,9 +613,11 @@
           >
             <div class="flex items-center gap-3">
               <img
-                [src]="benchPk.card?.imageUrlSmall || ''"
+                [ngSrc]="benchPk.card?.imageUrlSmall || ''"
                 [alt]="benchPk.card?.name || ''"
                 class="w-10 h-14 object-contain rounded-md"
+                width="40"
+                height="56"
               />
               <div class="text-left">
                 <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
@@ -670,9 +680,11 @@
         >
           <div class="flex items-center gap-3">
             <img 
-              [src]="option.imageUrlSmall" 
+              [ngSrc]="option.imageUrlSmall" 
               [alt]="option.name" 
               class="w-10 h-14 object-contain rounded-md"
+              width="40"
+              height="56"
             />
             <div>
               <div class="flex items-center gap-2">
@@ -706,10 +718,10 @@
             <div class="coin-wrapper-small">
               <div class="coin-small" [class]="coin.animClass">
                 <div class="side-small heads-small flex items-center justify-center rounded-full bg-void shadow-indigo-glow border border-indigo-500/30">
-                  <img src="/CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" />
+                  <img ngSrc="/CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" width="64" height="64" />
                 </div>
                 <div class="side-small tails-small flex items-center justify-center rounded-full bg-void shadow-purple-glow border border-purple-500/30">
-                  <img src="/CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" />
+                  <img ngSrc="/CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" width="64" height="64" />
                 </div>
               </div>
             </div>

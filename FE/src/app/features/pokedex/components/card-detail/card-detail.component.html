@@ -3,9 +3,12 @@
   <!-- 1. Card image in detail -->
   <figure class="w-full md:w-1/2 flex flex-col items-center justify-center bg-void/30 p-4 rounded-xl border border-white/5 max-w-[260px] mx-auto md:mx-0 gap-2">
     <img 
-      [src]="card().imageUrlLarge" 
+      [ngSrc]="card().imageUrlLarge" 
       [alt]="'Detailed illustration of ' + card().name"
       class="w-full h-auto object-contain rounded-lg shadow-xl"
+      width="260"
+      height="364"
+      priority
     />
     @if (card().apiId) {
       <figcaption class="text-[10px] text-slate-500 font-mono tracking-wider">

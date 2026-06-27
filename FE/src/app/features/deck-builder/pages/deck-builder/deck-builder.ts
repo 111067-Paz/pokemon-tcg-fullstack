@@ -11,6 +11,7 @@ import { CardDetailComponent } from '../../../pokedex/components/card-detail/car
 import { Card, CardFilters } from '../../../pokedex/domain/card.model';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import {NgOptimizedImage} from '@angular/common';
 export interface EditableDeckCard {
   cardApiId: string;
   cardName: string;
@@ -23,7 +24,7 @@ export interface EditableDeckCard {
 @Component({
   selector: 'app-deck-builder',
   standalone: true,
-  imports: [CardFiltersComponent, ModalComponent, CardItemComponent, CardDetailComponent, TranslatePipe],
+  imports: [CardFiltersComponent, ModalComponent, CardItemComponent, CardDetailComponent, TranslatePipe, NgOptimizedImage],
   templateUrl: './deck-builder.html',
   styleUrl: './deck-builder.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -241,7 +242,7 @@ export class DeckBuilderComponent implements OnDestroy {
     while (parent) {
       const style = window.getComputedStyle(parent);
       if (
-        (style.overflow === 'auto' || style.overflowY === 'auto' || 
+        (style.overflow === 'auto' || style.overflowY === 'auto' ||
         style.overflow === 'scroll' || style.overflowY === 'scroll') &&
         !parent.classList.contains('scrollable-catalog')
       ) {
@@ -416,13 +417,13 @@ export class DeckBuilderComponent implements OnDestroy {
       }
 
       this.deckResource.reload(); // Reload resource to refresh headers (Válido / Borrador)
-      
+
       // Redirect to decks view
       await this.router.navigate(['/decks']);
     } catch (err: any) {
       console.error('Error saving or validating deck:', err);
       this.isSaving.set(false);
-      
+
       // Extract detailed error message from response
       let errMsg = 'Could not save the deck. Please check the game rules.';
       if (err?.message) {

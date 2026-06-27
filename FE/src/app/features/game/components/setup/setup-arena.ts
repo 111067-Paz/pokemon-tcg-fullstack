@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { GameStateService } from '../../services/game-state.service';
 import { ActionService } from '../../../../core/services/action.service';
 import { AlertService } from '../../../../core/services/alert.service';
@@ -10,7 +11,8 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
   selector: 'app-setup-arena',
   imports: [
     MulliganModalComponent,
-    TranslatePipe
+    TranslatePipe,
+    NgOptimizedImage
   ],
   templateUrl: './setup-arena.html',
   styleUrl: './setup-arena.css',
