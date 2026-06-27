@@ -128,7 +128,7 @@ export class BoardPage implements OnInit {
 
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
-  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string[] }[]>([]);
+  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string[]; text?: string }[]>([]);
 
   // Forced-switch target selection states (e.g. Volbeat's "Luring Glow")
   readonly isSwitchTargetSelectionOpen = signal(false);
@@ -970,7 +970,7 @@ export class BoardPage implements OnInit {
     });
   }
 
-  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string[] }[]): void {
+  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string[]; text?: string }[]): void {
     this.attackOptions.set(options);
     this.isAttackSelectionOpen.set(true);
   }
@@ -1380,7 +1380,8 @@ export class BoardPage implements OnInit {
         index: index,
         name: att.name,
         damage: damageVal ? String(damageVal) : '0',
-        cost: Array.isArray(costArray) ? costArray.map((c: any) => String(c)) : []
+        cost: Array.isArray(costArray) ? costArray.map((c: any) => String(c)) : [],
+        text: att.text || att.effectText || ''
       };
     });
 

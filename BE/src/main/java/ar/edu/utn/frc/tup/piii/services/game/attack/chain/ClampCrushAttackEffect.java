@@ -3,11 +3,16 @@ package ar.edu.utn.frc.tup.piii.services.game.attack.chain;
 import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
+import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class ClampCrushAttackEffect implements AttackEffectStrategy {
+
+    private final CoinFlipper coinFlipper;
 
     @Override
     public boolean supports(String attackName) {
@@ -20,9 +25,8 @@ public class ClampCrushAttackEffect implements AttackEffectStrategy {
             return;
         }
 
-        // Check if coin flip in StatusEffectManager was heads
-        boolean coinHeads = context.getEvents().stream()
-                .anyMatch(e -> "COIN_FLIP".equals(e.getType()) && e.getMessage().contains("HEADS"));
+        boolean coinHeads = coinFlipper.flipCoin();
+        context.getEvents().add(new GameEvent("COIN_FLIP", "Clamp Crush coin flip: " + (coinHeads ? "HEADS" : "TAILS"), context.getAttackerPlayer().getUserId()));
 
         if (coinHeads) {
             PokemonInPlay defender = context.getActiveDefender();

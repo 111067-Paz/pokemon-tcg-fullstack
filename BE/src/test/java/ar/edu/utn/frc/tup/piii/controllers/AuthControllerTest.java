@@ -16,11 +16,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import ar.edu.utn.frc.tup.piii.exceptions.GlobalExceptionHandler;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -43,7 +45,9 @@ class AuthControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(authController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(authController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
         objectMapper = new ObjectMapper();
         mockUser = new User("testuser", "test@example.com", "encodedPass");
         setField(mockUser, "id", 1L);
@@ -98,5 +102,38 @@ class AuthControllerTest {
         verify(authenticationManager).authenticate(any());
         verify(userService).getEntityByEmail("test@example.com");
         verify(jwtService).generateToken("test@example.com");
+    }
+
+    @Test
+    void register_withInvalidPayload_shouldReturnBadRequest() throws Exception {
+        CreateUserRequest request = new CreateUserRequest("", "not-an-email", "short");
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed for request payload"))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.errors[?(@.field == 'username')].code").value(hasItems("NOT_BLANK", "INVALID_SIZE")))
+                .andExpect(jsonPath("$.errors[?(@.field == 'email')].code").value(hasItem("INVALID_EMAIL")))
+                .andExpect(jsonPath("$.errors[?(@.field == 'password')].code").value(hasItem("INVALID_SIZE")));
+
+        verify(userService, never()).create(any());
+    }
+
+    @Test
+    void login_withInvalidPayload_shouldReturnBadRequest() throws Exception {
+        LoginRequest request = new LoginRequest("not-an-email", "");
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed for request payload"))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.errors[?(@.field == 'email')].code").value(hasItem("INVALID_EMAIL")))
+                .andExpect(jsonPath("$.errors[?(@.field == 'password')].code").value(hasItem("NOT_BLANK")));
+
+        verify(authenticationManager, never()).authenticate(any());
     }
 }

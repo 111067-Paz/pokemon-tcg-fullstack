@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, computed, resource, linkedSignal, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, resource, linkedSignal, effect, OnDestroy, NgZone, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -27,12 +27,18 @@ export interface EditableDeckCard {
   styleUrl: './deck-builder.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DeckBuilderComponent {
+export class DeckBuilderComponent implements OnDestroy {
   private readonly deckService = inject(DeckService);
   private readonly authService = inject(AuthService);
   private readonly cardService = inject(CardService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly ngZone = inject(NgZone);
+  private readonly elementRef = inject(ElementRef);
+
+  private readonly originalOverflows = new Map<HTMLElement, string>();
+  private originalBodyOverflow = '';
+  private originalHtmlOverflow = '';
 
   // Active player info
   readonly player = computed(() => this.authService.currentPlayer());
@@ -72,6 +78,30 @@ export class DeckBuilderComponent {
   readonly isSaving = signal(false);
   readonly saveError = signal<string | null>(null);
   readonly saveSuccess = signal<boolean>(false);
+  readonly showScrollToTop = signal(false);
+
+  onWindowScroll(): void {
+    const scrollContainer = document.querySelector('.scrollable-catalog');
+    const scrollOffset = scrollContainer ? scrollContainer.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
+    this.ngZone.run(() => {
+      this.showScrollToTop.set(scrollOffset > 300);
+    });
+  }
+
+  scrollToTop(): void {
+    const scrollContainer = document.querySelector('.scrollable-catalog');
+    if (scrollContainer) {
+      scrollContainer.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+  }
 
   // linkedSignal: Sychronizes with the server-loaded mazo,
   // and enables sychronous cancel/discard changes.
@@ -195,11 +225,47 @@ export class DeckBuilderComponent {
     return matched ? matched.quantity : 0;
   }
 
+  private readonly scrollListener = () => this.onWindowScroll();
+
   constructor() {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.deckId.set(Number(idParam));
     }
+    // Listen to scroll events on document in capture phase
+    document.addEventListener('scroll', this.scrollListener, true);
+
+    // Recursively find parent scrolling containers and disable them
+    let parent = this.elementRef.nativeElement.parentElement;
+    while (parent) {
+      const style = window.getComputedStyle(parent);
+      if (
+        (style.overflow === 'auto' || style.overflowY === 'auto' || 
+        style.overflow === 'scroll' || style.overflowY === 'scroll') &&
+        !parent.classList.contains('scrollable-catalog')
+      ) {
+        this.originalOverflows.set(parent, parent.style.overflowY || style.overflowY);
+        parent.style.overflowY = 'hidden';
+      }
+      parent = parent.parentElement;
+    }
+
+    // Also disable body and html scrolls
+    this.originalBodyOverflow = document.body.style.overflowY;
+    document.body.style.overflowY = 'hidden';
+    this.originalHtmlOverflow = document.documentElement.style.overflowY;
+    document.documentElement.style.overflowY = 'hidden';
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('scroll', this.scrollListener, true);
+    // Restore original scroll overflow configurations on parents
+    this.originalOverflows.forEach((originalVal, el) => {
+      el.style.overflowY = originalVal;
+    });
+    this.originalOverflows.clear();
+    document.body.style.overflowY = this.originalBodyOverflow;
+    document.documentElement.style.overflowY = this.originalHtmlOverflow;
   }
 
   showCardDetail(card: Card): void {
@@ -349,6 +415,9 @@ export class DeckBuilderComponent {
       }
 
       this.deckResource.reload(); // Reload resource to refresh headers (Válido / Borrador)
+      
+      // Redirect to decks view
+      await this.router.navigate(['/decks']);
     } catch (err: any) {
       console.error('Error saving or validating deck:', err);
       this.isSaving.set(false);
