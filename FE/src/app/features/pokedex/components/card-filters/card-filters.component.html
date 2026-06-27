@@ -1,7 +1,7 @@
 <section aria-labelledby="filter-section-title" class="bg-glass-navy/50 border border-white/8 rounded-2xl p-6 mb-8 backdrop-blur-md">
 
   <!-- Visually hidden section title for screen readers -->
-  <h2 id="filter-section-title" class="sr-only">Card Search Filters</h2>
+  <h2 id="filter-section-title" class="sr-only">{{ 'POKEDEX.TITLE' | translate }} Filters</h2>
 
   <!-- Reactive Form linked to FormGroup instance in TS -->
   <form [formGroup]="filterForm" class="grid grid-cols-1 sm:grid-cols-4 gap-6">
@@ -9,13 +9,13 @@
     <!-- 1. Search by Name -->
     <div class="flex flex-col gap-2">
       <label for="search-name" class="font-outfit text-sm text-slate-400 font-semibold">
-        Search by name
+        {{ 'POKEDEX.FILTER_SEARCH_NAME' | translate }}
       </label>
       <input
         id="search-name"
         type="text"
         formControlName="name"
-        placeholder="e.g. Pikachu, Fire Energy..."
+        [placeholder]="'POKEDEX.SEARCH_PLACEHOLDER' | translate"
         class="h-11 px-4 bg-void/50 border border-white/8 rounded-lg text-slate-100 font-sans text-sm focus:border-cyber-indigo/60 focus:outline-none transition-colors"
       />
     </div>
@@ -23,7 +23,7 @@
     <!-- 2. Filter by Supertype (Pokémon, Trainer, Energy) (Custom Accessible Dropdown) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-supertype" class="font-outfit text-sm text-slate-400 font-semibold">
-        Card Type
+        {{ 'POKEDEX.FILTER_CARD_TYPE' | translate }}
       </label>
       
       <!-- Trigger button with full ARIA (WAI-ARIA Listbox Pattern) -->
@@ -40,10 +40,10 @@
         <span class="flex items-center gap-2.5">
           @if (filterForm.get('supertype')?.value; as selectedSupertype) {
             <span class="font-semibold text-slate-200">
-              {{ selectedSupertype === 'POKEMON' ? 'Pokémon' : selectedSupertype === 'TRAINER' ? 'Trainer' : 'Energy' }}
+              {{ selectedSupertype === 'POKEMON' ? ('POKEDEX.FILTER_POKEMON' | translate) : selectedSupertype === 'TRAINER' ? ('POKEDEX.FILTER_TRAINER' | translate) : ('POKEDEX.FILTER_ENERGY' | translate) }}
             </span>
           } @else {
-            <span class="text-slate-400">Any Card</span>
+            <span class="text-slate-400">{{ 'POKEDEX.ANY_CARD' | translate }}</span>
           }
         </span>
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isSupertypeDropdownOpen()" aria-hidden="true">▼</span>
@@ -79,7 +79,7 @@
                 'hover:bg-white/5': filterForm.get('supertype')?.value
               }"
             >
-              Any Card
+              {{ 'POKEDEX.ANY_CARD' | translate }}
             </button>
           </li>
           @for (s of supertypes; track s.value) {
@@ -100,7 +100,7 @@
                 }"
               >
                 <span [class.font-semibold]="filterForm.get('supertype')?.value === s.value" [class.font-medium]="filterForm.get('supertype')?.value !== s.value">
-                  {{ s.label }}
+                  {{ 'POKEDEX.FILTER_' + s.value | translate }}
                 </span>
                 @if (filterForm.get('supertype')?.value === s.value) {
                   <span class="text-neon-emerald font-bold text-xs" aria-hidden="true">✓</span>
@@ -115,7 +115,7 @@
     <!-- 3. Filter by Energy Type (Custom Accessible Glassmorphic Dropdown) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-energy" class="font-outfit text-sm text-slate-400 font-semibold">
-        Energy Type
+        {{ 'POKEDEX.FILTER_ENERGY_TYPE' | translate }}
       </label>
       
       <!-- Trigger button with full ARIA -->
@@ -132,9 +132,9 @@
         <span class="flex items-center gap-2.5">
           @if (filterForm.get('type')?.value; as selectedType) {
             <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + selectedType.toLowerCase()" aria-hidden="true"></span>
-            <span class="font-semibold text-slate-200">{{ selectedType }}</span>
+            <span class="font-semibold text-slate-200">{{ 'POKEDEX.ENERGY_' + selectedType.toUpperCase() | translate }}</span>
           } @else {
-            <span class="text-slate-400">Any Type</span>
+            <span class="text-slate-400">{{ 'POKEDEX.ANY_TYPE' | translate }}</span>
           }
         </span>
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isEnergyDropdownOpen()" aria-hidden="true">▼</span>
@@ -170,7 +170,7 @@
                 'hover:bg-white/5': filterForm.get('type')?.value
               }"
             >
-              Any Type
+              {{ 'POKEDEX.ANY_TYPE' | translate }}
             </button>
           </li>
           @for (type of energyTypes; track type) {
@@ -193,7 +193,7 @@
                 <span class="flex items-center gap-2.5">
                   <span class="w-2.5 h-2.5 rounded-full" [class]="'energy-dot-small ' + type.toLowerCase()" aria-hidden="true"></span>
                   <span [class.font-semibold]="filterForm.get('type')?.value === type" [class.font-medium]="filterForm.get('type')?.value !== type">
-                    {{ type }}
+                    {{ 'POKEDEX.ENERGY_' + type.toUpperCase() | translate }}
                   </span>
                 </span>
                 @if (filterForm.get('type')?.value === type) {
@@ -209,7 +209,7 @@
     <!-- 4. Filter by Stage (Custom Accessible Dropdown) -->
     <div class="flex flex-col gap-2 relative custom-select-container font-sans">
       <label id="label-stage" class="font-outfit text-sm text-slate-400 font-semibold">
-        Stage
+        {{ 'POKEDEX.FILTER_STAGE' | translate }}
       </label>
       
       <!-- Trigger button with full ARIA -->
@@ -225,9 +225,9 @@
       >
         <span class="flex items-center gap-2.5">
           @if (filterForm.get('stage')?.value; as selectedStage) {
-            <span class="font-semibold text-slate-200">{{ selectedStage }}</span>
+            <span class="font-semibold text-slate-200">{{ 'POKEDEX.STAGE_' + selectedStage.toUpperCase() | translate }}</span>
           } @else {
-            <span class="text-slate-400">Any Stage</span>
+            <span class="text-slate-400">{{ 'POKEDEX.ANY_STAGE' | translate }}</span>
           }
         </span>
         <span class="text-slate-500 text-[10px] transition-transform duration-200" [class.rotate-180]="isStageDropdownOpen()" aria-hidden="true">▼</span>
@@ -263,7 +263,7 @@
                 'hover:bg-white/5': filterForm.get('stage')?.value
               }"
             >
-              Any Stage
+              {{ 'POKEDEX.ANY_STAGE' | translate }}
             </button>
           </li>
           @for (stage of stages; track stage) {
@@ -284,7 +284,7 @@
                 }"
               >
                 <span [class.font-semibold]="filterForm.get('stage')?.value === stage" [class.font-medium]="filterForm.get('stage')?.value !== stage">
-                  {{ stage }}
+                  {{ 'POKEDEX.STAGE_' + stage.toUpperCase() | translate }}
                 </span>
                 @if (filterForm.get('stage')?.value === stage) {
                   <span class="text-neon-emerald font-bold text-xs" aria-hidden="true">✓</span>
@@ -302,9 +302,9 @@
   <div class="flex items-center justify-between mt-5 pt-4 border-t border-white/5 font-sans animate-fade-in" aria-live="polite" aria-atomic="true">
     <p class="text-xs text-slate-400 font-medium">
       @if (hasActiveFilters()) {
-        Showing <span class="text-cyber-indigo font-bold text-sm">{{ totalCards }}</span> {{ totalCards === 1 ? 'matching card' : 'matching cards' }}
+        {{ 'POKEDEX.SHOWING' | translate }} <span class="text-cyber-indigo font-bold text-sm">{{ totalCards }}</span> {{ totalCards === 1 ? ('POKEDEX.MATCHING_CARD' | translate) : ('POKEDEX.MATCHING_CARDS' | translate) }}
       } @else {
-        Complete catalog: <span class="text-slate-300 font-bold text-sm">{{ totalCards }}</span> cards available
+        {{ 'POKEDEX.COMPLETE_CATALOG' | translate }}: <span class="text-slate-300 font-bold text-sm">{{ totalCards }}</span> {{ 'POKEDEX.CARDS_AVAILABLE' | translate }}
       }
     </p>
 
@@ -313,9 +313,9 @@
         type="button"
         (click)="resetFilters()"
         class="text-xs text-red-400 hover:text-red-300 font-semibold cursor-pointer transition-all duration-200 flex items-center gap-1.5 active:scale-95"
-        aria-label="Clear all active filters"
+        [attr.aria-label]="'POKEDEX.CLEAR_FILTERS_ARIA' | translate"
       >
-        <span class="text-sm" aria-hidden="true">↺</span> Clear Filters
+        <span class="text-sm" aria-hidden="true">↺</span> {{ 'POKEDEX.CLEAR_FILTERS_BTN' | translate }}
       </button>
     }
   </div>

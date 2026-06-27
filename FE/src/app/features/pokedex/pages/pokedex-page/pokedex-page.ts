@@ -6,6 +6,7 @@ import { CardListComponent } from '../../components/card-list/card-list.componen
 import { CardDetailComponent } from '../../components/card-detail/card-detail.component';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { Card, CardFilters } from '../../domain/card.model';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-pokedex-page',
@@ -14,7 +15,8 @@ import { Card, CardFilters } from '../../domain/card.model';
     CardFiltersComponent,
     CardListComponent,
     CardDetailComponent,
-    ModalComponent
+    ModalComponent,
+    TranslatePipe
   ],
   templateUrl: './pokedex-page.html',
   styleUrl: './pokedex-page.css',

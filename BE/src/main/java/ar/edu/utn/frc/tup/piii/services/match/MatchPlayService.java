@@ -107,6 +107,17 @@ public class MatchPlayService {
             };
             if (match.getStatus() != newMatchStatus) {
                 match.setStatus(newMatchStatus);
+                if (newMatchStatus == MatchStatus.FINISHED) {
+                    Long winnerId = result.getUpdatedState().getWinnerId();
+                    if (winnerId != null) {
+                        if (winnerId.equals(match.getPlayer1().getId())) {
+                            match.setWinner(match.getPlayer1());
+                        } else if (match.getPlayer2() != null && winnerId.equals(match.getPlayer2().getId())) {
+                            match.setWinner(match.getPlayer2());
+                        }
+                    }
+                    match.setVictoryType(result.getUpdatedState().getVictoryType());
+                }
                 matchRepository.save(match);
                 log.info("[MatchPlay] Syncing match {} status to {}", matchId, newMatchStatus);
             }

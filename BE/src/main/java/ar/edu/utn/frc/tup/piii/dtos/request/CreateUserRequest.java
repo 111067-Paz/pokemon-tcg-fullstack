@@ -19,6 +19,6 @@ public record CreateUserRequest(
         String email,
 
         @NotBlank(message = "Password cannot be blank")
-        @Size(min = 5, message = "Password must be at least 6 characters")
+        @Size(min = 5, message = "Password must be at least 5 characters")
         String password
 ) {}

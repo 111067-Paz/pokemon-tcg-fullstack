@@ -2,36 +2,36 @@
   <!-- Simple Deck Status Info Bar (A11y & Visual Consistency) -->
   <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-end border-b border-white/5 mb-2" role="navigation">
     <div class="flex items-center gap-4 text-xs font-sans">
-      <span class="text-slate-400">Deck: <strong class="text-slate-200">{{ deckResource.value()?.name }}</strong></span>
+      <span class="text-slate-400">{{ 'LOBBY.DECK' | translate }}: <strong class="text-slate-200">{{ deckResource.value()?.name }}</strong></span>
       <span class="text-slate-600">|</span>
       @if (deckResource.value()?.isValid) {
-        <span class="px-2 py-0.5 text-[10px] font-bold font-mono tracking-wider text-neon-emerald border border-neon-emerald/30 bg-neon-emerald/5 rounded shadow-emerald-glow uppercase">Valid</span>
+        <span class="px-2 py-0.5 text-[10px] font-bold font-mono tracking-wider text-neon-emerald border border-neon-emerald/30 bg-neon-emerald/5 rounded shadow-emerald-glow uppercase">{{ 'DECKS.VALID' | translate }}</span>
       } @else {
-        <span class="px-2 py-0.5 text-[10px] font-bold font-mono tracking-wider text-vibrant-amber border border-vibrant-amber/20 bg-vibrant-amber/5 rounded uppercase">Draft</span>
+        <span class="px-2 py-0.5 text-[10px] font-bold font-mono tracking-wider text-vibrant-amber border border-vibrant-amber/20 bg-vibrant-amber/5 rounded uppercase">{{ 'DECKS.DRAFT' | translate }}</span>
       }
     </div>
   </div>
 
-  <!-- Split Screen Layout -->
-  <div class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+   <!-- Split Screen Layout -->
+   <div class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-    <!-- Left Column: Card Catalog Search (8/12 cols) -->
-    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6" aria-labelledby="catalog-title">
-      <header class="flex justify-between items-center bg-glass-navy/30 border border-white/5 p-4 rounded-xl">
-        <div>
-          <h2 id="catalog-title" class="font-outfit font-bold text-lg text-slate-100 flex items-center gap-1.5">
-            🔍 Card Catalog (XY1)
-          </h2>
-          <p class="text-slate-400 text-xs font-sans mt-0.5">
-            Click on any card or details to add it to your battle deck on the right.
-          </p>
-        </div>
-      </header>
+     <!-- Left Column: Card Catalog Search (8/12 cols) -->
+     <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6" aria-labelledby="catalog-title">
+       <header class="flex justify-between items-center bg-glass-navy/30 border border-white/5 p-4 rounded-xl">
+         <div>
+           <h2 id="catalog-title" class="font-outfit font-bold text-lg text-slate-100 flex items-center gap-1.5">
+             🔍 {{ 'POKEDEX.TITLE' | translate }} (XY1)
+           </h2>
+           <p class="text-slate-400 text-xs font-sans mt-0.5">
+             {{ 'DECKS.BUILDER_INSTRUCTION' | translate }}
+           </p>
+         </div>
+       </header>
 
-      <app-card-filters 
-        [totalCards]="catalogCardsResource.value()?.length || 0" 
-        (filtersChanged)="onFiltersChanged($event)"
-      ></app-card-filters>
+       <app-card-filters 
+         [totalCards]="catalogCardsResource.value()?.length || 0" 
+         (filtersChanged)="onFiltersChanged($event)"
+       ></app-card-filters>
 
       <!-- Catalog Cards List inside Scrollable Container -->
       <div class="scrollable-catalog pr-2">
@@ -41,7 +41,7 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span class="text-slate-400 text-sm font-sans">Searching cards...</span>
+            <span class="text-slate-400 text-sm font-sans">{{ 'POKEDEX.LOADING' | translate }}</span>
           </div>
         } @else {
           <!-- Reuse of CardItemComponent (Member 1) with 3D animations and holographic glow -->
@@ -56,7 +56,7 @@
                 <div class="flex gap-1.5">
                   <button type="button" (click)="showCardDetail(card)"
                           class="flex-1 h-8 text-[11px] font-semibold text-slate-300 bg-glass-navy border border-white/5 rounded-lg hover:bg-white/5 transition-all cursor-pointer flex items-center justify-center gap-1 active:scale-95">
-                    Info
+                    {{ 'DECKS.INFO' | translate }}
                   </button>
                   <button type="button" (click)="addCard(card)"
                           [disabled]="!canAddCard(card)"
@@ -80,16 +80,16 @@
     <!-- Right Column: Current Deck State Editor (4/12 cols) -->
     <section class="lg:col-span-5 xl:col-span-4 bg-glass-navy border border-white/8 rounded-2xl p-6 shadow-2xl flex flex-col gap-6 lg:h-[calc(100vh-190px)]" aria-labelledby="deck-editor-title">
 
-      <!-- Editor Header -->
-      <header class="border-b border-white/5 pb-4 flex justify-between items-center">
-        <div>
-          <h2 id="deck-editor-title" class="font-outfit font-extrabold text-lg text-slate-100">
-            Deck Content
-          </h2>
-          <p class="text-slate-400 text-[11px] font-sans mt-0.5">
-            {{ deckResource.value()?.description || 'Build your 60-card deck.' }}
-          </p>
-        </div>
+       <!-- Editor Header -->
+       <header class="border-b border-white/5 pb-4 flex justify-between items-center">
+         <div>
+           <h2 id="deck-editor-title" class="font-outfit font-extrabold text-lg text-slate-100">
+             {{ 'DECKS.CONTENT' | translate }}
+           </h2>
+           <p class="text-slate-400 text-[11px] font-sans mt-0.5">
+             {{ deckResource.value()?.description || ('DECKS.BUILDER_SUBTITLE' | translate) }}
+           </p>
+         </div>
 
         <!-- Interactive Card Counter & Unsaved Changes Badge -->
         <div class="flex flex-col items-end gap-1.5">
@@ -104,7 +104,7 @@
           </div>
           @if (hasUnsavedChanges()) {
             <span class="px-2 py-0.5 text-[9px] font-bold font-mono tracking-wider text-vibrant-amber border border-vibrant-amber/20 bg-vibrant-amber/5 rounded uppercase animate-pulse">
-              ⚠️ Unsaved changes
+              ⚠️ {{ 'DECKS.UNSAVED_CHANGES' | translate }}
             </span>
           }
         </div>
@@ -113,13 +113,13 @@
       <!-- Real-time Rules Quick Statistics panel -->
       <div class="grid grid-cols-1 gap-3 text-xs bg-void/30 p-3 rounded-xl border border-white/5 font-sans">
         <div class="flex flex-col items-center">
-          <span class="text-slate-500 text-[10px] uppercase font-semibold">Basic Pokémon</span>
+          <span class="text-slate-500 text-[10px] uppercase font-semibold">{{ 'DECKS.BASIC_POKEMON' | translate }}</span>
           <span
             class="font-mono font-bold mt-0.5"
             [class.text-neon-emerald]="basicPokemonCount() >= 1"
             [class.text-crimson-laser]="basicPokemonCount() === 0"
           >
-            {{ basicPokemonCount() }} (Min 1)
+            {{ basicPokemonCount() }} ({{ 'DECKS.MIN_1' | translate }})
           </span>
         </div>
       </div>
@@ -128,7 +128,7 @@
       <div class="flex-1 overflow-y-auto pr-1">
         @if (editableCards().length === 0) {
           <div class="text-center py-12 text-slate-500 text-xs font-sans">
-            Empty deck. Click on cards from the left catalog to add them.
+            {{ 'DECKS.EMPTY_BUILDER_DESC' | translate }}
           </div>
         } @else {
           <!-- Semantic current deck list -->
@@ -155,7 +155,7 @@
                       <!-- Contextual warnings for copy limits -->
                       @if (cardCopiesByName()[card.cardName] > 4) {
                         <span class="text-[9px] text-crimson-laser font-bold font-sans mt-0.5" aria-live="polite">
-                          ⚠️ Exceeds limit ({{ cardCopiesByName()[card.cardName] }}/4)
+                          ⚠️ {{ 'DECKS.EXCEEDS_LIMIT' | translate }} ({{ cardCopiesByName()[card.cardName] }}/4)
                         </span>
                       }
                     </div>
@@ -193,8 +193,6 @@
         }
       </div>
 
-
-
       <!-- Server Rules Validation Panel (Member 3) -->
       @if (isValidated() && !hasUnsavedChanges()) {
         <div class="border-t border-white/5 pt-4 font-sans" aria-live="polite">
@@ -202,9 +200,9 @@
             <div class="bg-neon-emerald/5 border border-neon-emerald/30 p-4 rounded-xl text-xs text-neon-emerald flex items-start gap-2 shadow-emerald-glow">
               <span class="text-base leading-none">✅</span>
               <div>
-                <strong class="font-outfit text-[13px] block">Deck Saved and Valid!</strong>
+                <strong class="font-outfit text-[13px] block">{{ 'DECKS.VALIDATION_SUCCESS' | translate }}</strong>
                 <span class="text-[11px] text-neon-emerald/80 mt-0.5 block">
-                  Complies with all official rules (XY Set). Ready to battle.
+                  {{ 'DECKS.VALIDATION_SUCCESS_DESC' | translate }}
                 </span>
               </div>
             </div>
@@ -213,9 +211,9 @@
               <div class="flex items-start gap-2">
                 <span class="text-base leading-none">❌</span>
                 <div>
-                  <strong class="font-outfit text-[13px] block">Validation Error</strong>
+                  <strong class="font-outfit text-[13px] block">{{ 'DECKS.VALIDATION_ERROR' | translate }}</strong>
                   <span class="text-[11px] text-crimson-laser/80 mt-0.5 block">
-                    Does not comply with the following official rules:
+                    {{ 'DECKS.VALIDATION_ERROR_DESC' | translate }}
                   </span>
                 </div>
               </div>
@@ -236,7 +234,7 @@
         <div class="bg-crimson-laser/5 border border-crimson-laser/30 p-3 rounded-xl text-xs text-crimson-laser flex items-start gap-2 shadow-crimson-glow mt-4">
           <span class="text-base leading-none">⚠️</span>
           <div>
-            <strong class="font-outfit text-[12px] block">Save Error</strong>
+            <strong class="font-outfit text-[12px] block">{{ 'DECKS.SAVE_ERROR' | translate }}</strong>
             <span class="text-[11px] text-slate-300 mt-0.5 block leading-relaxed">
               {{ saveError() }}
             </span>
@@ -252,7 +250,7 @@
           [disabled]="isSaving()"
           class="h-9 px-4 font-outfit font-semibold text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all cursor-pointer"
         >
-          Cancel
+          {{ 'DECKS.BTN_CANCEL' | translate }}
         </button>
 
         <button
@@ -266,15 +264,15 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span>Saving...</span>
+            <span>{{ 'LOBBY.PROCESSING' | translate }}</span>
           } @else {
-            <span>Save Deck</span>
+            <span>{{ 'DECKS.BTN_SAVE' | translate }}</span>
           }
         </button>
       </footer>
     </section>
   </div>
-  <app-modal [isOpen]="isDetailModalOpen()" [title]="selectedDetailCard()?.name || 'Card Details'" (close)="closeCardDetail()">
+  <app-modal [isOpen]="isDetailModalOpen()" [title]="selectedDetailCard()?.name || ('DECKS.CARD_DETAILS' | translate)" (close)="closeCardDetail()">
     @if (selectedDetailCard(); as card) {
       <app-card-detail [card]="card"></app-card-detail>
     }

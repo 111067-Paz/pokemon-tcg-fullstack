@@ -30,10 +30,10 @@
           <span class="bg-gradient-to-r from-cyber-indigo to-electric-purple bg-clip-text text-transparent">
             Pokémon TCG
           </span>
-          <span class="text-lg font-semibold text-slate-400">Arena de Duelos</span>
+          <span class="text-lg font-semibold text-slate-400">{{ 'AUTH.DUEL_ARENA' | translate }}</span>
         </h1>
         <p class="text-slate-400 text-xs mt-2 font-sans">
-          {{ isLoginMode() ? 'Ingresa tu correo y contraseña para entrar al estadio.' : 'Crea tu cuenta de entrenador para registrarte en la liga.' }}
+          {{ (isLoginMode() ? 'AUTH.LOGIN_DESC' : 'AUTH.REGISTER_DESC') | translate }}
         </p>
       </header>
     }
@@ -44,7 +44,7 @@
       @if (!isLoginMode()) {
         <div class="flex flex-col gap-2">
           <label for="username" class="font-outfit text-sm font-semibold text-slate-300">
-            Nombre del Entrenador
+            {{ 'AUTH.USERNAME' | translate }}
           </label>
           <input 
             id="username"
@@ -57,7 +57,7 @@
           />
           @if (authForm.get('username')?.touched && authForm.get('username')?.invalid && authForm.get('username')?.value) {
             <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
-              ⚠️ El nombre de entrenador debe tener entre 3 y 20 caracteres.
+              ⚠️ {{ 'AUTH.USERNAME_ERROR' | translate }}
             </span>
           }
         </div>
@@ -66,7 +66,7 @@
       <!-- Email Group -->
       <div class="flex flex-col gap-2">
         <label for="email" class="font-outfit text-sm font-semibold text-slate-300">
-          Correo Electrónico
+          {{ 'AUTH.EMAIL' | translate }}
         </label>
         <input 
           id="email"
@@ -79,7 +79,7 @@
         />
         @if (authForm.get('email')?.touched && authForm.get('email')?.invalid && authForm.get('email')?.value) {
           <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
-            ⚠️ Ingresa un correo electrónico válido.
+            ⚠️ {{ 'AUTH.EMAIL_ERROR' | translate }}
           </span>
         }
       </div>
@@ -87,7 +87,7 @@
       <!-- Password Group -->
       <div class="flex flex-col gap-2">
         <label for="password" class="font-outfit text-sm font-semibold text-slate-300">
-          Contraseña
+          {{ 'AUTH.PASSWORD' | translate }}
         </label>
         <input 
           id="password"
@@ -100,7 +100,7 @@
         />
         @if (authForm.get('password')?.touched && authForm.get('password')?.invalid && authForm.get('password')?.value) {
           <span class="text-xs text-crimson-laser font-sans flex items-center gap-1 mt-0.5" role="alert">
-            ⚠️ La contraseña debe tener al menos 6 caracteres.
+            ⚠️ {{ 'AUTH.PASSWORD_ERROR' | translate }}
           </span>
         }
       </div>
@@ -123,23 +123,23 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <span>Procesando...</span>
+          <span>{{ 'LOBBY.PROCESSING' | translate }}</span>
         } @else {
-          <span>{{ isLoginMode() ? 'Entrar al Estadio' : 'Registrar Entrenador' }}</span>
+          <span>{{ (isLoginMode() ? 'AUTH.ENTER_ARENA' : 'AUTH.CREATE_ACCOUNT') | translate }}</span>
         }
       </button>
 
       <!-- Toggle Link -->
       <div class="text-center mt-4 text-xs font-sans text-slate-400">
         @if (isLoginMode()) {
-          ¿Eres nuevo? 
+          {{ 'AUTH.NEW_TRAINER' | translate }} 
           <button type="button" (click)="toggleMode()" class="text-cyber-indigo hover:text-electric-purple font-semibold underline cursor-pointer bg-transparent border-0 p-0 ml-1">
-            Regístrate aquí
+            {{ 'AUTH.REGISTER_HERE' | translate }}
           </button>
         } @else {
-          ¿Ya tienes cuenta? 
+          {{ 'AUTH.ALREADY_HAVE_ACCOUNT_SHORT' | translate }} 
           <button type="button" (click)="toggleMode()" class="text-cyber-indigo hover:text-electric-purple font-semibold underline cursor-pointer bg-transparent border-0 p-0 ml-1">
-            Inicia sesión aquí
+            {{ 'AUTH.LOGIN_HERE' | translate }}
           </button>
         }
       </div>

@@ -10,7 +10,7 @@ class MatchDTOTest {
 
     @Test
     void testMatchDTOConstructor() {
-        MatchDTO matchDTO = new MatchDTO(1L, MatchStatus.WAITING, 1L, "player1", 2L, "player2", 1L, 2L, false, false, null, null);
+        MatchDTO matchDTO = new MatchDTO(1L, MatchStatus.WAITING, 1L, "player1", 2L, "player2", 1L, 2L, false, false, null, null, "Test Match");
         
         assertEquals(1L, matchDTO.id());
         assertEquals(MatchStatus.WAITING, matchDTO.status());
@@ -25,7 +25,7 @@ class LobbyMatchDTOTest {
 
     @Test
     void testLobbyMatchDTOConstructor() {
-        LobbyMatchDTO lobbyMatchDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, 1L, "player1", null);
+        LobbyMatchDTO lobbyMatchDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, 1L, "player1", null, "Test Match");
         
         assertEquals(1L, lobbyMatchDTO.id());
         assertEquals(MatchStatus.WAITING, lobbyMatchDTO.status());
