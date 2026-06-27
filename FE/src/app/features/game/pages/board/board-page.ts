@@ -21,6 +21,9 @@ import { MatchResultModalComponent } from '../../components/match-result-modal/m
 import { NgClass } from '@angular/common';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { ParticleEngine } from '../../services/particle-engine';
+import { CardDetailComponent } from '../../../pokedex/components/card-detail/card-detail.component';
+import { Card } from '../../../pokedex/domain/card.model';
+import { CardService } from '../../../pokedex/data-access/card.service';
 
 export interface ChatMessage {
   id: string;
@@ -46,7 +49,8 @@ export interface MatchLogEntry {
     CoinFlipComponent,
     MatchResultModalComponent,
     ModalComponent,
-    NgClass
+    NgClass,
+    CardDetailComponent
   ],
   templateUrl: './board-page.html',
   styleUrl: './board-page.css',
@@ -66,6 +70,10 @@ export class BoardPage implements OnInit {
   private currentMatch: any = null;
 
   readonly gameStateService = inject(GameStateService);
+  private readonly cardService = inject(CardService);
+
+  readonly selectedDetailCard = signal<Card | null>(null);
+  readonly isDetailModalOpen = computed(() => this.selectedDetailCard() !== null);
 
   // Reactive signals derived from global game state
   readonly gameState = this.gameStateService.gameState;
@@ -74,7 +82,6 @@ export class BoardPage implements OnInit {
   readonly myPlayerId = this.gameStateService.myPlayerId;
   readonly currentPhase = this.gameStateService.currentPhase;
 
-  // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
   readonly hasUnreadMessages = signal(false);
@@ -256,7 +263,28 @@ export class BoardPage implements OnInit {
     this.showStartAnimation.set(false);
   }
 
-
+  constructor() {
+    effect(() => {
+      const zoomedCard = this.gameStateService.zoomedCard();
+      if (zoomedCard) {
+        this.cardService.getCards({ name: zoomedCard.name }).subscribe({
+          next: (cards) => {
+            if (cards && cards.length > 0) {
+              this.selectedDetailCard.set(cards[0]);
+            } else {
+              this.selectedDetailCard.set(null);
+            }
+          },
+          error: (err) => {
+            console.error('Error fetching card details:', err);
+            this.selectedDetailCard.set(null);
+          }
+        });
+      } else {
+        this.selectedDetailCard.set(null);
+      }
+    });
+  }
 
   ngOnInit(): void {
     const matchId = this.route.snapshot.paramMap.get('matchId');
