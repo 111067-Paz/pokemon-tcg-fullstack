@@ -82,4 +82,7 @@ public class MatchEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "victory_type")
     private VictoryType victoryType;
+
+    @Column
+    private String name;
 }
