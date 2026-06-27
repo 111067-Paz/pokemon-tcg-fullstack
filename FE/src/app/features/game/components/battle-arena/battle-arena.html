@@ -5,7 +5,7 @@
 
   <!-- UPPER ZONE: OPPONENT'S FIELD -->
   <section role="region" [attr.aria-label]="'GAME.OPPONENT_FIELD_ARIA' | translate" class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden">
-    
+
     <!-- Opponent Info -->
     <header class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
       <div class="flex items-center gap-2">
@@ -21,15 +21,15 @@
 
     <!-- Opponent's Field Grid: Prizes | Bench / Active | Deck / Discard -->
     <div class="grid grid-cols-[75px_1fr_75px] sm:grid-cols-[95px_1fr_95px] gap-4 items-center">
-      
+
       <!-- 1. Prize Cards (Left) -->
       <section role="region" [attr.aria-label]="'GAME.OPPONENT_PRIZES_ARIA' | translate" class="flex flex-col gap-1.5 justify-center items-center">
         <span class="text-[10px] font-mono text-slate-300 uppercase tracking-widest block text-center mb-1 font-semibold text-shadow-sm">{{ 'GAME.PRIZES' | translate }} ({{ opponent().prizesCount }})</span>
         <div class="grid grid-cols-2 gap-1">
           @for (p of [1, 2, 3, 4, 5, 6]; track p) {
-            <div 
-              [class]="p <= opponent().prizesCount ? 
-                'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/10 shadow relative overflow-hidden flex items-center justify-center' : 
+            <div
+              [class]="p <= opponent().prizesCount ?
+                'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/10 shadow relative overflow-hidden flex items-center justify-center' :
                 'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow bg-white/2'"
             >
               @if (p <= opponent().prizesCount) {
@@ -118,13 +118,24 @@
                 [attr.role]="active.card ? 'button' : null"
                 [attr.aria-label]="active.card ? active.card.name : ('GAME.FACE_DOWN' | translate) + ' Pokémon'"
                 (click)="active.card ? gameStateService.zoomCard(active.card) : null"
-                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden transition-transform duration-200"
+                class="w-full aspect-[2.5/3.5] relative flex flex-col justify-center items-center overflow-hidden transition-transform duration-200"
+                [class.bg-glass-navy]="!gameStateService.cardlessActive()"
+                [class.border-2]="!gameStateService.cardlessActive()"
+                [class.border-white/10]="!gameStateService.cardlessActive()"
+                [class.rounded-lg]="!gameStateService.cardlessActive()"
+                [class.shadow-lg]="!gameStateService.cardlessActive()"
                 [class.cursor-zoom-in]="active.card"
                 [class.hover:scale-105]="active.card"
                 [class.evolution-active]="evolvingUuids().has(active.uuid)"
               >
                 @if (active.card) {
-                  <img [ngSrc]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" width="80" height="112" />
+                  @if (gameStateService.cardlessActive()) {
+                    @if (getPokemonArtworkUrl(active.card); as spriteUrl) {
+                      <img [src]="spriteUrl" class="cardless-active-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                    }
+                  } @else {
+                    <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  }
                 } @else {
                   <!-- Card Back Design (Boca abajo) -->
                   <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
@@ -161,7 +172,7 @@
                 @if (active.attachedEnergies.length > 0) {
                   <div class="absolute bottom-1 left-1 flex flex-wrap max-w-[90%] gap-0.5 z-10">
                     @for (e of active.attachedEnergies; track $index) {
-                      <span 
+                      <span
                         class="h-3.5 w-3.5 rounded-full border border-white/20 flex items-center justify-center text-[7px] text-white font-black shadow-sm"
                         [class.bg-green-600]="e.types?.[0] === 'Grass' || e.types?.[0] === 'GRASS' || e.name === 'Grass Energy'"
                         [class.bg-red-500]="e.types?.[0] === 'Fire' || e.types?.[0] === 'FIRE' || e.name === 'Fire Energy'"
@@ -180,10 +191,10 @@
                         [class.to-blue-500]="e.name === 'Rainbow Energy'"
                         [title]="e.name"
                       >
-                        {{ 
-                          e.name === 'Rainbow Energy' ? 'R' : 
-                          e.name === 'Double Colorless Energy' ? '2C' : 
-                          (e.types?.[0]?.[0] || 'E') 
+                        {{
+                          e.name === 'Rainbow Energy' ? 'R' :
+                          e.name === 'Double Colorless Energy' ? '2C' :
+                          (e.types?.[0]?.[0] || 'E')
                         }}
                       </span>
                     }
@@ -206,6 +217,11 @@
                   ></div>
                 </div>
                 <span class="text-[8px] font-mono text-slate-400 leading-none">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
+              }
+              @if (!gameStateService.cardlessActive() && gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
+                <div class="pokemon-hologram-container opponent-active-hologram">
+                  <img [src]="spriteUrl" class="pokemon-hologram-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                </div>
               }
             </div>
           } @else {
@@ -261,9 +277,9 @@
 
   <!-- LOWER ZONE: PLAYER'S FIELD -->
   <!-- LOWER ZONE: PLAYER'S FIELD -->
-  <section 
-    role="region" 
-    [attr.aria-label]="'GAME.MY_FIELD_ARIA' | translate" 
+  <section
+    role="region"
+    [attr.aria-label]="'GAME.MY_FIELD_ARIA' | translate"
     class="flex-1 min-h-0 bg-glass-navy/20 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col justify-between gap-1 relative overflow-hidden transition-all duration-300"
     [class.drag-hover-board]="isHoveredBoard()"
     (dragover)="onDragOver($event)"
@@ -271,7 +287,7 @@
     (dragleave)="onDragLeaveBoard()"
     (drop)="onDropBoard($event)"
   >
-    
+
     <!-- Player Info -->
     <header class="flex justify-between items-center text-xs border-b border-white/5 pb-2">
       <div class="flex items-center gap-2">
@@ -286,13 +302,13 @@
 
     <!-- Player's Field Grid: Prizes | Active / Bench | Deck / Discard -->
     <div class="grid grid-cols-[75px_1fr_75px] sm:grid-cols-[95px_1fr_95px] gap-4 items-center">
-      
+
       <!-- 1. Prize Cards (Left) -->
       <section role="region" [attr.aria-label]="'GAME.MY_PRIZES_ARIA' | translate" class="flex flex-col gap-1.5 justify-center items-center">
         <span class="text-[10px] font-mono text-slate-300 uppercase tracking-widest block text-center mb-1 font-semibold text-shadow-sm">{{ 'GAME.PRIZES' | translate }} ({{ player().prizes.length }})</span>
         <div class="grid grid-cols-2 gap-1">
           @for (p of player().prizes; track $index) {
-            <div 
+            <div
               class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/10 shadow relative overflow-hidden flex items-center justify-center"
               [attr.aria-label]="'GAME.PRIZES' | translate"
             >
@@ -306,7 +322,7 @@
       <div class="flex flex-col gap-1.5 items-center justify-center">
         <!-- Active Pokémon -->
         <section role="region" [attr.aria-label]="'GAME.MY_ACTIVE_ARIA' | translate" class="flex flex-col items-center">
-          <span 
+          <span
             class="text-[10px] font-mono text-slate-300 uppercase tracking-widest block transition-all duration-300 ease-in-out font-bold tracking-wider text-shadow-sm"
             [class.mb-0.5]="!isAbilityFabVisible()"
             [class.mb-14]="isAbilityFabVisible()"
@@ -317,7 +333,12 @@
               <div class="relative w-full group/active-container">
                 <article
                   (click)="gameStateService.zoomCard(active.card)"
-                  class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-all duration-200"
+                  class="w-full aspect-[2.5/3.5] relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-all duration-200"
+                  [class.bg-glass-navy]="!gameStateService.cardlessActive()"
+                  [class.border-2]="!gameStateService.cardlessActive()"
+                  [class.border-cyber-indigo]="!gameStateService.cardlessActive()"
+                  [class.rounded-lg]="!gameStateService.cardlessActive()"
+                  [class.shadow-indigo-glow]="!gameStateService.cardlessActive()"
                   [class.drag-hover-active]="isHoveredActive()"
                   [class.evolution-active]="evolvingUuids().has(active.uuid)"
                   (dragover)="onDragOver($event)"
@@ -325,7 +346,13 @@
                   (dragleave)="onDragLeaveActive()"
                   (drop)="onDropActive($event)"
                 >
-                  <img [ngSrc]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" width="80" height="112" />
+                  @if (gameStateService.cardlessActive()) {
+                    @if (getPokemonArtworkUrl(active.card); as spriteUrl) {
+                      <img [src]="spriteUrl" class="cardless-active-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                    }
+                  } @else {
+                    <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  }
                   <!-- Damage or status -->
                   @if (active.damageCounters > 0) {
                     <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
@@ -355,7 +382,7 @@
                   @if (active.attachedEnergies.length > 0) {
                     <div class="absolute bottom-1 left-1 flex flex-wrap max-w-[90%] gap-0.5 z-10">
                       @for (e of active.attachedEnergies; track $index) {
-                        <span 
+                        <span
                           class="h-3.5 w-3.5 rounded-full border border-white/20 flex items-center justify-center text-[7px] text-white font-black shadow-sm"
                           [class.bg-green-600]="e.types?.[0] === 'Grass' || e.types?.[0] === 'GRASS' || e.name === 'Grass Energy'"
                           [class.bg-red-500]="e.types?.[0] === 'Fire' || e.types?.[0] === 'FIRE' || e.name === 'Fire Energy'"
@@ -374,10 +401,10 @@
                           [class.to-blue-500]="e.name === 'Rainbow Energy'"
                           [title]="e.name"
                         >
-                          {{ 
-                            e.name === 'Rainbow Energy' ? 'R' : 
-                            e.name === 'Double Colorless Energy' ? '2C' : 
-                            (e.types?.[0]?.[0] || 'E') 
+                          {{
+                            e.name === 'Rainbow Energy' ? 'R' :
+                            e.name === 'Double Colorless Energy' ? '2C' :
+                            (e.types?.[0]?.[0] || 'E')
                           }}
                         </span>
                       }
@@ -448,10 +475,15 @@
                 </div>
                 <span class="text-[10px] font-mono text-slate-200 leading-none font-semibold mt-1 text-shadow-sm">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
+              @if (!gameStateService.cardlessActive() && gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
+                <div class="pokemon-hologram-container player-active-hologram">
+                  <img [src]="spriteUrl" class="pokemon-hologram-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                </div>
+              }
             </div>
           } @else {
             @if (shouldPromptPromotion()) {
-              <button 
+              <button
                 type="button"
                 (click)="triggerPromotionOpen()"
                 class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-purple-500 bg-purple-500/10 flex flex-col items-center justify-center text-[9px] text-purple-300 font-sans font-bold hover:bg-purple-500/20 active:scale-95 transition-all duration-200 cursor-pointer animate-pulse"
@@ -462,7 +494,7 @@
                 {{ 'GAME.PROMOTE' | translate }}
               </button>
             } @else {
-              <div 
+              <div
                 class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/15 bg-white/3 flex items-center justify-center text-[10px] text-slate-300 font-mono transition-all duration-200"
                 [class.drag-hover-active]="isHoveredActive()"
                 (dragover)="onDragOver($event)"
@@ -528,7 +560,7 @@
                     }
                   </div>
                 } @else {
-                  <div 
+                  <div
                     class="aspect-[2.5/3.5] w-full rounded border border-dashed border-white/10 bg-white/3 flex items-center justify-center text-[10px] text-slate-300 font-mono transition-all duration-200"
                     [class.drag-hover-bench]="hoveredSlotIndex() === $index"
                     (dragover)="onDragOver($event)"
@@ -582,9 +614,9 @@
   </div>
 
   <!-- PLAYER HAND CONTAINER -->
-  <section 
-    role="region" 
-    [attr.aria-label]="'GAME.YOUR_HAND' | translate" 
+  <section
+    role="region"
+    [attr.aria-label]="'GAME.YOUR_HAND' | translate"
     [class.mr-[592px]]="isLogOpen() && isChatOpen()"
     [class.mr-[288px]]="(isLogOpen() && !isChatOpen()) || (!isLogOpen() && isChatOpen())"
     class="bg-glass-navy/40 border border-white/5 rounded-2xl py-1.5 px-3 flex flex-col gap-1 shrink-0 transition-all duration-300"
@@ -593,22 +625,22 @@
       <span class="font-outfit font-bold text-white uppercase tracking-wider text-shadow-sm">{{ 'GAME.YOUR_HAND' | translate }} ({{ player().hand.length }} {{ player().hand.length === 1 ? ('GAME.CARD' | translate) : ('GAME.CARDS' | translate) }})</span>
       <span class="text-[11px] text-slate-300 font-sans text-shadow-sm">{{ 'GAME.PLAYABLE_CARDS_DESC' | translate }}</span>
     </header>
-    
+
     <div class="w-full flex items-center gap-3 py-1">
       <!-- Hand Cards List -->
       <div class="flex-1 overflow-x-auto scrollbar-none">
         <ul class="flex gap-4 list-none p-0 m-0 min-w-max">
           @for (card of player().hand; track $index) {
             <li class="w-14 sm:w-18 hand-card-item hover:-translate-y-2.5 transition-transform duration-300">
-              <article 
+              <article
                 (click)="gameStateService.zoomCard(card)"
                 class="aspect-[2.5/3.5] w-full rounded border border-white/10 bg-void/50 shadow flex flex-col justify-between p-1 cursor-zoom-in hover:scale-105 transition-transform duration-200"
                 draggable="true"
                 (dragstart)="onDragStart($event, card)"
                 (dragend)="onDragEnd()"
               >
-                <img 
-                  [ngSrc]="card.imageUrl" 
+                <img
+                  [ngSrc]="card.imageUrl"
                   [alt]="card.name"
                   class="w-full h-full object-contain rounded"
                   width="72"
