@@ -1,6 +1,7 @@
 package ar.edu.utn.frc.tup.piii.entities;
 
 import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
+import ar.edu.utn.frc.tup.piii.enums.VictoryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -70,4 +71,15 @@ public class MatchEntity {
 
     @Column(nullable = false)
     private boolean player2Ready = false;
+
+    // Result, mirrored here from GameState once the match reaches FINISHED
+    // (see MatchPlayService) so ranking/history can be queried in SQL instead
+    // of parsing the JSON game snapshot. Null winner = no winner (SUDDEN_DEATH).
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "winner_id", foreignKey = @ForeignKey(name = "fk_matches_winner"))
+    private User winner;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "victory_type")
+    private VictoryType victoryType;
 }

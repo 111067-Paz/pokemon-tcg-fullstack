@@ -1,9 +1,11 @@
 package ar.edu.utn.frc.tup.piii.controllers;
 
 import ar.edu.utn.frc.tup.piii.dtos.*;
+import ar.edu.utn.frc.tup.piii.dtos.response.MatchHistoryEntryDTO;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
+import ar.edu.utn.frc.tup.piii.enums.VictoryType;
 import ar.edu.utn.frc.tup.piii.exceptions.PlayerAlreadyInMatchException;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
@@ -16,14 +18,23 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
 class MatchControllerTest {
@@ -185,6 +196,58 @@ class MatchControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(expected, response.getBody());
         verify(matchService).getMatch(matchId);
+    }
+
+    @Test
+    void getMatchHistory_shouldResolveAuthenticatedUserAndReturnHistory() {
+        UserDetails userDetails = mock(UserDetails.class);
+        when(userDetails.getUsername()).thenReturn("player@example.com");
+        when(userService.findByEmail("player@example.com"))
+                .thenReturn(new UserDTO(10L, "player", "player@example.com", true, LocalDateTime.now()));
+        List<MatchHistoryEntryDTO> expected = List.of(MatchHistoryEntryDTO.builder()
+                .matchId(1L)
+                .opponentUsername("rival")
+                .result(MatchHistoryEntryDTO.MatchResult.WON)
+                .victoryType(VictoryType.PRIZES)
+                .finishedAt(LocalDateTime.now())
+                .build());
+        when(matchService.getMatchHistory(10L)).thenReturn(expected);
+
+        List<MatchHistoryEntryDTO> result = matchController.getMatchHistory(userDetails).getBody();
+
+        assertEquals(expected, result);
+        verify(matchService).getMatchHistory(10L);
+    }
+
+    @Test
+    void getMatchHistory_routesToHistoryEndpointInsteadOfGetMatchById() throws Exception {
+        // Regression guard: GET /api/matches/{id} and GET /api/matches/history are
+        // both registered on this controller. If Spring ever matched "history" as
+        // the {id} path variable instead of the literal /history route, getMatch
+        // would receive a non-numeric id and the request would 400 instead of
+        // reaching getMatchHistory.
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mock(UserDetails.class), null));
+        when(((UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername())
+                .thenReturn("player@example.com");
+        when(userService.findByEmail("player@example.com"))
+                .thenReturn(new UserDTO(10L, "player", "player@example.com", true, LocalDateTime.now()));
+        when(matchService.getMatchHistory(10L)).thenReturn(List.of());
+
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(matchController)
+                .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
+                .build();
+
+        try {
+            mockMvc.perform(get("/api/matches/history"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        verify(matchService).getMatchHistory(10L);
+        verify(matchService, org.mockito.Mockito.never()).getMatch(anyLong());
     }
 
     @Test

@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.dtos.GameLogEntryDTO;
 import ar.edu.utn.frc.tup.piii.dtos.JoinMatchRequest;
 import ar.edu.utn.frc.tup.piii.dtos.LobbyMatchDTO;
 import ar.edu.utn.frc.tup.piii.dtos.MatchDTO;
+import ar.edu.utn.frc.tup.piii.dtos.response.MatchHistoryEntryDTO;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.services.GameLogService;
 import ar.edu.utn.frc.tup.piii.services.MatchService;
@@ -136,6 +137,22 @@ public class MatchController {
         // Retrieve all game logs for this match
         List<GameLogEntryDTO> logs = gameLogService.getLogsForMatch(id);
         return ResponseEntity.ok(logs);
+    }
+
+    /**
+     * Get the authenticated user's finished match history.
+     *
+     * @param userDetails the authenticated user
+     * @return the user's match history, most recent first
+     */
+    @GetMapping("/history")
+    @Operation(summary = "Get my match history", description = "Retrieves the authenticated user's finished matches")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved match history")
+    })
+    public ResponseEntity<List<MatchHistoryEntryDTO>> getMatchHistory(@AuthenticationPrincipal UserDetails userDetails) {
+        Long userId = resolveAuthenticatedUserId(userDetails);
+        return ResponseEntity.ok(matchService.getMatchHistory(userId));
     }
 
     @DeleteMapping("/{id}")
