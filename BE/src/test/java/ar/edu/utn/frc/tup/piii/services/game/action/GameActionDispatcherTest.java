@@ -810,7 +810,7 @@ class GameActionDispatcherTest {
         assertEquals(p2Id, state.getWinnerId());
         assertEquals(ar.edu.utn.frc.tup.piii.enums.VictoryType.SURRENDER, state.getVictoryType());
         assertEquals(1, events.size());
-        assertEquals("GAME_FINISHED", events.get(0).getType());
+        assertEquals("GAME_END", events.get(0).getType());
     }
 
     @Test
@@ -823,6 +823,6 @@ class GameActionDispatcherTest {
         assertEquals(p1Id, state.getWinnerId());
         assertEquals(ar.edu.utn.frc.tup.piii.enums.VictoryType.SURRENDER, state.getVictoryType());
         assertEquals(1, events.size());
-        assertEquals("GAME_FINISHED", events.get(0).getType());
+        assertEquals("GAME_END", events.get(0).getType());
     }
 }

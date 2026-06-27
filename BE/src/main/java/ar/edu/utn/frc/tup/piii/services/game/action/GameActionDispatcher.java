@@ -384,7 +384,7 @@ public class GameActionDispatcher {
                 state.setStatus(GameStatus.FINISHED);
                 state.setWinnerId(opponent.getUserId());
                 state.setVictoryType(ar.edu.utn.frc.tup.piii.enums.VictoryType.SURRENDER);
-                events.add(new GameEvent("GAME_FINISHED", "Player surrendered. Winner ID: " + opponent.getUserId() + " via SURRENDER", opponent.getUserId()));
+                events.add(new GameEvent("GAME_END", "Player surrendered. Winner ID: " + opponent.getUserId() + " via SURRENDER", opponent.getUserId()));
             }
             default -> {}
         }
