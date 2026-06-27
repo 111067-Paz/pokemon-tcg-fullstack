@@ -38,7 +38,7 @@
       </span>
     </h2>
     <div class="font-mono text-sm text-slate-300">
-      {{ 'LOBBY.STATUS' | translate }}: <span class="font-semibold">{{ connectionState().status }}</span>
+      {{ 'LOBBY.STATUS' | translate }}: <span class="font-semibold">{{ connectionStatusLabel() }}</span>
       @if (connectionState().currentRoomId) {
         <span class="ml-4">{{ 'LOBBY.ROOM' | translate }}: {{ connectionState().currentRoomId }}</span>
       }

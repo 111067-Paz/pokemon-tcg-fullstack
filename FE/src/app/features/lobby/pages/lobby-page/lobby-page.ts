@@ -7,6 +7,7 @@ import { Room, ConnectionState } from '../../models/lobby.models';
 import { DeckService, DeckSummaryDTO } from '../../../../core/services/deck.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { TranslationService } from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-lobby-page',
@@ -24,6 +25,7 @@ export class LobbyPage {
   private readonly router = inject(Router);
   private readonly deckService = inject(DeckService);
   private readonly authService = inject(AuthService);
+  private readonly translationService = inject(TranslationService);
 
   // Active player info
   readonly player = computed(() => this.authService.currentPlayer());
@@ -56,6 +58,20 @@ export class LobbyPage {
   readonly selectedDeck = computed(() =>
     this.myDecks().find(d => String(d.id) === this.selectedDeckId()) ?? null
   );
+
+  // Translated connection status label (reactive to language changes)
+  readonly connectionStatusLabel = computed(() => {
+    this.translationService.currentLang(); // establish reactivity
+    const status = this.connectionState().status;
+    const keyMap: Record<string, string> = {
+      connected: 'LOBBY.STATUS_CONNECTED',
+      disconnected: 'LOBBY.STATUS_DISCONNECTED',
+      connecting: 'LOBBY.STATUS_CONNECTING',
+      reconnecting: 'LOBBY.STATUS_RECONNECTING',
+      error: 'LOBBY.STATUS_ERROR'
+    };
+    return this.translationService.translate(keyMap[status] ?? 'LOBBY.STATUS_DISCONNECTED');
+  });
 
   // Current room derived
   currentRoom = computed(() => {

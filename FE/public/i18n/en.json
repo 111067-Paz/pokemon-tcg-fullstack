@@ -122,7 +122,12 @@
     "READY": "READY",
     "NOT_READY": "NOT READY",
     "TOGGLE_READY": "Toggle Ready",
-    "LEAVE_ROOM": "Leave Room"
+    "LEAVE_ROOM": "Leave Room",
+    "STATUS_CONNECTED": "Connected",
+    "STATUS_DISCONNECTED": "Disconnected",
+    "STATUS_CONNECTING": "Connecting...",
+    "STATUS_RECONNECTING": "Reconnecting...",
+    "STATUS_ERROR": "Connection Error"
   },
   "POKEDEX": {
     "TITLE": "Pokédex",
@@ -299,6 +304,14 @@
     "BTN_END": "END",
     "BTN_TURN": "TURN",
     "BTN_DRAW": "DRAW",
+    "PHASE_LABEL_DRAW": "Draw",
+    "PHASE_LABEL_MAIN": "Main",
+    "PHASE_LABEL_ATTACK": "Attack",
+    "PHASE_LABEL_BETWEEN": "Between",
+    "YOUR_TURN": "YOUR TURN",
+    "OPPONENT_TURN": "OPPONENT'S TURN",
+    "MATCH_FINISHED": "MATCH FINISHED",
+    "SETUP_LABEL": "SETUP",
     "SELECT_TARGET_POKEMON": "Select a Pokémon to target with this card:",
     "DAMAGE": "Damage",
     "SELECT_PROMOTE_TITLE": "SELECT POKEMON TO PROMOTE",

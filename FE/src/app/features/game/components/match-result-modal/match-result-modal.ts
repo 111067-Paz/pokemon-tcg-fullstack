@@ -83,7 +83,14 @@ export class MatchResultModalComponent {
     const loser = this.loserName();
     if (!winner || !loser) return '';
 
-    const key = `RESULT_MODAL.DESC_${victoryType}`;
+    // Explicit map: backend enum value → i18n key
+    const keyMap: Record<string, string> = {
+      PRIZES: 'RESULT_MODAL.DESC_PRIZES',
+      KNOCKOUT_NO_BENCH: 'RESULT_MODAL.DESC_NO_BENCH',
+      DECK_OUT: 'RESULT_MODAL.DESC_DECK_OUT',
+      SURRENDER: 'RESULT_MODAL.DESC_SURRENDER'
+    };
+    const key = keyMap[victoryType] ?? 'RESULT_MODAL.DESC_PRIZES';
     return this.translationService.translate(key)
       .replace('{winner}', winner)
       .replace('{loser}', loser);
