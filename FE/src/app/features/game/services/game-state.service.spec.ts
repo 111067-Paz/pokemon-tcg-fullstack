@@ -2,15 +2,42 @@ import { TestBed } from '@angular/core/testing';
 import { GameStateService } from './game-state.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { CardService } from '../../pokedex/data-access/card.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { WebsocketService } from '../../../core/services/websocket.service';
+import { AlertService } from '../../../core/services/alert.service';
+import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('GameStateService', () => {
   let service: GameStateService;
 
   beforeEach(() => {
+    const mockCardService = {
+      getCards: () => of([])
+    };
+    const mockAuthService = {
+      currentPlayer: () => null
+    };
+    const mockWebsocketService = {
+      isConnected: () => false,
+      gameState: signal(null)
+    };
+    const mockAlertService = {
+      showSuccess: () => {},
+      showError: () => {},
+      showWarning: () => {},
+      showInfo: () => {}
+    };
+
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
-        provideHttpClientTesting()
+        provideHttpClientTesting(),
+        { provide: CardService, useValue: mockCardService },
+        { provide: AuthService, useValue: mockAuthService },
+        { provide: WebsocketService, useValue: mockWebsocketService },
+        { provide: AlertService, useValue: mockAlertService }
       ]
     });
     service = TestBed.inject(GameStateService);
@@ -24,21 +51,25 @@ describe('GameStateService', () => {
     expect(service.matchStatus()).toBe('SETUP');
   });
 
-  it('should register coin flip result', () => {
-    service.triggerCoinFlip('HEADS');
-    expect(service.gameState().coinFlipResult).toBe('HEADS');
-    expect(service.gameState().currentPlayerId).toBe(service.myPlayerId());
+  it('should compute setupStep as READY when status is SETUP', () => {
+    service.gameState.update(state => ({ ...state, status: 'SETUP' }));
+    expect(service.setupStep()).toBe('READY');
   });
 
-  it('should draw a starting hand with 7 cards', () => {
-    service.drawStartingHand(false);
-    expect(service.gameState().player.hand.length).toBe(7);
-  });
 
-  it('should trigger mulligan when hand has no basic pokemon', () => {
-    service.drawStartingHand(true); // Forces hand without basics
-    expect(service.gameState().mulligansCount.player).toBe(1);
+  it('should compute setupStep as MULLIGAN when status is MULLIGAN_PENDING', () => {
+    service.gameState.update(state => ({ ...state, status: 'MULLIGAN_PENDING' }));
     expect(service.setupStep()).toBe('MULLIGAN');
+  });
+
+  it('should compute setupStep as ACTIVE_SETUP when status is SETUP_PLACEMENT', () => {
+    service.gameState.update(state => ({ ...state, status: 'SETUP_PLACEMENT' }));
+    expect(service.setupStep()).toBe('ACTIVE_SETUP');
+  });
+
+  it('should compute setupStep as READY when status is ACTIVE', () => {
+    service.gameState.update(state => ({ ...state, status: 'ACTIVE' }));
+    expect(service.setupStep()).toBe('READY');
   });
 
   it('should start with zoomedCard as null', () => {

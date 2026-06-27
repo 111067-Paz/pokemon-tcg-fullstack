@@ -2,6 +2,7 @@ package ar.edu.utn.frc.tup.piii.services.game;
 
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,41 +27,53 @@ public class PokemonInPlay {
     private Set<SpecialCondition> conditions = new HashSet<>();
     private int turnEnteredPlay;
     private boolean isActive;
-        //TODO: REVISAR LOGICA NO DEBERIA IR ACA VA EN SERVIS FIX TEMPORAL
-    /**
-     * Backward-compatible constructor for existing tests.
-     * Prevents compilation breakage by mapping parameters to the unifed Flyweight CardInstance structure.
-     */
-    public PokemonInPlay(UUID inPlayId, int hp, boolean isEx, String name, String type) {
+    
+    // Temporary status fields for attacks
+    private boolean hardenActive;
+    private boolean immuneToAttacks;
+    private Integer disabledAttackIndex;
+    private Integer abilitiesDisabledTurnCount;
+    private Long abilitiesDisabledSourcePlayerId;
+    private boolean retreatBlocked;
+    private boolean attackBlocked;
+    private Integer xBlastDisabledTurnsLeft;
+    private boolean mentalPanicActive;
+    private boolean moonblastEffectActive;
+    private Integer kingsShieldDisabledTurnsLeft;
+    private Integer metalWallopTurnsLeft;
+
+    public boolean isAbilitiesDisabled() {
+        return abilitiesDisabledTurnCount != null && abilitiesDisabledTurnCount > 0;
+    }
+
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    public PokemonInPlay(UUID inPlayId, CardInstance baseCard, int currentHp, int damageCounters,
+                         List<CardInstance> attachedEnergies, CardInstance attachedTool,
+                         List<CardInstance> preEvolutions, Set<SpecialCondition> conditions,
+                         int turnEnteredPlay, boolean isActive) {
         this.inPlayId = inPlayId;
-        this.currentHp = hp;
-        this.damageCounters = 0;
-        this.isActive = false;
-
-        ar.edu.utn.frc.tup.piii.enums.EnergyType energyEnum = null;
-        if (type != null) {
-            try {
-                energyEnum = ar.edu.utn.frc.tup.piii.enums.EnergyType.valueOf(type.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                // Fallback for custom strings
-            }
-        }
-
-        CardDTO dto = CardDTO.builder()
-                .name(name)
-                .hp(hp)
-                .supertype(ar.edu.utn.frc.tup.piii.enums.CardSupertype.POKEMON)
-                .pokemonType(energyEnum)
-                .isEx(isEx)
-                .isMega(false)
-                .build();
-
-        this.baseCard = new CardInstance(UUID.randomUUID(), dto);
+        this.baseCard = baseCard;
+        this.currentHp = currentHp;
+        this.damageCounters = damageCounters;
+        this.attachedEnergies = attachedEnergies;
+        this.attachedTool = attachedTool;
+        this.preEvolutions = preEvolutions;
+        this.conditions = conditions;
+        this.turnEnteredPlay = turnEnteredPlay;
+        this.isActive = isActive;
     }
 
     public void takeDamage(int counters) {
         this.damageCounters += counters;
         this.currentHp = Math.max(0, this.currentHp - (counters * 10));
+    }
+
+    public void heal(int points) {
+        int maxHp = baseCard != null && baseCard.getCardDefinition() != null && baseCard.getCardDefinition().getHp() != null
+                ? baseCard.getCardDefinition().getHp() : 100;
+        int countersToHeal = points / 10;
+        this.damageCounters = Math.max(0, this.damageCounters - countersToHeal);
+        this.currentHp = Math.min(maxHp, this.currentHp + points);
     }
 
     public boolean isKnockedOut() {
@@ -87,8 +100,13 @@ public class PokemonInPlay {
     }
 
     public Integer getWeaknessMult() {
-        return baseCard != null && baseCard.getCardDefinition() != null 
+        return baseCard != null && baseCard.getCardDefinition() != null
                 ? baseCard.getCardDefinition().getWeaknessMult() : null;
+    }
+
+    public void setWeaknessMult(Integer weaknessMult) {
+        ensureCardDefinitionExists();
+        baseCard.getCardDefinition().setWeaknessMult(weaknessMult);
     }
 
     public String getResistance() {
@@ -102,8 +120,13 @@ public class PokemonInPlay {
     }
 
     public Integer getResistanceValue() {
-        return baseCard != null && baseCard.getCardDefinition() != null 
+        return baseCard != null && baseCard.getCardDefinition() != null
                 ? baseCard.getCardDefinition().getResistanceValue() : null;
+    }
+
+    public void setResistanceValue(Integer resistanceValue) {
+        ensureCardDefinitionExists();
+        baseCard.getCardDefinition().setResistanceValue(resistanceValue);
     }
 
     public String getType() {

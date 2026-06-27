@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Input, OnInit, QueryList, ViewChildren, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Input, OnInit, QueryList, ViewChild, ViewChildren, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -38,6 +38,11 @@ export class CardFiltersComponent implements OnInit {
   @ViewChildren('supertypeOption') supertypeOptions!: QueryList<ElementRef<HTMLButtonElement>>;
   @ViewChildren('energyOption') energyOptions!: QueryList<ElementRef<HTMLButtonElement>>;
   @ViewChildren('stageOption') stageOptions!: QueryList<ElementRef<HTMLButtonElement>>;
+
+  // References to the trigger buttons, used to restore focus when a dropdown closes
+  @ViewChild('supertypeTrigger') supertypeTrigger!: ElementRef<HTMLButtonElement>;
+  @ViewChild('energyTrigger') energyTrigger!: ElementRef<HTMLButtonElement>;
+  @ViewChild('stageTrigger') stageTrigger!: ElementRef<HTMLButtonElement>;
 
   // Reactive Form definition
   readonly filterForm = new FormGroup({
@@ -80,35 +85,70 @@ export class CardFiltersComponent implements OnInit {
   }
 
   toggleSupertypeDropdown(): void {
-    const nextState = !this.isSupertypeDropdownOpen();
-    this.closeAllDropdowns();
-    this.isSupertypeDropdownOpen.set(nextState);
-    if (nextState) {
-      this.focusedSupertypeIndex.set(0);
-      requestAnimationFrame(() => this.focusSupertypeOption(0));
+    if (this.isSupertypeDropdownOpen()) {
+      this.closeSupertypeDropdown();
+      return;
     }
+    this.closeAllDropdowns();
+    this.isSupertypeDropdownOpen.set(true);
+    this.focusedSupertypeIndex.set(0);
+    requestAnimationFrame(() => this.focusSupertypeOption(0));
   }
 
   toggleEnergyDropdown(): void {
-    const nextState = !this.isEnergyDropdownOpen();
-    this.closeAllDropdowns();
-    this.isEnergyDropdownOpen.set(nextState);
-    if (nextState) {
-      this.focusedEnergyIndex.set(0);
-      requestAnimationFrame(() => this.focusEnergyOption(0));
+    if (this.isEnergyDropdownOpen()) {
+      this.closeEnergyDropdown();
+      return;
     }
+    this.closeAllDropdowns();
+    this.isEnergyDropdownOpen.set(true);
+    this.focusedEnergyIndex.set(0);
+    requestAnimationFrame(() => this.focusEnergyOption(0));
   }
 
   toggleStageDropdown(): void {
-    const nextState = !this.isStageDropdownOpen();
+    if (this.isStageDropdownOpen()) {
+      this.closeStageDropdown();
+      return;
+    }
     this.closeAllDropdowns();
-    this.isStageDropdownOpen.set(nextState);
-    if (nextState) {
-      this.focusedStageIndex.set(0);
-      requestAnimationFrame(() => this.focusStageOption(0));
+    this.isStageDropdownOpen.set(true);
+    this.focusedStageIndex.set(0);
+    requestAnimationFrame(() => this.focusStageOption(0));
+  }
+
+  // Closes the dropdown and returns focus to its trigger button, as required by the
+  // WAI-ARIA Collapsible Listbox pattern (focus must never be lost when the popup unmounts).
+  closeSupertypeDropdown(): void {
+    const wasOpen = this.isSupertypeDropdownOpen();
+    this.isSupertypeDropdownOpen.set(false);
+    this.focusedSupertypeIndex.set(-1);
+    if (wasOpen) {
+      this.supertypeTrigger?.nativeElement.focus();
     }
   }
 
+  closeEnergyDropdown(): void {
+    const wasOpen = this.isEnergyDropdownOpen();
+    this.isEnergyDropdownOpen.set(false);
+    this.focusedEnergyIndex.set(-1);
+    if (wasOpen) {
+      this.energyTrigger?.nativeElement.focus();
+    }
+  }
+
+  closeStageDropdown(): void {
+    const wasOpen = this.isStageDropdownOpen();
+    this.isStageDropdownOpen.set(false);
+    this.focusedStageIndex.set(-1);
+    if (wasOpen) {
+      this.stageTrigger?.nativeElement.focus();
+    }
+  }
+
+  // Closes every dropdown without restoring focus to any trigger. Used when opening a
+  // different dropdown (mutual exclusivity) and when clicking outside (onDocumentClick),
+  // where stealing focus back would fight the user's own action.
   closeAllDropdowns(): void {
     this.isSupertypeDropdownOpen.set(false);
     this.isEnergyDropdownOpen.set(false);
@@ -120,17 +160,17 @@ export class CardFiltersComponent implements OnInit {
 
   selectSupertype(supertype: string): void {
     this.filterForm.patchValue({ supertype });
-    this.isSupertypeDropdownOpen.set(false);
+    this.closeSupertypeDropdown();
   }
 
   selectEnergy(type: string): void {
     this.filterForm.patchValue({ type });
-    this.isEnergyDropdownOpen.set(false);
+    this.closeEnergyDropdown();
   }
 
   selectStage(stage: string): void {
     this.filterForm.patchValue({ stage });
-    this.isStageDropdownOpen.set(false);
+    this.closeStageDropdown();
   }
 
   // --- Keyboard navigation in dropdowns (WCAG WAI-ARIA Listbox Pattern) ---
@@ -141,7 +181,7 @@ export class CardFiltersComponent implements OnInit {
       this.supertypes.length + 1, // +1 for the "Any Card" option
       this.focusedSupertypeIndex,
       (i) => this.focusSupertypeOption(i),
-      () => this.isSupertypeDropdownOpen.set(false)
+      () => this.closeSupertypeDropdown()
     );
   }
 
@@ -151,7 +191,7 @@ export class CardFiltersComponent implements OnInit {
       this.energyTypes.length + 1,
       this.focusedEnergyIndex,
       (i) => this.focusEnergyOption(i),
-      () => this.isEnergyDropdownOpen.set(false)
+      () => this.closeEnergyDropdown()
     );
   }
 
@@ -161,7 +201,7 @@ export class CardFiltersComponent implements OnInit {
       this.stages.length + 1,
       this.focusedStageIndex,
       (i) => this.focusStageOption(i),
-      () => this.isStageDropdownOpen.set(false)
+      () => this.closeStageDropdown()
     );
   }
 

@@ -89,11 +89,14 @@ public class CardDtoMapper {
     }
 
     private AbilityDTO toAbilityDTO(Ability ability) {
+        String effectText = ability.getEffectText();
+        boolean isOptional = effectText != null && effectText.toLowerCase().contains("you may");
         return AbilityDTO.builder()
             .id(ability.getId())
             .name(ability.getName())
             .abilityType(ability.getAbilityType())
-            .effectText(ability.getEffectText())
+            .effectText(effectText)
+            .optional(isOptional)
             .build();
     }
 

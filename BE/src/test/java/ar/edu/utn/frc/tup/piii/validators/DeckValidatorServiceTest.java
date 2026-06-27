@@ -8,7 +8,6 @@ import ar.edu.utn.frc.tup.piii.entities.TrainerCard;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
-import ar.edu.utn.frc.tup.piii.exceptions.DeckValidationException;
 import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,12 +108,12 @@ class DeckValidatorServiceTest {
     }
 
     @Test
-    void validate_shouldThrowDeckValidationException_whenDeckDoesNotExist() {
+    void validate_shouldThrowDeckNotFoundException_whenDeckDoesNotExist() {
         when(deckRepository.findByIdWithCards(999L)).thenReturn(Optional.empty());
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> deckValidatorService.validate(999L))
-                .isInstanceOf(DeckValidationException.class)
-                .hasMessage("Deck with id 999 was not found.");
+                .isInstanceOf(ar.edu.utn.frc.tup.piii.exceptions.DeckNotFoundException.class)
+                .hasMessage("Mazo no encontrado con id: 999");
     }
 
     private Deck deckWithCards(List<DeckCard> cards) {

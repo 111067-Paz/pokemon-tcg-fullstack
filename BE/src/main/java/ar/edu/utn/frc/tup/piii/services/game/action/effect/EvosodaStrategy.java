@@ -38,8 +38,9 @@ public class EvosodaStrategy implements CardEffectStrategy {
         }
 
         if (target != null) {
-            // Cannot use on first turn of the game or on a Pokémon put into play this turn
-            if (state.isFirstTurnOfGame() || target.getTurnEnteredPlay() == state.getTurnNumber()) {
+            // Cannot use on first turn of the game, player's first turn, or on a Pokémon put into play this turn
+            boolean isFirstTurn = state.isFirstTurnOfGame() || (state.getTurnNumber() == 2 && playerId.equals(state.getPlayer2State().getUserId()));
+            if (isFirstTurn || target.getTurnEnteredPlay() == state.getTurnNumber()) {
                 return;
             }
 

@@ -9,7 +9,7 @@ import ar.edu.utn.frc.tup.piii.entities.TrainerCard;
 import ar.edu.utn.frc.tup.piii.enums.CardSupertype;
 import ar.edu.utn.frc.tup.piii.enums.PokemonStage;
 import ar.edu.utn.frc.tup.piii.enums.TrainerSubtype;
-import ar.edu.utn.frc.tup.piii.exceptions.DeckValidationException;
+import ar.edu.utn.frc.tup.piii.exceptions.DeckNotFoundException;
 import ar.edu.utn.frc.tup.piii.repositories.DeckRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,7 +41,7 @@ public class DeckValidatorService {
     @Transactional
     public DeckValidationResult validate(Long deckId) {
         Deck deck = deckRepository.findByIdWithCards(deckId)
-                .orElseThrow(() -> new DeckValidationException("Deck with id " + deckId + " was not found."));
+                .orElseThrow(() -> new DeckNotFoundException(deckId));
 
         List<DeckCard> deckCards = deck.getCards() == null ? List.of() : deck.getCards();
         List<String> errors = new ArrayList<>();

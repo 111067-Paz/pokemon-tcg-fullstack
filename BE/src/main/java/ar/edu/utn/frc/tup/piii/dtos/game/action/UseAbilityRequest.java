@@ -8,6 +8,8 @@ public final class UseAbilityRequest extends GameActionRequest {
 
     private Long pokemonId;
     private int abilityIndex;
+    private Long sourcePokemonId;
+    private Long targetPokemonId;
 
     public UseAbilityRequest() {
         super(GameActionType.USE_ABILITY);
@@ -19,6 +21,14 @@ public final class UseAbilityRequest extends GameActionRequest {
         this.abilityIndex = abilityIndex;
     }
 
+    public UseAbilityRequest(Long pokemonId, int abilityIndex, Long sourcePokemonId, Long targetPokemonId) {
+        this();
+        this.pokemonId = pokemonId;
+        this.abilityIndex = abilityIndex;
+        this.sourcePokemonId = sourcePokemonId;
+        this.targetPokemonId = targetPokemonId;
+    }
+
     public Long getPokemonId() {
         return pokemonId;
     }
@@ -27,8 +37,16 @@ public final class UseAbilityRequest extends GameActionRequest {
         return abilityIndex;
     }
 
+    public Long getSourcePokemonId() {
+        return sourcePokemonId;
+    }
+
+    public Long getTargetPokemonId() {
+        return targetPokemonId;
+    }
+
     @Override
     public UseAbility toAction() {
-        return new UseAbility(pokemonId, abilityIndex);
+        return new UseAbility(pokemonId, abilityIndex, sourcePokemonId, targetPokemonId);
     }
 }

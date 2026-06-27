@@ -1,7 +1,10 @@
 package ar.edu.utn.frc.tup.piii.external;
 
+import ar.edu.utn.frc.tup.piii.exceptions.ExternalServiceException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
@@ -24,6 +27,16 @@ public class PokemonTcgApiClient {
      * Page size for API requests.
      */
     private static final int PAGE_SIZE = 250;
+
+    /**
+     * Max attempts per page before giving up on a transient network/5xx error.
+     */
+    private static final int MAX_RETRY_ATTEMPTS = 3;
+
+    /**
+     * Fixed backoff between retry attempts.
+     */
+    private static final long RETRY_BACKOFF_MILLIS = 300L;
 
     /**
      * RestTemplate for making HTTP requests.
@@ -65,7 +78,7 @@ public class PokemonTcgApiClient {
 
                 log.info("Fetching cards from: {}", url);
 
-                PokemonTcgApiResponse response = restTemplate.getForObject(url, PokemonTcgApiResponse.class);
+                PokemonTcgApiResponse response = fetchPageWithRetry(url);
 
                 if (response == null || response.getData() == null) {
                     log.warn("No data found in response for set: {}", setCode);
@@ -94,8 +107,38 @@ public class PokemonTcgApiClient {
             log.info("Successfully fetched {} cards for set: {}", allCards.size(), setCode);
         } catch (Exception exception) {
             log.error("Error fetching cards from Pokemon TCG API for set: {}", setCode, exception);
+            throw new ExternalServiceException("Failed to fetch cards from external Pokemon TCG API for set: " + setCode, exception);
         }
 
         return allCards;
+    }
+
+    /**
+     * Fetches a single page, retrying on transient network/5xx errors only.
+     * Client errors (4xx) and other failures are not retried — they will not
+     * succeed on a second attempt.
+     */
+    private PokemonTcgApiResponse fetchPageWithRetry(String url) {
+        int attempt = 1;
+        while (true) {
+            try {
+                return restTemplate.getForObject(url, PokemonTcgApiResponse.class);
+            } catch (ResourceAccessException | HttpServerErrorException transientError) {
+                if (attempt >= MAX_RETRY_ATTEMPTS) {
+                    throw transientError;
+                }
+                log.warn("Transient error fetching page (attempt {}/{}): {}", attempt, MAX_RETRY_ATTEMPTS, transientError.getMessage());
+                sleepBeforeRetry();
+                attempt++;
+            }
+        }
+    }
+
+    private void sleepBeforeRetry() {
+        try {
+            Thread.sleep(RETRY_BACKOFF_MILLIS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

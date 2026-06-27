@@ -228,6 +228,13 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/Application.class</exclude>
+                                <exclude>**/dtos/**</exclude>
+                                <exclude>**/enums/**</exclude>
+                            </excludes>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>check</id>
@@ -235,6 +242,40 @@
                         <goals>
                             <goal>check</goal>
                         </goals>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/Application.class</exclude>
+                                <exclude>**/dtos/**</exclude>
+                                <exclude>**/enums/**</exclude>
+                            </excludes>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>CLASS</element>
+                                    <includes>
+                                        <include>ar.edu.utn.frc.tup.piii.services.game.rule.RuleValidator</include>
+                                        <include>ar.edu.utn.frc.tup.piii.services.game.damage.DamageCalculator</include>
+                                        <include>ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

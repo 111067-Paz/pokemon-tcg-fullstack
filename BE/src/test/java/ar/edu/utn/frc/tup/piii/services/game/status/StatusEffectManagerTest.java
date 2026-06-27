@@ -6,6 +6,8 @@ import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,13 +37,13 @@ class StatusEffectManagerTest {
 
     @BeforeEach
     void setUp() {
-        attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Pikachu", "Lightning");
+        attacker = PokemonInPlayTestHelper.make(60, false, "Pikachu", "Lightning");
         PlayerState p1 = new PlayerState();
         p1.setUserId(1L);
         p1.setActivePokemon(attacker);
         PlayerState p2 = new PlayerState();
         p2.setUserId(2L);
-        p2.setActivePokemon(new PokemonInPlay(UUID.randomUUID(), 60, false, "Charmander", "Fire"));
+        p2.setActivePokemon(PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire"));
 
         GameState gameState = new GameState();
         gameState.setMatchId(1L);
@@ -251,6 +254,75 @@ class StatusEffectManagerTest {
         AttackContext context = new AttackContext(gameState, 1L, "Thunder Shock", 20, "The Defending Pokemon is now Confused.");
 
         assertDoesNotThrow(() -> statusEffectManager.applyAttackEffect(context));
+    }
+
+    @Test
+    void applyAttackEffect_whenDefenderIsImmune_doesNotApplyCondition() {
+        AttackContext context = contextWithEffectText("The Defending Pokemon is now Poisoned.");
+        context.getActiveDefender().setImmuneToAttacks(true);
+
+        statusEffectManager.applyAttackEffect(context);
+
+        assertFalse(context.getActiveDefender().getConditions().contains(SpecialCondition.POISONED));
+    }
+
+    @Test
+    void applyCondition_withoutSlurpuffInPlay_appliesConditionNormally() {
+        PlayerState player = new PlayerState();
+        player.setUserId(1L);
+        player.setBench(new ArrayList<>());
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Clefairy", "Fairy");
+        player.setActivePokemon(active);
+        
+        CardInstance fairyEnergy = new CardInstance(UUID.randomUUID(), 
+                ar.edu.utn.frc.tup.piii.dtos.card.CardDTO.builder()
+                        .supertype(ar.edu.utn.frc.tup.piii.enums.CardSupertype.ENERGY)
+                        .energyType(ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY)
+                        .build());
+        active.getAttachedEnergies().add(fairyEnergy);
+
+        statusEffectManager.applyCondition(player, active, SpecialCondition.POISONED);
+
+        assertTrue(active.getConditions().contains(SpecialCondition.POISONED));
+    }
+
+    @Test
+    void applyCondition_withSlurpuffInPlayButNoFairyEnergy_appliesConditionNormally() {
+        PlayerState player = new PlayerState();
+        player.setUserId(1L);
+        player.setBench(new ArrayList<>());
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Clefairy", "Fairy");
+        player.setActivePokemon(active);
+        
+        PokemonInPlay slurpuff = PokemonInPlayTestHelper.make(90, false, "Slurpuff", "Fairy");
+        player.getBench().add(slurpuff);
+
+        statusEffectManager.applyCondition(player, active, SpecialCondition.POISONED);
+
+        assertTrue(active.getConditions().contains(SpecialCondition.POISONED));
+    }
+
+    @Test
+    void applyCondition_withSlurpuffInPlayAndFairyEnergy_preventsCondition() {
+        PlayerState player = new PlayerState();
+        player.setUserId(1L);
+        player.setBench(new ArrayList<>());
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Clefairy", "Fairy");
+        player.setActivePokemon(active);
+        
+        CardInstance fairyEnergy = new CardInstance(UUID.randomUUID(), 
+                ar.edu.utn.frc.tup.piii.dtos.card.CardDTO.builder()
+                        .supertype(ar.edu.utn.frc.tup.piii.enums.CardSupertype.ENERGY)
+                        .energyType(ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY)
+                        .build());
+        active.getAttachedEnergies().add(fairyEnergy);
+
+        PokemonInPlay slurpuff = PokemonInPlayTestHelper.make(90, false, "Slurpuff", "Fairy");
+        player.getBench().add(slurpuff);
+
+        statusEffectManager.applyCondition(player, active, SpecialCondition.POISONED);
+
+        assertFalse(active.getConditions().contains(SpecialCondition.POISONED));
     }
 
     private AttackContext contextWithEffectText(String effectText) {

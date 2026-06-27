@@ -9,11 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CoinFlipServiceTest {
 
-    private CoinFlipService coinFlipService;
+    private MatchCoinFlipService coinFlipService;
 
     @BeforeEach
     void setUp() {
-        coinFlipService = new CoinFlipService();
+        coinFlipService = new MatchCoinFlipService();
     }
 
     @Test

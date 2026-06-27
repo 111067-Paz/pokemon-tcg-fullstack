@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component,
-  DestroyRef, inject, OnInit, signal, ElementRef, ViewChild, HostListener
+  DestroyRef, inject, OnInit, signal, ElementRef, ViewChild, HostListener,
+  computed, effect
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -21,6 +22,21 @@ import { NgClass } from '@angular/common';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { ParticleEngine } from '../../services/particle-engine';
 
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  content: string;
+  timestamp: number;
+}
+
+export interface MatchLogEntry {
+  id: string;
+  timestamp: string;
+  message: string;
+  type: string;
+}
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -37,6 +53,7 @@ import { ParticleEngine } from '../../services/particle-engine';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BoardPage implements OnInit {
+  private static readonly TABLET_BREAKPOINT_PX = 1024;
   private readonly route = inject(ActivatedRoute);
   private readonly wsService = inject(WebsocketService);
   private readonly authService = inject(AuthService);
@@ -54,10 +71,29 @@ export class BoardPage implements OnInit {
   readonly gameState = this.gameStateService.gameState;
   readonly matchStatus = this.gameStateService.matchStatus;
   readonly isMyTurn = this.gameStateService.isMyTurn;
+  readonly myPlayerId = this.gameStateService.myPlayerId;
+  readonly currentPhase = this.gameStateService.currentPhase;
 
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
+  readonly hasUnreadMessages = signal(false);
+
+  // Chat message state and connection status
+  readonly chatMessages = signal<ChatMessage[]>([]);
+  readonly isConnected = this.wsService.isConnected;
+
+  // Match logs state
+  readonly matchLogs = signal<MatchLogEntry[]>([]);
+
+  // Coin Flip Overlay State
+  readonly activeCoins = signal<{ result: 'HEADS' | 'TAILS', animClass: string }[] | null>(null);
+  readonly showCoinOverlay = signal<boolean>(false);
+  private coinFlipTimeout: any = null;
+
+  // ViewChild references for auto-scrolling
+  @ViewChild('chatMessagesContainer') private chatMessagesContainer?: ElementRef;
+  @ViewChild('logsContainer') private logsContainer?: ElementRef;
 
   // Trainer target selection states
   readonly isTrainerTargetOpen = signal(false);
@@ -69,14 +105,99 @@ export class BoardPage implements OnInit {
   readonly isRetreatSelectionOpen = signal(false);
   readonly availableBenchPokemon = signal<any[]>([]);
 
+  // Promotion selection states
+  readonly isPromotionModalDismissed = signal(false);
+
+  readonly shouldPromptPromotion = computed(() => {
+    const state = this.gameState();
+    if (!state) return false;
+    return state.status === 'ACTIVE' && 
+           state.player && 
+           state.phase !== 'DRAW' &&
+           state.player.active === null && 
+           state.player.bench.some(p => p !== null);
+  });
+
+  readonly isPromotionSelectorOpen = computed(() => this.shouldPromptPromotion() && !this.isPromotionModalDismissed());
+
+  private readonly promotionResetEffect = effect(() => {
+    if (this.shouldPromptPromotion()) {
+      this.isPromotionModalDismissed.set(false);
+    }
+  });
+
   // Attack selection states
   readonly isAttackSelectionOpen = signal(false);
-  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string }[]>([]);
+  readonly attackOptions = signal<{ index: number; name: string; damage: string; cost: string[] }[]>([]);
 
   // Forced-switch target selection states (e.g. Volbeat's "Luring Glow")
   readonly isSwitchTargetSelectionOpen = signal(false);
   readonly switchTargetOptions = signal<any[]>([]);
   private pendingSwitchAttackIndex = 0;
+
+  // Multi-target selection states (for Lapras and M-Blastoise-EX)
+  readonly isMultiTargetSelectionOpen = signal(false);
+  readonly multiTargetTitle = signal('');
+  readonly multiTargetDescription = signal('');
+  readonly multiTargetOptions = signal<any[]>([]);
+  readonly multiTargetMaxCount = signal(1);
+  readonly selectedMultiTargetUuids = signal<string[]>([]);
+  private pendingMultiTargetAttackIndex = 0;
+
+  // Ability selection modal state
+  readonly isAbilitySelectionOpen = signal(false);
+
+  // Data-driven computed signals for active Pokemon abilities
+  // Derives typed ability objects from the card model — no switch on ability names
+  readonly activeAbilities = computed(() => {
+    const active = this.gameState().player.active;
+    if (!active?.card.abilities?.length) return [];
+    return active.card.abilities
+      .filter((ab: any) => ab.optional === true || (ab.optional === undefined && (ab.effectText ?? ab.text ?? '').toLowerCase().includes('you may')))
+      .map((ab: any, index: number) => ({
+        index,
+        name: ab.name as string,
+        text: (ab.effectText ?? ab.text ?? ab.description ?? '') as string,
+        canUse: this.gameState().turnFlags.canUseAbility
+      }));
+  });
+
+  // Determines FAB behavior: null = hide, 'direct' = dispatch immediately, 'select' = open selection modal
+  readonly abilityCta = computed(() => {
+    const abs = this.activeAbilities();
+    if (abs.length === 0) return null;
+    return abs.length === 1 ? 'direct' : 'select';
+  });
+
+  // Guards the ability FAB render: only visible during MAIN phase when it's my turn
+  readonly isAbilityFabVisible = computed(() =>
+    this.isMyTurn() &&
+    this.gameState().status === 'ACTIVE' &&
+    this.currentPhase() === 'MAIN' &&
+    this.abilityCta() !== null
+  );
+  // Ability target selection states
+  readonly isAbilityTargetSelectionOpen = signal(false);
+  readonly abilityTargetSelectionStep = signal<'source' | 'target'>('source');
+  readonly abilitySourcePokemonId = signal<string | null>(null);
+  readonly abilityTargetOptions = signal<any[]>([]);
+  readonly abilityTargetTitle = signal('');
+  readonly abilityTargetDescription = signal('');
+  readonly pendingAbilityPokemonId = signal<string | null>(null);
+  readonly pendingAbilityIndex = signal<number>(0);
+
+  // Simisage's Torment selection states
+  readonly isTormentSelectionOpen = signal(false);
+  readonly tormentOptions = signal<{ index: number; name: string }[]>([]);
+  private pendingTormentAttackIndex = 0;
+
+  // Gogoat's Charge Dash selection states
+  readonly isChargeDashPromptOpen = signal(false);
+  private pendingChargeDashAttackIndex = 0;
+
+  // Magcargo's Magma Mantle selection states
+  readonly isMagmaMantlePromptOpen = signal(false);
+  private pendingMagmaMantleAttackIndex = 0;
 
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
@@ -115,18 +236,51 @@ export class BoardPage implements OnInit {
     canvas.height = rect.height;
   }
 
-  // Sincronización de animación de moneda
+  // Control visual del inicio del combate persistido en localStorage para evitar parpadeos en F5
+  readonly battleStarted = signal<boolean>(false);
   readonly showStartAnimation = signal<boolean>(true);
 
+  onStartGameConfirmed(): void {
+    const matchId = this.route.snapshot.paramMap.get('matchId');
+    if (matchId) {
+      localStorage.setItem(`tcg_battle_started_${matchId}`, 'true');
+    }
+    this.battleStarted.set(true);
+  }
+
   onStartAnimationContinue(): void {
+    const matchId = this.route.snapshot.paramMap.get('matchId');
+    if (matchId) {
+      localStorage.setItem(`tcg_coin_flip_shown_${matchId}`, 'true');
+    }
     this.showStartAnimation.set(false);
   }
+
+
 
   ngOnInit(): void {
     const matchId = this.route.snapshot.paramMap.get('matchId');
     console.log(`[BoardPage] Route matchId: ${matchId}`);
 
     if (matchId) {
+      // Hydrate state from localStorage
+      const wasStarted = localStorage.getItem(`tcg_battle_started_${matchId}`) === 'true';
+      this.battleStarted.set(wasStarted);
+      this.showStartAnimation.set(localStorage.getItem(`tcg_coin_flip_shown_${matchId}`) !== 'true');
+
+      if (wasStarted) {
+        // Pre-set status to ACTIVE to avoid layout flickering (flickering between setup-arena and battle-arena)
+        this.gameStateService.gameState.update(state => ({
+          ...state,
+          status: 'ACTIVE'
+        }));
+      } else {
+        // Clear any leftover state from a previous match (e.g. stale 'FINISHED'
+        // status and old board) so the new match doesn't briefly flash the
+        // previous match's victory screen while its WS state is in flight.
+        this.gameStateService.resetState();
+      }
+
       // Update the matchId in mock state in case it's used for display
       this.gameStateService.gameState.update(state => ({
         ...state,
@@ -171,13 +325,66 @@ export class BoardPage implements OnInit {
         }
         this.wsService.subscribeToMatch(matchId, playerId);
 
+        // Load chat history from local storage
+        const savedChat = localStorage.getItem(`tcg_chat_${matchId}`);
+        if (savedChat) {
+          try {
+            this.chatMessages.set(JSON.parse(savedChat));
+          } catch (e) {
+            console.error('Error parsing saved chat messages', e);
+          }
+        }
+
+        // Subscribe to chat topic
+        const chatTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}/chat`, (msg: any) => {
+          this.handleIncomingChatMessage(msg);
+        });
+
+        // Fetch match logs from backend database
+        this.http.get<any[]>(`/api/matches/${matchId}/events`, { headers }).subscribe({
+          next: (logs) => {
+            const mappedLogs = logs.map(l => this.mapLogEntryDto(l));
+
+            // Build initial setup logs
+            const initialLogs: MatchLogEntry[] = [];
+            initialLogs.push({
+              id: 'init-conn',
+              timestamp: '00:00:00',
+              message: 'Connection established with the Match room.',
+              type: 'SYSTEM'
+            });
+
+            const coin = this.gameState().coinFlipResult;
+            if (coin) {
+              initialLogs.push({
+                id: 'init-coin',
+                timestamp: '00:00:01',
+                message: `Coin flip resolved: ${coin === 'HEADS' ? 'HEADS' : 'TAILS'}.`,
+                type: 'COIN_FLIP'
+              });
+            }
+
+            this.matchLogs.set([...initialLogs, ...mappedLogs]);
+            this.cdr.markForCheck();
+            this.scrollToBottomLogs();
+          },
+          error: (err) => {
+            console.error('[BoardPage] Error fetching match logs:', err);
+          }
+        });
+
         // Subscribe to public match topic for events (like INVALID_ACTION and ATTACK_RESOLVED)
         const publicTopicSub = this.wsService.subscribeToTopic(`/topic/matches/${matchId}`, (event: any) => {
           if (event) {
+            // Live append to match logs
+            this.handleIncomingGameEvent(event);
+
             if (event.type === 'INVALID_ACTION' && String(event.playerId) === playerId) {
               this.alertService.showError(event.message, 'INVALID ACTION');
             } else if (event.type === 'ATTACK_RESOLVED') {
               this.triggerAttackAnimation(event);
+            } else if (event.type === 'COIN_FLIP') {
+              this.triggerCoinFlipAnimation(event);
             } else if (event.type === 'ABILITY_USED' && String(event.playerId) === playerId) {
               this.alertService.showSuccess(event.message, 'ABILITY USED');
             } else if (event.type === 'ABILITY_FAILED' && String(event.playerId) === playerId) {
@@ -187,6 +394,7 @@ export class BoardPage implements OnInit {
         });
         this.destroyRef.onDestroy(() => {
           publicTopicSub.unsubscribe();
+          chatTopicSub.unsubscribe();
           this.stopAnimation();
         });
 
@@ -221,15 +429,24 @@ export class BoardPage implements OnInit {
     if (!backendState) return;
 
     // The backend GameStateDTO structure (from WebSocketEventPublisher):
-    // { matchId, status, turnNumber, activePlayerId, turnPhase, myView (PlayerViewDTO), opponentView (OpponentViewDTO) }
     const bs = backendState as any;
+    console.log('[BoardPage Debug] bs.status:', bs.status, 'bs.coinFlipResult:', bs.coinFlipResult);
+
+    const oldState = this.gameStateService.gameState();
+    const oldPlayerPrizes = oldState?.player?.prizes?.length ?? 0;
+    const oldOpponentPrizes = oldState?.opponent?.prizesCount ?? 0;
 
     this.gameStateService.gameState.update(currentFrontendState => {
       const updated = { ...currentFrontendState };
 
       // Sync match-level fields
       if (bs.matchId !== undefined) updated.matchId = String(bs.matchId);
-      if (bs.status !== undefined) updated.status = bs.status;
+      if (bs.status !== undefined) {
+        updated.status = bs.status;
+        if (bs.status === 'FINISHED') {
+          this.showStartAnimation.set(false);
+        }
+      }
       if (bs.turnNumber !== undefined) {
         updated.turnNumber = bs.turnNumber;
         if (bs.turnNumber > 1) {
@@ -278,6 +495,14 @@ export class BoardPage implements OnInit {
         };
       }
 
+      // Sync mulligans count from players' views
+      if (p || o) {
+        updated.mulligansCount = {
+          player: p?.mulliganCount ?? currentFrontendState.mulligansCount.player,
+          opponent: o?.mulliganCount ?? currentFrontendState.mulligansCount.opponent
+        };
+      }
+
       // Apply dynamic usernames from Match details if available
       if (this.currentMatch) {
         const myIdStr = String(myPlayerId);
@@ -322,6 +547,29 @@ export class BoardPage implements OnInit {
 
       return updated;
     });
+
+    const newState = this.gameStateService.gameState();
+    if (oldState && oldState.status === 'ACTIVE' && newState && newState.status === 'ACTIVE') {
+      const newPlayerPrizes = newState.player?.prizes?.length ?? 0;
+      const newOpponentPrizes = newState.opponent?.prizesCount ?? 0;
+
+      if (oldPlayerPrizes > 0 && newPlayerPrizes < oldPlayerPrizes) {
+        const diff = oldPlayerPrizes - newPlayerPrizes;
+        const oldHandIds = new Set((oldState.player?.hand ?? []).map((c: any) => c.id));
+        const newCards = (newState.player?.hand ?? []).filter((c: any) => !oldHandIds.has(c.id));
+
+        if (newCards.length > 0) {
+          const cardNames = newCards.map((c: any) => c.name).join(', ');
+          this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}: ${cardNames}!`, 'PRIZE TAKEN');
+        } else {
+          this.alertService.showSuccess(`You took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+        }
+      }
+      if (oldOpponentPrizes > 0 && newOpponentPrizes < oldOpponentPrizes) {
+        const diff = oldOpponentPrizes - newOpponentPrizes;
+        this.alertService.showWarning(`Opponent took ${diff} Prize Card${diff > 1 ? 's' : ''}!`, 'PRIZE TAKEN');
+      }
+    }
   }
 
   private mapBackendCard(card: any): any {
@@ -359,12 +607,165 @@ export class BoardPage implements OnInit {
     };
   }
 
+  // Below the `lg` breakpoint (tablet portrait/landscape), the Log and Chat
+  // panels are each ~w-64/w-72 wide; having both open at once on a ~768-1024px
+  // viewport overlaps the battle board underneath. Keep them mutually
+  // exclusive on those viewports instead of stacking side by side.
+
+
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
+    if (this.isLogOpen()) {
+      if (window.innerWidth < BoardPage.TABLET_BREAKPOINT_PX) {
+        this.isChatOpen.set(false);
+      }
+      this.scrollToBottomLogs();
+    }
   }
 
   toggleChat(): void {
     this.isChatOpen.update(v => !v);
+    if (this.isChatOpen()) {
+      this.hasUnreadMessages.set(false);
+      if (window.innerWidth < BoardPage.TABLET_BREAKPOINT_PX) {
+        this.isLogOpen.set(false);
+      }
+      this.scrollToBottom();
+    }
+  }
+
+  sendChatMessage(content: string): void {
+    const trimmed = content.substring(0, 50).trim();
+    if (!trimmed) return;
+
+    const matchId = this.gameState().matchId;
+    const player = this.gameState().player;
+    if (!matchId || !player) return;
+
+    const message: ChatMessage = {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      senderId: player.id,
+      senderName: player.name || 'You',
+      content: trimmed,
+      timestamp: Date.now()
+    };
+
+    this.wsService.send(`/topic/matches/${matchId}/chat`, message);
+  }
+
+  private handleIncomingChatMessage(message: any): void {
+    if (!message || !message.id) return;
+    const matchId = this.gameState().matchId;
+    this.chatMessages.update(messages => {
+      if (messages.some(m => m.id === message.id)) {
+        return messages;
+      }
+      const updated = [...messages, message];
+      localStorage.setItem(`tcg_chat_${matchId}`, JSON.stringify(updated));
+
+      const myIdStr = String(this.myPlayerId() || '');
+      const senderIdStr = String(message.senderId || '');
+      if (!this.isChatOpen() && myIdStr !== senderIdStr) {
+        this.hasUnreadMessages.set(true);
+      }
+
+      return updated;
+    });
+    this.scrollToBottom();
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      if (this.chatMessagesContainer) {
+        const element = this.chatMessagesContainer.nativeElement;
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 100);
+  }
+
+  private handleIncomingGameEvent(event: any): void {
+    if (!event) return;
+    // Don't add INVALID_ACTION to public logs list
+    if (event.type === 'INVALID_ACTION') return;
+
+    const mapped = this.mapGameEvent(event);
+    this.matchLogs.update(logs => [...logs, mapped]);
+    this.scrollToBottomLogs();
+  }
+
+  private formatLogMessage(message: string, eventPlayerId: string | number | null | undefined): string {
+    if (!message) return '';
+    if (!eventPlayerId) return message;
+
+    const eventPlayerIdStr = String(eventPlayerId);
+    const myIdStr = this.myPlayerId();
+    const playerState = this.gameState().player;
+    const opponentState = this.gameState().opponent;
+
+    let displayName = 'Player';
+    if (eventPlayerIdStr === String(playerState.id)) {
+      displayName = playerState.name || 'You';
+    } else if (eventPlayerIdStr === String(opponentState.id)) {
+      displayName = opponentState.name || 'Opponent';
+    }
+
+    if (message.startsWith('Player ')) {
+      return message.replace(/^Player /, `${displayName} `);
+    }
+    return message;
+  }
+
+  private mapLogEntryDto(dto: any): MatchLogEntry {
+    let formattedTime = '00:00:00';
+    if (dto.timestamp) {
+      try {
+        const date = new Date(dto.timestamp);
+        if (!isNaN(date.getTime())) {
+          formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        } else if (typeof dto.timestamp === 'string') {
+          const parts = dto.timestamp.split('T');
+          if (parts.length > 1) {
+            formattedTime = parts[1].split('.')[0];
+          }
+        }
+      } catch (e) {
+        console.error('Error parsing log entry timestamp', e);
+      }
+    }
+
+    const type = dto.actionType || 'UNKNOWN';
+    const rawMessage = dto.description || '';
+    const formattedMessage = this.formatLogMessage(rawMessage, dto.playerId);
+
+    return {
+      id: String(dto.id || `${Date.now()}-${Math.random()}`),
+      timestamp: formattedTime,
+      message: formattedMessage,
+      type: type
+    };
+  }
+
+  private mapGameEvent(event: any): MatchLogEntry {
+    const formattedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const type = event.type || 'UNKNOWN';
+    const rawMessage = event.message || '';
+    const formattedMessage = this.formatLogMessage(rawMessage, event.playerId);
+
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      timestamp: formattedTime,
+      message: formattedMessage,
+      type: type
+    };
+  }
+
+  private scrollToBottomLogs(): void {
+    setTimeout(() => {
+      if (this.logsContainer) {
+        const element = this.logsContainer.nativeElement;
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 100);
   }
 
   private padBench(benchList: any[]): any[] {
@@ -390,16 +791,13 @@ export class BoardPage implements OnInit {
       return;
     }
 
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(matchId, {
-        type: 'PLAY_BASIC_POKEMON',
-        playerId: playerId,
-        pokemonCardId: card.id,
-        benchIndex: firstEmptyIndex
-      });
-    } else {
-      this.gameStateService.placeOnBench(card.id, firstEmptyIndex);
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(matchId, {
+      type: 'PLAY_BASIC_POKEMON',
+      playerId: playerId,
+      pokemonCardId: card.id,
+      benchIndex: firstEmptyIndex
+    });
     this.gameStateService.closeZoom();
   }
 
@@ -413,16 +811,13 @@ export class BoardPage implements OnInit {
       return;
     }
 
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(matchId, {
-        type: 'ATTACH_ENERGY',
-        playerId: playerId,
-        pokemonId: active.uuid,
-        energyCardId: card.id
-      });
-    } else {
-      this.gameStateService.executeAttachEnergy();
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(matchId, {
+      type: 'ATTACH_ENERGY',
+      playerId: playerId,
+      pokemonId: active.uuid,
+      energyCardId: card.id
+    });
     this.gameStateService.closeZoom();
   }
 
@@ -437,40 +832,12 @@ export class BoardPage implements OnInit {
     const matchId = this.gameState().matchId;
     const playerId = this.gameState().player.id;
 
-    if (this.wsService.isConnected()) {
-      this.actionService.dispatch(matchId, {
-        type: 'RETREAT',
-        playerId: playerId,
-        replacementPokemonId: benchPokemon.uuid
-      });
-    } else {
-      const idx = this.gameState().player.bench.findIndex(p => p && p.card.id === card.id);
-      if (idx !== -1) {
-        this.gameState.update(state => {
-          const activePokemon = state.player.active;
-          const bPokemon = state.player.bench[idx]!;
-          const newBench = [...state.player.bench];
-          if (activePokemon) {
-            newBench[idx] = activePokemon;
-          } else {
-            newBench[idx] = null;
-          }
-          return {
-            ...state,
-            turnFlags: {
-              ...state.turnFlags,
-              canRetreat: activePokemon ? false : state.turnFlags.canRetreat,
-              hasRetreated: activePokemon ? true : state.turnFlags.hasRetreated
-            },
-            player: {
-              ...state.player,
-              active: bPokemon,
-              bench: newBench
-            }
-          };
-        });
-      }
-    }
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    this.actionService.dispatch(matchId, {
+      type: 'RETREAT',
+      playerId: playerId,
+      replacementPokemonId: benchPokemon.uuid
+    });
     this.gameStateService.closeZoom();
   }
 
@@ -553,47 +920,34 @@ export class BoardPage implements OnInit {
     const matchId = this.gameState().matchId;
     const playerId = this.gameState().player.id;
 
-    if (this.wsService.isConnected()) {
-      const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
-      if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
-        this.actionService.dispatch(matchId, {
-          type: 'ATTACH_TOOL',
-          playerId: playerId,
-          toolCardId: card.id,
-          targetPokemonId: targetId
-        });
-      } else if (subtypesLower.includes('item')) {
-        this.actionService.dispatch(matchId, {
-          type: 'PLAY_ITEM',
-          playerId: playerId,
-          itemCardId: card.id,
-          targetPokemonId: targetId
-        });
-      } else if (subtypesLower.includes('supporter')) {
-        this.actionService.dispatch(matchId, {
-          type: 'PLAY_SUPPORTER',
-          playerId: playerId,
-          supporterCardId: card.id,
-          targetPokemonId: targetId
-        });
-      } else if (subtypesLower.includes('stadium')) {
-        this.actionService.dispatch(matchId, {
-          type: 'PLAY_STADIUM',
-          playerId: playerId,
-          stadiumCardId: card.id
-        });
-      }
-    } else {
-      // Modo offline: simplemente removemos la carta de la mano
-      this.gameState.update(state => {
-        const newHand = state.player.hand.filter(c => c.id !== card.id);
-        return {
-          ...state,
-          player: {
-            ...state.player,
-            hand: newHand
-          }
-        };
+    // Server-authoritative: dispatch only. ActionService no-ops if disconnected.
+    const subtypesLower = card.subtypes.map((s: string) => s.toLowerCase());
+    if (subtypesLower.includes('pokémon tool') || subtypesLower.includes('pokemon tool')) {
+      this.actionService.dispatch(matchId, {
+        type: 'ATTACH_TOOL',
+        playerId: playerId,
+        toolCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('item')) {
+      this.actionService.dispatch(matchId, {
+        type: 'PLAY_ITEM',
+        playerId: playerId,
+        itemCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('supporter')) {
+      this.actionService.dispatch(matchId, {
+        type: 'PLAY_SUPPORTER',
+        playerId: playerId,
+        supporterCardId: card.id,
+        targetPokemonId: targetId
+      });
+    } else if (subtypesLower.includes('stadium')) {
+      this.actionService.dispatch(matchId, {
+        type: 'PLAY_STADIUM',
+        playerId: playerId,
+        stadiumCardId: card.id
       });
     }
   }
@@ -616,7 +970,7 @@ export class BoardPage implements OnInit {
     });
   }
 
-  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string }[]): void {
+  openAttackSelectionModal(options: { index: number; name: string; damage: string; cost: string[] }[]): void {
     this.attackOptions.set(options);
     this.isAttackSelectionOpen.set(true);
   }
@@ -634,10 +988,179 @@ export class BoardPage implements OnInit {
       return;
     }
 
+    if (attackName && attackName.toLowerCase() === 'torment') {
+      this.openTormentSelectionModal(attackIndex);
+      return;
+    }
+
+    if (attackName && attackName.toLowerCase() === 'charge dash') {
+      this.openChargeDashPrompt(attackIndex);
+      return;
+    }
+
+    if (attackName && attackName.toLowerCase() === 'seafaring') {
+      const options = this.gameState().player.bench.filter(p => p !== null);
+      if (options.length > 0) {
+        this.openMultiTargetSelectionModal(
+          attackIndex,
+          'SEAFARING: SELECT ENERGY TARGETS',
+          'Choose up to 3 of your Benched Pokémon to prioritize for attaching Water Energy (one for each heads flipped):',
+          options,
+          3
+        );
+        return;
+      }
+    }
+
+    if (attackName && attackName.toLowerCase() === 'hydro bombard') {
+      const options = this.gameState().opponent.bench.filter(p => p !== null);
+      if (options.length > 0) {
+        this.openMultiTargetSelectionModal(
+          attackIndex,
+          'HYDRO BOMBARD: SELECT BENCH TARGETS',
+          'Choose 2 of your opponent\'s Benched Pokémon to deal 30 damage to each:',
+          options,
+          2
+        );
+        return;
+      }
+    }
+
+    if (attackName && attackName.toLowerCase() === 'magma mantle') {
+      this.openMagmaMantlePrompt(attackIndex);
+      return;
+    }
+
+    if (attackName && (
+      attackName.toLowerCase() === 'rapid spin' ||
+      attackName.toLowerCase() === 'bounce' ||
+      attackName.toLowerCase() === 'energy glide'
+    )) {
+      const options = this.gameState().player.bench.filter(p => p !== null);
+      if (options.length > 0) {
+        this.openMultiTargetSelectionModal(
+          attackIndex,
+          `${attackName.toUpperCase()}: SELECT BENCH TARGET`,
+          `Choose one of your Benched Pokémon to switch with your Active Pokémon:`,
+          options,
+          1
+        );
+        return;
+      }
+    }
+
     this.actionService.dispatch(this.gameState().matchId, {
       type: 'DECLARE_ATTACK',
       playerId: this.gameState().player.id,
       attackIndex: attackIndex
+    });
+  }
+
+  openMagmaMantlePrompt(attackIndex: number): void {
+    this.pendingMagmaMantleAttackIndex = attackIndex;
+    this.isMagmaMantlePromptOpen.set(true);
+  }
+
+  closeMagmaMantlePrompt(): void {
+    this.isMagmaMantlePromptOpen.set(false);
+  }
+
+  selectMagmaMantleOption(useDiscard: boolean): void {
+    this.isMagmaMantlePromptOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingMagmaMantleAttackIndex,
+      chooseOption: useDiscard
+    });
+  }
+
+  openMultiTargetSelectionModal(attackIndex: number, title: string, description: string, options: any[], maxCount: number): void {
+    this.pendingMultiTargetAttackIndex = attackIndex;
+    this.multiTargetTitle.set(title);
+    this.multiTargetDescription.set(description);
+    this.multiTargetOptions.set(options);
+    this.multiTargetMaxCount.set(maxCount);
+    this.selectedMultiTargetUuids.set([]);
+    this.isMultiTargetSelectionOpen.set(true);
+  }
+
+  closeMultiTargetSelection(): void {
+    this.isMultiTargetSelectionOpen.set(false);
+  }
+
+  toggleMultiTargetSelection(uuid: string): void {
+    const selected = [...this.selectedMultiTargetUuids()];
+    const index = selected.indexOf(uuid);
+    if (index > -1) {
+      selected.splice(index, 1);
+    } else {
+      if (selected.length < this.multiTargetMaxCount()) {
+        selected.push(uuid);
+      }
+    }
+    this.selectedMultiTargetUuids.set(selected);
+  }
+
+  confirmMultiTargetSelection(): void {
+    this.isMultiTargetSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingMultiTargetAttackIndex,
+      targetPokemonIds: this.selectedMultiTargetUuids()
+    });
+  }
+
+  openTormentSelectionModal(attackIndex: number): void {
+    this.pendingTormentAttackIndex = attackIndex;
+    const opponentActive = this.gameState().opponent.active;
+    if (opponentActive && opponentActive.card && opponentActive.card.attacks) {
+      const options = opponentActive.card.attacks.map((att: any, idx: number) => ({
+        index: idx,
+        name: att.name
+      }));
+      this.tormentOptions.set(options);
+      this.isTormentSelectionOpen.set(true);
+    } else {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'DECLARE_ATTACK',
+        playerId: this.gameState().player.id,
+        attackIndex: attackIndex
+      });
+    }
+  }
+
+  closeTormentSelection(): void {
+    this.isTormentSelectionOpen.set(false);
+  }
+
+  selectTormentOption(opponentAttackIndex: number): void {
+    this.isTormentSelectionOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingTormentAttackIndex,
+      chosenAttackIndex: opponentAttackIndex
+    });
+  }
+
+  openChargeDashPrompt(attackIndex: number): void {
+    this.pendingChargeDashAttackIndex = attackIndex;
+    this.isChargeDashPromptOpen.set(true);
+  }
+
+  closeChargeDashPrompt(): void {
+    this.isChargeDashPromptOpen.set(false);
+  }
+
+  selectChargeDashOption(useBoost: boolean): void {
+    this.isChargeDashPromptOpen.set(false);
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DECLARE_ATTACK',
+      playerId: this.gameState().player.id,
+      attackIndex: this.pendingChargeDashAttackIndex,
+      chooseOption: useBoost
     });
   }
 
@@ -659,6 +1182,33 @@ export class BoardPage implements OnInit {
       attackIndex: this.pendingSwitchAttackIndex,
       targetPokemonId: target.uuid
     });
+  }
+
+  triggerCoinFlipAnimation(event: any): void {
+    if (this.coinFlipTimeout) {
+      clearTimeout(this.coinFlipTimeout);
+      this.coinFlipTimeout = null;
+    }
+
+    const message = event.message || '';
+    const matches = message.match(/\b(HEADS|TAILS)\b/gi);
+    if (matches && matches.length > 0) {
+      const outcomes = matches.map((m: string) => m.toUpperCase() as 'HEADS' | 'TAILS');
+      const coins = outcomes.map((res: 'HEADS' | 'TAILS') => ({
+        result: res,
+        animClass: res === 'HEADS' ? 'animate-flip-heads' : 'animate-flip-tails'
+      }));
+
+      this.activeCoins.set(coins);
+      this.showCoinOverlay.set(true);
+
+      this.coinFlipTimeout = setTimeout(() => {
+        this.showCoinOverlay.set(false);
+        this.coinFlipTimeout = setTimeout(() => {
+          this.activeCoins.set(null);
+        }, 300);
+      }, 3500);
+    }
   }
 
   triggerAttackAnimation(event: any): void {
@@ -811,6 +1361,248 @@ export class BoardPage implements OnInit {
       x: (cardRect.left + cardRect.width / 2) - canvasRect.left,
       y: (cardRect.top + cardRect.height / 2) - canvasRect.top
     };
+  }
+
+  isCardActive(cardId: string): boolean {
+    const active = this.gameState().player.active;
+    return active ? active.card.id === cardId : false;
+  }
+
+  openAttackSelectionFromZoom(card: any): void {
+    this.gameStateService.closeZoom();
+    const active = this.gameState().player.active;
+    if (!active || !active.card.attacks) return;
+
+    const options = active.card.attacks.map((att: any, index: number) => {
+      const damageVal = att.baseDamage !== undefined && att.baseDamage !== null ? att.baseDamage : att.damage;
+      const costArray = att.energyCost || att.cost || [];
+      return {
+        index: index,
+        name: att.name,
+        damage: damageVal ? String(damageVal) : '0',
+        cost: Array.isArray(costArray) ? costArray.map((c: any) => String(c)) : []
+      };
+    });
+
+    this.openAttackSelectionModal(options);
+  }
+
+  openRetreatSelectionFromZoom(card: any): void {
+    this.gameStateService.closeZoom();
+    const bench = this.gameState().player.bench.filter(p => p !== null);
+    this.openRetreatSelection(bench);
+  }
+
+  drawCard(): void {
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'DRAW_CARD',
+      playerId: this.gameState().player.id
+    });
+  }
+
+  endTurn(): void {
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'END_TURN',
+      playerId: this.gameState().player.id
+    });
+  }
+
+  // Dispatches a USE_ABILITY action for the given ability index.
+  // Single dispatch point used by both the FAB and the Zoom Modal — DRY.
+  useAbility(abilityIndex: number): void {
+    const state = this.gameState();
+    const active = state.player.active;
+    if (!active) return;
+    this.isAbilitySelectionOpen.set(false);
+    this.gameStateService.closeZoom();
+    this.actionService.dispatch(state.matchId, {
+      type: 'USE_ABILITY',
+      playerId: state.player.id,
+      pokemonId: active.uuid,
+      abilityIndex
+    });
+  }
+
+  handleAbilityFabClick(): void {
+    const cta = this.abilityCta();
+    if (!cta) return;
+    if (cta === 'direct') {
+      this.useAbility(0);
+    } else {
+      this.isAbilitySelectionOpen.set(true);
+    }
+  }
+  isCardOnActive(cardId: string): boolean | null {
+    const active = this.gameState().player.active;
+    return active && active.card.id === cardId;
+  }
+
+  isCardInPlay(cardId: string): boolean {
+    return this.isCardOnActive(cardId) || this.isCardOnBench(cardId);
+  }
+
+  findPokemonInPlayByCardId(cardId: string): any {
+    const active = this.gameState().player.active;
+    if (active && active.card.id === cardId) {
+      return active;
+    }
+    return this.gameState().player.bench.find((p: any) => p && p.card.id === cardId);
+  }
+
+  useAbilityFromCard(cardId: string, abilityIndex: number, abilityName: string): void {
+    const pip = this.findPokemonInPlayByCardId(cardId);
+    if (!pip) return;
+
+    this.gameStateService.closeZoom();
+    this.openAbilityTargetSelection(pip.uuid, abilityIndex, abilityName);
+  }
+
+  openAbilityTargetSelection(pokemonId: string, abilityIndex: number, abilityName: string): void {
+    const active = this.gameState().player.active;
+    const bench = this.gameState().player.bench.filter((p: any) => p !== null);
+    const allMyPokemon = [active, ...bench].filter((p: any) => p !== null);
+
+    if (abilityName.toLowerCase() === 'fairy transfer') {
+      const sources = allMyPokemon.filter((p: any) => {
+        return p.attachedEnergies && p.attachedEnergies.some((e: any) =>
+          e.types && e.types.includes('FAIRY')
+        );
+      });
+
+      if (sources.length === 0) {
+        this.alertService.showWarning('No Pokémon has Fairy Energy attached.', 'FAIRY TRANSFER');
+        return;
+      }
+
+      this.pendingAbilityPokemonId.set(pokemonId);
+      this.pendingAbilityIndex.set(abilityIndex);
+      this.abilityTargetSelectionStep.set('source');
+      this.abilityTargetTitle.set('FAIRY TRANSFER - SOURCE');
+      this.abilityTargetDescription.set('Select a Pokémon to move Fairy Energy FROM:');
+
+      const options = sources.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+      this.isAbilityTargetSelectionOpen.set(true);
+    } else if (abilityName.toLowerCase() === 'water shuriken') {
+      const opponentActive = this.gameState().opponent.active;
+      const opponentBench = this.gameState().opponent.bench.filter((p: any) => p !== null);
+      const allOpponentPokemon = [opponentActive, ...opponentBench].filter((p: any) => p !== null);
+
+      if (allOpponentPokemon.length === 0) {
+        this.alertService.showWarning('Opponent has no Pokémon in play.', 'WATER SHURIKEN');
+        return;
+      }
+
+      this.pendingAbilityPokemonId.set(pokemonId);
+      this.pendingAbilityIndex.set(abilityIndex);
+      this.abilityTargetSelectionStep.set('target');
+      this.abilityTargetTitle.set('WATER SHURIKEN - TARGET');
+      this.abilityTargetDescription.set('Select an opponent\'s Pokémon to put 3 damage counters on:');
+
+      const options = allOpponentPokemon.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+      this.isAbilityTargetSelectionOpen.set(true);
+    } else {
+      this.actionService.dispatch(this.gameState().matchId, {
+        type: 'USE_ABILITY',
+        playerId: this.gameState().player.id,
+        pokemonId: pokemonId,
+        abilityIndex: abilityIndex
+      });
+    }
+  }
+
+  selectAbilityTarget(uuid: string): void {
+    if (this.abilityTargetSelectionStep() === 'source') {
+      this.abilitySourcePokemonId.set(uuid);
+      this.abilityTargetSelectionStep.set('target');
+      this.abilityTargetTitle.set('FAIRY TRANSFER - TARGET');
+      this.abilityTargetDescription.set('Select a Pokémon to move Fairy Energy TO:');
+
+      const active = this.gameState().player.active;
+      const bench = this.gameState().player.bench.filter((p: any) => p !== null);
+      const allMyPokemon = [active, ...bench].filter((p: any) => p !== null);
+
+      const options = allMyPokemon.map((p: any) => ({
+        uuid: p.uuid,
+        name: p.card.name,
+        imageUrlSmall: p.card.imageUrlSmall,
+        type: p.card.pokemonType || p.card.types?.[0] || 'N/A',
+        hp: p.card.hp,
+        damageCounters: p.damageCounters
+      }));
+      this.abilityTargetOptions.set(options);
+    } else {
+      const matchId = this.gameState().matchId;
+      const playerId = this.gameState().player.id;
+      const pokemonId = this.pendingAbilityPokemonId();
+      const abilityIndex = this.pendingAbilityIndex();
+      const sourceId = this.abilitySourcePokemonId();
+
+      this.isAbilityTargetSelectionOpen.set(false);
+      this.pendingAbilityPokemonId.set(null);
+      this.abilitySourcePokemonId.set(null);
+
+      if (pokemonId !== null) {
+        this.actionService.dispatch(matchId, {
+          type: 'USE_ABILITY',
+          playerId: playerId,
+          pokemonId: pokemonId,
+          abilityIndex: abilityIndex,
+          sourcePokemonId: sourceId,
+          targetPokemonId: uuid
+        });
+      }
+    }
+  }
+
+  closeAbilityTargetSelection(): void {
+    this.isAbilityTargetSelectionOpen.set(false);
+    this.pendingAbilityPokemonId.set(null);
+    this.abilitySourcePokemonId.set(null);
+  }
+
+  closePromotionSelector(): void {
+    this.isPromotionModalDismissed.set(true);
+  }
+
+  openPromotionSelector(): void {
+    this.isPromotionModalDismissed.set(false);
+  }
+
+  selectPromotionTarget(target: any): void {
+    this.closePromotionSelector();
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'RETREAT',
+      playerId: this.gameState().player.id,
+      replacementPokemonId: target.uuid
+    });
+  }
+
+  currentHp(pokemon: any): number {
+    if (!pokemon || !pokemon.card) return 0;
+    const maxHp = Number(pokemon.card.hp) || 0;
+    return Math.max(0, maxHp - (pokemon.damageCounters ?? 0) * 10);
+  }
+
+  getWaterEnergiesInDiscard(): number {
+    const discard = this.gameState()?.player?.discardPile;
+    if (!discard) return 0;
+    return discard.filter((c: any) => c.name && c.name.toLowerCase() === 'water energy').length;
   }
 
 }

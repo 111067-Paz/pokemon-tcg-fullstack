@@ -71,6 +71,9 @@ public class TurnManager {
         // 2. Process Knockouts
         knockoutService.checkAndProcessKnockouts(state);
 
+        // Auto-promote fallback ONLY for the player whose turn is ending
+        autoPromoteIfNull(endingPlayerState);
+
         // 3. Check victory conditions
         victoryConditionChecker.check(state).ifPresentOrElse(
                 victory -> {
@@ -89,6 +92,46 @@ public class TurnManager {
                     } else {
                         state.setActivePlayerId(player1Id);
                     }
+
+                    // Reset temporary status on the new active player's Pokemon
+                    PlayerState newActivePlayer = player1Id.equals(state.getActivePlayerId())
+                            ? state.getPlayer1State()
+                            : state.getPlayer2State();
+                    if (newActivePlayer.getActivePokemon() != null) {
+                        newActivePlayer.getActivePokemon().setHardenActive(false);
+                        newActivePlayer.getActivePokemon().setImmuneToAttacks(false);
+                    }
+
+                    // Reset disabled attack index on the player who is leaving the active turn
+                    PlayerState oldActivePlayer = player1Id.equals(state.getActivePlayerId())
+                            ? state.getPlayer2State()
+                            : state.getPlayer1State();
+                    oldActivePlayer.setSupporterBlocked(false);
+                    if (oldActivePlayer.getActivePokemon() != null) {
+                        oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
+                        oldActivePlayer.getActivePokemon().setRetreatBlocked(false);
+                        oldActivePlayer.getActivePokemon().setMoonblastEffectActive(false);
+                        oldActivePlayer.getActivePokemon().setMentalPanicActive(false);
+                        if (state.getTurnFlags() != null && !state.getTurnFlags().isHasAttacked()) {
+                            oldActivePlayer.getActivePokemon().setAttackBlocked(false);
+                        }
+                    }
+
+                    // Decrement and clear abilities disabled status
+                    decrementAbilitiesDisabledCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementAbilitiesDisabledCount(state.getPlayer2State(), oldActivePlayer.getUserId());
+
+                    // Decrement and clear X Blast disabled status
+                    decrementXBlastDisabledCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementXBlastDisabledCount(state.getPlayer2State(), oldActivePlayer.getUserId());
+
+                    // Decrement and clear King's Shield disabled status
+                    decrementKingsShieldCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementKingsShieldCount(state.getPlayer2State(), oldActivePlayer.getUserId());
+
+                    // Decrement and clear Metal Wallop boost status
+                    decrementMetalWallopCount(state.getPlayer1State(), oldActivePlayer.getUserId());
+                    decrementMetalWallopCount(state.getPlayer2State(), oldActivePlayer.getUserId());
 
                     // Increment turn number
                     state.setTurnNumber(state.getTurnNumber() + 1);
@@ -112,5 +155,80 @@ public class TurnManager {
                     });
                 }
         );
+    }
+
+    private void autoPromoteIfNull(PlayerState player) {
+        if (player != null && player.getActivePokemon() == null && player.getBench() != null && !player.getBench().isEmpty()) {
+            PokemonInPlay replacement = player.getBench().remove(0);
+            replacement.setActive(true);
+            player.setActivePokemon(replacement);
+        }
+    }
+
+    private void decrementAbilitiesDisabledCount(PlayerState player, Long sourcePlayerId) {
+        if (player == null) return;
+        PokemonInPlay active = player.getActivePokemon();
+        if (active != null) {
+            decrementPokemonAbilitiesDisabled(active, sourcePlayerId);
+        }
+        if (player.getBench() != null) {
+            for (PokemonInPlay benchPk : player.getBench()) {
+                decrementPokemonAbilitiesDisabled(benchPk, sourcePlayerId);
+            }
+        }
+    }
+
+    private void decrementPokemonAbilitiesDisabled(PokemonInPlay pokemon, Long sourcePlayerId) {
+        if (pokemon.getAbilitiesDisabledTurnCount() != null && pokemon.getAbilitiesDisabledTurnCount() > 0) {
+            if (sourcePlayerId.equals(pokemon.getAbilitiesDisabledSourcePlayerId())) {
+                int newCount = pokemon.getAbilitiesDisabledTurnCount() - 1;
+                pokemon.setAbilitiesDisabledTurnCount(newCount);
+                if (newCount <= 0) {
+                    pokemon.setAbilitiesDisabledSourcePlayerId(null);
+                }
+            }
+        }
+    }
+
+    private void decrementXBlastDisabledCount(PlayerState player, Long oldActivePlayerId) {
+        if (player == null || !player.getUserId().equals(oldActivePlayerId)) {
+            return;
+        }
+        if (player.getActivePokemon() != null && player.getActivePokemon().getXBlastDisabledTurnsLeft() != null) {
+            int left = player.getActivePokemon().getXBlastDisabledTurnsLeft() - 1;
+            if (left <= 0) {
+                player.getActivePokemon().setXBlastDisabledTurnsLeft(null);
+            } else {
+                player.getActivePokemon().setXBlastDisabledTurnsLeft(left);
+            }
+        }
+    }
+
+    private void decrementKingsShieldCount(PlayerState player, Long oldActivePlayerId) {
+        if (player == null || !player.getUserId().equals(oldActivePlayerId)) {
+            return;
+        }
+        if (player.getActivePokemon() != null && player.getActivePokemon().getKingsShieldDisabledTurnsLeft() != null) {
+            int left = player.getActivePokemon().getKingsShieldDisabledTurnsLeft() - 1;
+            if (left <= 0) {
+                player.getActivePokemon().setKingsShieldDisabledTurnsLeft(null);
+            } else {
+                player.getActivePokemon().setKingsShieldDisabledTurnsLeft(left);
+            }
+        }
+    }
+
+    private void decrementMetalWallopCount(PlayerState player, Long oldActivePlayerId) {
+        if (player == null || !player.getUserId().equals(oldActivePlayerId)) {
+            return;
+        }
+        if (player.getActivePokemon() != null && player.getActivePokemon().getMetalWallopTurnsLeft() != null) {
+            int left = player.getActivePokemon().getMetalWallopTurnsLeft() - 1;
+            if (left <= 0) {
+                player.getActivePokemon().setMetalWallopTurnsLeft(null);
+            } else {
+                player.getActivePokemon().setMetalWallopTurnsLeft(left);
+            }
+        }
     }
 }

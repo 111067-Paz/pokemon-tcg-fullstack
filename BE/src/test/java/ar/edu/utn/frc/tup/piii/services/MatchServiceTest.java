@@ -18,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,7 +43,7 @@ class MatchServiceTest {
     private DeckService deckService;
 
     @Mock
-    private org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
+    private SimpMessagingTemplate messagingTemplate;
 
     @InjectMocks
     private MatchServiceImpl matchService;
@@ -355,5 +356,67 @@ class MatchServiceTest {
 
         verify(matchRepository, times(1)).findAvailableMatches(any(java.time.LocalDateTime.class));
         verify(matchMapper, times(1)).toLobbyDTO(matchEntity);
+    }
+
+    @Test
+    void joinMatch_PlayerAlreadyInMatch_ThrowsException() {
+        // Given
+        User player1 = mock(User.class);
+        when(player1.getId()).thenReturn(20L);
+        matchEntity.setPlayer1(player1);
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(matchEntity));
+
+        // When & Then
+        PlayerAlreadyInMatchException exception = assertThrows(PlayerAlreadyInMatchException.class, () -> {
+            matchService.joinMatch(1L, 20L, joinMatchRequest);
+        });
+        assertEquals("Player with ID: 20 is already in match with ID: 1", exception.getMessage());
+        verify(matchRepository, never()).save(any(MatchEntity.class));
+    }
+
+    @Test
+    void deleteMatch_Success() {
+        // Given
+        User player1 = mock(User.class);
+        when(player1.getId()).thenReturn(10L);
+        matchEntity.setPlayer1(player1);
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(matchEntity));
+
+        // When
+        matchService.deleteMatch(1L, 10L);
+
+        // Then
+        verify(matchRepository, times(1)).delete(matchEntity);
+    }
+
+    @Test
+    void deleteMatch_NotFound_ThrowsException() {
+        when(matchRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(MatchNotFoundException.class, () -> matchService.deleteMatch(1L, 10L));
+        verify(matchRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteMatch_NotOwner_ThrowsException() {
+        User player1 = mock(User.class);
+        when(player1.getId()).thenReturn(99L);
+        matchEntity.setPlayer1(player1);
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(matchEntity));
+
+        assertThrows(DeckAccessDeniedException.class, () -> matchService.deleteMatch(1L, 10L));
+        verify(matchRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteMatch_AlreadyHasPlayer2_ThrowsException() {
+        User player1 = mock(User.class);
+        when(player1.getId()).thenReturn(10L);
+        matchEntity.setPlayer1(player1);
+        matchEntity.setPlayer2(mock(User.class));
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(matchEntity));
+
+        assertThrows(MatchNotJoinableException.class, () -> matchService.deleteMatch(1L, 10L));
+        verify(matchRepository, never()).delete(any());
     }
 }

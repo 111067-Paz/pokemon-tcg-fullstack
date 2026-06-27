@@ -80,12 +80,10 @@ public class WebSocketAuthInterceptorTest {
         when(jwtService.extractEmail(token)).thenReturn(email);
         when(jwtService.isTokenValid(token, email)).thenReturn(false);
 
-        // Act
-        Message<?> result = webSocketAuthInterceptor.preSend(message, messageChannel);
-
-        // Assert
-        StompHeaderAccessor resultAccessor = StompHeaderAccessor.getAccessor(result, StompHeaderAccessor.class);
-        assertNull(resultAccessor.getUser());
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
         verify(userDetailsService, never()).loadUserByUsername(anyString());
     }
 
@@ -117,11 +115,36 @@ public class WebSocketAuthInterceptorTest {
 
         when(jwtService.extractEmail(token)).thenThrow(new RuntimeException("JWT error"));
 
-        // Act
-        Message<?> result = webSocketAuthInterceptor.preSend(message, messageChannel);
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
+    }
 
-        // Assert
-        StompHeaderAccessor resultAccessor = StompHeaderAccessor.getAccessor(result, StompHeaderAccessor.class);
-        assertNull(resultAccessor.getUser()); // Should not throw exception, just leave user null
+    @Test
+    public void testPreSend_ConnectWithMissingToken() {
+        // Arrange
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.CONNECT);
+        accessor.setLeaveMutable(true);
+        Message<?> message = MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
+    }
+
+    @Test
+    public void testPreSend_ConnectWithMalformedToken() {
+        // Arrange
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.CONNECT);
+        accessor.setNativeHeader("Authorization", "invalid_format_token");
+        accessor.setLeaveMutable(true);
+        Message<?> message = MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+
+        // Act & Assert
+        assertThrows(org.springframework.messaging.MessageDeliveryException.class, () -> {
+            webSocketAuthInterceptor.preSend(message, messageChannel);
+        });
     }
 }

@@ -70,11 +70,11 @@ public class GlobalExceptionHandler {
         log.warn("Deck validation error: {}", exception.getMessage());
         ErrorApi errorResponse = ErrorApi.builder()
                 .timestamp(LocalDateTime.now().format(FORMATTER))
-                .status(HttpStatus.NOT_FOUND.value())
-                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
                 .message(exception.getMessage())
                 .build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -90,51 +90,59 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleUserNotFound(UserNotFoundException ex) {
+    public ResponseEntity<ErrorApi> handleUserNotFound(UserNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(DeckNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleDeckNotFound(DeckNotFoundException ex) {
+    public ResponseEntity<ErrorApi> handleDeckNotFound(DeckNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(DeckAccessDeniedException.class)
-    public ResponseEntity<Map<String, Object>> handleDeckAccess(DeckAccessDeniedException ex) {
+    public ResponseEntity<ErrorApi> handleDeckAccess(DeckAccessDeniedException ex) {
         return error(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
     @ExceptionHandler(CardNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleCardNotFound(CardNotFoundException ex) {
+    public ResponseEntity<ErrorApi> handleCardNotFound(CardNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(CardNotInDeckException.class)
-    public ResponseEntity<Map<String, Object>> handleCardNotInDeck(CardNotInDeckException ex) {
+    public ResponseEntity<ErrorApi> handleCardNotInDeck(CardNotInDeckException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidCredentials(InvalidCredentialsException ex) {
+    public ResponseEntity<ErrorApi> handleInvalidCredentials(InvalidCredentialsException ex) {
         return error(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
     // ── Spring Security ───────────────────────────────────────────────
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Map<String, Object>> handleBadCredentials(BadCredentialsException ex) {
-        return error(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos.");
+    public ResponseEntity<ErrorApi> handleBadCredentials(BadCredentialsException ex) {
+        return error(HttpStatus.UNAUTHORIZED, "Incorrect email or password.");
     }
 
     @ExceptionHandler(DisabledException.class)
-    public ResponseEntity<Map<String, Object>> handleDisabled(DisabledException ex) {
-        return error(HttpStatus.UNAUTHORIZED, "La cuenta está desactivada.");
+    public ResponseEntity<ErrorApi> handleDisabled(DisabledException ex) {
+        return error(HttpStatus.UNAUTHORIZED, "Account is disabled.");
+    }
+
+    // ── Invalid State Transitions ──────────────────────────────────────
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorApi> handleIllegalState(IllegalStateException ex) {
+        log.warn("Illegal state transition: {}", ex.getMessage());
+        return error(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     // ── Concurrency y Optimistic Locking ──────────────────────────────
 
     @ExceptionHandler(ConcurrentActionException.class)
-    public ResponseEntity<Map<String, Object>> handleConcurrentAction(ConcurrentActionException ex) {
+    public ResponseEntity<ErrorApi> handleConcurrentAction(ConcurrentActionException ex) {
         return error(HttpStatus.CONFLICT, ex.getMessage());
     }
 
@@ -142,24 +150,30 @@ public class GlobalExceptionHandler {
             jakarta.persistence.OptimisticLockException.class,
             org.springframework.orm.ObjectOptimisticLockingFailureException.class
     })
-    public ResponseEntity<Map<String, Object>> handleOptimisticLock(Exception ex) {
+    public ResponseEntity<ErrorApi> handleOptimisticLock(Exception ex) {
         log.warn("Optimistic lock failure detected: {}", ex.getMessage());
         return error(HttpStatus.CONFLICT, "Concurrent action detected. Please retry.");
+    }
+
+    @ExceptionHandler(ExternalServiceException.class)
+    public ResponseEntity<ErrorApi> handleExternalService(ExternalServiceException ex) {
+        log.error("External service error", ex);
+        return error(HttpStatus.BAD_GATEWAY, ex.getMessage());
     }
 
     // ── ONLY GENERIC MANAGER ──────────────────────────────────────
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
+    public ResponseEntity<ErrorApi> handleGeneric(Exception ex) {
         log.error("Unexpected error", ex);
         return error(HttpStatus.INTERNAL_SERVER_ERROR,
-                "Error interno del servidor. Intentá de nuevo más tarde.");
+                "Internal server error. Please try again later.");
     }
 
     // ── Validation Errors Handler ─────────────────────────────────────
 
     @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationExceptions(
+    public ResponseEntity<ErrorApi> handleValidationExceptions(
             org.springframework.web.bind.MethodArgumentNotValidException ex) {
 
         java.util.List<Map<String, String>> fieldErrors = ex.getBindingResult()
@@ -169,13 +183,13 @@ public class GlobalExceptionHandler {
                         "code", resolveValidationCode(error.getCode())
                 )).toList();
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-                "timestamp", LocalDateTime.now().toString(),
-                "status",    HttpStatus.BAD_REQUEST.value(),
-                "error",     HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "message",   "Validation failed for request payload",
-                "errors",    fieldErrors
-        ));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorApi.builder()
+                .timestamp(LocalDateTime.now().format(FORMATTER))
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .message("Validation failed for request payload")
+                .errors(fieldErrors)
+                .build());
     }
 
     private String resolveValidationCode(String constraintCode) {
@@ -193,12 +207,12 @@ public class GlobalExceptionHandler {
 
     // ── Helper ───────────────────────────────────────────────────────
 
-    private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of(
-                "timestamp", LocalDateTime.now().toString(),
-                "status",    status.value(),
-                "error",     status.getReasonPhrase(),
-                "message",   message
-        ));
+    private ResponseEntity<ErrorApi> error(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(ErrorApi.builder()
+                .timestamp(LocalDateTime.now().format(FORMATTER))
+                .status(status.value())
+                .error(status.getReasonPhrase())
+                .message(message)
+                .build());
     }
 }

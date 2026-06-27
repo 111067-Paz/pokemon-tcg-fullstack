@@ -42,18 +42,20 @@ public class GameEngine {
         // 2. Execute action mutations
         List<GameEvent> events = gameActionDispatcher.dispatch(currentState, playerId, action);
 
-        // 3. Post-execution Victory/End game checks
-        Optional<VictoryResult> victoryOpt = victoryConditionChecker.check(currentState);
-        if (victoryOpt.isPresent()) {
-            VictoryResult result = victoryOpt.get();
-            currentState.setStatus(GameStatus.FINISHED);
-            currentState.setWinnerId(result.getWinnerId());
-            currentState.setVictoryType(result.getVictoryType());
+        // 3. Post-execution Victory/End game checks.
+        if (currentState.getStatus() == GameStatus.ACTIVE) {
+            Optional<VictoryResult> victoryOpt = victoryConditionChecker.check(currentState);
+            if (victoryOpt.isPresent()) {
+                VictoryResult result = victoryOpt.get();
+                currentState.setStatus(GameStatus.FINISHED);
+                currentState.setWinnerId(result.getWinnerId());
+                currentState.setVictoryType(result.getVictoryType());
 
-            String msg = result.getWinnerId() != null 
-                    ? "Game ended. Winner ID: " + result.getWinnerId() + " via " + result.getVictoryType()
-                    : "Game ended in Sudden Death!";
-            events.add(new GameEvent("GAME_FINISHED", msg, result.getWinnerId()));
+                String msg = result.getWinnerId() != null
+                        ? "Game ended. Winner ID: " + result.getWinnerId() + " via " + result.getVictoryType()
+                        : "Game ended in Sudden Death!";
+                events.add(new GameEvent("GAME_END", msg, result.getWinnerId()));
+            }
         }
 
         return new GameResult(currentState, events);

@@ -195,4 +195,66 @@ class GameActionRequestTest {
         assertThrows(com.fasterxml.jackson.databind.exc.InvalidFormatException.class, () ->
                 objectMapper.readValue(json, GameActionRequest.class));
     }
+
+    @Test
+    void resolveMulligan_deserializesAndConverts() throws Exception {
+        String json = "{\"type\":\"MULLIGAN_DECISION\",\"needsMulligan\":true}";
+        GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
+        assertInstanceOf(ResolveMulliganRequest.class, request);
+        ResolveMulliganRequest r = (ResolveMulliganRequest) request;
+        assertTrue(r.isNeedsMulligan());
+        
+        ar.edu.utn.frc.tup.piii.services.game.action.ResolveMulligan action = (ar.edu.utn.frc.tup.piii.services.game.action.ResolveMulligan) r.toAction();
+        assertTrue(action.needsMulligan());
+
+        // Coverage for setter
+        r.setNeedsMulligan(false);
+        assertFalse(r.isNeedsMulligan());
+
+        // Coverage for equals/hashCode
+        ResolveMulliganRequest r2 = new ResolveMulliganRequest(false);
+        assertEquals(r, r2);
+        assertEquals(r.hashCode(), r2.hashCode());
+    }
+
+    @Test
+    void setupPlacement_deserializesAndConverts() throws Exception {
+        String json = "{\"type\":\"SETUP_PLACEMENT\",\"activeCardId\":\"" + VALID_UUID_1 + "\",\"benchCardIds\":[\"" + VALID_UUID_2 + "\"]}";
+        GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
+        assertInstanceOf(SetupPlacementRequest.class, request);
+        SetupPlacementRequest r = (SetupPlacementRequest) request;
+        assertEquals(VALID_UUID_1, r.getActiveCardId());
+        assertEquals(1, r.getBenchCardIds().size());
+        assertEquals(VALID_UUID_2, r.getBenchCardIds().get(0));
+
+        ar.edu.utn.frc.tup.piii.services.game.action.SetupPlacement action = (ar.edu.utn.frc.tup.piii.services.game.action.SetupPlacement) r.toAction();
+        assertEquals(VALID_UUID_1, action.activeCardId());
+        assertEquals(VALID_UUID_2, action.benchCardIds().get(0));
+
+        // Coverage for setter
+        r.setActiveCardId(VALID_UUID_2);
+        r.setBenchCardIds(java.util.List.of(VALID_UUID_1));
+        assertEquals(VALID_UUID_2, r.getActiveCardId());
+        assertEquals(VALID_UUID_1, r.getBenchCardIds().get(0));
+
+        // Coverage for equals/hashCode
+        SetupPlacementRequest r2 = new SetupPlacementRequest(VALID_UUID_2, java.util.List.of(VALID_UUID_1));
+        assertEquals(r, r2);
+        assertEquals(r.hashCode(), r2.hashCode());
+        
+        // Null benchCardIds handling
+        SetupPlacementRequest r3 = new SetupPlacementRequest(VALID_UUID_2, null);
+        assertNotNull(r3.getBenchCardIds());
+        assertTrue(r3.getBenchCardIds().isEmpty());
+    }
+
+    @Test
+    void surrender_deserializesAndConverts() throws Exception {
+        String json = "{\"type\":\"SURRENDER\"}";
+        GameActionRequest request = objectMapper.readValue(json, GameActionRequest.class);
+        assertInstanceOf(SurrenderRequest.class, request);
+        assertEquals(GameActionType.SURRENDER, request.getType());
+        ar.edu.utn.frc.tup.piii.services.game.action.Surrender action = (ar.edu.utn.frc.tup.piii.services.game.action.Surrender) request.toAction();
+        assertNotNull(action);
+    }
 }

@@ -1,10 +1,12 @@
 export type MatchStatus = 'WAITING' | 'SETUP' | 'ACTIVE' | 'FINISHED';
 
+export type GameStatus = 'WAITING' | 'SETUP' | 'COIN_FLIP_PENDING' | 'MULLIGAN_PENDING' | 'SETUP_PLACEMENT' | 'ACTIVE' | 'FINISHED';
+
 export type TurnPhase = 'DRAW' | 'MAIN' | 'ATTACK' | 'BETWEEN_TURNS';
 
 export type SpecialCondition = 'ASLEEP' | 'BURNED' | 'CONFUSED' | 'PARALYZED' | 'POISONED';
 
-export type VictoryType = 'PRIZES' | 'KNOCKOUT_NO_BENCH' | 'DECK_OUT' | 'SUDDEN_DEATH';
+export type VictoryType = 'PRIZES' | 'KNOCKOUT_NO_BENCH' | 'DECK_OUT' | 'SUDDEN_DEATH' | 'SURRENDER';
 
 export interface CardDTO {
   id: string;
@@ -18,7 +20,8 @@ export interface CardDTO {
   imageUrlSmall: string;
   imageUrlHiRes: string;
   attacks?: any[];
-  abilities?: { name: string; abilityType?: string; effectText?: string }[];
+  abilities?: { name: string; abilityType?: string; effectText?: string; optional?: boolean }[];
+  evolvesFrom?: string;
 }
 
 export interface PokemonState {
@@ -71,7 +74,7 @@ export interface OpponentView {
 
 export interface GameState {
   matchId: string;
-  status: MatchStatus;
+  status: GameStatus;
   currentPlayerId: string; // Quien tiene el turno activo
   turnNumber: number;
   phase: TurnPhase;

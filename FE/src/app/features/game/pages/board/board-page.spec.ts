@@ -4,6 +4,8 @@ import { GameStateService } from '../../services/game-state.service';
 import { MatchStatus } from '../../models/game.model';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('BoardPageComponent', () => {
   let component: BoardPage;
@@ -14,6 +16,7 @@ describe('BoardPageComponent', () => {
   beforeEach(async () => {
     mockMatchStatus = signal<MatchStatus>('SETUP');
     mockGameStateService = jasmine.createSpyObj('GameStateService', ['closeZoom'], {
+      myPlayerId: signal('player-1'),
       gameState: signal({
         matchId: 'match-1234',
         status: 'SETUP',
@@ -46,7 +49,8 @@ describe('BoardPageComponent', () => {
         coinFlipResult: null
       }),
       matchStatus: mockMatchStatus,
-      setupStep: signal('COIN_FLIP'),
+      setupStep: signal('ACTIVE_SETUP'),
+
       isMyTurn: signal(true),
       currentPhase: signal('DRAW'),
       zoomedCard: signal(null)
@@ -55,6 +59,8 @@ describe('BoardPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [BoardPage],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: GameStateService, useValue: mockGameStateService },
         provideRouter([])
       ]
@@ -93,5 +99,49 @@ describe('BoardPageComponent', () => {
     expect(component.isChatOpen()).toBeTrue();
     component.toggleChat();
     expect(component.isChatOpen()).toBeFalse();
+  });
+
+  it('should set hasUnreadMessages to true when incoming message is not from self and chat is closed', () => {
+    expect(component.hasUnreadMessages()).toBeFalse();
+    component['handleIncomingChatMessage']({
+      id: 'msg-1',
+      senderId: 'player-2',
+      senderName: 'Ash',
+      content: 'Hello!',
+      timestamp: Date.now()
+    });
+    expect(component.hasUnreadMessages()).toBeTrue();
+
+    component.toggleChat();
+    expect(component.isChatOpen()).toBeTrue();
+    expect(component.hasUnreadMessages()).toBeFalse();
+  });
+
+  it('should close chat when opening log on a tablet-sized viewport, to avoid overlapping panels', () => {
+    spyOnProperty(window, 'innerWidth').and.returnValue(1024 - 1);
+    component.toggleChat();
+    expect(component.isChatOpen()).toBeTrue();
+
+    component.toggleLog();
+    expect(component.isLogOpen()).toBeTrue();
+    expect(component.isChatOpen()).toBeFalse();
+  });
+
+  it('should close log when opening chat on a tablet-sized viewport, to avoid overlapping panels', () => {
+    spyOnProperty(window, 'innerWidth').and.returnValue(1024 - 1);
+    component.toggleLog();
+    expect(component.isLogOpen()).toBeTrue();
+
+    component.toggleChat();
+    expect(component.isChatOpen()).toBeTrue();
+    expect(component.isLogOpen()).toBeFalse();
+  });
+
+  it('should allow both panels open simultaneously on desktop-sized viewports', () => {
+    spyOnProperty(window, 'innerWidth').and.returnValue(1024);
+    component.toggleLog();
+    component.toggleChat();
+    expect(component.isLogOpen()).toBeTrue();
+    expect(component.isChatOpen()).toBeTrue();
   });
 });
