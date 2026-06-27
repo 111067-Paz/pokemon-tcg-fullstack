@@ -238,3 +238,46 @@
     padding-bottom: 0.15rem !important;
   }
 }
+
+/* --- Hologram/Pop-out Pokémon Sprites --- */
+.pokemon-hologram-container {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+  animation: hologramFloat 4s ease-in-out infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pokemon-hologram-sprite {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.opponent-active-hologram,
+.player-active-hologram {
+  top: 10px;
+  right: -125px;
+  width: 110px;
+  height: 110px;
+}
+
+.bench-hologram {
+  top: -25px;
+  right: -8px;
+  width: 45px;
+  height: 45px;
+}
+
+/* Animación sutil de levitación */
+@keyframes hologramFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.02);
+  }
+}

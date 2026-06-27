@@ -207,6 +207,11 @@
                 </div>
                 <span class="text-[8px] font-mono text-slate-400 leading-none">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
+              @if (gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
+                <div class="pokemon-hologram-container opponent-active-hologram">
+                  <img [src]="spriteUrl" class="pokemon-hologram-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                </div>
+              }
             </div>
           } @else {
             <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/3 flex items-center justify-center text-[10px] text-slate-300 font-mono">
@@ -446,6 +451,11 @@
                   ></div>
                 </div>
                 <span class="text-[10px] font-mono text-slate-200 leading-none font-semibold mt-1 text-shadow-sm">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
+              }
+              @if (gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
+                <div class="pokemon-hologram-container player-active-hologram">
+                  <img [src]="spriteUrl" class="pokemon-hologram-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                </div>
               }
             </div>
           } @else {

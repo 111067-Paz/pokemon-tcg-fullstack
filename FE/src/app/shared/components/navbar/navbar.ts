@@ -51,6 +51,15 @@ export class NavbarComponent {
   readonly isConfirmModal2Open = signal(false);
   readonly isLogoutConfirm1Open = signal(false);
   readonly isLogoutConfirm2Open = signal(false);
+  readonly isSettingsModalOpen = signal(false);
+
+  togglePokemonSprites(): void {
+    this.gameStateService.showPokemonSprites.set(!this.gameStateService.showPokemonSprites());
+  }
+
+  showPokemonSprites(): boolean {
+    return this.gameStateService.showPokemonSprites();
+  }
 
   // Normal navigation items
   readonly navItems: NavItem[] = [

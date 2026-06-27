@@ -61,19 +61,19 @@
         </a>
       }
       
-      <!-- Settings Gear Icon (Coming Soon / Disabled) -->
+      <!-- Settings Gear Icon -->
       <button
         type="button"
-        class="nav-link w-12 h-12 rounded-xl flex items-center justify-center text-slate-500 cursor-not-allowed opacity-50 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-indigo"
-        aria-label="Settings (Coming Soon)"
+        (click)="isSettingsModalOpen.set(true)"
+        class="nav-link w-12 h-12 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-100 hover:bg-white/5 hover:scale-105 active:scale-95 cursor-pointer relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-indigo"
+        aria-label="Settings"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a6.723 6.723 0 010 .252c-.008.379.137.751.43.992l1.004.828a1.125 1.125 0 01.26 1.43l-1.297 2.247a1.125 1.125 0 01-1.37.49l-1.216-.456a1.125 1.125 0 00-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281a1.125 1.125 0 00-.645-.87a6.52 6.52 0 01-.22-.127a1.125 1.125 0 00-1.075-.124l-1.217.456a1.125 1.125 0 01-1.37-.49l-1.296-2.247a1.125 1.125 0 01.26-1.43l1.003-.827c.293-.242.438-.614.43-.993a6.732 6.732 0 010-.251c.008-.379-.137-.751-.43-.993l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.49l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128c.332-.183.582-.495.644-.869l.214-1.28z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <!-- Tooltip coming soon -->
         <span class="absolute left-14 bg-glass-navy text-slate-300 text-xs px-2 py-1 rounded border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
-          Coming Soon
+          Settings
         </span>
       </button>
     </div>
@@ -233,6 +233,43 @@
       (click)="confirmLogout2()"
     >
       Yes, Log Out
+    </button>
+  </div>
+</app-modal>
+
+<!-- Settings Modal -->
+<app-modal 
+  [isOpen]="isSettingsModalOpen()" 
+  title="Settings" 
+  (close)="isSettingsModalOpen.set(false)"
+>
+  <div class="flex flex-col gap-4 font-sans text-slate-300">
+    <p class="text-sm leading-relaxed border-b border-white/5 pb-2">
+      Configure your visual preferences for the game board.
+    </p>
+    
+    <div class="flex items-center justify-between p-3 rounded-lg bg-white/3 border border-white/5">
+      <div class="flex flex-col gap-0.5">
+        <span class="text-sm font-semibold text-slate-200">Show 3D Sprites</span>
+        <span class="text-[11px] text-slate-400">Displays levitating transparent Pokémon artwork next to active cards.</span>
+      </div>
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input 
+          type="checkbox" 
+          [checked]="showPokemonSprites()" 
+          (change)="togglePokemonSprites()" 
+          class="rounded border-white/20 bg-white/5 text-cyber-indigo focus:ring-cyber-indigo focus:ring-offset-0 focus:ring-1 h-5 w-5 cursor-pointer"
+        />
+      </label>
+    </div>
+  </div>
+  <div modal-actions class="flex justify-end gap-3 w-full">
+    <button 
+      type="button" 
+      class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-cyber-indigo rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 cursor-pointer"
+      (click)="isSettingsModalOpen.set(false)"
+    >
+      Done
     </button>
   </div>
 </app-modal>
