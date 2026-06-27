@@ -1,0 +1,34 @@
+{
+  "NAV": {
+    "HOME": "Home",
+    "POKEDEX": "Pokedex",
+    "DECKS": "Decks",
+    "LOBBY": "Lobby",
+    "STATS": "Stats",
+    "SETTINGS": "Settings",
+    "LOGOUT": "Log Out",
+    "EXIT": "Exit Match"
+  },
+  "SETTINGS": {
+    "TITLE": "Settings",
+    "SELECT_LANG": "Choose Language",
+    "LANGUAGE": "Language"
+  },
+  "MODAL": {
+    "CANCEL": "Cancel",
+    "STAY": "Stay",
+    "ABANDON_TITLE": "Abandon Match",
+    "ABANDON_DESC": "Are you sure you want to leave the active match? Leaving now might count as a forfeit and result in a defeat.",
+    "CONFIRM_EXIT": "Confirm Exit",
+    "WARNING_TITLE": "Warning: Final Confirmation",
+    "WARNING_DESC_1": "⚠️ Warning: This is your final confirmation!",
+    "WARNING_DESC_2": "Are you absolutely sure? You cannot rejoin this match once you leave. This action is final and permanent.",
+    "YES_EXIT": "Yes, Exit Definitively",
+    "LOGOUT_TITLE": "Log Out",
+    "LOGOUT_DESC": "Are you sure you want to sign out of your account?",
+    "FINAL_WARNING_TITLE": "Final Confirmation",
+    "FINAL_WARNING_DESC_1": "⚠️ Warning: You are about to be signed out!",
+    "FINAL_WARNING_DESC_2": "Are you absolutely sure? You will need to type in your credentials again to log back in.",
+    "YES_LOGOUT": "Yes, Log Out"
+  }
+}

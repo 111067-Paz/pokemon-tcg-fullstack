@@ -1,0 +1,34 @@
+{
+  "NAV": {
+    "HOME": "Inicio",
+    "POKEDEX": "Pokedex",
+    "DECKS": "Mazos",
+    "LOBBY": "Lobby",
+    "STATS": "Estadísticas",
+    "SETTINGS": "Configuración",
+    "LOGOUT": "Cerrar Sesión",
+    "EXIT": "Salir de Partida"
+  },
+  "SETTINGS": {
+    "TITLE": "Configuración",
+    "SELECT_LANG": "Seleccionar Idioma",
+    "LANGUAGE": "Idioma"
+  },
+  "MODAL": {
+    "CANCEL": "Cancelar",
+    "STAY": "Quedarse",
+    "ABANDON_TITLE": "Abandonar Partida",
+    "ABANDON_DESC": "¿Estás seguro de que querés salir de la partida activa? Salir ahora podría contar como abandono y resultar en una derrota.",
+    "CONFIRM_EXIT": "Confirmar Salida",
+    "WARNING_TITLE": "Advertencia: Confirmación Final",
+    "WARNING_DESC_1": "⚠️ Advertencia: ¡Esta es tu confirmación final!",
+    "WARNING_DESC_2": "¿Estás absolutamente seguro? No podés volver a unirte a esta partida una vez que salís. Esta acción es final y permanente.",
+    "YES_EXIT": "Sí, Salir Definitivamente",
+    "LOGOUT_TITLE": "Cerrar Sesión",
+    "LOGOUT_DESC": "¿Estás seguro de que querés cerrar la sesión de tu cuenta?",
+    "FINAL_WARNING_TITLE": "Confirmación Final",
+    "FINAL_WARNING_DESC_1": "⚠️ Advertencia: ¡Estás por cerrar sesión!",
+    "FINAL_WARNING_DESC_2": "¿Estás absolutamente seguro? Vas a tener que ingresar tus credenciales de nuevo para iniciar sesión.",
+    "YES_LOGOUT": "Sí, Cerrar Sesión"
+  }
+}
