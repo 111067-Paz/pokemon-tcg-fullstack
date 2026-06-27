@@ -100,8 +100,6 @@ public class TurnManager {
                     if (newActivePlayer.getActivePokemon() != null) {
                         newActivePlayer.getActivePokemon().setHardenActive(false);
                         newActivePlayer.getActivePokemon().setImmuneToAttacks(false);
-                        newActivePlayer.getActivePokemon().setMentalPanicActive(false);
-                        newActivePlayer.getActivePokemon().setAttackBlocked(false);
                     }
 
                     // Reset disabled attack index on the player who is leaving the active turn
@@ -112,8 +110,11 @@ public class TurnManager {
                     if (oldActivePlayer.getActivePokemon() != null) {
                         oldActivePlayer.getActivePokemon().setDisabledAttackIndex(null);
                         oldActivePlayer.getActivePokemon().setRetreatBlocked(false);
-                        oldActivePlayer.getActivePokemon().setAttackBlocked(false);
                         oldActivePlayer.getActivePokemon().setMoonblastEffectActive(false);
+                        oldActivePlayer.getActivePokemon().setMentalPanicActive(false);
+                        if (state.getTurnFlags() != null && !state.getTurnFlags().isHasAttacked()) {
+                            oldActivePlayer.getActivePokemon().setAttackBlocked(false);
+                        }
                     }
 
                     // Decrement and clear abilities disabled status

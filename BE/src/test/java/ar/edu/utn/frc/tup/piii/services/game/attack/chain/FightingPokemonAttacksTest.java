@@ -338,6 +338,22 @@ class FightingPokemonAttacksTest {
     }
 
     @Test
+    void testHammerArmAttackEffect() {
+        HammerArmAttackEffect strategy = new HammerArmAttackEffect();
+        assertTrue(strategy.supports("Hammer Arm"));
+        assertFalse(strategy.isPreDamage());
+
+        CardInstance card = new CardInstance(UUID.randomUUID(), CardDTO.builder().name("Energy").build());
+        player2.getDeck().add(card);
+
+        AttackContext context = new AttackContext(gameState, 1L, "Hammer Arm", 60);
+        strategy.execute(context);
+
+        assertTrue(player2.getDeck().isEmpty());
+        assertTrue(player2.getDiscardPile().contains(card));
+    }
+
+    @Test
     void testTurnManagerResetsMoonblastEffect() {
         StatusEffectManager mockStatus = mock(StatusEffectManager.class);
         KnockoutService mockKO = mock(KnockoutService.class);
@@ -356,5 +372,58 @@ class FightingPokemonAttacksTest {
         // Since turn ends, player switches to 2L, and player 1 is oldActivePlayer.
         // OldActivePlayer's active pokemon should have moonblastEffectActive reset to false.
         assertFalse(attacker.isMoonblastEffectActive());
+    }
+
+    @Test
+    void testTurnManagerPreservesAttackBlockedIfAttacked() {
+        StatusEffectManager mockStatus = mock(StatusEffectManager.class);
+        KnockoutService mockKO = mock(KnockoutService.class);
+        VictoryConditionChecker mockVictory = mock(VictoryConditionChecker.class);
+
+        TurnManager turnManager = new TurnManager(mockStatus, mockKO, mockVictory);
+        when(mockVictory.check(any())).thenReturn(Optional.empty());
+
+        gameState.setActivePlayerId(1L);
+        gameState.getTurnFlags().setHasAttacked(true);
+        attacker.setAttackBlocked(true);
+
+        turnManager.endTurn(gameState);
+
+        assertTrue(attacker.isAttackBlocked());
+    }
+
+    @Test
+    void testTurnManagerResetsAttackBlockedIfNotAttacked() {
+        StatusEffectManager mockStatus = mock(StatusEffectManager.class);
+        KnockoutService mockKO = mock(KnockoutService.class);
+        VictoryConditionChecker mockVictory = mock(VictoryConditionChecker.class);
+
+        TurnManager turnManager = new TurnManager(mockStatus, mockKO, mockVictory);
+        when(mockVictory.check(any())).thenReturn(Optional.empty());
+
+        gameState.setActivePlayerId(1L);
+        gameState.getTurnFlags().setHasAttacked(false);
+        attacker.setAttackBlocked(true);
+
+        turnManager.endTurn(gameState);
+
+        assertFalse(attacker.isAttackBlocked());
+    }
+
+    @Test
+    void testTurnManagerResetsMentalPanicActive() {
+        StatusEffectManager mockStatus = mock(StatusEffectManager.class);
+        KnockoutService mockKO = mock(KnockoutService.class);
+        VictoryConditionChecker mockVictory = mock(VictoryConditionChecker.class);
+
+        TurnManager turnManager = new TurnManager(mockStatus, mockKO, mockVictory);
+        when(mockVictory.check(any())).thenReturn(Optional.empty());
+
+        gameState.setActivePlayerId(1L);
+        attacker.setMentalPanicActive(true);
+
+        turnManager.endTurn(gameState);
+
+        assertFalse(attacker.isMentalPanicActive());
     }
 }

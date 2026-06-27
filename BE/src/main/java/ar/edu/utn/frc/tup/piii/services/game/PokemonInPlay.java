@@ -2,6 +2,7 @@ package ar.edu.utn.frc.tup.piii.services.game;
 
 import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -45,6 +46,7 @@ public class PokemonInPlay {
         return abilitiesDisabledTurnCount != null && abilitiesDisabledTurnCount > 0;
     }
 
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     public PokemonInPlay(UUID inPlayId, CardInstance baseCard, int currentHp, int damageCounters,
                          List<CardInstance> attachedEnergies, CardInstance attachedTool,
                          List<CardInstance> preEvolutions, Set<SpecialCondition> conditions,

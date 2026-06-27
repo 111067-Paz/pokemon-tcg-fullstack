@@ -46,17 +46,17 @@ public final class PokemonInPlayTestHelper {
 
         CardInstance card = new CardInstance(UUID.randomUUID(), dto);
 
-        return new PokemonInPlay(
-                UUID.randomUUID(),
-                card,
-                hp,
-                0,
-                new ArrayList<>(),
-                null,
-                new ArrayList<>(),
-                new HashSet<>(),
-                0,
-                false
-        );
+        PokemonInPlay pip = new PokemonInPlay();
+        pip.setInPlayId(UUID.randomUUID());
+        pip.setBaseCard(card);
+        pip.setCurrentHp(hp);
+        pip.setDamageCounters(0);
+        pip.setAttachedEnergies(new ArrayList<>());
+        pip.setAttachedTool(null);
+        pip.setPreEvolutions(new ArrayList<>());
+        pip.setConditions(new HashSet<>());
+        pip.setTurnEnteredPlay(0);
+        pip.setActive(false);
+        return pip;
     }
 }

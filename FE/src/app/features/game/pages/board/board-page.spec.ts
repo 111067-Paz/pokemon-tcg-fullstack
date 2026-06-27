@@ -101,6 +101,22 @@ describe('BoardPageComponent', () => {
     expect(component.isChatOpen()).toBeFalse();
   });
 
+  it('should set hasUnreadMessages to true when incoming message is not from self and chat is closed', () => {
+    expect(component.hasUnreadMessages()).toBeFalse();
+    component['handleIncomingChatMessage']({
+      id: 'msg-1',
+      senderId: 'player-2',
+      senderName: 'Ash',
+      content: 'Hello!',
+      timestamp: Date.now()
+    });
+    expect(component.hasUnreadMessages()).toBeTrue();
+
+    component.toggleChat();
+    expect(component.isChatOpen()).toBeTrue();
+    expect(component.hasUnreadMessages()).toBeFalse();
+  });
+
   it('should close chat when opening log on a tablet-sized viewport, to avoid overlapping panels', () => {
     spyOnProperty(window, 'innerWidth').and.returnValue(1024 - 1);
     component.toggleChat();
