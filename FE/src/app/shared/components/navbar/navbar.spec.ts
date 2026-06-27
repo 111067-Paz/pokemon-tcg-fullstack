@@ -6,6 +6,7 @@ import { LOBBY_TRANSPORT } from '../../../features/lobby/models/lobby.transport'
 import { GameStateService } from '../../../features/game/services/game-state.service';
 import { ActionService } from '../../../core/services/action.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
+import { TranslationService } from '../../../core/services/translation.service';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -16,6 +17,7 @@ describe('NavbarComponent', () => {
   let mockGameStateService: any;
   let mockActionService: any;
   let mockWebsocketService: any;
+  let mockTranslationService: any;
 
   beforeEach(async () => {
     mockAuthService = {
@@ -46,6 +48,12 @@ describe('NavbarComponent', () => {
       isConnected: () => true
     };
 
+    mockTranslationService = {
+      currentLang: signal('en'),
+      setLanguage: jasmine.createSpy('setLanguage').and.returnValue(Promise.resolve()),
+      translate: (key: string) => key
+    };
+
     await TestBed.configureTestingModule({
       imports: [NavbarComponent],
       providers: [
@@ -54,7 +62,8 @@ describe('NavbarComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: GameStateService, useValue: mockGameStateService },
         { provide: ActionService, useValue: mockActionService },
-        { provide: WebsocketService, useValue: mockWebsocketService }
+        { provide: WebsocketService, useValue: mockWebsocketService },
+        { provide: TranslationService, useValue: mockTranslationService }
       ]
     }).compileComponents();
   });

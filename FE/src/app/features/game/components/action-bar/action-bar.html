@@ -7,7 +7,7 @@
     @if (gameState().status === 'SETUP') {
       <div class="px-3 py-1.5 rounded-full bg-vibrant-amber/10 border border-vibrant-amber/30 text-vibrant-amber text-[10px] sm:text-xs font-outfit font-bold flex items-center gap-1.5 shadow-sm">
         <span class="inline-block h-1.5 w-1.5 rounded-full bg-vibrant-amber animate-ping"></span>
-        SETUP: {{ setupStep() }}
+        {{ setupLabel() }}: {{ setupStep() }}
       </div>
     } @else if (gameState().status === 'ACTIVE') {
       <nav aria-label="Turn phases" class="flex items-center bg-dark-panel/60 p-0.5 border border-white/5 rounded-lg text-[10px]">
@@ -18,7 +18,7 @@
           [class.text-white]="currentPhase() === 'DRAW'"
           [class.text-slate-500]="currentPhase() !== 'DRAW'"
         >
-          Draw
+          {{ phaseLabels().draw }}
         </span>
         <span class="text-slate-700 text-xs px-0.5" aria-hidden="true">&rarr;</span>
 
@@ -29,7 +29,7 @@
           [class.text-white]="currentPhase() === 'MAIN'"
           [class.text-slate-500]="currentPhase() !== 'MAIN'"
         >
-          Main
+          {{ phaseLabels().main }}
         </span>
         <span class="text-slate-700 text-xs px-0.5" aria-hidden="true">&rarr;</span>
 
@@ -40,7 +40,7 @@
           [class.text-white]="currentPhase() === 'ATTACK'"
           [class.text-slate-500]="currentPhase() !== 'ATTACK'"
         >
-          Attack
+          {{ phaseLabels().attack }}
         </span>
         <span class="text-slate-700 text-xs px-0.5" aria-hidden="true">&rarr;</span>
 
@@ -51,7 +51,7 @@
           [class.text-white]="currentPhase() === 'BETWEEN_TURNS'"
           [class.text-slate-500]="currentPhase() !== 'BETWEEN_TURNS'"
         >
-          Between
+          {{ phaseLabels().between }}
         </span>
       </nav>
     }
@@ -90,7 +90,7 @@
           'bg-white/5 border-white/5': !isMyTurn()
         }"
       >
-        {{ isMyTurn() ? 'YOUR TURN' : 'OPPONENT\'S TURN' }}
+        {{ turnLabel() }}
       </div>
 
       <!-- Turn Timer -->
@@ -109,7 +109,7 @@
       </div>
     } @else if (gameState().status === 'FINISHED') {
       <div class="px-3 py-1 rounded-full bg-neon-emerald/10 border border-neon-emerald/30 text-neon-emerald text-xs font-outfit font-black uppercase">
-        MATCH FINISHED
+        {{ matchFinishedLabel() }}
       </div>
     }
 
