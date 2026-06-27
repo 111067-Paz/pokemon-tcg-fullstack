@@ -76,6 +76,7 @@ export class BoardPage implements OnInit {
   // State of the independent floating overlay panels
   readonly isLogOpen = signal(false);
   readonly isChatOpen = signal(false);
+  readonly hasUnreadMessages = signal(false);
 
   // Chat message state and connection status
   readonly chatMessages = signal<ChatMessage[]>([]);
@@ -615,6 +616,7 @@ export class BoardPage implements OnInit {
   toggleChat(): void {
     this.isChatOpen.update(v => !v);
     if (this.isChatOpen()) {
+      this.hasUnreadMessages.set(false);
       this.scrollToBottom();
     }
   }
@@ -647,6 +649,13 @@ export class BoardPage implements OnInit {
       }
       const updated = [...messages, message];
       localStorage.setItem(`tcg_chat_${matchId}`, JSON.stringify(updated));
+
+      const myIdStr = String(this.myPlayerId() || '');
+      const senderIdStr = String(message.senderId || '');
+      if (!this.isChatOpen() && myIdStr !== senderIdStr) {
+        this.hasUnreadMessages.set(true);
+      }
+
       return updated;
     });
     this.scrollToBottom();

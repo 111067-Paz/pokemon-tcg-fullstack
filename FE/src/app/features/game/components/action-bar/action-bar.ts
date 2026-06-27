@@ -27,6 +27,7 @@ export class ActionBarComponent {
   // Log and Chat panel states (inputs)
   readonly isLogOpen = input<boolean>(false);
   readonly isChatOpen = input<boolean>(false);
+  readonly hasUnreadMessages = input<boolean>(false);
 
   // Log and Chat output events
   readonly toggleLog = output<void>();
