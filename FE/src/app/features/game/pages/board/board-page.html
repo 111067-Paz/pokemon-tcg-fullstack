@@ -159,125 +159,82 @@
 
   </main>
 
-  <!-- CAPA DE ZOOM DETALLADO DE CARTA (GLOBAL) -->
-  @if (gameStateService.zoomedCard(); as card) {
-    <div
-      (click)="gameStateService.closeZoom()"
-      class="fixed inset-0 bg-void/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-fade-in cursor-pointer"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="'GAME.CARD_PREVIEW_ARIA' | translate"
-    >
-      <div
-        (click)="$event.stopPropagation()"
-        class="bg-glass-navy/95 border border-white/10 rounded-2xl p-6 max-w-[280px] sm:max-w-xs w-full shadow-2xl flex flex-col items-center gap-4 relative animate-scale-up cursor-default"
-      >
-        <!-- Botón de Cerrar -->
-        <button
-          type="button"
-          (click)="gameStateService.closeZoom()"
-          class="absolute top-3 right-3 h-7 w-7 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-200 cursor-pointer"
-          [attr.aria-label]="'GAME.CLOSE_PREVIEW_ARIA' | translate"
-        >
-          &times;
-        </button>
-
-        <!-- Imagen de Carta Grande -->
-        <div class="w-48 sm:w-56 aspect-[2.5/3.5] rounded-xl overflow-hidden shadow-2xl border border-white/5 bg-void">
-          <img [src]="card.imageUrlHiRes || card.imageUrl" [alt]="card.name" class="w-full h-full object-contain" />
-        </div>
-
-        <!-- Info de Carta -->
-        <div class="text-center w-full">
-          <h3 class="font-outfit font-black text-base sm:text-lg text-slate-100 tracking-tight leading-tight">
-            {{ card.name }}
-          </h3>
-          <p class="text-[10px] sm:text-xs text-slate-400 font-mono mt-1">
-            {{ card.supertype }} @if (card.subtypes && card.subtypes.length > 0) { • {{ card.subtypes.join(', ') }} }
-          </p>
-          @if (card.hp) {
-            <div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-crimson-laser/10 border border-crimson-laser/30 text-crimson-laser text-[10px] sm:text-xs font-outfit font-bold">
-              HP {{ card.hp }}
-            </div>
-          }
-          @if (card.types && card.types.length > 0) {
-            <div class="mt-1.5 flex gap-1 justify-center">
-              @for (t of card.types; track t) {
-                <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/8 text-[9px] sm:text-[10px] font-mono text-slate-300">
-                  {{ t }}
-                </span>
-              }
-            </div>
-          }
-        </div>
-
-        <!-- Action Buttons inside Zoom Modal -->
-        @if (gameState().status === 'ACTIVE' && isMyTurn()) {
-          <div class="w-full flex flex-col gap-2 mt-2">
-            @if (isCardInHand(card.id)) {
-              <!-- If Basic Pokemon: Play to Bench -->
-              @if (card.supertype === 'Pokémon' && card.subtypes.includes('Basic')) {
-                <button
-                  type="button"
-                  (click)="playBasicPokemonToBench(card)"
-                  class="w-full py-2 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all cursor-pointer text-center"
-                >
-                  {{ 'GAME.PLAY_TO_BENCH' | translate }}
-                </button>
-              }
-              <!-- If Energy: Attach to Active -->
-              @if (card.supertype === 'Energy') {
-                <button
-                  type="button"
-                  [disabled]="!gameState().turnFlags.canAttachEnergy"
-                  (click)="attachEnergyToActive(card)"
-                  class="w-full py-2 bg-neon-emerald text-white rounded-lg font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
-                >
-                  {{ 'GAME.ATTACH_TO_ACTIVE' | translate }}
-                </button>
-              }
-              <!-- If Trainer: Play Trainer -->
-              @if (card.supertype === 'Trainer') {
-                <button
-                  type="button"
-                  [disabled]="!gameState().turnFlags.canPlayTrainer"
-                  (click)="playTrainerCard(card)"
-                  class="w-full py-2 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
-                >
-                  {{ 'GAME.PLAY_TRAINER' | translate }}
-                </button>
-              }
-            }
-            @if (isCardOnBench(card.id)) {
+  <!-- CAPA DE ZOOM DETALLADO DE CARTA (GLOBAL REUTILIZADA) -->
+  <app-modal
+    [isOpen]="isDetailModalOpen()"
+    [title]="selectedDetailCard()?.name || ''"
+    [customClass]="'max-w-3xl'"
+    (close)="gameStateService.closeZoom()"
+  >
+    @if (selectedDetailCard(); as card) {
+      <app-card-detail [card]="card"></app-card-detail>
+ 
+      <!-- Action Buttons inside Zoom Modal Footer -->
+      @if (gameState().status === 'ACTIVE' && isMyTurn() && gameStateService.zoomedCard(); as cardDto) {
+        <div modal-actions class="w-full flex flex-wrap gap-2 justify-end mt-2">
+          @if (isCardInHand(cardDto.id)) {
+            <!-- If Basic Pokemon: Play to Bench -->
+            @if ((cardDto.supertype === 'POKEMON' || cardDto.supertype === 'Pokémon') && cardDto.subtypes.includes('Basic')) {
               <button
                 type="button"
-                [disabled]="gameState().player.active ? !gameState().turnFlags.canRetreat : false"
-                (click)="retreatToBenchPokemon(card)"
-                class="w-full py-2 bg-gradient-to-r from-amber-600 to-yellow-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
+                (click)="playBasicPokemonToBench(cardDto)"
+                class="px-4 py-2 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer text-center"
               >
-                {{ 'GAME.PROMOTE_OR_RETREAT' | translate }}
+                Play to Bench
               </button>
             }
-
-            @if (isCardInPlay(card.id) && card.abilities && card.abilities.length > 0) {
-              @for (ab of card.abilities; track ab.name; let idx = $index) {
-                @if (ab.optional === true || (ab.optional === undefined && (ab.effectText ?? '').toLowerCase().includes('you may'))) {
-                  <button 
-                    type="button"
-                    [disabled]="!gameState().turnFlags.canUseAbility"
-                    (click)="useAbilityFromCard(card.id, idx, ab.name)"
-                    class="w-full py-2 bg-gradient-to-r from-teal-600 to-emerald-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
-                  >
-                    {{ 'GAME.USE_ABILITY' | translate }}: {{ ab.name }}
-                  </button>
-                }
+            <!-- If Energy: Attach to Active -->
+            @if (cardDto.supertype === 'ENERGY' || cardDto.supertype === 'Energy') {
+              <button
+                type="button"
+                [disabled]="!gameState().turnFlags.canAttachEnergy"
+                (click)="attachEnergyToActive(cardDto)"
+                class="px-4 py-2 bg-neon-emerald text-white rounded-lg font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
+              >
+                Attach to Active
+              </button>
+            }
+            <!-- If Trainer: Play Trainer -->
+            @if (cardDto.supertype === 'TRAINER' || cardDto.supertype === 'Trainer') {
+              <button
+                type="button"
+                [disabled]="!gameState().turnFlags.canPlayTrainer"
+                (click)="playTrainerCard(cardDto)"
+                class="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
+              >
+                Play Trainer
+              </button>
+            }
+          }
+          @if (isCardOnBench(cardDto.id)) {
+            <button
+              type="button"
+              [disabled]="gameState().player.active ? !gameState().turnFlags.canRetreat : false"
+              (click)="retreatToBenchPokemon(cardDto)"
+              class="px-4 py-2 bg-gradient-to-r from-amber-600 to-yellow-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
+            >
+              Promote to Active / Retreat
+            </button>
+          }
+ 
+          @if (isCardInPlay(cardDto.id) && cardDto.abilities && cardDto.abilities.length > 0) {
+            @for (ab of cardDto.abilities; track ab.name; let idx = $index) {
+              @if (ab.optional === true || (ab.optional === undefined && (ab.effectText ?? '').toLowerCase().includes('you may'))) {
+                <button 
+                  type="button"
+                  [disabled]="!gameState().turnFlags.canUseAbility"
+                  (click)="useAbilityFromCard(cardDto.id, idx, ab.name)"
+                  class="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
+                >
+                  Use Ability: {{ ab.name }}
+                </button>
               }
             }
-          </div>
-        }
-      </div>
-    </div>
-  }
+          }
+        </div>
+      }
+    }
+  </app-modal>
 
   <!-- Trainer Target Selection Modal -->
   <app-modal
