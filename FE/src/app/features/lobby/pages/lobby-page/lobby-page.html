@@ -145,9 +145,12 @@
               <header class="flex justify-between items-start mb-3">
                 <div>
                   <h3 class="font-outfit font-semibold text-lg text-slate-100">
-                    {{ 'LOBBY.MATCH_AGAINST' | translate }} {{ match.players[0]?.id === player()?.userId?.toString() ? (match.players[1]?.username || ('LOBBY.WAITING' | translate)) : match.players[0]?.username }}
+                    {{ 'LOBBY.MATCH_AGAINST' | translate }} {{ match.name }}
                   </h3>
-                  <p class="text-xs text-slate-500 font-mono">ID: {{ match.id }}</p>
+                  <p class="text-xs text-slate-400">
+                    Against: {{ match.players[0]?.id === player()?.userId?.toString() ? (match.players[1]?.username || 'Waiting...') : match.players[0]?.username }}
+                  </p>
+                  <p class="text-xs text-slate-500 font-mono mt-1">ID: {{ match.id }}</p>
                 </div>
                 <span class="text-xs px-2 py-0.5 rounded bg-vibrant-amber/10 text-vibrant-amber font-mono">{{ match.status }}</span>
               </header>

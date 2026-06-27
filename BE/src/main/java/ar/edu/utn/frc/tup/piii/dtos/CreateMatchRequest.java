@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
  */
 public record CreateMatchRequest(
     @NotNull(message = "Deck ID is required")
-    Long deckId
+    Long deckId,
+    String name
 ) {
 }

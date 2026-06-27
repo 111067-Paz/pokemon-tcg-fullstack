@@ -59,9 +59,9 @@ class MatchControllerTest {
     @Test
     void createMatch_shouldResolveAuthenticatedUserFromPrincipal() {
         UserDetails userDetails = mock(UserDetails.class);
-        CreateMatchRequest request = new CreateMatchRequest(100L);
+        CreateMatchRequest request = new CreateMatchRequest(100L, null);
         MatchDTO expected = new MatchDTO(
-                1L, MatchStatus.WAITING, null, null, null, null, 100L, null, false, false, null, null
+                1L, MatchStatus.WAITING, null, null, null, null, 100L, null, false, false, null, null, null
         );
 
         when(userDetails.getUsername()).thenReturn("player@example.com");
@@ -81,7 +81,7 @@ class MatchControllerTest {
         UserDetails userDetails = mock(UserDetails.class);
         JoinMatchRequest request = new JoinMatchRequest(200L);
         MatchDTO expected = new MatchDTO(
-                1L, MatchStatus.WAITING, null, null, null, null, 100L, 200L, false, false, null, null
+                1L, MatchStatus.WAITING, null, null, null, null, 100L, 200L, false, false, null, null, null
         );
 
         when(userDetails.getUsername()).thenReturn("player@example.com");
@@ -98,7 +98,7 @@ class MatchControllerTest {
 
     @Test
     void createMatch_shouldRejectMissingAuthenticatedUser() {
-        CreateMatchRequest request = new CreateMatchRequest(100L);
+        CreateMatchRequest request = new CreateMatchRequest(100L, null);
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -112,7 +112,7 @@ class MatchControllerTest {
     void getMatchEvents_shouldReturnGameLogEntries() {
         Long matchId = 1L;
         MatchDTO matchDTO = new MatchDTO(
-                matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, false, false, null, null
+                matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, false, false, null, null, null
         );
         GameLogEntryDTO logEntry1 = new GameLogEntryDTO(
                 1L, matchId, 1, GameActionType.DRAW_CARD, 100L, "{}", "Drew a card", LocalDateTime.now()
@@ -137,7 +137,7 @@ class MatchControllerTest {
     void getMatchEvents_shouldReturnEmptyListWhenNoLogsExist() {
         Long matchId = 1L;
         MatchDTO matchDTO = new MatchDTO(
-                matchId, MatchStatus.SETUP, null, null, null, null, 100L, null, false, false, null, null
+                matchId, MatchStatus.SETUP, null, null, null, null, 100L, null, false, false, null, null, null
         );
 
         when(matchService.getMatch(matchId)).thenReturn(matchDTO);
@@ -175,7 +175,7 @@ class MatchControllerTest {
 
     @Test
     void getAvailableMatches_shouldReturnList() {
-        LobbyMatchDTO lobbyMatchDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, 10L, "Host", LocalDateTime.now());
+        LobbyMatchDTO lobbyMatchDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, 10L, "Host", LocalDateTime.now(), null);
         List<LobbyMatchDTO> expected = List.of(lobbyMatchDTO);
         when(matchService.getAvailableMatches()).thenReturn(expected);
 
@@ -189,7 +189,7 @@ class MatchControllerTest {
     @Test
     void getMatch_shouldReturnMatch() {
         Long matchId = 1L;
-        MatchDTO expected = new MatchDTO(matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, false, false, null, null);
+        MatchDTO expected = new MatchDTO(matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, false, false, null, null, null);
         when(matchService.getMatch(matchId)).thenReturn(expected);
 
         ResponseEntity<MatchDTO> response = matchController.getMatch(matchId);
@@ -268,7 +268,7 @@ class MatchControllerTest {
     void getCurrentMatches_shouldCallServiceAndReturnMatches() {
         UserDetails userDetails = mock(UserDetails.class);
         MatchDTO activeMatch = new MatchDTO(
-                2L, MatchStatus.ACTIVE, 10L, "player1", 11L, "player2", 1L, 2L, true, true, null, null
+                2L, MatchStatus.ACTIVE, 10L, "player1", 11L, "player2", 1L, 2L, true, true, null, null, null
         );
 
         when(userDetails.getUsername()).thenReturn("player@example.com");

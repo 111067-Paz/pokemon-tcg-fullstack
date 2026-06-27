@@ -223,7 +223,7 @@ export class LobbyWebSocketService implements LobbyTransport {
       throw new Error('Debe seleccionar un mazo válido para crear la partida.');
     }
 
-    const payload = { deckId: Number(deckId) };
+    const payload = { deckId: Number(deckId), name: name };
     const serverMatch = await firstValueFrom(
       this.http.post<any>(this.apiPrefix, payload, this.getHeaders())
     );
@@ -390,7 +390,7 @@ export class LobbyWebSocketService implements LobbyTransport {
 
     return {
       id: String(match.id),
-      name: match.player1Username ? `Match of ${match.player1Username}` : `Match #${match.id}`,
+      name: match.name || (match.player1Username ? `Match of ${match.player1Username}` : `Match #${match.id}`),
       hostId: String(match.player1Id),
       players,
       maxPlayers: 2,
@@ -403,7 +403,7 @@ export class LobbyWebSocketService implements LobbyTransport {
     const hostId = lobbyMatch.player1Id ? String(lobbyMatch.player1Id) : '';
     return {
       id: String(lobbyMatch.id),
-      name: `Match of ${lobbyMatch.player1Username}`,
+      name: lobbyMatch.name || `Match of ${lobbyMatch.player1Username}`,
       hostId: hostId,
       players: [
         {

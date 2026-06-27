@@ -55,7 +55,7 @@ class MatchServiceTest {
 
     @BeforeEach
     void setUp() {
-        createMatchRequest = new CreateMatchRequest(1L);
+        createMatchRequest = new CreateMatchRequest(1L, null);
         joinMatchRequest = new JoinMatchRequest(1L);
 
         matchEntity = new MatchEntity();
@@ -66,7 +66,7 @@ class MatchServiceTest {
         matchEntity.setDeck1(null);
         matchEntity.setDeck2(null);
 
-        matchDTO = new MatchDTO(1L, MatchStatus.WAITING, null, null, null, null, 1L, null, false, false, null, null);
+        matchDTO = new MatchDTO(1L, MatchStatus.WAITING, null, null, null, null, 1L, null, false, false, null, null, null);
     }
 
     @Test
@@ -281,7 +281,7 @@ class MatchServiceTest {
         matchWithPlayer1.setDeck2(null);
 
         MatchDTO setupDTO = new MatchDTO(
-            1L, MatchStatus.SETUP, 10L, "player1", 20L, "player2", 1L, 2L, false, false, null, null
+            1L, MatchStatus.SETUP, 10L, "player1", 20L, "player2", 1L, 2L, false, false, null, null, null
         );
 
         when(userService.getEntityById(20L)).thenReturn(joiningPlayer);
@@ -342,7 +342,7 @@ class MatchServiceTest {
     void getAvailableMatches_Success() {
         // Given
         List<MatchEntity> availableMatches = List.of(matchEntity);
-        LobbyMatchDTO lobbyDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, null, null, null);
+        LobbyMatchDTO lobbyDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, null, null, null, null);
         when(matchRepository.findAvailableMatches(any(java.time.LocalDateTime.class))).thenReturn(availableMatches);
         when(matchMapper.toLobbyDTO(matchEntity)).thenReturn(lobbyDTO);
 
@@ -430,7 +430,7 @@ class MatchServiceTest {
         
         when(matchRepository.findCurrentMatchesForUser(userId)).thenReturn(List.of(activeMatch));
         when(matchMapper.toDTO(activeMatch)).thenReturn(
-                new MatchDTO(2L, MatchStatus.ACTIVE, userId, "player1", 11L, "player2", 1L, 2L, true, true, null, null)
+                new MatchDTO(2L, MatchStatus.ACTIVE, userId, "player1", 11L, "player2", 1L, 2L, true, true, null, null, null)
         );
 
         // When
