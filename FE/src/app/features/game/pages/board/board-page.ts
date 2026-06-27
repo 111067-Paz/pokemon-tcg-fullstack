@@ -40,6 +40,8 @@ export interface MatchLogEntry {
   type: string;
 }
 
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+
 @Component({
   selector: 'app-board-page',
   imports: [
@@ -50,7 +52,8 @@ export interface MatchLogEntry {
     MatchResultModalComponent,
     ModalComponent,
     NgClass,
-    CardDetailComponent
+    CardDetailComponent,
+    TranslatePipe
   ],
   templateUrl: './board-page.html',
   styleUrl: './board-page.css',

@@ -2,9 +2,9 @@
   <!-- Title Header -->
   <header class="mb-8">
     <h1 class="font-outfit text-3xl font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyber-indigo to-electric-purple">
-      Estadísticas y Liga de Entrenadores
+      {{ 'STATS.MAIN_TITLE' | translate }}
     </h1>
-    <p class="text-sm text-slate-400 mt-1">Consulte el ranking global de los mejores entrenadores y su historial personal de batallas.</p>
+    <p class="text-sm text-slate-400 mt-1">{{ 'STATS.SUBTITLE' | translate }}</p>
   </header>
 
   <!-- Aurora Borealis Gradient Background (Subtle) — purely decorative, hidden from AT -->
@@ -19,15 +19,15 @@
       <div class="flex justify-between items-center mb-6">
         <h2 id="ranking-heading" class="font-outfit text-xl font-bold tracking-wide flex items-center gap-2">
           <span class="text-vibrant-amber" aria-hidden="true">🏆</span>
-          Ranking Global de Entrenadores
+          {{ 'STATS.GLOBAL_LEADERBOARD' | translate }}
         </h2>
         <button 
           type="button" 
           (click)="loadRanking()"
           class="p-2 rounded-lg bg-white/5 border border-white/8 hover:bg-white/10 hover:border-white/15 text-slate-300 hover:text-white transition-all text-xs flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-indigo"
-          aria-label="Actualizar ranking"
+          [attr.aria-label]="'STATS.UPDATE_LEADERBOARD_ARIA' | translate"
         >
-          <span>⟳ Actualizar</span>
+          <span>⟳ {{ 'STATS.BTN_UPDATE' | translate }}</span>
         </button>
       </div>
 
@@ -40,7 +40,7 @@
       @if (isLoadingRanking()) {
         <div class="flex flex-col items-center justify-center py-12 text-slate-400" aria-live="polite">
           <div class="h-8 w-8 motion-reduce:animate-none animate-spin rounded-full border-2 border-cyber-indigo border-t-transparent mb-3" aria-hidden="true"></div>
-          <p class="text-sm">Cargando la clasificación...</p>
+          <p class="text-sm">{{ 'STATS.LOADING_LEADERBOARD' | translate }}</p>
         </div>
       }
 
@@ -55,8 +55,8 @@
       @if (!isLoadingRanking() && !rankingError() && ranking().length === 0) {
         <div class="text-center py-12 text-slate-400 bg-void/30 rounded-xl border border-white/5">
           <span class="text-3xl mb-2 block" aria-hidden="true">🏜️</span>
-          <p class="text-sm font-semibold">No hay suficientes datos en el ranking.</p>
-          <p class="text-xs text-slate-500 mt-1">Los entrenadores deben disputar al menos 3 partidas para figurar en la liga.</p>
+          <p class="text-sm font-semibold">{{ 'STATS.NO_LEADERBOARD_DATA' | translate }}</p>
+          <p class="text-xs text-slate-500 mt-1">{{ 'STATS.NO_LEADERBOARD_DESC' | translate }}</p>
         </div>
       }
 
@@ -64,14 +64,14 @@
       @if (!isLoadingRanking() && !rankingError() && ranking().length > 0) {
         <div class="overflow-x-auto rounded-xl border border-white/5 bg-void/25">
           <table class="w-full text-left border-collapse">
-            <caption class="sr-only">Ranking global de entrenadores, ordenado por win rate</caption>
+            <caption class="sr-only">{{ 'STATS.LEADERBOARD_CAPTION' | translate }}</caption>
             <thead>
               <tr class="border-b border-white/10 bg-void/40 text-slate-400 font-mono text-xs uppercase tracking-wider">
-                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-16">Pos</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold">Entrenador</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-24">Jugadas</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-24">Victorias</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold text-right w-32">Win Rate</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-16">{{ 'STATS.RANK' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold">{{ 'STATS.TRAINER' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-24">{{ 'STATS.PLAYED' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-24">{{ 'STATS.WINS' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-right w-32">{{ 'STATS.RATE' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -113,15 +113,15 @@
       <div class="flex justify-between items-center mb-6">
         <h2 id="history-heading" class="font-outfit text-xl font-bold tracking-wide flex items-center gap-2">
           <span class="text-cyber-indigo" aria-hidden="true">⚔️</span>
-          Historial de Batallas Recientes
+          {{ 'STATS.HISTORY' | translate }}
         </h2>
         <button 
           type="button" 
           (click)="loadHistory()"
           class="p-2 rounded-lg bg-white/5 border border-white/8 hover:bg-white/10 hover:border-white/15 text-slate-300 hover:text-white transition-all text-xs flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-indigo"
-          aria-label="Actualizar historial"
+          [attr.aria-label]="'STATS.UPDATE_HISTORY_ARIA' | translate"
         >
-          <span>⟳ Actualizar</span>
+          <span>⟳ {{ 'STATS.BTN_UPDATE' | translate }}</span>
         </button>
       </div>
 
@@ -131,7 +131,7 @@
       @if (isLoadingHistory()) {
         <div class="flex flex-col items-center justify-center py-12 text-slate-400" aria-live="polite">
           <div class="h-8 w-8 motion-reduce:animate-none animate-spin rounded-full border-2 border-cyber-indigo border-t-transparent mb-3" aria-hidden="true"></div>
-          <p class="text-sm">Cargando tu historial de combate...</p>
+          <p class="text-sm">{{ 'STATS.LOADING_HISTORY' | translate }}</p>
         </div>
       }
 
@@ -146,8 +146,8 @@
       @if (!isLoadingHistory() && !historyError() && history().length === 0) {
         <div class="text-center py-12 text-slate-400 bg-void/30 rounded-xl border border-white/5">
           <span class="text-3xl mb-2 block" aria-hidden="true">⚔️</span>
-          <p class="text-sm font-semibold">Aún no has finalizado ninguna partida.</p>
-          <p class="text-xs text-slate-500 mt-1">¡Dirígete al Lobby para buscar oponentes y comenzar a jugar!</p>
+          <p class="text-sm font-semibold">{{ 'STATS.NO_HISTORY_DATA' | translate }}</p>
+          <p class="text-xs text-slate-500 mt-1">{{ 'STATS.NO_HISTORY_DESC' | translate }}</p>
         </div>
       }
 
@@ -163,17 +163,17 @@
           class="overflow-x-auto overflow-y-auto max-h-[420px] rounded-xl border border-white/5 bg-void/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-indigo"
           tabindex="0"
           role="region"
-          aria-label="Tabla de historial de partidas, desplazable"
+          [attr.aria-label]="'STATS.HISTORY_TABLE_ARIA' | translate"
         >
           <table class="w-full text-left border-collapse">
-            <caption class="sr-only">Historial de tus partidas finalizadas, de la más reciente a la más antigua</caption>
+            <caption class="sr-only">{{ 'STATS.HISTORY_CAPTION' | translate }}</caption>
             <thead class="sticky top-0 z-10">
               <tr class="border-b border-white/10 bg-void/90 backdrop-blur-sm text-slate-400 font-mono text-xs uppercase tracking-wider">
-                <th scope="col" class="py-3.5 px-4 font-semibold w-24 text-center">Partida</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold">Oponente</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-32">Resultado</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-36">Tipo de Victoria</th>
-                <th scope="col" class="py-3.5 px-4 font-semibold text-right w-44">Fecha</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold w-24 text-center">{{ 'STATS.MATCH' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold">{{ 'STATS.OPPONENT' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-32">{{ 'STATS.RESULT' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center w-36">{{ 'STATS.VICTORY_TYPE' | translate }}</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-right w-44">{{ 'STATS.DATE' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -198,7 +198,7 @@
                       [class.border-slate-500/30]="match.result === 'DRAW'"
                       [class.text-slate-400]="match.result === 'DRAW'"
                     >
-                      {{ match.result }}
+                      {{ 'STATS.' + (match.result === 'WON' ? 'WIN' : match.result === 'LOST' ? 'LOSS' : 'DRAW') | translate }}
                     </span>
                   </td>
                   <td class="py-3 px-4 text-center text-slate-300 text-xs font-mono">

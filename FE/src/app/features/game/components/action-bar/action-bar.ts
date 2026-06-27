@@ -6,11 +6,13 @@ import { ActionService } from '../../../../core/services/action.service';
 import { WebsocketService } from '../../../../core/services/websocket.service';
 import { AlertService } from '../../../../core/services/alert.service';
 import { NgClass } from '@angular/common';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { TranslationService } from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-action-bar',
   standalone: true,
-  imports: [NgClass],
+  imports: [NgClass, TranslatePipe],
   templateUrl: './action-bar.html',
   styleUrl: './action-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -48,11 +50,44 @@ export class ActionBarComponent {
   // Attacks whose effect requires choosing one of the opponent's Benched Pokémon
   private readonly ATTACKS_REQUIRING_SWITCH_TARGET = new Set(['Luring Glow']);
 
+  private readonly translationService = inject(TranslationService);
+
   // Time formatting: mm:ss
   readonly formattedTime = computed(() => {
     const time = this.gameState().timeRemaining;
     const mins = Math.floor(time / 60);
     const secs = time % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  });
+
+  // Translated phase labels (reactive to language changes)
+  readonly phaseLabels = computed(() => {
+    this.translationService.currentLang(); // establish reactivity
+    return {
+      draw: this.translationService.translate('GAME.PHASE_LABEL_DRAW'),
+      main: this.translationService.translate('GAME.PHASE_LABEL_MAIN'),
+      attack: this.translationService.translate('GAME.PHASE_LABEL_ATTACK'),
+      between: this.translationService.translate('GAME.PHASE_LABEL_BETWEEN')
+    };
+  });
+
+  // Translated turn indicator (reactive to language changes)
+  readonly turnLabel = computed(() => {
+    this.translationService.currentLang();
+    return this.isMyTurn()
+      ? this.translationService.translate('GAME.YOUR_TURN')
+      : this.translationService.translate('GAME.OPPONENT_TURN');
+  });
+
+  // Translated match finished label
+  readonly matchFinishedLabel = computed(() => {
+    this.translationService.currentLang();
+    return this.translationService.translate('GAME.MATCH_FINISHED');
+  });
+
+  // Translated setup label
+  readonly setupLabel = computed(() => {
+    this.translationService.currentLang();
+    return this.translationService.translate('GAME.SETUP_LABEL');
   });
 }

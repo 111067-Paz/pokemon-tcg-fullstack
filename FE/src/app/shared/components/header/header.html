@@ -11,7 +11,7 @@
   <div class="flex items-center gap-6">
     
     <!-- 🟢 Server Status LED Widget -->
-    <div class="flex items-center gap-2" [attr.aria-label]="'Server status: ' + connectionState().status">
+    <div class="flex items-center gap-2" [attr.aria-label]="('HEADER.SERVER_STATUS' | translate) + ': ' + connectionState().status">
       <span class="relative flex h-2.5 w-2.5">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
               [class.bg-neon-emerald]="connectionState().status === 'connected'"
@@ -25,7 +25,7 @@
         </span>
       </span>
       <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-        {{ connectionState().status === 'connected' ? 'ONLINE' : (connectionState().status === 'disconnected' ? 'OFFLINE' : 'SYNCING') }}
+        {{ 'HEADER.' + (connectionState().status === 'connected' ? 'ONLINE' : (connectionState().status === 'disconnected' ? 'OFFLINE' : 'SYNCING')) | translate }}
       </span>
     </div>
 
@@ -51,8 +51,8 @@
         type="button"
         (click)="openAvatarModal()"
         class="avatar-ring relative w-10 h-10 rounded-full border border-white/10 bg-glass-navy/90 flex items-center justify-center overflow-hidden hover:scale-105 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-indigo cursor-pointer"
-        aria-label="Change trainer avatar"
-        title="Change Trainer Avatar"
+        [attr.aria-label]="'HEADER.CHANGE_AVATAR_ARIA' | translate"
+        [attr.title]="'HEADER.CHANGE_AVATAR_TITLE' | translate"
       >
         <img 
           [src]="selectedAvatar()" 
@@ -68,16 +68,16 @@
 <!-- ================= CHOOSE AVATAR MODAL ================= -->
 <app-modal
   [isOpen]="isAvatarModalOpen()"
-  title="Select Trainer Avatar"
+  [title]="'HEADER.SELECT_AVATAR_TITLE' | translate"
   (close)="closeAvatarModal()"
 >
   <div class="flex flex-col gap-5 font-sans">
     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-      Choose a Pokémon or Trainer avatar to represent your profile on the battlefield and in the header:
+      {{ 'HEADER.SELECT_AVATAR_DESC' | translate }}
     </p>
 
     <!-- Responsive Grid Catalog -->
-    <ul class="grid grid-cols-4 gap-4 list-none p-0 m-0" role="listbox" aria-label="Trainer avatars list">
+    <ul class="grid grid-cols-4 gap-4 list-none p-0 m-0" role="listbox" [attr.aria-label]="'HEADER.AVATARS_LIST_ARIA' | translate">
       @for (avatar of avatars; track avatar.id) {
         <li>
           <button
@@ -117,7 +117,7 @@
       class="h-10 px-5 font-outfit font-semibold text-xs text-slate-400 bg-transparent border border-white/8 rounded-lg hover:bg-white/3 hover:text-slate-100 hover:border-white/20 transition-all duration-200 cursor-pointer"
       (click)="closeAvatarModal()"
     >
-      Cancel
+      {{ 'MODAL.CANCEL' | translate }}
     </button>
   </div>
 </app-modal>

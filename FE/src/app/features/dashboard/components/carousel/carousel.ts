@@ -1,6 +1,7 @@
 import { Component, signal, inject, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 export interface MenuItem {
   id: string;
@@ -17,7 +18,7 @@ export interface MenuItem {
 @Component({
   selector: 'app-carousel',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './carousel.html',
   styleUrls: ['./carousel.css']
 })
@@ -35,8 +36,8 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
   readonly items = signal<MenuItem[]>([
     {
       id: 'pokedex',
-      title: 'Pokédex',
-      subtitle: 'Explore the 146 cards from the XY1 set',
+      title: 'DASHBOARD.POKEDEX_TITLE',
+      subtitle: 'DASHBOARD.POKEDEX_SUBTITLE',
       route: '/pokedex',
       activeBorderClass: 'border-neon-emerald/40 shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:border-neon-emerald/60 hover:shadow-[0_0_35px_rgba(16,185,129,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
       activeIconContainerClass: 'border-neon-emerald/40 bg-neon-emerald/10 shadow-[0_0_12px_rgba(16,185,129,0.2)]',
@@ -46,8 +47,8 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
     },
     {
       id: 'play',
-      title: 'Play Match',
-      subtitle: 'Enter the arena and battle other trainers',
+      title: 'DASHBOARD.PLAY_TITLE',
+      subtitle: 'DASHBOARD.PLAY_SUBTITLE',
       route: '/lobby',
       activeBorderClass: 'border-cyber-indigo/40 shadow-[0_0_20px_rgba(99,102,241,0.15)] hover:border-cyber-indigo/60 hover:shadow-[0_0_35px_rgba(99,102,241,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
       activeIconContainerClass: 'border-cyber-indigo/40 bg-cyber-indigo/10 shadow-[0_0_12px_rgba(99,102,241,0.2)]',
@@ -57,8 +58,8 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
     },
     {
       id: 'decks',
-      title: 'My Decks',
-      subtitle: 'Build and manage your custom decks',
+      title: 'DASHBOARD.DECKS_TITLE',
+      subtitle: 'DASHBOARD.DECKS_SUBTITLE',
       route: '/decks',
       activeBorderClass: 'border-neon-pink/40 shadow-[0_0_20px_rgba(255,77,166,0.15)] hover:border-neon-pink/60 hover:shadow-[0_0_35px_rgba(255,77,166,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
       activeIconContainerClass: 'border-neon-pink/40 bg-neon-pink/10 shadow-[0_0_12px_rgba(255,77,166,0.2)]',
@@ -68,8 +69,8 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
     },
     {
       id: 'stats',
-      title: 'Stats & Ranking',
-      subtitle: 'Check the leaderboard and your match history',
+      title: 'DASHBOARD.STATS_TITLE',
+      subtitle: 'DASHBOARD.STATS_SUBTITLE',
       route: '/stats',
       activeBorderClass: 'border-vibrant-amber/40 shadow-[0_0_20px_rgba(245,158,11,0.15)] hover:border-vibrant-amber/60 hover:shadow-[0_0_35px_rgba(245,158,11,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
       activeIconContainerClass: 'border-vibrant-amber/40 bg-vibrant-amber/10 shadow-[0_0_12px_rgba(245,158,11,0.2)]',

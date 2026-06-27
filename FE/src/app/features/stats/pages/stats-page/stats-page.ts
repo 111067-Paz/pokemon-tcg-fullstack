@@ -1,16 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StatsService, RankingEntry, MatchHistoryEntry } from '../../services/stats';
+import { TranslationService } from '../../../../core/services/translation.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-stats-page',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './stats-page.html',
   styleUrl: './stats-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatsPage implements OnInit {
   private readonly statsService = inject(StatsService);
+  private readonly translationService = inject(TranslationService);
 
   // Signals for ranking state
   readonly ranking = signal<RankingEntry[]>([]);
@@ -26,19 +29,25 @@ export class StatsPage implements OnInit {
   // visual cue when a table silently appears after loading, so the result count
   // needs to be spoken explicitly once loading finishes.
   readonly rankingStatusMessage = computed(() => {
+    // Read currentLang signal to ensure reactivity
+    this.translationService.currentLang();
     if (this.isLoadingRanking() || this.rankingError()) return '';
     const count = this.ranking().length;
-    return count === 0
-      ? 'Ranking actualizado: todavía no hay entrenadores con suficientes partidas.'
-      : `Ranking actualizado: ${count} entrenador${count === 1 ? '' : 'es'} en la liga.`;
+    if (count === 0) {
+      return this.translationService.translate('STATS.RANKING_STATUS_EMPTY');
+    }
+    return this.translationService.translate('STATS.RANKING_STATUS_COUNT').replace('{count}', count.toString());
   });
 
   readonly historyStatusMessage = computed(() => {
+    // Read currentLang signal to ensure reactivity
+    this.translationService.currentLang();
     if (this.isLoadingHistory() || this.historyError()) return '';
     const count = this.history().length;
-    return count === 0
-      ? 'Historial actualizado: todavía no jugaste ninguna partida.'
-      : `Historial actualizado: ${count} partida${count === 1 ? '' : 's'} encontrada${count === 1 ? '' : 's'}.`;
+    if (count === 0) {
+      return this.translationService.translate('STATS.HISTORY_STATUS_EMPTY');
+    }
+    return this.translationService.translate('STATS.HISTORY_STATUS_COUNT').replace('{count}', count.toString());
   });
 
   ngOnInit(): void {
