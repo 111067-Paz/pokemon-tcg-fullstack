@@ -54,4 +54,17 @@ public interface MatchRepository extends JpaRepository<MatchEntity, Long> {
             "JOIN FETCH m.player1 JOIN FETCH m.player2 LEFT JOIN FETCH m.winner " +
             "WHERE m.status = 'FINISHED'")
     List<MatchEntity> findAllFinishedWithPlayers();
+
+    /**
+     * Find active/setup matches for a specific user.
+     * @param userId the user ID
+     * @return list of current matches in SETUP or ACTIVE status
+     */
+    @Query("SELECT m FROM MatchEntity m " +
+            "JOIN FETCH m.player1 LEFT JOIN FETCH m.player2 " +
+            "WHERE m.status IN ('SETUP', 'ACTIVE') " +
+            "AND (m.player1.id = :userId OR (m.player2 IS NOT NULL AND m.player2.id = :userId)) " +
+            "ORDER BY m.updatedAt DESC")
+    List<MatchEntity> findCurrentMatchesForUser(@Param("userId") Long userId);
 }
+

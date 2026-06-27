@@ -147,6 +147,14 @@ public class MatchServiceImpl implements MatchService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<MatchDTO> getCurrentMatches(Long userId) {
+        return matchRepository.findCurrentMatchesForUser(userId).stream()
+                .map(matchMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+
     // Resolves WON/LOST/DRAW relative to the requesting user — never assumes
     // "the opponent" or "the winner" without checking which side userId is on,
     // since the same match reads as a win for one player and a loss for the

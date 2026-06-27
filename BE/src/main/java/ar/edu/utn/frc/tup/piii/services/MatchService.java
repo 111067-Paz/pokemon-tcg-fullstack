@@ -67,4 +67,12 @@ public interface MatchService {
      * @return the user's match history, with result resolved from their own perspective
      */
     List<MatchHistoryEntryDTO> getMatchHistory(Long userId);
+
+    /**
+     * Get current matches for a specific user (status is SETUP or ACTIVE).
+     * @param userId the user ID
+     * @return list of current matches
+     */
+    List<MatchDTO> getCurrentMatches(Long userId);
 }
+

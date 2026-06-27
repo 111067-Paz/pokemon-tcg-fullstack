@@ -419,4 +419,31 @@ class MatchServiceTest {
         assertThrows(MatchNotJoinableException.class, () -> matchService.deleteMatch(1L, 10L));
         verify(matchRepository, never()).delete(any());
     }
+
+    @Test
+    void getCurrentMatches_Success() {
+        // Given
+        Long userId = 10L;
+        MatchEntity activeMatch = new MatchEntity();
+        activeMatch.setId(2L);
+        activeMatch.setStatus(MatchStatus.ACTIVE);
+        
+        when(matchRepository.findCurrentMatchesForUser(userId)).thenReturn(List.of(activeMatch));
+        when(matchMapper.toDTO(activeMatch)).thenReturn(
+                new MatchDTO(2L, MatchStatus.ACTIVE, userId, "player1", 11L, "player2", 1L, 2L, true, true, null, null)
+        );
+
+        // When
+        List<MatchDTO> result = matchService.getCurrentMatches(userId);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(2L, result.get(0).id());
+        assertEquals(MatchStatus.ACTIVE, result.get(0).status());
+        
+        verify(matchRepository, times(1)).findCurrentMatchesForUser(userId);
+        verify(matchMapper, times(1)).toDTO(activeMatch);
+    }
 }
+
