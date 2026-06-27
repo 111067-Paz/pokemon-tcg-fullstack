@@ -6,11 +6,13 @@ import { AvatarService } from '../../../core/services/avatar.service';
 import { ModalComponent } from '../modal/modal';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs/operators';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [ModalComponent],
+  imports: [ModalComponent, TranslatePipe],
   templateUrl: './header.html',
   styleUrl: './header.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -20,6 +22,7 @@ export class HeaderComponent {
   private readonly lobbyService = inject(LOBBY_TRANSPORT);
   private readonly router = inject(Router);
   private readonly avatarService = inject(AvatarService);
+  private readonly translationService = inject(TranslationService);
 
   // Track current user
   readonly currentPlayer = this.authService.currentPlayer;
@@ -46,26 +49,30 @@ export class HeaderComponent {
     { initialValue: this.router.url }
   );
 
-  // Computed page title in English based on active URL
+  // Computed page title based on active URL
   readonly pageTitle = computed(() => {
+    // Read currentLang signal to ensure reactivity
+    this.translationService.currentLang();
     const url = this.currentUrl();
-    if (url.includes('/dashboard')) return 'Dashboard';
-    if (url.includes('/pokedex')) return 'Pokédex';
-    if (url.includes('/decks/')) return 'Deck Builder';
-    if (url.includes('/decks')) return 'Decks';
-    if (url.includes('/lobby')) return 'Lobby';
-    return 'Trainer Station';
+    if (url.includes('/dashboard')) return this.translationService.translate('NAV.HOME');
+    if (url.includes('/pokedex')) return this.translationService.translate('NAV.POKEDEX');
+    if (url.includes('/decks/')) return this.translationService.translate('NAV.DECK_BUILDER');
+    if (url.includes('/decks')) return this.translationService.translate('NAV.DECKS');
+    if (url.includes('/lobby')) return this.translationService.translate('NAV.LOBBY');
+    return this.translationService.translate('NAV.TRAINER_STATION');
   });
 
   // Computed aesthetic rank badge based on userId or fixed value
   readonly trainerRank = computed(() => {
+    // Read currentLang signal to ensure reactivity
+    this.translationService.currentLang();
     const user = this.currentPlayer();
-    if (!user) return 'Beginner Trainer';
+    if (!user) return this.translationService.translate('NAV.BEGINNER_TRAINER');
     // Deterministic rank based on username length or ID to look rich
     const score = (user.userId + user.username.length) % 3;
-    if (score === 0) return 'Elite Trainer';
-    if (score === 1) return 'Master Trainer';
-    return 'Gym Challenger';
+    if (score === 0) return this.translationService.translate('NAV.ELITE_TRAINER');
+    if (score === 1) return this.translationService.translate('NAV.MASTER_TRAINER');
+    return this.translationService.translate('NAV.GYM_CHALLENGER');
   });
 
   openAvatarModal(): void {

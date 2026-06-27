@@ -3,10 +3,10 @@
   <!-- Phase Header -->
   <header class="text-center mb-4 border-b border-white/5 pb-3">
     <h2 id="setup-title" class="font-outfit font-black text-lg sm:text-xl text-slate-100 tracking-tight">
-      Game Setup Arena
+      {{ 'SETUP_ARENA.TITLE' | translate }}
     </h2>
     <p class="text-[10px] sm:text-xs text-slate-400 font-sans mt-1">
-      Complete the mandatory XY rule set initial steps before the battle.
+      {{ 'SETUP_ARENA.SUBTITLE' | translate }}
     </p>
   </header>
 
@@ -14,15 +14,15 @@
   @if (gameState().status === 'WAITING') {
     <div class="flex-1 flex flex-col items-center justify-center py-12 gap-4">
       <span class="inline-block h-10 w-10 rounded-full border-4 border-cyber-indigo border-t-transparent animate-spin"></span>
-      <h3 class="font-outfit font-bold text-sm text-slate-200">Loading Game Session...</h3>
-      <p class="text-xs text-slate-400 font-sans max-w-xs text-center">Syncing with the server and waiting for connection to establish.</p>
+      <h3 class="font-outfit font-bold text-sm text-slate-200">{{ 'SETUP_ARENA.LOADING' | translate }}</h3>
+      <p class="text-xs text-slate-400 font-sans max-w-xs text-center">{{ 'SETUP_ARENA.LOADING_DESC' | translate }}</p>
     </div>
   } @else {
   <!-- STEP 3: Mulligan Active Modal -->
   @if (setupStep() === 'MULLIGAN') {
     <div class="flex-1 flex flex-col items-center justify-center py-8">
       <span class="inline-block h-8 w-8 rounded-full border-4 border-electric-purple border-t-transparent animate-spin mb-4"></span>
-      <p class="text-xs text-slate-400 font-mono">Opening Mulligan sequence...</p>
+      <p class="text-xs text-slate-400 font-mono">{{ 'SETUP_ARENA.OPENING_MULLIGAN' | translate }}</p>
       
       <app-mulligan-modal 
         [isOpen]="isMulliganModalOpen()" 
@@ -37,14 +37,14 @@
       
       <!-- Instruction Banner -->
       <div class="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-slate-300 text-[11px] sm:text-xs text-center font-sans">
-        👉 Choose one Basic Pokémon as your <strong>Active</strong> (mandatory) and up to 5 on your <strong>Bench</strong>, then confirm.
+        {{ 'SETUP_ARENA.PLACEMENT_INSTRUCTION' | translate }}
       </div>
 
       @if (hasPlaced()) {
         <div class="flex-1 flex flex-col items-center justify-center py-10 gap-4 text-center">
           <span class="inline-block h-8 w-8 rounded-full border-4 border-neon-emerald border-t-transparent animate-spin"></span>
-          <h3 class="font-outfit font-bold text-sm text-slate-200">Pokémon placed</h3>
-          <p class="text-xs text-slate-400 font-sans max-w-xs">Waiting for the opponent to finish their setup.</p>
+          <h3 class="font-outfit font-bold text-sm text-slate-200">{{ 'SETUP_ARENA.PLACED' | translate }}</h3>
+          <p class="text-xs text-slate-400 font-sans max-w-xs">{{ 'SETUP_ARENA.WAITING_OPPONENT' | translate }}</p>
         </div>
       }
 
@@ -53,12 +53,12 @@
         
         <!-- Setup Arena View (Slots on Table) -->
         <div class="bg-void/40 border border-white/5 rounded-xl p-3 sm:p-4 flex flex-col gap-4">
-          <h3 class="font-outfit text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">Your Setup Board:</h3>
+          <h3 class="font-outfit text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">{{ 'SETUP_ARENA.BOARD_TITLE' | translate }}</h3>
 
           <div class="flex flex-col gap-3">
             <!-- Active Slot -->
             <div class="flex flex-col items-center">
-              <span class="text-[9px] font-mono text-slate-500 uppercase mb-1">Active Pokémon (Mandatory)</span>
+              <span class="text-[9px] font-mono text-slate-500 uppercase mb-1">{{ 'SETUP_ARENA.ACTIVE_MANDATORY' | translate }}</span>
               
               @if (selectedActiveCard(); as active) {
                 <div class="relative w-24 sm:w-28 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow flex items-center justify-center overflow-hidden">
@@ -66,7 +66,7 @@
                   <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
                     <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
                     <div class="absolute inset-0 bg-black/30 flex flex-col items-center justify-center p-2">
-                      <span class="text-[9px] font-mono text-slate-200 uppercase tracking-wider bg-black/60 px-1.5 py-0.5 rounded shadow-sm">Active (Face Down)</span>
+                      <span class="text-[9px] font-mono text-slate-200 uppercase tracking-wider bg-black/60 px-1.5 py-0.5 rounded shadow-sm">{{ 'SETUP_ARENA.ACTIVE_FACE_DOWN' | translate }}</span>
                     </div>
                   </div>
                   <!-- Remove active button -->
@@ -74,7 +74,7 @@
                     type="button"
                     (click)="removeActivePokemon()"
                     class="absolute top-1 right-1 h-5 w-5 bg-crimson-laser rounded-full flex items-center justify-center text-white text-xs cursor-pointer"
-                    aria-label="Remove active Pokémon"
+                    [attr.aria-label]="'SETUP_ARENA.REMOVE_ACTIVE_ARIA' | translate"
                   >
                     &times;
                   </button>
@@ -82,14 +82,14 @@
               } @else {
                 <!-- Empty Slot -->
                 <div class="w-24 sm:w-28 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex flex-col items-center justify-center text-slate-600">
-                  <span class="text-[10px] font-outfit font-bold text-center px-1.5">Pick Active</span>
+                  <span class="text-[10px] font-outfit font-bold text-center px-1.5">{{ 'SETUP_ARENA.PICK_ACTIVE' | translate }}</span>
                 </div>
               }
             </div>
 
             <!-- Bench Slots (5) -->
             <div>
-              <span class="text-[9px] font-mono text-slate-500 uppercase block text-center mb-1">Your Bench (Up to 5)</span>
+              <span class="text-[9px] font-mono text-slate-500 uppercase block text-center mb-1">{{ 'SETUP_ARENA.BENCH_TITLE' | translate }}</span>
               <ul class="flex justify-center gap-2 list-none p-0 m-0">
                 @for (slot of selectedBenchCards(); track $index) {
                   <li>
@@ -98,21 +98,21 @@
                         <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
                           <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
                           <div class="absolute inset-0 bg-black/30 flex flex-col items-center justify-center p-1">
-                            <span class="text-[7px] font-mono text-slate-200 uppercase tracking-widest bg-black/60 px-1 py-0.5 rounded shadow-sm">Bench</span>
+                            <span class="text-[7px] font-mono text-slate-200 uppercase tracking-widest bg-black/60 px-1 py-0.5 rounded shadow-sm">{{ 'GAME.BENCH' | translate }}</span>
                           </div>
                         </div>
                         <button 
                           type="button" 
                           (click)="onRemoveBench($index)"
                           class="absolute top-0.5 right-0.5 h-4.5 w-4.5 bg-crimson-laser rounded-full flex items-center justify-center text-white text-[9px] cursor-pointer"
-                          aria-label="Remove from bench"
+                          [attr.aria-label]="'SETUP_ARENA.REMOVE_BENCH_ARIA' | translate"
                         >
                           &times;
                         </button>
                       </div>
                     } @else {
                       <div class="w-16 sm:w-20 aspect-[2.5/3.5] rounded-md border border-dashed border-white/10 bg-white/2 flex items-center justify-center text-slate-600 text-[9px] font-outfit font-bold">
-                        Bench {{ $index + 1 }}
+                        {{ 'GAME.BENCH' | translate }} {{ $index + 1 }}
                       </div>
                     }
                   </li>
@@ -124,7 +124,7 @@
 
         <!-- Basic Pokémon in Hand -->
         <div class="flex flex-col gap-3">
-          <h3 class="font-outfit text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">Your Basic Pokémon in Hand:</h3>
+          <h3 class="font-outfit text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">{{ 'SETUP_ARENA.BASICS_IN_HAND' | translate }}</h3>
           
           @if (placeableBasics().length > 0) {
             <ul class="grid grid-cols-3 gap-2 list-none p-0 m-0">
@@ -149,8 +149,8 @@
                         type="button"
                         (click)="$event.stopPropagation(); gameStateService.zoomCard(card)"
                         class="absolute top-1 right-1 h-5 w-5 rounded bg-white/10 hover:bg-white/20 hover:text-white flex items-center justify-center text-white text-[10px] cursor-pointer transition-colors"
-                        title="Zoom Card"
-                        aria-label="Zoom Card"
+                        [attr.title]="'SETUP_ARENA.ZOOM_CARD_ARIA' | translate"
+                        [attr.aria-label]="'SETUP_ARENA.ZOOM_CARD_ARIA' | translate"
                       >
                         🔍
                       </button>
@@ -164,7 +164,7 @@
                         (click)="$event.stopPropagation(); onSelectActive(card)"
                         class="w-full py-2 text-xs font-outfit font-black text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-md shadow-indigo-glow hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                       >
-                        Active
+                        {{ 'SETUP_ARENA.BTN_ACTIVE' | translate }}
                       </button>
 
                       <!-- Button for Bench -->
@@ -172,10 +172,10 @@
                         type="button"
                         [disabled]="benchIsFull()"
                         (click)="$event.stopPropagation(); onSelectBench(card)"
-                        title="Add to Bench"
+                        [attr.title]="'GAME.BENCH' | translate"
                         class="w-full py-1.5 text-[10px] font-bold bg-white/10 text-slate-200 rounded hover:bg-white/20 hover:text-white disabled:opacity-20 active:scale-95 transition-all cursor-pointer"
                       >
-                        Bench
+                        {{ 'GAME.BENCH' | translate }}
                       </button>
                     </div>
                   </article>
@@ -184,14 +184,14 @@
             </ul>
           } @else {
             <div class="p-6 border border-dashed border-white/5 rounded-xl text-center text-slate-500 text-xs">
-              No Basic Pokémon remaining to place.
+              {{ 'SETUP_ARENA.NO_BASICS' | translate }}
             </div>
           }
 
           <!-- Other cards in hand (Hidden during setup) -->
           @if (otherCardsInHand().length > 0) {
             <div class="mt-2 border-t border-white/5 pt-3">
-              <span class="text-[10px] font-mono text-slate-500 uppercase block mb-2">Other cards in hand (Hidden):</span>
+              <span class="text-[10px] font-mono text-slate-500 uppercase block mb-2">{{ 'SETUP_ARENA.OTHER_CARDS' | translate }}</span>
               <ul class="flex flex-wrap gap-2 list-none p-0 m-0 opacity-50">
                 @for (c of otherCardsInHand(); track $index) {
                   <li class="w-10 aspect-[2.5/3.5] border border-white/5 bg-void rounded flex items-center justify-center text-[8px] text-slate-500 text-center p-0.5 font-mono">
@@ -213,7 +213,7 @@
           [disabled]="!selectedActiveCard()"
           class="h-10 px-5 font-outfit font-semibold text-xs sm:text-sm text-white bg-gradient-to-r from-neon-emerald to-emerald-600 rounded-lg shadow-emerald-glow hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
         >
-          Confirm Pokémon &amp; Deal Prizes
+          {{ 'SETUP_ARENA.BTN_CONFIRM' | translate }}
         </button>
       </div>
 
@@ -230,9 +230,9 @@
       </div>
 
       <div class="max-w-md">
-        <h3 class="font-outfit font-black text-lg text-slate-100">Setup Completed!</h3>
+        <h3 class="font-outfit font-black text-lg text-slate-100">{{ 'SETUP_ARENA.COMPLETED_TITLE' | translate }}</h3>
         <p class="text-xs text-slate-400 font-sans mt-2">
-          Coin flip resolved, mulligans settled, basic Pokémon positioned, and prize cards dealt.
+          {{ 'SETUP_ARENA.COMPLETED_DESC' | translate }}
         </p>
       </div>
 
@@ -241,7 +241,7 @@
         (click)="onStartGame()"
         class="h-12 px-8 font-outfit font-bold text-sm text-white bg-gradient-to-r from-cyber-indigo via-electric-purple to-pink-500 rounded-lg shadow-indigo-glow hover:-translate-y-1 hover:scale-105 transition-all duration-300 cursor-pointer animate-pulse"
       >
-        Start Pokémon Battle!
+        {{ 'SETUP_ARENA.BTN_START' | translate }}
       </button>
     </div>
   }

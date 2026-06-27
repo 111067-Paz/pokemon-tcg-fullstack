@@ -4,11 +4,13 @@ import { ActionService } from '../../../../core/services/action.service';
 import { AlertService } from '../../../../core/services/alert.service';
 import { MulliganModalComponent } from '../mulligan-modal/mulligan-modal';
 import { CardDTO } from '../../models/game.model';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-setup-arena',
   imports: [
-    MulliganModalComponent
+    MulliganModalComponent,
+    TranslatePipe
   ],
   templateUrl: './setup-arena.html',
   styleUrl: './setup-arena.css',
