@@ -62,6 +62,9 @@ public class MatchServiceImpl implements MatchService {
         matchEntity.setPlayer2(null);
         matchEntity.setDeck1(deck);
         matchEntity.setDeck2(null);
+        matchEntity.setName(request.name() != null && !request.name().isBlank()
+                ? request.name()
+                : "Match of " + player.getUsername());
 
         MatchEntity savedEntity = matchRepository.save(matchEntity);
         return matchMapper.toDTO(savedEntity);
