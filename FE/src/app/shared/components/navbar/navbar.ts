@@ -61,6 +61,14 @@ export class NavbarComponent {
     return this.gameStateService.showPokemonSprites();
   }
 
+  toggleCardlessActive(): void {
+    this.gameStateService.cardlessActive.set(!this.gameStateService.cardlessActive());
+  }
+
+  cardlessActive(): boolean {
+    return this.gameStateService.cardlessActive();
+  }
+
   // Normal navigation items
   readonly navItems: NavItem[] = [
     {

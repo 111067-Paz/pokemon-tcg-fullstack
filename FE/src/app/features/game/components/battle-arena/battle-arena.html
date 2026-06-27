@@ -118,13 +118,24 @@
                 [attr.role]="active.card ? 'button' : null"
                 [attr.aria-label]="active.card ? active.card.name : 'Face down Pokémon'"
                 (click)="active.card ? gameStateService.zoomCard(active.card) : null"
-                class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-white/10 bg-glass-navy shadow-lg relative flex flex-col justify-center items-center overflow-hidden transition-transform duration-200"
+                class="w-full aspect-[2.5/3.5] relative flex flex-col justify-center items-center overflow-hidden transition-transform duration-200"
+                [class.bg-glass-navy]="!gameStateService.cardlessActive()"
+                [class.border-2]="!gameStateService.cardlessActive()"
+                [class.border-white/10]="!gameStateService.cardlessActive()"
+                [class.rounded-lg]="!gameStateService.cardlessActive()"
+                [class.shadow-lg]="!gameStateService.cardlessActive()"
                 [class.cursor-zoom-in]="active.card"
                 [class.hover:scale-105]="active.card"
                 [class.evolution-active]="evolvingUuids().has(active.uuid)"
               >
                 @if (active.card) {
-                  <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  @if (gameStateService.cardlessActive()) {
+                    @if (getPokemonArtworkUrl(active.card); as spriteUrl) {
+                      <img [src]="spriteUrl" class="cardless-active-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                    }
+                  } @else {
+                    <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  }
                 } @else {
                   <!-- Card Back Design (Boca abajo) -->
                   <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
@@ -207,7 +218,7 @@
                 </div>
                 <span class="text-[8px] font-mono text-slate-400 leading-none">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
-              @if (gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
+              @if (!gameStateService.cardlessActive() && gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
                 <div class="pokemon-hologram-container opponent-active-hologram">
                   <img [src]="spriteUrl" class="pokemon-hologram-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
                 </div>
@@ -321,7 +332,12 @@
               <div class="relative w-full group/active-container">
                 <article
                   (click)="gameStateService.zoomCard(active.card)"
-                  class="w-full aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-all duration-200"
+                  class="w-full aspect-[2.5/3.5] relative flex flex-col justify-center items-center overflow-hidden cursor-zoom-in hover:scale-105 transition-all duration-200"
+                  [class.bg-glass-navy]="!gameStateService.cardlessActive()"
+                  [class.border-2]="!gameStateService.cardlessActive()"
+                  [class.border-cyber-indigo]="!gameStateService.cardlessActive()"
+                  [class.rounded-lg]="!gameStateService.cardlessActive()"
+                  [class.shadow-indigo-glow]="!gameStateService.cardlessActive()"
                   [class.drag-hover-active]="isHoveredActive()"
                   [class.evolution-active]="evolvingUuids().has(active.uuid)"
                   (dragover)="onDragOver($event)"
@@ -329,7 +345,13 @@
                   (dragleave)="onDragLeaveActive()"
                   (drop)="onDropActive($event)"
                 >
-                  <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  @if (gameStateService.cardlessActive()) {
+                    @if (getPokemonArtworkUrl(active.card); as spriteUrl) {
+                      <img [src]="spriteUrl" class="cardless-active-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
+                    }
+                  } @else {
+                    <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  }
                   <!-- Damage or status -->
                   @if (active.damageCounters > 0) {
                     <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
@@ -452,7 +474,7 @@
                 </div>
                 <span class="text-[10px] font-mono text-slate-200 leading-none font-semibold mt-1 text-shadow-sm">{{ currentHp(active) }}/{{ active.card.hp }} HP</span>
               }
-              @if (gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
+              @if (!gameStateService.cardlessActive() && gameStateService.showPokemonSprites() && getPokemonArtworkUrl(active.card); as spriteUrl) {
                 <div class="pokemon-hologram-container player-active-hologram">
                   <img [src]="spriteUrl" class="pokemon-hologram-sprite" [alt]="active.card.name" (error)="$event.target.style.display = 'none'" />
                 </div>
