@@ -422,6 +422,14 @@ public class RuleValidator {
                         .map(PokemonInPlay::getInPlayId)
                         .orElse(null);
             }
+            if (targetUuid == null) {
+                // Fallback: search in player's hand by cardInstance hashCode
+                targetUuid = player.getHand().stream()
+                        .filter(c -> c.getInstanceId() != null && (long) c.getInstanceId().hashCode() == action.targetPokemonId())
+                        .map(CardInstance::getInstanceId)
+                        .findFirst()
+                        .orElse(null);
+            }
         }
         if (action.sourcePokemonId() != null) {
             sourceUuid = findPokemonInPlay(player, action.sourcePokemonId())
