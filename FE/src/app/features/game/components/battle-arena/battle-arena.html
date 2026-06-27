@@ -33,7 +33,7 @@
                 'w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/5 shadow bg-white/2'"
             >
               @if (p <= opponent().prizesCount) {
-                <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
+                <img ngSrc="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" width="32" height="45" />
               }
             </div>
           }
@@ -59,7 +59,7 @@
                       [class.evolution-active]="evolvingUuids().has(p.uuid)"
                     >
                       @if (p.card) {
-                        <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                        <img [ngSrc]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" width="62" height="87" />
                       } @else {
                         <!-- Card Back Design (Boca abajo) -->
                         <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
@@ -99,7 +99,7 @@
                 @if (knockedOutSlots().get('opponent-bench-' + $index); as imgUrl) {
                   <div class="knockout-frame rounded">
                     <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-                      <img [src]="imgUrl" class="w-full h-full object-contain" />
+                      <img [ngSrc]="imgUrl" class="w-full h-full object-contain" width="62" height="87" />
                     </div>
                   </div>
                 }
@@ -124,7 +124,7 @@
                 [class.evolution-active]="evolvingUuids().has(active.uuid)"
               >
                 @if (active.card) {
-                  <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  <img [ngSrc]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" width="80" height="112" />
                 } @else {
                   <!-- Card Back Design (Boca abajo) -->
                   <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
@@ -217,7 +217,7 @@
           @if (knockedOutSlots().get('opponent-active'); as imgUrl) {
             <div class="knockout-frame rounded-lg">
               <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-                <img [src]="imgUrl" class="w-full h-full object-contain" />
+                <img [ngSrc]="imgUrl" class="w-full h-full object-contain" width="80" height="112" />
               </div>
             </div>
           }
@@ -231,7 +231,7 @@
         <div class="flex flex-col items-center">
           <span class="text-[10px] font-mono text-slate-300 block mb-1 font-bold tracking-wider text-shadow-sm">{{ 'GAME.DECK_COUNT' | translate }}</span>
           <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/10 flex flex-col items-center justify-center shadow-md relative overflow-hidden bg-void">
-            <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" [attr.alt]="'GAME.DECK' | translate" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+            <img ngSrc="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" [attr.alt]="'GAME.DECK' | translate" class="absolute inset-0 w-full h-full object-cover opacity-80" width="44" height="62" />
           </div>
         </div>
         <!-- Discard -->
@@ -239,7 +239,7 @@
           <span class="text-[10px] font-mono text-slate-300 block mb-1 font-bold tracking-wider text-shadow-sm">{{ 'GAME.DISCARD_COUNT' | translate }}</span>
           @if (opponent().discardPile.length > 0; as disc) {
             <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
-              <img [src]="opponent().discardPile[opponent().discardPile.length - 1].imageUrl" [attr.alt]="'GAME.DISCARD_PILE' | translate" class="w-full h-full object-contain opacity-60" />
+              <img [ngSrc]="opponent().discardPile[opponent().discardPile.length - 1].imageUrl" [attr.alt]="'GAME.DISCARD_PILE' | translate" class="w-full h-full object-contain opacity-60" width="44" height="62" />
             </div>
           } @else {
             <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-dashed border-white/10 bg-white/3 flex items-center justify-center text-[10px] text-slate-300 font-mono" [attr.aria-label]="'GAME.EMPTY' | translate"></div>
@@ -296,7 +296,7 @@
               class="w-6 sm:w-8 aspect-[2.5/3.5] rounded border border-white/10 shadow relative overflow-hidden flex items-center justify-center"
               [attr.aria-label]="'GAME.PRIZES' | translate"
             >
-              <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
+              <img ngSrc="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" width="32" height="45" />
             </div>
           }
         </div>
@@ -325,7 +325,7 @@
                   (dragleave)="onDragLeaveActive()"
                   (drop)="onDropActive($event)"
                 >
-                  <img [src]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" />
+                  <img [ngSrc]="active.card.imageUrl" [alt]="active.card.name" class="w-full h-full object-contain" width="80" height="112" />
                   <!-- Damage or status -->
                   @if (active.damageCounters > 0) {
                     <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-xs px-1.5 py-0.5 rounded-full font-bold">
@@ -478,7 +478,7 @@
           @if (knockedOutSlots().get('player-active'); as imgUrl) {
             <div class="knockout-frame rounded-lg">
               <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-                <img [src]="imgUrl" class="w-full h-full object-contain" />
+                <img [ngSrc]="imgUrl" class="w-full h-full object-contain" width="80" height="112" />
               </div>
             </div>
           }
@@ -502,7 +502,7 @@
                       (dragleave)="onDragLeaveBench()"
                       (drop)="onDropBench($event, $index)"
                     >
-                      <img [src]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" />
+                      <img [ngSrc]="p.card.imageUrl" [alt]="p.card.name" class="w-full h-full object-contain" width="62" height="87" />
                       <!-- Placeholder damage counters (for Member 7) -->
                       @if (p.damageCounters > 0) {
                         <span class="absolute top-1 right-1 bg-crimson-laser text-white font-mono text-[8px] px-1 rounded-full">
@@ -543,7 +543,7 @@
                 @if (knockedOutSlots().get('player-bench-' + $index); as imgUrl) {
                   <div class="knockout-frame rounded">
                     <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-                      <img [src]="imgUrl" class="w-full h-full object-contain" />
+                      <img [ngSrc]="imgUrl" class="w-full h-full object-contain" width="62" height="87" />
                     </div>
                   </div>
                 }
@@ -559,7 +559,7 @@
         <div class="flex flex-col items-center">
           <span class="text-[10px] font-mono text-slate-300 block mb-1 font-bold tracking-wider text-shadow-sm">{{ 'GAME.DECK_COUNT' | translate }}</span>
           <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/10 flex flex-col items-center justify-center shadow-md relative overflow-hidden bg-void">
-            <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" [attr.alt]="'GAME.DECK' | translate" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+            <img ngSrc="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" [attr.alt]="'GAME.DECK' | translate" class="absolute inset-0 w-full h-full object-cover opacity-80" width="44" height="62" />
           </div>
         </div>
         <!-- Discard -->
@@ -567,7 +567,7 @@
           <span class="text-[10px] font-mono text-slate-300 block mb-1 font-bold tracking-wider text-shadow-sm">{{ 'GAME.DISCARD_COUNT' | translate }}</span>
           @if (player().discardPile.length > 0; as disc) {
             <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-white/5 bg-glass-navy/50 relative overflow-hidden flex items-center justify-center shadow">
-              <img [src]="player().discardPile[player().discardPile.length - 1].imageUrl" [attr.alt]="'GAME.DISCARD_PILE' | translate" class="w-full h-full object-contain opacity-60" />
+              <img [ngSrc]="player().discardPile[player().discardPile.length - 1].imageUrl" [attr.alt]="'GAME.DISCARD_PILE' | translate" class="w-full h-full object-contain opacity-60" width="44" height="62" />
             </div>
           } @else {
             <div class="w-8 sm:w-11 aspect-[2.5/3.5] rounded border border-dashed border-white/10 bg-white/3 flex items-center justify-center text-[10px] text-slate-300 font-mono" [attr.aria-label]="'GAME.EMPTY' | translate"></div>
@@ -608,9 +608,11 @@
                 (dragend)="onDragEnd()"
               >
                 <img 
-                  [src]="card.imageUrl" 
+                  [ngSrc]="card.imageUrl" 
                   [alt]="card.name"
                   class="w-full h-full object-contain rounded"
+                  width="72"
+                  height="101"
                 />
               </article>
             </li>

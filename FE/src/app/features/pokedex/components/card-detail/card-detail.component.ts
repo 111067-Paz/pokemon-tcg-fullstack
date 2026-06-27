@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { Card } from '../../domain/card.model';
 
 @Component({
   selector: 'app-card-detail',
   standalone: true,
+  imports: [NgOptimizedImage],
   templateUrl: './card-detail.component.html',
   styleUrl: './card-detail.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

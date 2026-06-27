@@ -18,7 +18,7 @@ import { BattleArenaComponent } from '../../components/battle-arena/battle-arena
 import { CoinFlipComponent } from '../../components/coin-flip/coin-flip';
 import { MatchResultModalComponent } from '../../components/match-result-modal/match-result-modal';
 
-import { NgClass } from '@angular/common';
+import { NgClass, NgOptimizedImage } from '@angular/common';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
 import { ParticleEngine } from '../../services/particle-engine';
 import { CardDetailComponent } from '../../../pokedex/components/card-detail/card-detail.component';
@@ -53,7 +53,8 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
     ModalComponent,
     NgClass,
     CardDetailComponent,
-    TranslatePipe
+    TranslatePipe,
+    NgOptimizedImage
   ],
   templateUrl: './board-page.html',
   styleUrl: './board-page.css',
