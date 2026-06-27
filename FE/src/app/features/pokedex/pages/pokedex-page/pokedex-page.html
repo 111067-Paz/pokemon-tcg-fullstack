@@ -2,16 +2,16 @@
 
 
 
-  <!-- Reactive Filters -->
-  <div class="py-2">
-    <app-card-filters 
-      [totalCards]="cardsResource.value()?.length || 0" 
-      (filtersChanged)="onFiltersChanged($event)"
-    ></app-card-filters>
-  </div>
-
   <!-- Scrollable Results Container -->
-  <div class="scrollable-catalog pr-2">
+  <div class="scrollable-catalog pr-2 flex flex-col gap-4">
+    <!-- Reactive Filters (Sticky Header Wrapper - Completely Transparent) -->
+    <div class="sticky top-0 z-30 py-2">
+      <app-card-filters 
+        [totalCards]="cardsResource.value()?.length || 0" 
+        (filtersChanged)="onFiltersChanged($event)"
+      ></app-card-filters>
+    </div>
+
     <!-- Main Content Body (Sets stacking context under z-10 to not interfere with dropdown z-40) -->
     <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
 

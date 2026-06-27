@@ -46,6 +46,6 @@ p {
 }
 
 .scrollable-catalog {
-  max-height: calc(100vh - 310px);
+  max-height: calc(100vh - 120px);
   overflow-y: auto;
 }
