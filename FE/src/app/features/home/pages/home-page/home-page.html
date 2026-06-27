@@ -11,7 +11,7 @@
 
     <!-- Skip Button (Premium Glassmorphic) -->
     <button (click)="skipIntro(); $event.stopPropagation()" class="skip-btn absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 backdrop-blur-md bg-white/5 text-white/60 hover:text-white hover:border-white/20 transition-all font-mono text-xs uppercase tracking-widest">
-      <span>Skip Intro</span>
+      <span>{{ 'HOME.SKIP_INTRO' | translate }}</span>
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.25V18a2.25 2.25 0 0 0 2.25 2.25h13.5A2.25 2.25 0 0 0 21 18V8.25m-18 0V6a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 6v2.25m-18 0h18M5.25 6h.008v.008H5.25V6ZM7.5 6h.008v.008H7.5V6Zm2.25 0h.008v.008H9.25V6Z" />
       </svg>
@@ -236,7 +236,7 @@
 
         <!-- Welcome Texts -->
         <h2 id="welcome-heading" class="welcome-text font-outfit text-2xl md:text-3xl font-extrabold text-slate-100 tracking-wider mb-2">
-          WELCOME TO THE POKÉMON LEAGUE
+          {{ 'HOME.WELCOME' | translate }}
         </h2>
       </div>
     </div>
@@ -251,8 +251,8 @@
       <!-- Log In (Electric Purple Glow) -->
       <button
         (click)="openLoginModal()"
-        class="action-btn btn-login w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all duration-300 relative group animate-fade-in"
-        aria-label="Access your trainer account"
+        class="action-btn btn-login w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all duration-300 relative group animate-fade-in animate-fill-both"
+        [attr.aria-label]="'AUTH.SIGN_IN' | translate"
         id="login-button">
         <div class="flex items-center gap-4">
           <div class="btn-icon-wrapper rounded-xl p-2 bg-electric-purple/10 border border-electric-purple/20 group-hover:bg-electric-purple/20">
@@ -261,8 +261,8 @@
             </svg>
           </div>
           <div class="text-left">
-            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-purple-300 transition-colors">LOG IN</span>
-            <span class="block text-[10px] font-mono text-electric-purple uppercase tracking-widest">Access your account</span>
+            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-purple-300 transition-colors">{{ 'AUTH.SIGN_IN' | translate }}</span>
+            <span class="block text-[10px] font-mono text-electric-purple uppercase tracking-widest">{{ 'HOME.ACCESS_ACCOUNT' | translate }}</span>
           </div>
         </div>
         <svg class="w-5 h-5 text-electric-purple transform group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -273,8 +273,8 @@
       <!-- Register (Cyber Indigo Glow) -->
       <button
         (click)="openRegisterModal()"
-        class="action-btn btn-register w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all duration-300 relative group animate-fade-in"
-        aria-label="Register and create a new trainer account"
+        class="action-btn btn-register w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all duration-300 relative group animate-fade-in animate-fill-both"
+        [attr.aria-label]="'AUTH.SIGN_UP' | translate"
         id="register-button">
         <div class="flex items-center gap-4">
           <div class="btn-icon-wrapper rounded-xl p-2 bg-cyber-indigo/10 border border-cyber-indigo/20 group-hover:bg-cyber-indigo/20">
@@ -283,8 +283,8 @@
             </svg>
           </div>
           <div class="text-left">
-            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-indigo-300 transition-colors">REGISTER</span>
-            <span class="block text-[10px] font-mono text-cyber-indigo uppercase tracking-widest">Start your journey</span>
+            <span class="block font-outfit text-lg font-black tracking-wide text-white group-hover:text-indigo-300 transition-colors">{{ 'AUTH.SIGN_UP' | translate }}</span>
+            <span class="block text-[10px] font-mono text-cyber-indigo uppercase tracking-widest">{{ 'HOME.START_JOURNEY' | translate }}</span>
           </div>
         </div>
         <svg class="w-5 h-5 text-cyber-indigo transform group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

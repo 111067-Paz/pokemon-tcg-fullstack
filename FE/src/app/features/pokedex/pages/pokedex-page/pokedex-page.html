@@ -16,7 +16,7 @@
     @if (cardsResource.isLoading()) {
       <!-- Skeleton Grid (Skeleton Shimmer Loader) of High Quality and Premium UI/UX -->
       <div class="grid gap-6 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-busy="true" role="status">
-        <p class="sr-only">Loading cards from catalog…</p>
+        <p class="sr-only">{{ 'POKEDEX.LOADING' | translate }}</p>
         @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
           <div class="aspect-[2.5/3.5] w-full rounded-xl border border-white/5 bg-glass-navy relative overflow-hidden flex flex-col justify-between p-3.5 gap-3 shadow-lg">
             <!-- Shimmer effect overlay (reflective shine crossing the card) -->
@@ -48,9 +48,9 @@
       <!-- Error State -->
       <div class="flex flex-col items-center justify-center py-16 gap-3 text-center" role="alert">
         <span class="text-3xl" aria-hidden="true">⚠️</span>
-        <h2 class="font-outfit text-lg font-bold text-crimson-laser">Error loading cards</h2>
+        <h2 class="font-outfit text-lg font-bold text-crimson-laser">{{ 'POKEDEX.ERROR_LOADING' | translate }}</h2>
         <p class="text-sm text-slate-400 max-w-md font-sans">
-          We could not communicate with the server. Please verify your connection or reload the page.
+          {{ 'POKEDEX.ERROR_LOADING_DESC' | translate }}
         </p>
       </div>
     } @else {
@@ -66,9 +66,9 @@
           <!-- Empty State -->
           <div class="flex flex-col items-center justify-center py-20 text-center gap-3" role="status">
             <span class="text-4xl" aria-hidden="true">🔍</span>
-            <h2 class="font-outfit text-lg font-bold text-slate-300">No cards match</h2>
+            <h2 class="font-outfit text-lg font-bold text-slate-300">{{ 'POKEDEX.NO_CARDS' | translate }}</h2>
             <p class="text-sm text-slate-500 max-w-sm font-sans">
-              Try clearing or changing the search filters by name or energy.
+              {{ 'POKEDEX.NO_CARDS_DESC' | translate }}
             </p>
           </div>
         }
@@ -98,7 +98,7 @@
     [class.opacity-0]="!showScrollToTop()"
     [class.translate-y-10]="!showScrollToTop()"
     [class.pointer-events-none]="!showScrollToTop()"
-    aria-label="Scroll back to top"
+    [attr.aria-label]="'POKEDEX.SCROLL_TOP' | translate"
   >
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 animate-bounce">
       <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />

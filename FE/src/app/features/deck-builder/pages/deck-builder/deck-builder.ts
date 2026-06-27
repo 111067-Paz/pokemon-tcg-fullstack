@@ -10,6 +10,7 @@ import { CardItemComponent } from '../../../pokedex/components/card-item/card-it
 import { CardDetailComponent } from '../../../pokedex/components/card-detail/card-detail.component';
 import { Card, CardFilters } from '../../../pokedex/domain/card.model';
 import { ModalComponent } from '../../../../shared/components/modal/modal';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 export interface EditableDeckCard {
   cardApiId: string;
   cardName: string;
@@ -22,7 +23,7 @@ export interface EditableDeckCard {
 @Component({
   selector: 'app-deck-builder',
   standalone: true,
-  imports: [CardFiltersComponent, ModalComponent, CardItemComponent, CardDetailComponent],
+  imports: [CardFiltersComponent, ModalComponent, CardItemComponent, CardDetailComponent, TranslatePipe],
   templateUrl: './deck-builder.html',
   styleUrl: './deck-builder.css',
   changeDetection: ChangeDetectionStrategy.OnPush

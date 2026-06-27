@@ -1,15 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {LOBBY_TRANSPORT} from '../../models/lobby.transport';
 import { Room, ConnectionState } from '../../models/lobby.models';
 import { DeckService, DeckSummaryDTO } from '../../../../core/services/deck.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-lobby-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './lobby-page.html',
   styleUrl: './lobby-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

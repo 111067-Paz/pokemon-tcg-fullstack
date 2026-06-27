@@ -7,8 +7,8 @@
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-void/80 backdrop-blur-sm">
       <div class="flex flex-col items-center rounded-2xl border border-vibrant-amber/40 bg-glass-navy/90 p-8 shadow-2xl">
         <div class="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-vibrant-amber border-t-transparent"></div>
-        <h2 class="font-outfit text-2xl font-bold text-slate-100">Reconnecting...</h2>
-        <p class="mt-2 text-slate-400">Connection to server lost. Retrying...</p>
+        <h2 class="font-outfit text-2xl font-bold text-slate-100">{{ 'LOBBY.RECONNECTING' | translate }}</h2>
+        <p class="mt-2 text-slate-400">{{ 'LOBBY.RECONNECT_DESC' | translate }}</p>
       </div>
     </div>
   }
@@ -23,14 +23,14 @@
   <!-- Loading overlay indicator -->
   @if (isLoading()) {
     <div class="mb-4 flex items-center gap-2 text-sm text-cyber-indigo">
-      <span class="animate-pulse">●</span> Processing...
+      <span class="animate-pulse">●</span> {{ 'LOBBY.PROCESSING' | translate }}
     </div>
   }
 
   <!-- Connection Status Panel -->
   <section aria-labelledby="status-heading" class="mb-8 rounded-2xl border border-white/10 bg-glass-navy/70 p-6">
     <h2 id="status-heading" class="font-outfit text-xl font-semibold mb-4 flex items-center gap-2">
-      Connection Status
+      {{ 'LOBBY.CONN_STATUS' | translate }}
       <span class="inline-block h-2 w-2 rounded-full"
             [class.bg-neon-emerald]="connectionState().status === 'connected'"
             [class.bg-vibrant-amber]="connectionState().status === 'connecting' || connectionState().status === 'reconnecting'"
@@ -38,9 +38,9 @@
       </span>
     </h2>
     <div class="font-mono text-sm text-slate-300">
-      Status: <span class="font-semibold">{{ connectionState().status }}</span>
+      {{ 'LOBBY.STATUS' | translate }}: <span class="font-semibold">{{ connectionState().status }}</span>
       @if (connectionState().currentRoomId) {
-        <span class="ml-4">Room: {{ connectionState().currentRoomId }}</span>
+        <span class="ml-4">{{ 'LOBBY.ROOM' | translate }}: {{ connectionState().currentRoomId }}</span>
       }
     </div>
     @if (connectionState().lastError) {
@@ -50,21 +50,21 @@
 
   <!-- Create Room -->
   <section aria-labelledby="create-heading" class="mb-8 rounded-2xl border border-white/10 bg-glass-navy/70 p-6">
-    <h2 id="create-heading" class="font-outfit text-xl font-semibold mb-4">Create New Room</h2>
+    <h2 id="create-heading" class="font-outfit text-xl font-semibold mb-4">{{ 'LOBBY.CREATE_ROOM' | translate }}</h2>
 
     <div class="flex flex-col sm:flex-row gap-3">
       <label class="flex-1">
-        <span class="block text-sm text-slate-400 mb-1">Room name</span>
+        <span class="block text-sm text-slate-400 mb-1">{{ 'LOBBY.ROOM_NAME' | translate }}</span>
         <input
           type="text"
           class="w-full rounded-lg border border-white/10 bg-void px-4 py-2.5 text-sm placeholder:text-slate-500 focus:border-cyber-indigo focus:outline-none"
-          placeholder="My awesome room"
+          [placeholder]="'LOBBY.ROOM_PLACEHOLDER' | translate"
           [value]="newRoomName()"
           (input)="newRoomName.set($any($event.target).value)">
       </label>
 
       <div class="w-48 flex flex-col gap-0 relative custom-select-container">
-        <span id="label-deck" class="block text-sm text-slate-400 mb-1">Deck</span>
+        <span id="label-deck" class="block text-sm text-slate-400 mb-1">{{ 'LOBBY.DECK' | translate }}</span>
 
         <!-- Trigger button with full ARIA (WAI-ARIA Listbox Pattern) -->
         <button
@@ -80,9 +80,9 @@
         >
           <span class="truncate">
             @if (selectedDeck(); as deck) {
-              {{ deck.name }} ({{ deck.totalCards }} cards)
+              {{ deck.name }} ({{ deck.totalCards }} {{ 'LOBBY.CARDS' | translate }})
             } @else {
-              <span class="text-slate-400">No decks found</span>
+              <span class="text-slate-400">{{ 'LOBBY.NO_DECKS' | translate }}</span>
             }
           </span>
           <span class="text-slate-500 text-[10px] shrink-0 ml-2 transition-transform duration-200" [class.rotate-180]="isDeckDropdownOpen()" aria-hidden="true">▼</span>
@@ -114,7 +114,7 @@
                     'text-slate-400 hover:bg-white/5': !isDeckSelected(deck)
                   }"
                 >
-                  {{ deck.name }} ({{ deck.totalCards }} cards)
+                  {{ deck.name }} ({{ deck.totalCards }} {{ 'LOBBY.CARDS' | translate }})
                 </button>
               </li>
             }
@@ -124,10 +124,10 @@
 
       <div class="flex items-end">
         <button type="button"
-                class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 transition-all disabled:opacity-50"
+                class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 transition-all disabled:opacity-50 cursor-pointer"
                 (click)="createRoom()"
                 [disabled]="!newRoomName().trim()">
-          Create Room
+          {{ 'LOBBY.BTN_CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -136,7 +136,7 @@
   <!-- Current Matches -->
   @if (currentMatches().length > 0) {
     <section aria-labelledby="current-matches-heading" class="mb-8">
-      <h2 id="current-matches-heading" class="font-outfit text-xl font-semibold mb-4 text-vibrant-amber">Current Matches</h2>
+      <h2 id="current-matches-heading" class="font-outfit text-xl font-semibold mb-4 text-vibrant-amber">{{ 'LOBBY.CURRENT_MATCHES' | translate }}</h2>
 
       <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @for (match of currentMatches(); track match.id) {
@@ -145,7 +145,7 @@
               <header class="flex justify-between items-start mb-3">
                 <div>
                   <h3 class="font-outfit font-semibold text-lg text-slate-100">
-                    Match against {{ match.players[0]?.id === player()?.userId?.toString() ? (match.players[1]?.username || 'Waiting...') : match.players[0]?.username }}
+                    {{ 'LOBBY.MATCH_AGAINST' | translate }} {{ match.players[0]?.id === player()?.userId?.toString() ? (match.players[1]?.username || ('LOBBY.WAITING' | translate)) : match.players[0]?.username }}
                   </h3>
                   <p class="text-xs text-slate-500 font-mono">ID: {{ match.id }}</p>
                 </div>
@@ -157,9 +157,9 @@
               </div>
 
               <button type="button"
-                      class="w-full btn-primary bg-gradient-to-r from-vibrant-amber to-orange-500 hover:from-vibrant-amber/95 hover:to-orange-500/95 text-sm py-2"
+                      class="w-full btn-primary bg-gradient-to-r from-vibrant-amber to-orange-500 hover:from-vibrant-amber/95 hover:to-orange-500/95 text-sm py-2 cursor-pointer"
                       (click)="goToGame(match.id)">
-                Reconnect
+                {{ 'LOBBY.RECONNECT_BTN' | translate }}
               </button>
             </article>
           </li>
@@ -171,13 +171,13 @@
   <!-- Available Rooms -->
   <section aria-labelledby="rooms-heading" class="mb-8">
 
-    <h2 id="rooms-heading" class="font-outfit text-xl font-semibold mb-4">Available Rooms</h2>
+    <h2 id="rooms-heading" class="font-outfit text-xl font-semibold mb-4">{{ 'LOBBY.AVAILABLE_ROOMS' | translate }}</h2>
 
     @if (rooms().length === 0) {
       <div class="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-glass-navy/70 p-12 text-center shadow-lg">
         <span class="mb-4 text-4xl" aria-hidden="true">📭</span>
-        <h3 class="font-outfit text-xl font-bold text-slate-100">No rooms available</h3>
-        <p class="mt-2 max-w-sm text-slate-400 text-sm">There are currently no matches waiting. Be the first to create a room and invite your friends!</p>
+        <h3 class="font-outfit text-xl font-bold text-slate-100">{{ 'LOBBY.NO_ROOMS' | translate }}</h3>
+        <p class="mt-2 max-w-sm text-slate-400 text-sm">{{ 'LOBBY.NO_ROOMS_DESC' | translate }}</p>
       </div>
     } @else {
       <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -193,14 +193,14 @@
               </header>
 
               <div class="text-sm text-slate-300 mb-4">
-                {{ room.players.length }} / {{ room.maxPlayers }} players
+                {{ room.players.length }} / {{ room.maxPlayers }} {{ 'LOBBY.PLAYERS' | translate }}
               </div>
 
               <button type="button"
-                      class="w-full btn-primary text-sm py-2"
+                      class="w-full btn-primary text-sm py-2 cursor-pointer"
                       (click)="joinRoom(room.id)"
                       [disabled]="connectionState().status === 'connected'">
-                Join Room
+                {{ 'LOBBY.JOIN_ROOM' | translate }}
               </button>
             </article>
           </li>
@@ -213,7 +213,7 @@
   @if (currentRoom()) {
     <section aria-labelledby="current-room-heading" class="rounded-2xl border border-cyber-indigo/40 bg-glass-navy/70 p-6">
       <h2 id="current-room-heading" class="font-outfit text-xl font-semibold mb-4 flex items-center gap-2">
-        Current Room — {{ currentRoom()!.name }}
+        {{ 'LOBBY.ROOM' | translate }} — {{ currentRoom()!.name }}
       </h2>
 
       <ul class="mb-6 space-y-2">
@@ -221,21 +221,21 @@
           <li class="flex items-center justify-between rounded-lg bg-void/60 px-4 py-3 text-sm">
             <span>{{ player.username }} <span class="text-slate-500 font-mono text-xs">({{ player.deckId }})</span></span>
             <span [class.text-neon-emerald]="player.isReady" [class.text-vibrant-amber]="!player.isReady">
-              {{ player.isReady ? 'READY' : 'NOT READY' }}
+              {{ (player.isReady ? 'LOBBY.READY' : 'LOBBY.NOT_READY') | translate }}
             </span>
           </li>
         }
       </ul>
 
       <div class="flex flex-wrap gap-3">
-        <button type="button" class="btn-primary" (click)="toggleReady()">
-          Toggle Ready
+        <button type="button" class="btn-primary cursor-pointer" (click)="toggleReady()">
+          {{ 'LOBBY.TOGGLE_READY' | translate }}
         </button>
-        <button type="button" class="btn-ghost" (click)="leaveRoom()">
-          Leave Room
+        <button type="button" class="btn-ghost cursor-pointer" (click)="leaveRoom()">
+          {{ 'LOBBY.LEAVE_ROOM' | translate }}
         </button>
-        <button type="button" class="btn-ghost" (click)="reconnect()">
-          Reconnect
+        <button type="button" class="btn-ghost cursor-pointer" (click)="reconnect()">
+          {{ 'LOBBY.RECONNECT_BTN' | translate }}
         </button>
       </div>
     </section>
