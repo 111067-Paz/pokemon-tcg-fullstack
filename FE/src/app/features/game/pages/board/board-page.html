@@ -1,5 +1,5 @@
 <div class="h-screen bg-transparent text-slate-100 flex flex-col font-sans overflow-hidden" [class.shake-screen]="shakeScreen()">
-  <!-- Encabezado de control e información de turno (Action Bar) -->
+  <!-- Control Header and Turn Info (Action Bar) -->
   <header role="banner" class="border-b border-white/8 bg-glass-navy/30 backdrop-blur-md shrink-0 z-30">
     <app-action-bar
       [isLogOpen]="isLogOpen()"
@@ -14,20 +14,20 @@
     ></app-action-bar>
   </header>
 
-  <!-- Contenedor del Tablero Principal -->
-  <!-- Contenedor del Tablero Principal (Pantalla Completa) -->
+  <!-- Main Board Container -->
+  <!-- Main Board Container (Full Screen) -->
   <main class="flex-1 min-h-0 w-full max-w-full mx-auto px-2 py-2 sm:px-4 sm:py-3 relative overflow-hidden flex">
 
-    <!-- Zona de Juego Izquierda (Ahora ocupa 100% de la pantalla) -->
+    <!-- Left Play Zone (Now occupies 100% of the screen) -->
     <section aria-label="Zona de Juego" class="flex-1 flex flex-col min-h-0 overflow-hidden">
       @if (showStartAnimation() && gameState().coinFlipResult && matchStatus() === 'ACTIVE' && battleStarted()) {
-        <!-- Animación de moneda inicial al comenzar -->
+        <!-- Initial coin animation at start -->
         <div class="flex-1 flex flex-col items-center justify-center bg-void/50 backdrop-blur-md p-6 z-20">
           <h3 class="font-outfit font-bold text-sm text-slate-200 uppercase tracking-wider mb-2">{{ 'GAME.INITIAL_COIN_FLIP' | translate }}</h3>
           <app-coin-flip [result]="gameState().coinFlipResult" [startsFirst]="gameState().currentPlayerId === myPlayerId()" (continue)="onStartAnimationContinue()"></app-coin-flip>
         </div>
       } @else if (matchStatus() === 'ACTIVE' && battleStarted()) {
-        <!-- Mesa de combate activa -->
+        <!-- Active battle arena -->
         <app-battle-arena
           class="flex-1 flex flex-col min-h-0"
           [isLogOpen]="isLogOpen()"
@@ -39,16 +39,16 @@
         ></app-battle-arena>
        
       } @else {
-        <!-- Flujo inicial de preparación -->
+        <!-- Initial setup flow -->
         <app-setup-arena class="flex-1 flex flex-col min-h-0" (startGame)="onStartGameConfirmed()"></app-setup-arena>
       }
     </section>
 
 
 
-    <!-- PANELES DE SUPERPOSICIÓN FLOTANTES (OVERLAYS) -->
+    <!-- FLOATING OVERLAY PANELS (OVERLAYS) -->
 
-    <!-- Panel 1: Registro de Partida (Logs) -->
+    <!-- Panel 1: Match Logs -->
     @if (isLogOpen()) {
       <div
         [ngClass]="{
@@ -90,7 +90,7 @@
       </div>
     }
 
-    <!-- Panel 2: Chat de Jugadores -->
+    <!-- Panel 2: Players Chat -->
     @if (isChatOpen()) {
       <div class="fixed right-4 top-20 bottom-4 w-64 lg:w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 animate-fade-in">
         <header class="px-5 py-4 border-b border-white/8 flex items-center justify-between bg-void/40 shrink-0">
@@ -103,7 +103,7 @@
           </span>
         </header>
 
-        <!-- Mensajes del Chat -->
+        <!-- Chat Messages -->
         <section #chatMessagesContainer class="flex-1 overflow-y-auto p-4 space-y-3 text-xs scroll-smooth">
           @for (msg of chatMessages(); track msg.id) {
             <div class="flex flex-col gap-0.5" [class.items-end]="msg.senderId !== myPlayerId()">
@@ -129,7 +129,7 @@
           }
         </section>
 
-        <!-- Caja de Texto del Chat -->
+        <!-- Chat Input Box -->
         <footer class="p-3 border-t border-white/8 bg-void/20 flex gap-2 shrink-0">
           <label for="chat-message-input" class="sr-only">{{ 'GAME.TYPE_MESSAGE_ARIA' | translate }}</label>
           <input
@@ -159,7 +159,7 @@
 
   </main>
 
-  <!-- CAPA DE ZOOM DETALLADO DE CARTA (GLOBAL REUTILIZADA) -->
+  <!-- DETAILED CARD ZOOM LAYER (REUSED GLOBAL MODAL) -->
   <app-modal
     [isOpen]="isDetailModalOpen()"
     [title]="selectedDetailCard()?.name || ''"

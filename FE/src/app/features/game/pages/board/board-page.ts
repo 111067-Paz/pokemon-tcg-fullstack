@@ -246,7 +246,7 @@ export class BoardPage implements OnInit {
     canvas.height = rect.height;
   }
 
-  // Control visual del inicio del combate persistido en localStorage para evitar parpadeos en F5
+  // Visual control of the start of the battle persisted in localStorage to prevent flickering on F5
   readonly battleStarted = signal<boolean>(false);
   readonly showStartAnimation = signal<boolean>(true);
 
