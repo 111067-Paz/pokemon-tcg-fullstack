@@ -63,7 +63,7 @@
       <footer class="py-2.5 px-3.5 bg-gradient-to-t from-void/90 via-void/50 to-transparent flex flex-col gap-2">
         @if (c.supertype === 'POKEMON' && c.attacks && c.attacks.length > 0) {
           <p class="text-[11px] text-slate-400 font-sans line-clamp-1 leading-relaxed">
-            <strong>Attack:</strong> {{ c.attacks[0].name }} ({{ c.attacks[0].baseDamage || '0' }})
+            <strong>{{ 'POKEDEX.CARD_DETAIL.ATTACK_LABEL' | translate }}:</strong> {{ c.attacks[0].name }} ({{ c.attacks[0].baseDamage || '0' }})
           </p>
         } @else if (c.effectText) {
           <p class="text-[11px] text-slate-400 font-sans line-clamp-1 leading-relaxed">
@@ -76,7 +76,7 @@
           class="w-full h-8 btn-primary text-xs font-semibold py-1.5 rounded-md text-center flex items-center justify-center"
           aria-hidden="true"
         >
-          View Details
+          {{ 'POKEDEX.CARD_DETAIL.VIEW_DETAILS' | translate }}
         </span>
       </footer>
     }

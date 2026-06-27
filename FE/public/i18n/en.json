@@ -106,6 +106,8 @@
     "BTN_CREATE": "Create Room",
     "CURRENT_MATCHES": "Current Matches",
     "MATCH_AGAINST": "Match against",
+    "CREATED": "Created",
+    "AGAINST": "Against",
     "NO_ACTIVE_MATCHES": "No active matches",
     "AVAILABLE_ROOMS": "Available Rooms",
     "NO_ROOMS": "No rooms available",
@@ -184,7 +186,10 @@
       "RESISTANCE": "Resistance",
       "RETREAT_COST": "Retreat Cost",
       "ATTACKS": "Attacks",
-      "RULES": "Rules"
+      "RULES": "Rules",
+      "ATTACKS_AND_ABILITIES": "Attacks & Abilities",
+      "ATTACK_LABEL": "Attack",
+      "VIEW_DETAILS": "View Details"
     }
   },
   "DECKS": {
@@ -381,7 +386,12 @@
     "HISTORY_TABLE_ARIA": "Scrollable match history table",
     "HISTORY_CAPTION": "History of your finished matches, from most recent to oldest",
     "MATCH": "Match",
-    "VICTORY_TYPE": "Victory Type"
+    "VICTORY_TYPE": "Victory Type",
+    "VICTORY_TYPE_PRIZES": "Prizes Taken",
+    "VICTORY_TYPE_KNOCKOUT_NO_BENCH": "Knockout (No Bench)",
+    "VICTORY_TYPE_DECK_OUT": "Deck Out",
+    "VICTORY_TYPE_SUDDEN_DEATH": "Sudden Death",
+    "VICTORY_TYPE_SURRENDER": "Surrender"
   },
   "SETUP_ARENA": {
     "TITLE": "Game Setup Arena",

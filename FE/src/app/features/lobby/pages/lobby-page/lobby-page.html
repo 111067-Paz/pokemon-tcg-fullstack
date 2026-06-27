@@ -148,7 +148,7 @@
                     {{ 'LOBBY.MATCH_AGAINST' | translate }} {{ match.name }}
                   </h3>
                   <p class="text-xs text-slate-400">
-                    Against: {{ match.players[0]?.id === player()?.userId?.toString() ? (match.players[1]?.username || 'Waiting...') : match.players[0]?.username }}
+                    {{ 'LOBBY.AGAINST' | translate }}: {{ match.players[0]?.id === player()?.userId?.toString() ? (match.players[1]?.username || ('LOBBY.WAITING' | translate)) : match.players[0]?.username }}
                   </p>
                   <p class="text-xs text-slate-500 font-mono mt-1">ID: {{ match.id }}</p>
                 </div>
@@ -156,7 +156,7 @@
               </header>
 
               <div class="text-sm text-slate-300 mb-4">
-                Created: {{ match.createdAt | date:'shortTime' }}
+                {{ 'LOBBY.CREATED' | translate }}: {{ match.createdAt | date:'shortTime' }}
               </div>
 
               <div class="flex gap-2.5">

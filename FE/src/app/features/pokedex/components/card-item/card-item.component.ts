@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { Card } from '../../domain/card.model';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-card-item',
   standalone: true,
-  imports: [NgOptimizedImage],
+  imports: [NgOptimizedImage, TranslatePipe],
   templateUrl: './card-item.component.html',
   styleUrl: './card-item.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

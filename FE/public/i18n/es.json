@@ -106,6 +106,8 @@
     "BTN_CREATE": "Crear Sala",
     "CURRENT_MATCHES": "Partidas Activas",
     "MATCH_AGAINST": "Partida contra",
+    "CREATED": "Creada",
+    "AGAINST": "Contra",
     "NO_ACTIVE_MATCHES": "No hay partidas activas",
     "AVAILABLE_ROOMS": "Salas Disponibles",
     "NO_ROOMS": "No hay salas disponibles",
@@ -184,7 +186,10 @@
       "RESISTANCE": "Resistencia",
       "RETREAT_COST": "Costo de Retirada",
       "ATTACKS": "Ataques",
-      "RULES": "Reglas"
+      "RULES": "Reglas",
+      "ATTACKS_AND_ABILITIES": "Ataques y Habilidades",
+      "ATTACK_LABEL": "Ataque",
+      "VIEW_DETAILS": "Ver Detalles"
     }
   },
   "DECKS": {
@@ -381,7 +386,12 @@
     "HISTORY_TABLE_ARIA": "Tabla de historial de partidas, desplazable",
     "HISTORY_CAPTION": "Historial de tus partidas finalizadas, de la más reciente a la más antigua",
     "MATCH": "Partida",
-    "VICTORY_TYPE": "Tipo de Victoria"
+    "VICTORY_TYPE": "Tipo de Victoria",
+    "VICTORY_TYPE_PRIZES": "Premios Tomados",
+    "VICTORY_TYPE_KNOCKOUT_NO_BENCH": "Knockout (Sin Banca)",
+    "VICTORY_TYPE_DECK_OUT": "Mazo Agotado",
+    "VICTORY_TYPE_SUDDEN_DEATH": "Muerte Súbita",
+    "VICTORY_TYPE_SURRENDER": "Rendición"
   },
   "SETUP_ARENA": {
     "TITLE": "Mesa de Preparación de Partida",

@@ -202,7 +202,7 @@
                     </span>
                   </td>
                   <td class="py-3 px-4 text-center text-slate-300 text-xs font-mono">
-                    {{ match.victoryType || '-' }}
+                    {{ match.victoryType ? ('STATS.VICTORY_TYPE_' + match.victoryType | translate) : '-' }}
                   </td>
                   <td class="py-3 px-4 text-right text-slate-400 text-xs font-mono">
                     {{ match.finishedAt | date:'dd/MM/yyyy HH:mm' }}
