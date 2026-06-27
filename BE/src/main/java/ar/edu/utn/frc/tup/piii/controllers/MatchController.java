@@ -155,6 +155,17 @@ public class MatchController {
         return ResponseEntity.ok(matchService.getMatchHistory(userId));
     }
 
+    @GetMapping("/current")
+    @Operation(summary = "Get my current matches", description = "Retrieves the authenticated user's active/setup matches")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved current matches")
+    })
+    public ResponseEntity<List<MatchDTO>> getCurrentMatches(@AuthenticationPrincipal UserDetails userDetails) {
+        Long userId = resolveAuthenticatedUserId(userDetails);
+        return ResponseEntity.ok(matchService.getCurrentMatches(userId));
+    }
+
+
     @DeleteMapping("/{id}")
     @Operation(summary = "Cancel / Delete match", description = "Deletes a match if only the host is in it")
     @ApiResponses(value = {

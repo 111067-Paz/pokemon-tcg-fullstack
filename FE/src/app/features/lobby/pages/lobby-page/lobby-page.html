@@ -133,8 +133,44 @@
     </div>
   </section>
 
+  <!-- Current Matches -->
+  @if (currentMatches().length > 0) {
+    <section aria-labelledby="current-matches-heading" class="mb-8">
+      <h2 id="current-matches-heading" class="font-outfit text-xl font-semibold mb-4 text-vibrant-amber">Current Matches</h2>
+
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (match of currentMatches(); track match.id) {
+          <li>
+            <article class="rounded-2xl border border-vibrant-amber/30 bg-glass-navy/70 p-6 hover:border-vibrant-amber/55 transition-colors">
+              <header class="flex justify-between items-start mb-3">
+                <div>
+                  <h3 class="font-outfit font-semibold text-lg text-slate-100">
+                    Match against {{ match.players[0]?.id === player()?.userId?.toString() ? (match.players[1]?.username || 'Waiting...') : match.players[0]?.username }}
+                  </h3>
+                  <p class="text-xs text-slate-500 font-mono">ID: {{ match.id }}</p>
+                </div>
+                <span class="text-xs px-2 py-0.5 rounded bg-vibrant-amber/10 text-vibrant-amber font-mono">{{ match.status }}</span>
+              </header>
+
+              <div class="text-sm text-slate-300 mb-4">
+                Created: {{ match.createdAt | date:'shortTime' }}
+              </div>
+
+              <button type="button"
+                      class="w-full btn-primary bg-gradient-to-r from-vibrant-amber to-orange-500 hover:from-vibrant-amber/95 hover:to-orange-500/95 text-sm py-2"
+                      (click)="goToGame(match.id)">
+                Reconnect
+              </button>
+            </article>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   <!-- Available Rooms -->
   <section aria-labelledby="rooms-heading" class="mb-8">
+
     <h2 id="rooms-heading" class="font-outfit text-xl font-semibold mb-4">Available Rooms</h2>
 
     @if (rooms().length === 0) {

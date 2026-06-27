@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
@@ -262,4 +263,28 @@ class MatchControllerTest {
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
         verify(matchService).deleteMatch(matchId, 10L);
     }
+
+    @Test
+    void getCurrentMatches_shouldCallServiceAndReturnMatches() {
+        UserDetails userDetails = mock(UserDetails.class);
+        MatchDTO activeMatch = new MatchDTO(
+                2L, MatchStatus.ACTIVE, 10L, "player1", 11L, "player2", 1L, 2L, true, true, null, null
+        );
+
+        when(userDetails.getUsername()).thenReturn("player@example.com");
+        when(userService.findByEmail("player@example.com"))
+                .thenReturn(new UserDTO(10L, "player", "player@example.com", true, LocalDateTime.now()));
+        when(matchService.getCurrentMatches(10L)).thenReturn(List.of(activeMatch));
+
+        ResponseEntity<List<MatchDTO>> response = matchController.getCurrentMatches(userDetails);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(1, response.getBody().size());
+        assertEquals(2L, response.getBody().get(0).id());
+        assertEquals(MatchStatus.ACTIVE, response.getBody().get(0).status());
+        
+        verify(matchService).getCurrentMatches(10L);
+    }
 }
+

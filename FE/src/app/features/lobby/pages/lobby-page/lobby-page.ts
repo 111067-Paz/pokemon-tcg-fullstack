@@ -28,6 +28,7 @@ export class LobbyPage {
 
   // Reactive state from mock service
   rooms = signal<Room[]>([]);
+  currentMatches = signal<Room[]>([]);
   connectionState = signal<ConnectionState>({ status: 'disconnected' });
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
@@ -64,6 +65,7 @@ export class LobbyPage {
   constructor() {
     // Subscribe once and push into signals
     this.lobbyService.rooms$.subscribe(rooms => this.rooms.set(rooms));
+    this.lobbyService.currentMatches$.subscribe(matches => this.currentMatches.set(matches));
     this.lobbyService.connectionState$.subscribe(state => this.connectionState.set(state));
 
     // Load player's decks
@@ -170,6 +172,10 @@ export class LobbyPage {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  goToGame(matchId: string): void {
+    this.router.navigate(['/game', matchId]);
   }
 
   onLogoutClick(): void {

@@ -17,6 +17,8 @@ export const LOBBY_TRANSPORT = new InjectionToken<LobbyTransport>('LobbyTranspor
 export interface LobbyTransport {
   readonly connectionState$: Observable<ConnectionState>;
   readonly rooms$: Observable<Room[]>;
+  readonly currentMatches$: Observable<Room[]>;
+
 
   createRoom(name: string, deckId: string): Promise<Room>;
   joinRoom(roomId: string, deckId: string): Promise<Room>;
