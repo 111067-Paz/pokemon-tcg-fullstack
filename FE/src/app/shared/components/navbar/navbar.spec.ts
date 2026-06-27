@@ -3,6 +3,9 @@ import { NavbarComponent } from './navbar';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { LOBBY_TRANSPORT } from '../../../features/lobby/models/lobby.transport';
+import { GameStateService } from '../../../features/game/services/game-state.service';
+import { ActionService } from '../../../core/services/action.service';
+import { WebsocketService } from '../../../core/services/websocket.service';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
@@ -10,6 +13,9 @@ describe('NavbarComponent', () => {
   let mockAuthService: any;
   let mockLobbyService: any;
   let mockRouter: any;
+  let mockGameStateService: any;
+  let mockActionService: any;
+  let mockWebsocketService: any;
 
   beforeEach(async () => {
     mockAuthService = {
@@ -27,12 +33,28 @@ describe('NavbarComponent', () => {
       navigate: jasmine.createSpy('navigate')
     };
 
+    mockGameStateService = {
+      gameState: signal({ status: 'ACTIVE' }),
+      myPlayerId: () => 'player-1'
+    };
+
+    mockActionService = {
+      dispatch: jasmine.createSpy('dispatch')
+    };
+
+    mockWebsocketService = {
+      isConnected: () => true
+    };
+
     await TestBed.configureTestingModule({
       imports: [NavbarComponent],
       providers: [
         { provide: AuthService, useValue: mockAuthService },
         { provide: LOBBY_TRANSPORT, useValue: mockLobbyService },
-        { provide: Router, useValue: mockRouter }
+        { provide: Router, useValue: mockRouter },
+        { provide: GameStateService, useValue: mockGameStateService },
+        { provide: ActionService, useValue: mockActionService },
+        { provide: WebsocketService, useValue: mockWebsocketService }
       ]
     }).compileComponents();
   });
