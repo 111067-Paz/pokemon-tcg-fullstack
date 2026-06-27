@@ -1,9 +1,6 @@
 package ar.edu.utn.frc.tup.piii.controllers;
 
-import ar.edu.utn.frc.tup.piii.dtos.CreateMatchRequest;
-import ar.edu.utn.frc.tup.piii.dtos.GameLogEntryDTO;
-import ar.edu.utn.frc.tup.piii.dtos.JoinMatchRequest;
-import ar.edu.utn.frc.tup.piii.dtos.MatchDTO;
+import ar.edu.utn.frc.tup.piii.dtos.*;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.enums.GameActionType;
 import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
@@ -16,8 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
-
+import org.springframework.http.ResponseEntity;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -161,5 +159,44 @@ class MatchControllerTest {
         assertEquals("Player with ID: 10 is already in match with ID: 1", exception.getMessage());
         verify(userService).findByEmail("player@example.com");
         verify(matchService).joinMatch(matchId, player1Id, request);
+    }
+
+    @Test
+    void getAvailableMatches_shouldReturnList() {
+        LobbyMatchDTO lobbyMatchDTO = new LobbyMatchDTO(1L, MatchStatus.WAITING, 10L, "Host", LocalDateTime.now());
+        List<LobbyMatchDTO> expected = List.of(lobbyMatchDTO);
+        when(matchService.getAvailableMatches()).thenReturn(expected);
+
+        ResponseEntity<List<LobbyMatchDTO>> response = matchController.getAvailableMatches();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(expected, response.getBody());
+        verify(matchService).getAvailableMatches();
+    }
+
+    @Test
+    void getMatch_shouldReturnMatch() {
+        Long matchId = 1L;
+        MatchDTO expected = new MatchDTO(matchId, MatchStatus.ACTIVE, null, null, null, null, 100L, 200L, false, false, null, null);
+        when(matchService.getMatch(matchId)).thenReturn(expected);
+
+        ResponseEntity<MatchDTO> response = matchController.getMatch(matchId);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(expected, response.getBody());
+        verify(matchService).getMatch(matchId);
+    }
+
+    @Test
+    void deleteMatch_shouldCallServiceAndReturnNoContent() {
+        Long matchId = 1L;
+        UserDetails userDetails = mock(UserDetails.class);
+        when(userDetails.getUsername()).thenReturn("player@example.com");
+        when(userService.findByEmail("player@example.com")).thenReturn(new UserDTO(10L, "player", "player@example.com", true, LocalDateTime.now()));
+
+        ResponseEntity<Void> response = matchController.deleteMatch(matchId, userDetails);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        verify(matchService).deleteMatch(matchId, 10L);
     }
 }

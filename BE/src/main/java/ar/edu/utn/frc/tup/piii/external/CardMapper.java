@@ -113,7 +113,11 @@ public class CardMapper {
                 attack.setName(attackResponse.getName());
                 attack.setBaseDamage(parseDamage(attackResponse.getDamage()));
                 attack.setEffectText(attackResponse.getText());
-                attack.setEnergyCost(parseEnergyCost(attackResponse.getCost()));
+                List<EnergyType> energyCost = parseEnergyCost(attackResponse.getCost());
+                if ("xy1-81".equals(response.getId()) && "Cut Down".equalsIgnoreCase(attackResponse.getName())) {
+                    energyCost = List.of(EnergyType.COLORLESS);
+                }
+                attack.setEnergyCost(energyCost);
                 attack.setPokemonCard(pokemonCard);
                 attacks.add(attack);
             }

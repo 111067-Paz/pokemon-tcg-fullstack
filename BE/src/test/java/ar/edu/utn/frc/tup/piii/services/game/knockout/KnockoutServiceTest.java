@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.services.game.CardInstance;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +41,7 @@ class KnockoutServiceTest {
 
     @Test
     void checkAndProcessKnockouts_shouldNotKnockoutHealthyPokemon() {
-        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 60, false, "Squirtle", "Water");
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Squirtle", "Water");
         player1.setActivePokemon(active);
 
         knockoutService.checkAndProcessKnockouts(gameState);
@@ -51,7 +52,7 @@ class KnockoutServiceTest {
 
     @Test
     void checkAndProcessKnockouts_shouldKnockoutAndAwardOnePrizeForNormalPokemon() {
-        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 60, false, "Squirtle", "Water");
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Squirtle", "Water");
         active.takeDamage(6); // 60 damage -> KO
         player1.setActivePokemon(active);
 
@@ -63,7 +64,7 @@ class KnockoutServiceTest {
 
     @Test
     void checkAndProcessKnockouts_shouldKnockoutAndAwardTwoPrizesForExPokemon() {
-        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 180, true, "Mewtwo-EX", "Psychic");
+        PokemonInPlay active = PokemonInPlayTestHelper.make(180, true, "Mewtwo-EX", "Psychic");
         active.takeDamage(18); // 180 damage -> KO
         player1.setActivePokemon(active);
 
@@ -75,7 +76,7 @@ class KnockoutServiceTest {
 
     @Test
     void checkAndProcessKnockouts_shouldKnockoutBenchedPokemonAndAwardPrize() {
-        PokemonInPlay benched = new PokemonInPlay(UUID.randomUUID(), 50, false, "Weedle", "Grass");
+        PokemonInPlay benched = PokemonInPlayTestHelper.make(50, false, "Weedle", "Grass");
         benched.takeDamage(5); // 50 damage -> KO
         player1.getBench().add(benched);
 
@@ -86,20 +87,19 @@ class KnockoutServiceTest {
     }
 
     @Test
-    void checkAndProcessKnockouts_shouldAutoPromoteBenchedPokemonWhenActiveIsKnockedOut() {
-        PokemonInPlay active = new PokemonInPlay(UUID.randomUUID(), 60, false, "Squirtle", "Water");
+    void checkAndProcessKnockouts_shouldNotAutoPromoteBenchedPokemonWhenActiveIsKnockedOut() {
+        PokemonInPlay active = PokemonInPlayTestHelper.make(60, false, "Squirtle", "Water");
         active.takeDamage(6); // KO
         player1.setActivePokemon(active);
 
-        PokemonInPlay benched = new PokemonInPlay(UUID.randomUUID(), 70, false, "Bulbasaur", "Grass");
+        PokemonInPlay benched = PokemonInPlayTestHelper.make(70, false, "Bulbasaur", "Grass");
         player1.getBench().add(benched);
 
         knockoutService.checkAndProcessKnockouts(gameState);
 
-        assertNotNull(player1.getActivePokemon());
-        assertEquals("Bulbasaur", player1.getActivePokemon().getBaseCard().getCardDefinition().getName());
-        assertTrue(player1.getActivePokemon().isActive());
-        assertTrue(player1.getBench().isEmpty()); // Removed from bench
+        assertNull(player1.getActivePokemon());
+        assertEquals(1, player1.getBench().size());
+        assertEquals("Bulbasaur", player1.getBench().get(0).getBaseCard().getCardDefinition().getName());
         
         // Squirtle should be in the discard pile
         assertEquals(1, player1.getDiscardPile().size());

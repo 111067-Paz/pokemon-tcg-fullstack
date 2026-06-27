@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { Router, NavigationEnd, RouterLink, RouterLinkActive } from '@angular/router';
+import { LOBBY_TRANSPORT } from '../../../features/lobby/models/lobby.transport';
 import { AuthService } from '../../../core/services/auth.service';
-import { LobbyMockService } from '../../../features/lobby/data-access/lobby-mock.service';
+import { ActionService } from '../../../core/services/action.service';
+import { WebsocketService } from '../../../core/services/websocket.service';
+import { GameStateService } from '../../../features/game/services/game-state.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs/operators';
 import { ModalComponent } from '../modal/modal';
@@ -22,8 +25,11 @@ interface NavItem {
 })
 export class NavbarComponent {
   private readonly authService = inject(AuthService);
-  private readonly lobbyService = inject(LobbyMockService);
+  private readonly lobbyService = inject(LOBBY_TRANSPORT);
   private readonly router = inject(Router);
+  private readonly actionService = inject(ActionService);
+  private readonly wsService = inject(WebsocketService);
+  private readonly gameStateService = inject(GameStateService);
 
   // Track the current URL reactively
   readonly currentUrl = toSignal(
@@ -99,6 +105,17 @@ export class NavbarComponent {
     const matchId = gameIdx !== -1 && gameIdx + 1 < parts.length ? parts[gameIdx + 1] : null;
 
     if (matchId) {
+      // If the match has already started, notify the backend so the opponent
+      // is declared the winner instead of being left waiting indefinitely.
+      const gameStatus = this.gameStateService.gameState().status;
+      const matchHasStarted = gameStatus !== 'WAITING' && gameStatus !== 'FINISHED';
+      if (matchHasStarted && this.wsService.isConnected()) {
+        this.actionService.dispatch(matchId, {
+          type: 'SURRENDER',
+          playerId: this.gameStateService.myPlayerId()
+        });
+      }
+
       try {
         await this.lobbyService.leaveRoom(matchId);
       } catch (err) {

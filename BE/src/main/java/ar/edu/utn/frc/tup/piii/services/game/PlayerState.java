@@ -22,6 +22,8 @@ public class PlayerState {
     private PokemonInPlay activePokemon;
     private List<PokemonInPlay> bench = new ArrayList<>();
     private int mulliganCount;
+    private int pendingMulliganBonusDraws;
+    private boolean supporterBlocked;
         //TODO: REVISAR  TEMPORAL PARA QUE NO ROMPA
     public void takePrizeCards(int count) {
         for (int i = 0; i < count; i++) {

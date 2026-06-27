@@ -11,73 +11,13 @@
   </header>
 
   <!-- CONTENIDO DINÁMICO POR PASOS -->
-
-  <!-- STEP 1: Coin Flip -->
-  @if (setupStep() === 'COIN_FLIP') {
-    <div class="flex-1 flex flex-col items-center justify-center py-6 gap-6">
-      <div class="max-w-md text-center">
-        <h3 class="font-outfit font-bold text-sm text-slate-200 uppercase tracking-wider mb-2">Initial Coin Flip</h3>
-        <p class="text-xs text-slate-400 font-sans">
-          Choose Heads or Tails. The coin flip decides who gets to choose to play first.
-        </p>
-      </div>
-
-      @if (gameState().coinFlipResult === null) {
-        <div class="flex items-center gap-4">
-          <button 
-            type="button"
-            (click)="chooseCoinResult('HEADS')"
-            class="h-12 px-6 font-outfit font-bold text-sm text-white bg-gradient-to-r from-cyan-500 to-cyber-indigo rounded-lg shadow-indigo-glow hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-          >
-            Choose Heads
-          </button>
-          
-          <button 
-            type="button"
-            (click)="chooseCoinResult('TAILS')"
-            class="h-12 px-6 font-outfit font-bold text-sm text-white bg-gradient-to-r from-amber-500 to-electric-purple rounded-lg shadow-purple-glow hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-          >
-            Choose Tails
-          </button>
-        </div>
-      } @else {
-        <!-- Render the 3D animated cinematic -->
-        <app-coin-flip [result]="gameState().coinFlipResult" (continue)="proceedToDrawHand()"></app-coin-flip>
-      }
+  @if (gameState().status === 'WAITING') {
+    <div class="flex-1 flex flex-col items-center justify-center py-12 gap-4">
+      <span class="inline-block h-10 w-10 rounded-full border-4 border-cyber-indigo border-t-transparent animate-spin"></span>
+      <h3 class="font-outfit font-bold text-sm text-slate-200">Loading Game Session...</h3>
+      <p class="text-xs text-slate-400 font-sans max-w-xs text-center">Syncing with the server and waiting for connection to establish.</p>
     </div>
-  }
-
-  <!-- STEP 2: Draw Starting Hand -->
-  @if (setupStep() === 'DRAW_HAND') {
-    <div class="flex-1 flex flex-col items-center justify-center py-8 gap-6 text-center">
-      <div class="text-5xl animate-pulse" aria-hidden="true">🎴</div>
-      <div class="max-w-md">
-        <h3 class="font-outfit font-bold text-base text-slate-200">Draw Starting Hand</h3>
-        <p class="text-xs text-slate-400 font-sans mt-2">
-          7 cards will be dealt face-down from your 60-card deck. If you do not have any Basic Pokémon, you will declare a Mulligan automatically.
-        </p>
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-center gap-3">
-        <button 
-          type="button"
-          (click)="drawStartingHand(false)"
-          class="h-11 px-5 font-outfit font-semibold text-xs text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
-        >
-          Draw Hand (With Basics)
-        </button>
-        
-        <button 
-          type="button"
-          (click)="drawStartingHand(true)"
-          class="h-11 px-5 font-outfit font-semibold text-xs text-slate-300 bg-transparent border border-white/8 rounded-lg hover:bg-white/5 hover:text-slate-100 transition-all duration-200 cursor-pointer"
-        >
-          Force Mulligan (Testing)
-        </button>
-      </div>
-    </div>
-  }
-
+  } @else {
   <!-- STEP 3: Mulligan Active Modal -->
   @if (setupStep() === 'MULLIGAN') {
     <div class="flex-1 flex flex-col items-center justify-center py-8">
@@ -97,11 +37,19 @@
       
       <!-- Instruction Banner -->
       <div class="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-slate-300 text-[11px] sm:text-xs text-center font-sans">
-        👉 Select a Basic Pokémon from your hand to place in the **Active** position and up to 5 on your **Bench**.
+        👉 Choose one Basic Pokémon as your <strong>Active</strong> (mandatory) and up to 5 on your <strong>Bench</strong>, then confirm.
       </div>
 
+      @if (hasPlaced()) {
+        <div class="flex-1 flex flex-col items-center justify-center py-10 gap-4 text-center">
+          <span class="inline-block h-8 w-8 rounded-full border-4 border-neon-emerald border-t-transparent animate-spin"></span>
+          <h3 class="font-outfit font-bold text-sm text-slate-200">Pokémon placed</h3>
+          <p class="text-xs text-slate-400 font-sans max-w-xs">Waiting for the opponent to finish their setup.</p>
+        </div>
+      }
+
       <!-- Player Board Setup -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start" [class.hidden]="hasPlaced()">
         
         <!-- Setup Arena View (Slots on Table) -->
         <div class="bg-void/40 border border-white/5 rounded-xl p-3 sm:p-4 flex flex-col gap-4">
@@ -112,20 +60,21 @@
             <div class="flex flex-col items-center">
               <span class="text-[9px] font-mono text-slate-500 uppercase mb-1">Active Pokémon (Mandatory)</span>
               
-              @if (gameState().player.active; as active) {
-                <!-- Placed Card (Displayed face down in setup) -->
+              @if (selectedActiveCard(); as active) {
                 <div class="relative w-24 sm:w-28 aspect-[2.5/3.5] rounded-lg border-2 border-cyber-indigo bg-glass-navy shadow-indigo-glow flex items-center justify-center overflow-hidden">
                   <!-- Card Back Design -->
-                  <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 flex flex-col items-center justify-center p-2">
-                    <span class="text-xs font-outfit font-black text-cyan-400 tracking-tighter drop-shadow-md animate-pulse">POKÉMON</span>
-                    <span class="text-[8px] font-mono text-slate-400 mt-0.5 uppercase">Face down</span>
+                  <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+                    <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-black/30 flex flex-col items-center justify-center p-2">
+                      <span class="text-[9px] font-mono text-slate-200 uppercase tracking-wider bg-black/60 px-1.5 py-0.5 rounded shadow-sm">Active (Face Down)</span>
+                    </div>
                   </div>
                   <!-- Remove active button -->
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     (click)="removeActivePokemon()"
                     class="absolute top-1 right-1 h-5 w-5 bg-crimson-laser rounded-full flex items-center justify-center text-white text-xs cursor-pointer"
-                    aria-label="Remove active"
+                    aria-label="Remove active Pokémon"
                   >
                     &times;
                   </button>
@@ -133,7 +82,7 @@
               } @else {
                 <!-- Empty Slot -->
                 <div class="w-24 sm:w-28 aspect-[2.5/3.5] rounded-lg border-2 border-dashed border-white/10 bg-white/2 flex flex-col items-center justify-center text-slate-600">
-                  <span class="text-[10px] font-outfit font-bold text-center px-1.5">Drag or Click</span>
+                  <span class="text-[10px] font-outfit font-bold text-center px-1.5">Pick Active</span>
                 </div>
               }
             </div>
@@ -142,12 +91,15 @@
             <div>
               <span class="text-[9px] font-mono text-slate-500 uppercase block text-center mb-1">Your Bench (Up to 5)</span>
               <ul class="flex justify-center gap-2 list-none p-0 m-0">
-                @for (slot of gameState().player.bench; track $index) {
+                @for (slot of selectedBenchCards(); track $index) {
                   <li>
                     @if (slot) {
                       <div class="relative w-16 sm:w-20 aspect-[2.5/3.5] rounded-md border border-electric-purple bg-glass-navy shadow-purple-glow flex items-center justify-center overflow-hidden">
-                        <div class="absolute inset-0 bg-gradient-to-br from-purple-900 to-slate-900 flex flex-col items-center justify-center">
-                          <span class="text-[9px] font-outfit font-black text-purple-400">BENCH</span>
+                        <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+                          <img src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Card Back" class="w-full h-full object-cover" />
+                          <div class="absolute inset-0 bg-black/30 flex flex-col items-center justify-center p-1">
+                            <span class="text-[7px] font-mono text-slate-200 uppercase tracking-widest bg-black/60 px-1 py-0.5 rounded shadow-sm">Bench</span>
+                          </div>
                         </div>
                         <button 
                           type="button" 
@@ -174,9 +126,9 @@
         <div class="flex flex-col gap-3">
           <h3 class="font-outfit text-[11px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">Your Basic Pokémon in Hand:</h3>
           
-          @if (basicPokemonsInHand().length > 0) {
+          @if (placeableBasics().length > 0) {
             <ul class="grid grid-cols-3 gap-2 list-none p-0 m-0">
-              @for (card of basicPokemonsInHand(); track $index) {
+              @for (card of placeableBasics(); track card.id) {
                 <li>
                   <article 
                     (click)="toggleCardSelection(card.id)"
@@ -206,29 +158,25 @@
                       <span class="text-xs font-bold text-white font-outfit uppercase tracking-wider mb-1">{{ card.name }}</span>
                       
                       <!-- Button for Active -->
-                      <button 
+                      <button
                         type="button"
-                        [disabled]="gameState().player.active !== null"
+                        [disabled]="selectedActiveCard() !== null"
                         (click)="$event.stopPropagation(); onSelectActive(card)"
                         class="w-full py-2 text-xs font-outfit font-black text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-md shadow-indigo-glow hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                       >
                         Active
                       </button>
 
-                      <!-- Buttons for Bench -->
-                      <div class="grid grid-cols-5 gap-1 w-full mt-1">
-                        @for (b of [0, 1, 2, 3, 4]; track b) {
-                          <button 
-                            type="button"
-                            [disabled]="gameState().player.bench[b] !== null"
-                            (click)="$event.stopPropagation(); onSelectBench(card, b)"
-                            title="Place on Bench {{ b + 1 }}"
-                            class="py-1.5 text-[9px] font-bold bg-white/10 text-slate-200 rounded hover:bg-white/20 hover:text-white disabled:opacity-20 active:scale-90 transition-all cursor-pointer"
-                          >
-                            B{{ b + 1 }}
-                          </button>
-                        }
-                      </div>
+                      <!-- Button for Bench -->
+                      <button
+                        type="button"
+                        [disabled]="benchIsFull()"
+                        (click)="$event.stopPropagation(); onSelectBench(card)"
+                        title="Add to Bench"
+                        class="w-full py-1.5 text-[10px] font-bold bg-white/10 text-slate-200 rounded hover:bg-white/20 hover:text-white disabled:opacity-20 active:scale-95 transition-all cursor-pointer"
+                      >
+                        Bench
+                      </button>
                     </div>
                   </article>
                 </li>
@@ -236,7 +184,7 @@
             </ul>
           } @else {
             <div class="p-6 border border-dashed border-white/5 rounded-xl text-center text-slate-500 text-xs">
-              No Basic Pokémon remaining in your hand.
+              No Basic Pokémon remaining to place.
             </div>
           }
 
@@ -258,43 +206,21 @@
       </div>
 
       <!-- Confirm Placement -->
-      <div class="flex justify-end border-t border-white/5 pt-3">
+      <div class="flex justify-end border-t border-white/5 pt-3" [class.hidden]="hasPlaced()">
         <button 
           type="button"
           (click)="onConfirmPlacement()"
-          [disabled]="!gameState().player.active"
+          [disabled]="!selectedActiveCard()"
           class="h-10 px-5 font-outfit font-semibold text-xs sm:text-sm text-white bg-gradient-to-r from-neon-emerald to-emerald-600 rounded-lg shadow-emerald-glow hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
         >
-          Confirm Pokémon & Deal Prizes
+          Confirm Pokémon &amp; Deal Prizes
         </button>
       </div>
 
     </div>
   }
 
-  <!-- STEP 5: Prize Cards Deal Animation -->
-  @if (setupStep() === 'PRIZES') {
-    <div class="flex-1 flex flex-col items-center justify-center py-8 gap-6 text-center">
-      <div class="max-w-md">
-        <h3 class="font-outfit font-bold text-base text-slate-200">Placing Prize Cards...</h3>
-        <p class="text-xs text-slate-400 font-sans mt-2">
-          Drawing the top 6 cards from your deck and placing them face-down as your Prize cards.
-        </p>
-      </div>
 
-      <!-- Animación de las 6 cartas deslizándose (Pills/Cards con Delay de CSS) -->
-      <div class="flex gap-2 justify-center py-4" aria-hidden="true">
-        @for (prize of [1, 2, 3, 4, 5, 6]; track prize) {
-          <div 
-            class="w-14 aspect-[2.5/3.5] rounded-md border border-white/10 bg-gradient-to-br from-indigo-900 to-slate-900 animate-prize-deal shadow-md"
-            [style.animation-delay]="(prize * 200) + 'ms'"
-          ></div>
-        }
-      </div>
-
-      <span class="inline-block h-6 w-6 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin"></span>
-    </div>
-  }
 
   <!-- STEP 6: All Ready -->
   @if (setupStep() === 'READY') {
@@ -319,5 +245,6 @@
       </button>
     </div>
   }
+}
 
 </section>

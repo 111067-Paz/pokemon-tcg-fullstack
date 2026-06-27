@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, computed, inject, input, output } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
+import { ActionService } from '../../../../core/services/action.service';
 
 @Component({
   selector: 'app-mulligan-modal',
@@ -21,6 +22,7 @@ export class MulliganModalComponent {
   @ViewChild('modalContainer') modalContainer!: ElementRef<HTMLElement>;
 
   readonly gameStateService = inject(GameStateService);
+  private readonly actionService = inject(ActionService);
   readonly gameState = this.gameStateService.gameState;
 
   // Determine if I have an active mulligan (my hand contains no basic Pokémon)
@@ -36,16 +38,18 @@ export class MulliganModalComponent {
   });
 
   drawExtraCard(): void {
-    this.gameStateService.drawMulliganExtraCard();
+    // No-op for real backend since it handles draws automatically
   }
 
   confirmDone(): void {
-    this.gameStateService.confirmMulliganDone();
     this.close.emit();
   }
 
   resetHand(): void {
-    this.gameStateService.resetMulliganHand();
+    this.actionService.dispatch(this.gameState().matchId, {
+      type: 'MULLIGAN_DECISION',
+      needsMulligan: true
+    });
   }
 
   // --- ARIA and A11y (Keyboard & Focus Trap) ---

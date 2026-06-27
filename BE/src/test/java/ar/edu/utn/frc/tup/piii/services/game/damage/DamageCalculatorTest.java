@@ -6,6 +6,7 @@ import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +25,8 @@ class DamageCalculatorTest {
     void setUp() {
         damageCalculator = new DamageCalculator();
 
-        attacker = new PokemonInPlay(UUID.randomUUID(), 60, false, "Charmander", "Fire");
-        defender = new PokemonInPlay(UUID.randomUUID(), 60, false, "Bulbasaur", "Grass");
+        attacker = PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire");
+        defender = PokemonInPlayTestHelper.make(60, false, "Bulbasaur", "Grass");
         PlayerState p1 = new PlayerState();
         p1.setUserId(1L);
         p1.setActivePokemon(attacker);
@@ -73,6 +74,32 @@ class DamageCalculatorTest {
         // 30 base - 20 resistance = 10
         assertEquals(10, attackContext.getCalculatedDamage());
         assertEquals(1, defender.getDamageCounters());
+    }
+
+    @Test
+    void calculate_shouldUseDynamicWeaknessMultiplier_whenCardDefinesIt() {
+        defender.setWeakness("Fire");
+        defender.setWeaknessMult(3); // non-default multiplier from the card
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Ember", 30);
+
+        damageCalculator.calculate(attackContext);
+
+        // 30 base * 3 weakness = 90 (dynamic, not the hardcoded x2)
+        assertEquals(90, attackContext.getCalculatedDamage());
+        assertEquals(9, defender.getDamageCounters());
+    }
+
+    @Test
+    void calculate_shouldUseDynamicResistanceValue_whenCardDefinesIt() {
+        defender.setResistance("Fire");
+        defender.setResistanceValue(-30); // non-default resistance from the card
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Ember", 50);
+
+        damageCalculator.calculate(attackContext);
+
+        // 50 base - 30 resistance = 20 (dynamic, not the hardcoded -20)
+        assertEquals(20, attackContext.getCalculatedDamage());
+        assertEquals(2, defender.getDamageCounters());
     }
 
     @Test
@@ -127,5 +154,29 @@ class DamageCalculatorTest {
 
         assertEquals(30, attackContext.getCalculatedDamage());
         assertEquals(3, defender.getDamageCounters());
+    }
+
+    @Test
+    void calculate_shouldApplyFurCoatReduction() {
+        java.util.List<ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO> abilities = new java.util.ArrayList<>();
+        abilities.add(ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO.builder().name("Fur Coat").abilityType("Ability").build());
+        
+        CardDTO defenderCardDef = CardDTO.builder()
+                .name("Furfrou")
+                .hp(90)
+                .abilities(abilities)
+                .build();
+        
+        CardInstance defenderCardInstance = new CardInstance(UUID.randomUUID(), defenderCardDef);
+        defender.setBaseCard(defenderCardInstance);
+        defender.setCurrentHp(90);
+        defender.setDamageCounters(0);
+
+        attackContext = new AttackContext(attackContext.getGameState(), 1L, "Scratch", 40);
+        damageCalculator.calculate(attackContext);
+
+        // 40 base - 20 Fur Coat = 20
+        assertEquals(20, attackContext.getCalculatedDamage());
+        assertEquals(2, defender.getDamageCounters());
     }
 }

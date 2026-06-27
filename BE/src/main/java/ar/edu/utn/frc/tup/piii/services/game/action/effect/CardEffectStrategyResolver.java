@@ -30,4 +30,18 @@ public class CardEffectStrategyResolver {
                         "No card effect strategy found for card: " + (card != null ? card.getName() : "null")
                 ));
     }
+
+    /**
+     * Checks if a strategy is registered for the card.
+     *
+     * @param card the card to check
+     * @return true if a strategy exists, false otherwise
+     */
+    public boolean hasStrategyFor(CardDTO card) {
+        if (card == null) {
+            return false;
+        }
+        return strategies.stream()
+                .anyMatch(strategy -> strategy.supports(card));
+    }
 }

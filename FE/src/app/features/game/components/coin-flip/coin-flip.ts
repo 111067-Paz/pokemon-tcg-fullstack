@@ -12,6 +12,9 @@ export class CoinFlipComponent {
   // Input that receives the flip result from the WebSocket or Mock
   readonly result = input<'HEADS' | 'TAILS' | null>(null);
 
+  // Input that determines if the local player starts first
+  readonly startsFirst = input<boolean>(false);
+
   // Output event emitted when the user clicks the continue button
   readonly continue = output<void>();
 

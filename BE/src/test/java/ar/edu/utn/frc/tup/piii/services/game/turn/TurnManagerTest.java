@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.enums.TurnPhase;
 import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
+import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlayTestHelper;
 import ar.edu.utn.frc.tup.piii.services.game.TurnFlags;
 import ar.edu.utn.frc.tup.piii.services.game.knockout.KnockoutService;
 import ar.edu.utn.frc.tup.piii.services.game.status.StatusEffectManager;
@@ -186,6 +187,51 @@ class TurnManagerTest {
     }
 
     @Test
+    void endTurn_AutoPromotesFirstBenchedPokemon_WhenActiveIsNull() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
+        PokemonInPlay benched1 = PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire");
+        PokemonInPlay benched2 = PokemonInPlayTestHelper.make(60, false, "Pikachu", "Lightning");
+
+        p1.setActivePokemon(null);
+        p1.setBench(new java.util.ArrayList<>(java.util.List.of(benched1, benched2)));
+
+        gameState.setActivePlayerId(1L);
+        gameState.setFirstTurnOfGame(false);
+
+        turnManager.endTurn(gameState);
+
+        assertNotNull(p1.getActivePokemon());
+        assertEquals(benched1, p1.getActivePokemon());
+        assertTrue(benched1.isActive());
+        assertEquals(1, p1.getBench().size());
+        assertEquals(benched2, p1.getBench().get(0));
+    }
+
+    @Test
+    void endTurn_DoesNotAutoPromoteOpponentBenchedPokemon_WhenActiveIsNull() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
+        PokemonInPlay benched1 = PokemonInPlayTestHelper.make(60, false, "Charmander", "Fire");
+
+        p1.setActivePokemon(PokemonInPlayTestHelper.make(60, false, "Squirtle", "Water"));
+
+        p2.setActivePokemon(null);
+        p2.setBench(new java.util.ArrayList<>(java.util.List.of(benched1)));
+
+        gameState.setActivePlayerId(1L);
+        gameState.setFirstTurnOfGame(false);
+
+        turnManager.endTurn(gameState);
+
+        assertNull(p2.getActivePokemon());
+        assertEquals(1, p2.getBench().size());
+        assertEquals(benched1, p2.getBench().get(0));
+    }
+
+
+
+    @Test
     void drawPhaseState_Capabilities() {
         TurnPhaseState state = new DrawPhaseState();
         assertTrue(state.canDraw());
@@ -240,4 +286,40 @@ class TurnManagerTest {
         assertFalse(state.canAttack());
         assertFalse(state.canEndTurn());
     }
+
+    @Test
+    void testDisabledAttackIndexPersistenceAndReset() {
+        when(victoryConditionChecker.check(gameState)).thenReturn(Optional.empty());
+
+        PokemonInPlay p1Active = new PokemonInPlay();
+        p1Active.setDisabledAttackIndex(1); // P1 has a disabled attack
+        PokemonInPlay p2Active = new PokemonInPlay();
+        p2Active.setDisabledAttackIndex(null);
+        p1.setActivePokemon(p1Active);
+        p2.setActivePokemon(p2Active);
+
+        // Turn is currently P1's turn
+        gameState.setActivePlayerId(1L);
+        gameState.setFirstTurnOfGame(false);
+
+        // P1 ends turn. It becomes P2's turn.
+        turnManager.endTurn(gameState);
+
+        // Since it transitioned to P2's turn:
+        // P1 is oldActivePlayer (their turn ended), so P1's disabledAttackIndex should be reset to null.
+        // P2 is newActivePlayer (their turn is starting), so P2's disabledAttackIndex should remain untouched.
+        assertNull(p1Active.getDisabledAttackIndex());
+        assertNull(p2Active.getDisabledAttackIndex());
+
+        // Now suppose P2 active gets disabled index 0 during P2's turn
+        p2Active.setDisabledAttackIndex(0);
+        
+        // P2 ends turn. It becomes P1's turn.
+        gameState.setActivePlayerId(2L);
+        turnManager.endTurn(gameState);
+
+        // P2 is oldActivePlayer (their turn ended), so P2's disabledAttackIndex should be reset to null.
+        assertNull(p2Active.getDisabledAttackIndex());
+    }
 }
+

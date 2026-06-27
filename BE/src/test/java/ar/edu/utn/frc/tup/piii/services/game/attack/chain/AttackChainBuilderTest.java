@@ -7,6 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
+import java.util.Collections;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
@@ -37,11 +39,11 @@ class AttackChainBuilderTest {
     void setUp() {
         energyValidationHandler = new EnergyValidationHandler();
         confusionCheckHandler = new ConfusionCheckHandler(null);
-        selectionHandler = new SelectionHandler();
+        selectionHandler = new SelectionHandler(null);
         preAttackHandler = new PreAttackHandler();
-        modifierHandler = new ModifierHandler();
+        modifierHandler = new ModifierHandler(new java.util.ArrayList<>());
         damageCalculationHandler = new DamageCalculationHandler(null);
-        postDamageHandler = new PostDamageHandler(statusEffectManager);
+        postDamageHandler = new PostDamageHandler(statusEffectManager, Collections.emptyList(), Collections.emptyList());
         knockoutCheckHandler = new KnockoutCheckHandler(null);
         victoryCheckHandler = new VictoryCheckHandler(null);
         endTurnHandler = new EndTurnHandler(new ar.edu.utn.frc.tup.piii.services.game.turn.TurnManager(statusEffectManager, knockoutService, victoryConditionChecker));

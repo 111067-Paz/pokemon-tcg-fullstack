@@ -33,4 +33,9 @@ public class ErrorApi {
      * Error Code description.
      */
     private String message;
+
+    /**
+     * List of validation errors (optional).
+     */
+    private java.util.List<?> errors;
 }

@@ -14,41 +14,61 @@ import java.util.List;
  * Service responsible for handling the Mulligan rule (RF-01a).
  * If a player's initial hand contains no Basic Pokemon, they must reveal their hand,
  * shuffle it back into their deck, and draw 7 new cards.
- * The opponent may draw an extra card for each mulligan.
+ * The opponent accrues an extra card per mulligan, drawn only once both players
+ * have placed their Active Pokemon (granted in GameSetupService.finalizeSetup).
  */
 @Service
 public class MulliganService {
 
     /**
-     * Processes mulligans for a player until they have at least one Basic Pokemon.
-     * @param player The player performing the mulligan.
-     * @param opponent The opponent who may receive extra cards.
+     * Checks if a player MUST take a mulligan (no Basic Pokemon in hand).
      */
-    public void processMulligan(PlayerState player, PlayerState opponent) {
-        while (!hasBasicPokemon(player.getHand())) {
-            player.setMulliganCount(player.getMulliganCount() + 1);
-            
-            // 1. Return hand to deck
-            List<CardInstance> currentDeck = new ArrayList<>(player.getDeck());
-            currentDeck.addAll(player.getHand());
-            player.getHand().clear();
+    public boolean needsMulligan(PlayerState player) {
+        return !hasBasicPokemon(player.getHand());
+    }
 
-            // 2. Shuffle
-            Collections.shuffle(currentDeck);
+    /**
+     * Applies a single mulligan step for a player.
+     * @param player The player performing the mulligan.
+     * @param opponent The opponent who accrues an extra card, granted later at setup finalization.
+     */
+    public void applyMulligan(PlayerState player, PlayerState opponent) {
+        int playerMulliganCountBefore = player.getMulliganCount();
+        player.setMulliganCount(playerMulliganCountBefore + 1);
+        
+        // 1. Return hand to deck
+        List<CardInstance> currentDeck = new ArrayList<>(player.getDeck());
+        currentDeck.addAll(player.getHand());
+        player.getHand().clear();
 
-            // 3. Rebuild Deque and Draw 7
-            player.getDeck().clear();
-            currentDeck.forEach(card -> player.getDeck().addLast(card));
+        // 2. Shuffle
+        Collections.shuffle(currentDeck);
 
-            for (int i = 0; i < 7 && !player.getDeck().isEmpty(); i++) {
-                player.getHand().add(player.getDeck().pollFirst());
-            }
+        // 3. Rebuild Deque and Draw 7
+        player.getDeck().clear();
+        currentDeck.forEach(card -> player.getDeck().addLast(card));
 
-            // 4. Opponent draws 1 extra card per mulligan
-            if (!opponent.getDeck().isEmpty()) {
-                opponent.getHand().add(opponent.getDeck().pollFirst());
-            }
+        for (int i = 0; i < 7 && !player.getDeck().isEmpty(); i++) {
+            player.getHand().add(player.getDeck().pollFirst());
         }
+
+        // 4. Opponent accrues 1 extra card per mulligan only if they do not need a mulligan
+        // and did not perform a mulligan in this or a later round.
+        if (!needsMulligan(opponent) && opponent.getMulliganCount() <= playerMulliganCountBefore) {
+            opponent.setPendingMulliganBonusDraws(opponent.getPendingMulliganBonusDraws() + 1);
+        }
+    }
+
+    /**
+     * Draws the cards accrued via {@link #applyMulligan} for a player and resets the counter.
+     * Must be called once both players have placed their Active Pokemon, before prizes are dealt.
+     */
+    public void grantPendingBonusDraws(PlayerState player) {
+        int pending = player.getPendingMulliganBonusDraws();
+        for (int i = 0; i < pending && !player.getDeck().isEmpty(); i++) {
+            player.getHand().add(player.getDeck().pollFirst());
+        }
+        player.setPendingMulliganBonusDraws(0);
     }
 
     /**

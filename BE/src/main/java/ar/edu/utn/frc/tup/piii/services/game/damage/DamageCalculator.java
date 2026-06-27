@@ -20,25 +20,51 @@ public class DamageCalculator {
         if (attacker.getAttachedTool() != null && "Muscle Band".equalsIgnoreCase(attacker.getAttachedTool().getCardDefinition().getName())) {
             damage += 20;
         }
+        if (attacker.isMoonblastEffectActive()) {
+            damage -= 20;
+        }
         
-        // 3. Weakness x2
-        boolean hasNoWeakness = false;
-        if (state != null && state.getStadiumCard() != null && "Shadow Circle".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
-            hasNoWeakness = defender.getAttachedEnergies().stream()
-                    .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS);
-        }
-        if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
-            damage *= 2;
-        }
+        // 3. Weakness x2, Resistance, and Defender modifiers (bypassed by Mist Slash)
+        if (!"Mist Slash".equalsIgnoreCase(ctx.getAttackName())) {
+            boolean hasNoWeakness = false;
+            if (state != null && state.getStadiumCard() != null && "Shadow Circle".equalsIgnoreCase(state.getStadiumCard().getCardDefinition().getName())) {
+                hasNoWeakness = defender.getAttachedEnergies().stream()
+                        .anyMatch(ci -> ci.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.DARKNESS);
+            }
+            
+            if (!"Rock Wrecker".equalsIgnoreCase(ctx.getAttackName())) {
+                if (!hasNoWeakness && defender.getWeakness() != null && defender.getWeakness().equalsIgnoreCase(attacker.getType())) {
+                    Integer weaknessMult = defender.getWeaknessMult();
+                    damage *= (weaknessMult != null ? weaknessMult : 2);
+                }
 
-        // 4. Resistance -20
-        if (defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
-            damage -= 20;
-        }
+                // 4. Resistance: subtract the card's own resistanceValue (stored negative; fallback -20 for xy1)
+                if (!"Puncture".equalsIgnoreCase(ctx.getAttackName()) && !"Buster Swing".equalsIgnoreCase(ctx.getAttackName()) && defender.getResistance() != null && defender.getResistance().equalsIgnoreCase(attacker.getType())) {
+                    Integer resistanceValue = defender.getResistanceValue();
+                    damage += (resistanceValue != null ? resistanceValue : -20);
+                }
+            }
 
-        // 5. Defender modifiers
-        if (defender.getAttachedTool() != null && "Hard Charm".equalsIgnoreCase(defender.getAttachedTool().getCardDefinition().getName())) {
-            damage -= 20;
+            // 5. Defender modifiers
+            if (defender.getAttachedTool() != null && "Hard Charm".equalsIgnoreCase(defender.getAttachedTool().getCardDefinition().getName())) {
+                damage -= 20;
+            }
+            if (defender.getBaseCard() != null && defender.getBaseCard().getCardDefinition() != null) {
+                java.util.List<ar.edu.utn.frc.tup.piii.dtos.card.AbilityDTO> abilities = defender.getBaseCard().getCardDefinition().getAbilities();
+                if (abilities != null) {
+                    boolean hasFurCoat = abilities.stream()
+                            .anyMatch(a -> "Fur Coat".equalsIgnoreCase(a.getName()));
+                    if (hasFurCoat) {
+                        damage -= 20;
+                    }
+                }
+            }
+            if (defender.isImmuneToAttacks()) {
+                damage = 0;
+            }
+            if (defender.isHardenActive() && damage <= 60) {
+                damage = 0;
+            }
         }
 
         // 6. Minimum 0

@@ -59,6 +59,13 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserDTO create(CreateUserRequest request) {
+        if (userRepository.existsByEmail(request.email())) {
+            throw new IllegalArgumentException("El email '" + request.email() + "' ya está registrado.");
+        }
+        if (userRepository.existsByUsername(request.username())) {
+            throw new IllegalArgumentException("El usuario '" + request.username() + "' ya está registrado.");
+        }
+
         // Password hasheada con BCrypt antes de persistir — NUNCA en texto plano
         User user = new User(
                 request.username(),

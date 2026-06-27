@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { HeaderComponent } from './header';
 import { AuthService } from '../../../core/services/auth.service';
-import { LobbyMockService } from '../../../features/lobby/data-access/lobby-mock.service';
 import { AvatarService } from '../../../core/services/avatar.service';
-import { Router } from '@angular/router';
+import { LOBBY_TRANSPORT } from '../../../features/lobby/models/lobby.transport';
+import { NavigationEnd, Router } from '@angular/router';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 describe('HeaderComponent', () => {
   let mockAuthService: any;
   let mockLobbyService: any;
   let mockRouter: any;
   let mockAvatarService: any;
+  let routerEventsSubject: Subject<any>;
 
   beforeEach(async () => {
     mockAuthService = {
@@ -22,8 +23,9 @@ describe('HeaderComponent', () => {
       connectionState$: of({ status: 'connected' })
     };
 
+    routerEventsSubject = new Subject<any>();
     mockRouter = {
-      events: of(),
+      events: routerEventsSubject,
       url: '/dashboard'
     };
 
@@ -42,7 +44,7 @@ describe('HeaderComponent', () => {
       imports: [HeaderComponent],
       providers: [
         { provide: AuthService, useValue: mockAuthService },
-        { provide: LobbyMockService, useValue: mockLobbyService },
+        { provide: LOBBY_TRANSPORT, useValue: mockLobbyService },
         { provide: Router, useValue: mockRouter },
         { provide: AvatarService, useValue: mockAvatarService }
       ]
@@ -62,25 +64,24 @@ describe('HeaderComponent', () => {
     // Test dashboard route
     expect(component.pageTitle()).toBe('Dashboard');
 
-    // Override route URL locally to test other computed branches
-    Object.defineProperty(component, 'currentUrl', {
-      value: signal('/pokedex')
-    });
+    // Simulate navigation to /pokedex
+    routerEventsSubject.next(new NavigationEnd(1, '/pokedex', '/pokedex'));
+    fixture.detectChanges();
     expect(component.pageTitle()).toBe('Pokédex');
 
-    Object.defineProperty(component, 'currentUrl', {
-      value: signal('/decks')
-    });
+    // Simulate navigation to /decks
+    routerEventsSubject.next(new NavigationEnd(2, '/decks', '/decks'));
+    fixture.detectChanges();
     expect(component.pageTitle()).toBe('Decks');
 
-    Object.defineProperty(component, 'currentUrl', {
-      value: signal('/decks/123')
-    });
+    // Simulate navigation to /decks/123
+    routerEventsSubject.next(new NavigationEnd(3, '/decks/123', '/decks/123'));
+    fixture.detectChanges();
     expect(component.pageTitle()).toBe('Deck Builder');
 
-    Object.defineProperty(component, 'currentUrl', {
-      value: signal('/lobby')
-    });
+    // Simulate navigation to /lobby
+    routerEventsSubject.next(new NavigationEnd(4, '/lobby', '/lobby'));
+    fixture.detectChanges();
     expect(component.pageTitle()).toBe('Lobby');
   });
 

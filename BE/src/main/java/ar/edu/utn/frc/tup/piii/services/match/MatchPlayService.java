@@ -96,12 +96,20 @@ public class MatchPlayService {
         }
         gamePersistenceService.saveSnapshot(matchId, updatedSnapshotJson);
 
-        // Mirror the in-memory game-over state onto the persisted Match entity so
-        // the lobby (which reads MatchEntity.status, not the GameState snapshot)
-        // stops reporting the match as ACTIVE once it has finished.
-        if (result.getUpdatedState().getStatus() == GameStatus.FINISHED && match.getStatus() != MatchStatus.FINISHED) {
-            match.setStatus(MatchStatus.FINISHED);
-            matchRepository.save(match);
+        // Mirror the in-memory game state status onto the persisted Match entity so
+        // the lobby/database matches the current game snapshot status (e.g. SETUP, ACTIVE, FINISHED).
+        if (result.getUpdatedState().getStatus() != null) {
+            MatchStatus newMatchStatus = switch (result.getUpdatedState().getStatus()) {
+                case WAITING -> MatchStatus.WAITING;
+                case SETUP, COIN_FLIP_PENDING, MULLIGAN_PENDING, SETUP_PLACEMENT -> MatchStatus.SETUP;
+                case ACTIVE -> MatchStatus.ACTIVE;
+                case FINISHED -> MatchStatus.FINISHED;
+            };
+            if (match.getStatus() != newMatchStatus) {
+                match.setStatus(newMatchStatus);
+                matchRepository.save(match);
+                log.info("[MatchPlay] Syncing match {} status to {}", matchId, newMatchStatus);
+            }
         }
 
         String payloadJson;
@@ -147,8 +155,16 @@ public class MatchPlayService {
             }
         }
 
-        // d. Publish secure views and independent events via WebSocket
-        webSocketEventPublisher.publishGameResult(matchId, result.getUpdatedState(), result.getEvents());
+        // d. Publish secure views and independent events via WebSocket.
+        // This is a best-effort side effect, not caught up in the @Transactional boundary:
+        // the snapshot, status sync and audit log above are already valid and persisted.
+        // A transient WS/broker failure here must NOT roll back that already-correct state
+        // (the client can recover the latest state via reconnectPlayer/polling).
+        try {
+            webSocketEventPublisher.publishGameResult(matchId, result.getUpdatedState(), result.getEvents());
+        } catch (Exception e) {
+            log.error("Failed to publish WebSocket update for match {}: {}", matchId, e.getMessage(), e);
+        }
     }
 
     /**

@@ -4,9 +4,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 /**
- * Raised when a deck cannot be validated because it does not exist.
+ * Raised when a deck exists but does not satisfy the rules required to be used
+ * in a match (e.g. wrong card count, energy balance, or missing basic Pokemon).
  */
-@ResponseStatus(HttpStatus.NOT_FOUND)
+@ResponseStatus(HttpStatus.BAD_REQUEST)
 public class DeckValidationException extends RuntimeException {
 
     public DeckValidationException(String message) {

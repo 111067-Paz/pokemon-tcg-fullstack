@@ -81,6 +81,27 @@ class UserServiceImplTest {
     }
 
     @Test
+    void create_shouldThrowWhenEmailAlreadyExists() {
+        when(userRepository.existsByEmail("test@example.com")).thenReturn(true);
+        CreateUserRequest request = new CreateUserRequest("testuser", "test@example.com", "rawPass");
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.create(request));
+        assertEquals("El email 'test@example.com' ya está registrado.", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void create_shouldThrowWhenUsernameAlreadyExists() {
+        when(userRepository.existsByEmail("test@example.com")).thenReturn(false);
+        when(userRepository.existsByUsername("testuser")).thenReturn(true);
+        CreateUserRequest request = new CreateUserRequest("testuser", "test@example.com", "rawPass");
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.create(request));
+        assertEquals("El usuario 'testuser' ya está registrado.", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
     void findById_shouldReturnUser() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(userMapper.toDTO(user)).thenReturn(userDTO);

@@ -18,9 +18,15 @@ export class WebsocketService {
   readonly isConnected = signal(false);
   readonly isReconnecting = signal(false);
 
+  // Surfaces backend-rejected actions sent to the player's private STOMP error
+  // queue (e.g. a 409 from an optimistic-lock conflict on simultaneous actions),
+  // which the WS fire-and-forget dispatch otherwise has no way to observe.
+  readonly lastActionError: WritableSignal<{ status: number; message: string } | null> = signal(null);
+
   private client?: Client;
   private currentSubscriptionPublic?: any;
   private currentSubscriptionPrivate?: any;
+  private currentSubscriptionErrors?: any;
   private activeMatchId?: string;
   private activePlayerId?: string;
 
@@ -92,6 +98,14 @@ export class WebsocketService {
   }
 
   subscribeToMatch(matchId: string, playerId: string): void {
+    // When switching to a DIFFERENT match, drop the cached state of the previous
+    // one. `gameState` is a singleton signal exposed via toObservable (ReplaySubject),
+    // so without this the new match's board would replay the previous match's last
+    // state (e.g. a FINISHED/VICTORY view) for one frame before real state arrives.
+    if (this.activeMatchId !== matchId) {
+      this.gameState.set(null);
+    }
+
     this.activeMatchId = matchId;
     this.activePlayerId = playerId;
 
@@ -176,6 +190,23 @@ export class WebsocketService {
       }
     );
 
+    // 3. Subscribe to this player's private error queue (GameWebSocketController's
+    // @MessageExceptionHandler sends rejected actions here — e.g. a 409 when two
+    // players confirm setup placement at the same instant and lose the optimistic
+    // lock race on the match row).
+    this.currentSubscriptionErrors = this.client.subscribe(
+      '/user/queue/errors',
+      (message: IMessage) => {
+        try {
+          const error = JSON.parse(message.body);
+          console.warn('[WebSocket Action Error]', error);
+          this.lastActionError.set(error);
+        } catch (e) {
+          console.error('Failed to parse action error', e);
+        }
+      }
+    );
+
     console.log(`[WebSocket] Subscribed to channels for match ${matchId}`);
 
     // Request current game state for the player immediately after subscription
@@ -190,6 +221,10 @@ export class WebsocketService {
     if (this.currentSubscriptionPrivate) {
       this.currentSubscriptionPrivate.unsubscribe();
       this.currentSubscriptionPrivate = undefined;
+    }
+    if (this.currentSubscriptionErrors) {
+      this.currentSubscriptionErrors.unsubscribe();
+      this.currentSubscriptionErrors = undefined;
     }
   }
 

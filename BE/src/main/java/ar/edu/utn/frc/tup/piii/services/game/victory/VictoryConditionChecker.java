@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.services.game.GameState;
 import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.model.VictoryResult;
 import ar.edu.utn.frc.tup.piii.enums.VictoryType;
+import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -12,6 +13,9 @@ import java.util.Optional;
 public class VictoryConditionChecker {
 
     public Optional<VictoryResult> check(GameState state) {
+        if (state.getStatus() != GameStatus.ACTIVE) {
+            return Optional.empty();
+        }
         boolean p1PrizeWin = checkPrizesWin(state.getPlayer1State());
         boolean p2PrizeWin = checkPrizesWin(state.getPlayer2State());
         

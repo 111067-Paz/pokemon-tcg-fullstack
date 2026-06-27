@@ -1,9 +1,11 @@
 package ar.edu.utn.frc.tup.piii.services.game.status;
 
+import ar.edu.utn.frc.tup.piii.services.game.PlayerState;
 import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipper;
 import ar.edu.utn.frc.tup.piii.services.game.PokemonInPlay;
 import ar.edu.utn.frc.tup.piii.enums.SpecialCondition;
+import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -13,6 +15,13 @@ public class StatusEffectManager {
     private final CoinFlipper coinFlipper;
 
     public void applyCondition(PokemonInPlay pokemon, SpecialCondition condition) {
+        applyCondition(null, pokemon, condition);
+    }
+
+    public void applyCondition(PlayerState player, PokemonInPlay pokemon, SpecialCondition condition) {
+        if (hasSweetVeilActive(player, pokemon)) {
+            return;
+        }
         if (condition == SpecialCondition.ASLEEP || condition == SpecialCondition.CONFUSED || condition == SpecialCondition.PARALYZED) {
             pokemon.getConditions().remove(SpecialCondition.ASLEEP);
             pokemon.getConditions().remove(SpecialCondition.CONFUSED);
@@ -78,20 +87,40 @@ public class StatusEffectManager {
             return;
         }
 
-        if (requiresCoinFlip(effectText) && !coinFlipper.flipCoin()) {
-            return;
+        if (requiresCoinFlip(effectText)) {
+            boolean isHeads = coinFlipper.flipCoin();
+            context.getEvents().add(new GameEvent("COIN_FLIP", "Attack effect flip: " + (isHeads ? "HEADS" : "TAILS"), context.getAttackerPlayer().getUserId()));
+            if (!isHeads) {
+                return;
+            }
         }
 
         if (affectsBothActivePokemon(effectText)) {
-            applyConditionIfPresent(context.getActiveAttacker(), condition);
+            applyConditionIfPresent(context.getAttackerPlayer(), context.getActiveAttacker(), condition);
         }
-        applyConditionIfPresent(context.getActiveDefender(), condition);
+        applyConditionIfPresent(context.getDefenderPlayer(), context.getActiveDefender(), condition);
     }
 
-    private void applyConditionIfPresent(PokemonInPlay pokemon, SpecialCondition condition) {
-        if (pokemon != null) {
-            applyCondition(pokemon, condition);
+    private void applyConditionIfPresent(PlayerState player, PokemonInPlay pokemon, SpecialCondition condition) {
+        if (pokemon != null && !pokemon.isImmuneToAttacks()) {
+            applyCondition(player, pokemon, condition);
         }
+    }
+
+    private boolean hasSweetVeilActive(PlayerState player, PokemonInPlay pokemon) {
+        if (player == null || pokemon == null) {
+            return false;
+        }
+        boolean hasFairyEnergy = pokemon.getAttachedEnergies().stream()
+                .anyMatch(energy -> energy.getCardDefinition() != null
+                        && energy.getCardDefinition().getSupertype() == ar.edu.utn.frc.tup.piii.enums.CardSupertype.ENERGY
+                        && energy.getCardDefinition().getEnergyType() == ar.edu.utn.frc.tup.piii.enums.EnergyType.FAIRY);
+        if (!hasFairyEnergy) {
+            return false;
+        }
+        return player.getActivePokemon() != null && "Slurpuff".equalsIgnoreCase(player.getActivePokemon().getBaseCard().getCardDefinition().getName())
+                || player.getBench().stream().anyMatch(p -> p.getBaseCard() != null && p.getBaseCard().getCardDefinition() != null
+                        && "Slurpuff".equalsIgnoreCase(p.getBaseCard().getCardDefinition().getName()));
     }
 
     private boolean affectsBothActivePokemon(String effectText) {
@@ -138,6 +167,7 @@ public class StatusEffectManager {
 
         if (attacker.getConditions().contains(SpecialCondition.CONFUSED)) {
             boolean isHeads = coinFlipper.flipCoin();
+            context.getEvents().add(new GameEvent("COIN_FLIP", "Confusion flip: " + (isHeads ? "HEADS" : "TAILS"), context.getAttackerPlayer().getUserId()));
             if (!isHeads) {
                 // TAILS -> Attack fails, attacker receives 3 damage counters, turn ends.
                 context.setAttackFailed(true);

@@ -10,3 +10,231 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Drag and Drop Hover Visual Highlights */
+.drag-hover-active {
+  border-color: var(--color-neon-emerald) !important;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.6) !important;
+  transform: scale(1.05);
+}
+
+.drag-hover-bench {
+  border-color: var(--color-cyber-indigo) !important;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.6) !important;
+  transform: scale(1.05);
+}
+
+.drag-hover-board {
+  background-color: rgba(99, 102, 241, 0.05) !important;
+  border-color: rgba(99, 102, 241, 0.2) !important;
+  box-shadow: inset 0 0 30px rgba(99, 102, 241, 0.1) !important;
+}
+
+/* --- Evolution Animation System (Simple & GPU-Accelerated) --- */
+.evolution-active {
+  animation: evolve-simple 1.2s ease-in-out forwards;
+  position: relative;
+  z-index: 50 !important;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.evolution-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 211, 238, 0.45); /* Cyan overlay flash */
+  border-radius: inherit;
+  pointer-events: none;
+  animation: evolve-flash 1.2s ease-in-out forwards;
+  will-change: opacity;
+}
+
+@keyframes evolve-simple {
+  0% { transform: scale(1) rotateY(0deg); }
+  50% { transform: scale(1.12) rotateY(180deg); }
+  100% { transform: scale(1) rotateY(360deg); }
+}
+
+@keyframes evolve-flash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.7; }
+}
+
+/* --- Knockout Animation System (Simple & Fall Effect - GPU-Accelerated) --- */
+/* Outer frame: a solid red border/glow that stays fully visible for the whole
+   900ms, independent of the falling card's opacity. The card image itself
+   (.knockout-active below) fades out as it falls, so without this frame the
+   "something died here" cue fades out with it and can read as barely visible. */
+.knockout-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  border: 3px solid var(--color-crimson-laser);
+  animation: knockout-border-pulse 0.9s ease-out forwards;
+}
+
+.knockout-active {
+  animation: knockout-card 0.9s cubic-bezier(.25, .8, .25, 1) forwards;
+  will-change: transform, opacity;
+  position: relative;
+}
+
+.knockout-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(239, 68, 68, 0.55); /* Red overlay tint */
+  border-radius: inherit;
+  pointer-events: none;
+  animation: knockout-red 0.9s ease-out forwards;
+  will-change: opacity;
+}
+
+@keyframes knockout-card {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0);
+  }
+  30% {
+    opacity: 0.9;
+    transform: scale(1.04) translateY(-4px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(35px) rotate(12deg);
+  }
+}
+
+@keyframes knockout-red {
+  0% { opacity: 0; }
+  30% { opacity: 0.7; }
+  100% { opacity: 0.7; }
+}
+
+@keyframes knockout-border-pulse {
+  0% {
+    border-color: rgba(239, 68, 68, 0.9);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.9), inset 0 0 0 0 rgba(239, 68, 68, 0.6);
+  }
+  40% {
+    border-color: #ef4444;
+    box-shadow: 0 0 20px 4px rgba(239, 68, 68, 0.9), inset 0 0 16px rgba(239, 68, 68, 0.6);
+  }
+  100% {
+    border-color: rgba(239, 68, 68, 0.5);
+    box-shadow: 0 0 8px 2px rgba(239, 68, 68, 0.4), inset 0 0 8px rgba(239, 68, 68, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knockout-frame,
+  .knockout-active,
+  .knockout-active::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* With near-zero animation duration the border would otherwise vanish before
+     it's perceivable — pin it to its most visible state so reduced-motion users
+     still get a clear (just static, non-pulsing) KO indicator. */
+  .knockout-frame {
+    border-color: #ef4444;
+    box-shadow: 0 0 12px 2px rgba(239, 68, 68, 0.7);
+  }
+}
+
+.playmat-container {
+  background-image: radial-gradient(circle at center, rgba(10, 15, 30, 0.15) 0%, rgba(5, 7, 15, 0.55) 100%), url('/Battle-Arena-Background.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 1rem;
+}
+
+.text-shadow-sm {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.text-shadow-md {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Height-based responsiveness for short viewports (Zoom or small screens) --- */
+@media (max-height: 800px) {
+  .playmat-container {
+    gap: 0.35rem !important;
+  }
+
+  section[aria-label="Opponent's Field"],
+  section[aria-label="My Field"] {
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+  }
+
+  .active-pokemon-slot {
+    width: 3.5rem !important; /* 56px instead of 80px */
+  }
+
+  .bench-pokemon-slot {
+    max-width: 44px !important; /* 44px instead of 62px */
+  }
+
+  section[aria-label$="Prizes"] .grid > div {
+    width: 1.5rem !important; /* 24px instead of 32px */
+  }
+
+  section[aria-label$="Deck and Discard"] .aspect-\[2\.5\/3\.5\] {
+    width: 2rem !important; /* 32px instead of 44px */
+  }
+
+  .hand-card-item {
+    width: 3.5rem !important; /* 56px instead of 72px */
+  }
+
+  section[aria-label="Your Hand"] {
+    padding: 0.25rem 0.5rem !important;
+  }
+}
+
+@media (max-height: 640px) {
+  .playmat-container {
+    gap: 0.15rem !important;
+  }
+
+  section[aria-label="Opponent's Field"],
+  section[aria-label="My Field"] {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+  }
+
+  .active-pokemon-slot {
+    width: 3rem !important; /* 48px */
+  }
+
+  .bench-pokemon-slot {
+    max-width: 36px !important;
+  }
+
+  section[aria-label$="Prizes"] .grid > div {
+    width: 1.25rem !important; /* 20px */
+  }
+
+  section[aria-label$="Deck and Discard"] .aspect-\[2\.5\/3\.5\] {
+    width: 1.75rem !important; /* 28px */
+  }
+
+  .hand-card-item {
+    width: 2.75rem !important; /* 44px */
+  }
+
+  span.uppercase.tracking-widest,
+  span.text-\[8px\].font-mono,
+  span.text-\[10px\].font-mono {
+    display: none !important;
+  }
+
+  header.border-b {
+    padding-bottom: 0.15rem !important;
+  }
+}

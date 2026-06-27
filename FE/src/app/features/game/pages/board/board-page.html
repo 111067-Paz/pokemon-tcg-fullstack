@@ -1,83 +1,61 @@
-<div class="h-screen bg-void text-slate-100 flex flex-col font-sans overflow-hidden" [class.shake-screen]="shakeScreen()">
+<div class="h-screen bg-transparent text-slate-100 flex flex-col font-sans overflow-hidden" [class.shake-screen]="shakeScreen()">
   <!-- Encabezado de control e información de turno (Action Bar) -->
   <header role="banner" class="border-b border-white/8 bg-glass-navy/30 backdrop-blur-md shrink-0 z-30">
-    <app-action-bar (openRetreat)="openRetreatSelection($event)" (openAttackSelection)="openAttackSelectionModal($event)" (openSwitchTargetSelection)="openSwitchTargetSelectionModal($event)"></app-action-bar>
+    <app-action-bar
+      [isLogOpen]="isLogOpen()"
+      [isChatOpen]="isChatOpen()"
+      [hasUnreadMessages]="hasUnreadMessages()"
+      (toggleLog)="toggleLog()"
+      (toggleChat)="toggleChat()"
+      (openRetreat)="openRetreatSelection($event)"
+      (openAttackSelection)="openAttackSelectionModal($event)"
+      (openSwitchTargetSelection)="openSwitchTargetSelectionModal($event)"
+      (openAbilitySelection)="openAbilityTargetSelection($event.pokemonId, $event.abilityIndex, $event.abilityName)"
+    ></app-action-bar>
   </header>
 
   <!-- Contenedor del Tablero Principal -->
   <!-- Contenedor del Tablero Principal (Pantalla Completa) -->
   <main class="flex-1 min-h-0 w-full max-w-full mx-auto px-2 py-2 sm:px-4 sm:py-3 relative overflow-hidden flex">
-    
+
     <!-- Zona de Juego Izquierda (Ahora ocupa 100% de la pantalla) -->
     <section aria-label="Zona de Juego" class="flex-1 flex flex-col min-h-0 overflow-hidden">
-      @if (showStartAnimation() && gameState().coinFlipResult) {
+      @if (showStartAnimation() && gameState().coinFlipResult && matchStatus() === 'ACTIVE' && battleStarted()) {
         <!-- Animación de moneda inicial al comenzar -->
         <div class="flex-1 flex flex-col items-center justify-center bg-void/50 backdrop-blur-md p-6 z-20">
           <h3 class="font-outfit font-bold text-sm text-slate-200 uppercase tracking-wider mb-2">Initial Coin Flip</h3>
-          <app-coin-flip [result]="gameState().coinFlipResult" (continue)="onStartAnimationContinue()"></app-coin-flip>
+          <app-coin-flip [result]="gameState().coinFlipResult" [startsFirst]="gameState().currentPlayerId === myPlayerId()" (continue)="onStartAnimationContinue()"></app-coin-flip>
         </div>
-      } @else if (matchStatus() === 'SETUP') {
-        <!-- Flujo inicial de preparación -->
-        <app-setup-arena class="flex-1 flex flex-col min-h-0"></app-setup-arena>
-      } @else {
+      } @else if (matchStatus() === 'ACTIVE' && battleStarted()) {
         <!-- Mesa de combate activa -->
-        <app-battle-arena class="flex-1 flex flex-col min-h-0"></app-battle-arena>
+        <app-battle-arena
+          class="flex-1 flex flex-col min-h-0"
+          [isLogOpen]="isLogOpen()"
+          [isChatOpen]="isChatOpen()"
+          (onAttack)="openAttackSelectionFromZoom(null)"
+          (onRetreat)="openRetreatSelectionFromZoom(null)"
+          (onUseAbility)="handleAbilityFabClick()"
+          (openPromotion)="openPromotionSelector()"
+        ></app-battle-arena>
+       
+      } @else {
+        <!-- Flujo inicial de preparación -->
+        <app-setup-arena class="flex-1 flex flex-col min-h-0" (startGame)="onStartGameConfirmed()"></app-setup-arena>
       }
     </section>
 
-    <!-- BARRA DE BOTONES FLOTANTES (FABS) LATERALES -->
-    <div class="fixed right-4 top-28 flex flex-col gap-3 z-50" role="region" aria-label="Controles del Panel Lateral">
-      <!-- Botón de Logs -->
-      <button 
-        type="button"
-        (click)="toggleLog()"
-        [class.text-cyan-400]="isLogOpen()"
-        [class.shadow-cyan-glow]="isLogOpen()"
-        [ngClass]="{
-          'border-cyan-400/40': isLogOpen(),
-          'bg-cyan-950/20': isLogOpen()
-        }"
-        class="h-10 w-10 rounded-full bg-glass-navy/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 hover:shadow-cyan-glow transition-all duration-300 cursor-pointer"
-        title="Show/Hide Match Logs"
-        aria-label="Match Logs"
-        [aria-expanded]="isLogOpen()"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
-        </svg>
-      </button>
 
-      <!-- Botón de Chat -->
-      <button 
-        type="button"
-        (click)="toggleChat()"
-        [class.text-electric-purple]="isChatOpen()"
-        [class.shadow-purple-glow]="isChatOpen()"
-        [ngClass]="{
-          'border-electric-purple/40': isChatOpen(),
-          'bg-electric-purple/20': isChatOpen()
-        }"
-        class="h-10 w-10 rounded-full bg-glass-navy/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-electric-purple hover:border-electric-purple/50 hover:shadow-purple-glow transition-all duration-300 cursor-pointer"
-        title="Show/Hide Match Chat"
-        aria-label="Match Chat"
-        [aria-expanded]="isChatOpen()"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-1.923 2.024 10.395 10.395 0 0 0 4.1-1.395c.607.257 1.285.396 1.964.396Z" />
-        </svg>
-      </button>
-    </div>
 
     <!-- PANELES DE SUPERPOSICIÓN FLOTANTES (OVERLAYS) -->
 
     <!-- Panel 1: Registro de Partida (Logs) -->
     @if (isLogOpen()) {
-      <div 
+      <div
         [ngClass]="{
-          'right-[368px]': isChatOpen(),
-          'right-16': !isChatOpen()
+          'right-[304px]': isChatOpen(),
+          'right-4': !isChatOpen()
         }"
-        class="fixed top-20 bottom-4 w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 transition-all duration-300 animate-fade-in"
+        class="fixed top-20 bottom-4 w-64 lg:w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 transition-all duration-300 animate-fade-in"
       >
         <header class="px-5 py-4 border-b border-white/8 flex items-center justify-between bg-void/40 shrink-0">
           <h2 class="font-outfit font-bold text-xs tracking-wide text-slate-200 uppercase">
@@ -86,35 +64,26 @@
           <span class="inline-flex h-1.5 w-1.5 rounded-full bg-neon-emerald" aria-hidden="true"></span>
         </header>
 
-        <section role="log" aria-live="polite" class="flex-1 overflow-y-auto p-4 space-y-4 font-mono text-[10px] text-slate-400">
-          <div class="p-2 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:00</time>
-            <p>Connection established with the Match room.</p>
-          </div>
-          <div class="p-2 rounded bg-white/5 border border-white/5">
-            <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:02</time>
-            <p>Waiting for both players to get ready...</p>
-          </div>
-          @if (gameState().coinFlipResult; as coin) {
-            <div class="p-2 rounded bg-white/5 border border-white/5">
-              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:10</time>
-              <p class="text-vibrant-amber">Coin flip resolved: {{ coin === 'HEADS' ? 'HEADS' : 'TAILS' }}</p>
+        <section #logsContainer role="log" aria-live="polite" class="flex-1 overflow-y-auto p-4 space-y-2.5 font-mono text-[10px] text-slate-400 scroll-smooth">
+          @for (log of matchLogs(); track log.id) {
+            <div class="p-2 rounded bg-white/3 border border-white/5 shadow-inner">
+              <time class="text-cyber-indigo text-[9px] block mb-0.5">{{ log.timestamp }}</time>
+              <p
+                [class.text-vibrant-amber]="log.type === 'COIN_FLIP' || log.type === 'MULLIGAN'"
+                [class.text-neon-emerald]="log.type === 'GAME_SETUP_FINALIZED' || log.type === 'GAME_FINISHED' || log.type === 'ABILITY_USED'"
+                [class.text-crimson-laser]="log.type === 'ATTACK_RESOLVED' || log.type === 'DAMAGE_APPLIED' || log.type === 'ATTACK_FAILED' || log.type === 'ABILITY_FAILED'"
+                [class.text-slate-200]="log.type === 'TURN_ENDED' || log.type === 'PHASE_CHANGED'"
+                class="leading-relaxed break-words text-slate-300"
+              >
+                {{ log.message }}
+              </p>
             </div>
-          }
-          @if (gameState().mulligansCount.player > 0 || gameState().mulligansCount.opponent > 0) {
-            <div class="p-2 rounded bg-white/5 border border-white/5">
-              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:45:15</time>
-              <p class="text-crimson-laser">Registered Mulligans:</p>
-              <ul class="list-disc pl-3 mt-1 space-y-0.5 text-[9px]">
-                <li>You: {{ gameState().mulligansCount.player }}</li>
-                <li>Opponent: {{ gameState().mulligansCount.opponent }}</li>
-              </ul>
-            </div>
-          }
-          @if (gameState().status === 'ACTIVE') {
-            <div class="p-2 rounded bg-white/5 border border-white/5">
-              <time class="text-cyber-indigo text-[9px] block mb-0.5">20:46:00</time>
-              <p class="text-neon-emerald">Match started. Good luck!</p>
+          } @empty {
+            <div class="h-full flex flex-col items-center justify-center text-slate-500 text-[11px] italic gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 opacity-40">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 0a9 9 0 1 1 18 0 9 9 0 0 1-18 0Z" />
+              </svg>
+              <span>No logs recorded yet.</span>
             </div>
           }
         </section>
@@ -123,53 +92,62 @@
 
     <!-- Panel 2: Chat de Jugadores -->
     @if (isChatOpen()) {
-      <div class="fixed right-16 top-20 bottom-4 w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 animate-fade-in">
+      <div class="fixed right-4 top-20 bottom-4 w-64 lg:w-72 bg-glass-navy/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-40 animate-fade-in">
         <header class="px-5 py-4 border-b border-white/8 flex items-center justify-between bg-void/40 shrink-0">
           <h2 class="font-outfit font-bold text-xs tracking-wide text-slate-200 uppercase">
-            Chat (Placeholder)
+            Match Chat
           </h2>
-          <span class="text-[9px] text-slate-500 font-mono">ONLINE</span>
+          <span class="inline-flex items-center gap-1 text-[9px] font-mono text-neon-emerald">
+            <span class="h-1.5 w-1.5 rounded-full bg-neon-emerald animate-pulse"></span>
+            LIVE
+          </span>
         </header>
 
         <!-- Mensajes del Chat -->
-        <section class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
-          <div class="flex flex-col gap-0.5">
-            <span class="font-outfit font-bold text-[10px] text-cyber-indigo">Tomas (You)</span>
-            <div class="bg-cyber-indigo/10 border border-cyber-indigo/20 rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight">
-              Hey! Ready to lose? 😂
+        <section #chatMessagesContainer class="flex-1 overflow-y-auto p-4 space-y-3 text-xs scroll-smooth">
+          @for (msg of chatMessages(); track msg.id) {
+            <div class="flex flex-col gap-0.5" [class.items-end]="msg.senderId !== myPlayerId()">
+              <span class="font-outfit font-bold text-[10px]" [class.text-cyber-indigo]="msg.senderId === myPlayerId()" [class.text-electric-purple]="msg.senderId !== myPlayerId()">
+                {{ msg.senderName }} @if (msg.senderId === myPlayerId()) { (You) }
+              </span>
+              <div
+                [ngClass]="msg.senderId === myPlayerId()
+                  ? 'bg-cyber-indigo/10 border-cyber-indigo/20'
+                  : 'bg-electric-purple/10 border-electric-purple/20'"
+                class="border rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight break-words"
+              >
+                {{ msg.content }}
+              </div>
             </div>
-          </div>
-
-          <div class="flex flex-col gap-0.5 items-end">
-            <span class="font-outfit font-bold text-[10px] text-electric-purple">Ash Ketchum</span>
-            <div class="bg-electric-purple/10 border border-electric-purple/20 rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight">
-              I will be the very best Pokémon master! Get ready! ⚡
+          } @empty {
+            <div class="h-full flex flex-col items-center justify-center text-slate-500 text-[11px] italic gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 opacity-40">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.625.625 0 1 1-1.25 0 .625.625 0 0 1 1.25 0Zm0 0H8.25m4.125 0a.625.625 0 1 1-1.25 0 .625.625 0 0 1 1.25 0Zm0 0H12m4.125 0a.625.625 0 1 1-1.25 0 .625.625 0 0 1 1.25 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+              </svg>
+              <span>No messages yet. Say hello!</span>
             </div>
-          </div>
-
-          <div class="flex flex-col gap-0.5">
-            <span class="font-outfit font-bold text-[10px] text-cyber-indigo">Tomas (You)</span>
-            <div class="bg-cyber-indigo/10 border border-cyber-indigo/20 rounded-lg p-2 text-slate-200 max-w-[90%] text-[11px] leading-tight">
-              Haha, bring it on!
-            </div>
-          </div>
+          }
         </section>
 
         <!-- Caja de Texto del Chat -->
         <footer class="p-3 border-t border-white/8 bg-void/20 flex gap-2 shrink-0">
           <label for="chat-message-input" class="sr-only">Type a chat message</label>
-          <input 
+          <input
+            #chatInput
             id="chat-message-input"
-            type="text" 
-            placeholder="Message..." 
-            disabled
-            class="flex-1 bg-void/50 border border-white/8 rounded-lg px-2.5 py-1.5 text-xs text-slate-500 focus:outline-none cursor-not-allowed"
+            type="text"
+            placeholder="Message (max 50 chars)..."
+            maxlength="50"
+            [disabled]="!isConnected()"
+            (keyup.enter)="sendChatMessage(chatInput.value); chatInput.value = ''"
+            class="flex-1 bg-void/50 border border-white/8 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyber-indigo transition-colors placeholder:text-slate-500 disabled:opacity-40 disabled:cursor-not-allowed"
           />
-          <button 
-            type="button" 
-            disabled 
+          <button
+            type="button"
+            [disabled]="!isConnected()"
+            (click)="sendChatMessage(chatInput.value); chatInput.value = ''"
             aria-label="Send message"
-            class="p-1.5 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white/50 cursor-not-allowed text-xs flex items-center justify-center shrink-0"
+            class="p-1.5 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white hover:opacity-90 active:scale-95 disabled:opacity-30 disabled:pointer-events-none text-xs flex items-center justify-center shrink-0 transition-all cursor-pointer"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
@@ -183,19 +161,19 @@
 
   <!-- CAPA DE ZOOM DETALLADO DE CARTA (GLOBAL) -->
   @if (gameStateService.zoomedCard(); as card) {
-    <div 
+    <div
       (click)="gameStateService.closeZoom()"
       class="fixed inset-0 bg-void/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-fade-in cursor-pointer"
       role="dialog"
       aria-modal="true"
       aria-label="Card Preview"
     >
-      <div 
+      <div
         (click)="$event.stopPropagation()"
         class="bg-glass-navy/95 border border-white/10 rounded-2xl p-6 max-w-[280px] sm:max-w-xs w-full shadow-2xl flex flex-col items-center gap-4 relative animate-scale-up cursor-default"
       >
         <!-- Botón de Cerrar -->
-        <button 
+        <button
           type="button"
           (click)="gameStateService.closeZoom()"
           class="absolute top-3 right-3 h-7 w-7 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-200 cursor-pointer"
@@ -239,7 +217,7 @@
             @if (isCardInHand(card.id)) {
               <!-- If Basic Pokemon: Play to Bench -->
               @if (card.supertype === 'Pokémon' && card.subtypes.includes('Basic')) {
-                <button 
+                <button
                   type="button"
                   (click)="playBasicPokemonToBench(card)"
                   class="w-full py-2 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all cursor-pointer text-center"
@@ -249,7 +227,7 @@
               }
               <!-- If Energy: Attach to Active -->
               @if (card.supertype === 'Energy') {
-                <button 
+                <button
                   type="button"
                   [disabled]="!gameState().turnFlags.canAttachEnergy"
                   (click)="attachEnergyToActive(card)"
@@ -260,7 +238,7 @@
               }
               <!-- If Trainer: Play Trainer -->
               @if (card.supertype === 'Trainer') {
-                <button 
+                <button
                   type="button"
                   [disabled]="!gameState().turnFlags.canPlayTrainer"
                   (click)="playTrainerCard(card)"
@@ -271,7 +249,7 @@
               }
             }
             @if (isCardOnBench(card.id)) {
-              <button 
+              <button
                 type="button"
                 [disabled]="gameState().player.active ? !gameState().turnFlags.canRetreat : false"
                 (click)="retreatToBenchPokemon(card)"
@@ -280,6 +258,21 @@
                 Promover a Activo / Retirar (Promote to Active / Retreat)
               </button>
             }
+
+            @if (isCardInPlay(card.id) && card.abilities && card.abilities.length > 0) {
+              @for (ab of card.abilities; track ab.name; let idx = $index) {
+                @if (ab.optional === true || (ab.optional === undefined && (ab.effectText ?? '').toLowerCase().includes('you may'))) {
+                  <button 
+                    type="button"
+                    [disabled]="!gameState().turnFlags.canUseAbility"
+                    (click)="useAbilityFromCard(card.id, idx, ab.name)"
+                    class="w-full py-2 bg-gradient-to-r from-teal-600 to-emerald-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-98 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
+                  >
+                    Usar Habilidad: {{ ab.name }}
+                  </button>
+                }
+              }
+            }
           </div>
         }
       </div>
@@ -287,11 +280,11 @@
   }
 
   <!-- Trainer Target Selection Modal -->
-  <app-modal 
-    [isOpen]="isTrainerTargetOpen()" 
-    [title]="trainerTargetTitle()" 
-    [closeOnBackdropClick]="true" 
-    [closeOnEscape]="true" 
+  <app-modal
+    [isOpen]="isTrainerTargetOpen()"
+    [title]="trainerTargetTitle()"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
     (close)="closeTrainerTargetSelection()"
   >
     <div class="flex flex-col gap-3">
@@ -300,15 +293,15 @@
       </p>
 
       @for (option of trainerTargetOptions(); track option.uuid) {
-        <button 
+        <button
           type="button"
           (click)="selectTrainerTarget(option.uuid)"
           class="w-full p-4 rounded-xl border border-white/8 hover:border-purple-500/30 bg-white/3 hover:bg-purple-500/5 text-left flex items-center justify-between group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500"
         >
           <div class="flex items-center gap-3">
-            <img 
-              [src]="option.imageUrlSmall" 
-              [alt]="option.name" 
+            <img
+              [src]="option.imageUrlSmall"
+              [alt]="option.name"
               class="w-10 h-14 object-contain rounded-md"
             />
             <div>
@@ -334,11 +327,11 @@
   </app-modal>
 
   <!-- Promote/Retreat Pokémon Selection Modal -->
-  <app-modal 
-    [isOpen]="isRetreatSelectionOpen()" 
-    title="SELECT POKEMON TO PROMOTE" 
-    [closeOnBackdropClick]="true" 
-    [closeOnEscape]="true" 
+  <app-modal
+    [isOpen]="isRetreatSelectionOpen()"
+    title="SELECT POKEMON TO PROMOTE"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
     (close)="closeRetreatSelection()"
   >
     <div class="flex flex-col gap-3">
@@ -347,15 +340,15 @@
       </p>
 
       @for (benchPk of availableBenchPokemon(); track benchPk.uuid) {
-        <button 
+        <button
           type="button"
           (click)="selectRetreatTarget(benchPk)"
           class="w-full p-4 rounded-xl border border-white/8 hover:border-pink-500/30 bg-white/3 hover:bg-pink-500/5 text-left flex items-center justify-between group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-pink-500"
         >
           <div class="flex items-center gap-3">
-            <img 
-              [src]="benchPk.card.imageUrlSmall" 
-              [alt]="benchPk.card.name" 
+            <img
+              [src]="benchPk.card.imageUrlSmall"
+              [alt]="benchPk.card.name"
               class="w-10 h-14 object-contain rounded-md"
             />
             <div>
@@ -372,6 +365,54 @@
           </svg>
         </button>
       }
+    </div>
+  </app-modal>
+
+  <!-- Active Pokémon Promotion Selection Modal -->
+  <app-modal 
+    [isOpen]="isPromotionSelectorOpen()" 
+    title="SELECT YOUR NEW ACTIVE POKEMON" 
+    customClass="max-w-4xl"
+    [closeOnBackdropClick]="false" 
+    [closeOnEscape]="false"
+  >
+    <div class="flex flex-col gap-5">
+      <p class="text-xs text-slate-400 font-sans">
+        Your Active Pokémon was knocked out. Choose a Pokémon from your bench to promote to the active slot:
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-6 py-2">
+        @for (benchPk of gameState().player.bench; track benchPk?.uuid ?? $index) {
+          @if (benchPk) {
+            <div class="w-56 p-4 rounded-xl border bg-slate-900/60 border-white/8 hover:border-emerald-500/40 hover:shadow-emerald-500/10 hover:shadow-md transition-all duration-300 flex flex-col items-center justify-between gap-4 group">
+              <div class="w-full flex justify-between items-center px-0.5">
+                <span class="font-outfit font-bold text-xs text-slate-100 group-hover:text-emerald-400 transition-colors truncate max-w-[110px]">
+                  {{ benchPk.card.name }}
+                </span>
+                <span class="text-[10px] font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                  {{ currentHp(benchPk) }} / {{ benchPk.card.hp }} HP
+                </span>
+              </div>
+              
+              <div class="relative w-36 h-48 flex items-center justify-center bg-slate-950/40 rounded-lg p-1.5 border border-white/5 group-hover:border-emerald-500/20 transition-colors">
+                <img 
+                  [src]="benchPk.card.imageUrlSmall" 
+                  [alt]="benchPk.card.name" 
+                  class="w-full h-full object-contain rounded-md filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)] transform group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+
+              <button 
+                type="button"
+                (click)="selectPromotionTarget(benchPk)"
+                class="w-full py-2 px-3 rounded-lg font-outfit text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 hover:shadow-indigo-500/20 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                SELECT AS ACTIVE
+              </button>
+            </div>
+          }
+        }
+      </div>
     </div>
   </app-modal>
 
@@ -394,9 +435,34 @@
             <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
               {{ option.name }}
             </span>
-            <span class="block text-[10px] font-mono text-slate-400 mt-0.5">
-              Damage: {{ option.damage }} @if (option.cost) { | Cost: {{ option.cost }} }
-            </span>
+            <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400 mt-1">
+              <span>Damage: <strong class="text-slate-200">{{ option.damage }}</strong></span>
+              @if (option.cost && option.cost.length > 0) {
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-500">Cost:</span>
+                <div class="flex gap-1">
+                  @for (energy of option.cost; track $index) {
+                    <span 
+                      class="h-5 w-5 rounded-full border border-white/20 flex items-center justify-center text-[10px] text-white font-bold shadow-md"
+                      [class.bg-green-600]="energy === 'Grass' || energy === 'GRASS'"
+                      [class.bg-red-500]="energy === 'Fire' || energy === 'FIRE'"
+                      [class.bg-blue-500]="energy === 'Water' || energy === 'WATER'"
+                      [class.bg-yellow-400]="energy === 'Lightning' || energy === 'LIGHTNING'"
+                      [class.text-black]="energy === 'Lightning' || energy === 'LIGHTNING' || energy === 'Colorless' || energy === 'COLORLESS'"
+                      [class.bg-purple-600]="energy === 'Psychic' || energy === 'PSYCHIC'"
+                      [class.bg-amber-800]="energy === 'Fighting' || energy === 'FIGHTING'"
+                      [class.bg-slate-800]="energy === 'Darkness' || energy === 'DARKNESS'"
+                      [class.bg-zinc-400]="energy === 'Metal' || energy === 'METAL'"
+                      [class.bg-pink-400]="energy === 'Fairy' || energy === 'FAIRY'"
+                      [class.bg-slate-300]="energy === 'Colorless' || energy === 'COLORLESS'"
+                      [title]="energy"
+                    >
+                      {{ energy === 'Colorless' || energy === 'COLORLESS' ? 'C' : energy[0] }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
           </div>
           <svg class="w-5 h-5 text-slate-500 group-hover:text-amber-400 transform group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -448,9 +514,292 @@
     </div>
   </app-modal>
 
+  <!-- Torment Attack Selection Modal -->
+  <app-modal
+    [isOpen]="isTormentSelectionOpen()"
+    title="SELECT OPPONENT'S ATTACK TO DISABLE"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeTormentSelection()"
+  >
+    <div class="flex flex-col gap-3">
+      <p class="text-xs text-slate-400 font-sans mb-2">
+        Choose one of the opponent's Active Pokémon's attacks to disable for their next turn:
+      </p>
+      @for (option of tormentOptions(); track option.index) {
+        <button
+          type="button"
+          (click)="selectTormentOption(option.index)"
+          class="w-full p-4 rounded-xl border border-white/8 hover:border-amber-500/30 bg-white/3 hover:bg-amber-500/5 text-left flex items-center justify-between group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500"
+        >
+          <div>
+            <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
+              {{ option.name }}
+            </span>
+          </div>
+          <svg class="w-5 h-5 text-slate-500 group-hover:text-amber-400 transform group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      }
+    </div>
+  </app-modal>
+
+  <!-- Charge Dash Optional Boost Modal -->
+  <app-modal
+    [isOpen]="isChargeDashPromptOpen()"
+    title="USE CHARGE DASH OPTIONAL BOOST?"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeChargeDashPrompt()"
+  >
+    <div class="flex flex-col gap-4 text-center p-2">
+      <p class="text-sm text-slate-300 font-sans">
+        Would you like to do <strong class="text-amber-400">20 more damage</strong>?<br/>
+        <span class="text-xs text-red-400">(If you do, this Pokémon will deal 20 damage to itself)</span>
+      </p>
+      <div class="flex gap-3 justify-center mt-2">
+        <button
+          type="button"
+          (click)="selectChargeDashOption(true)"
+          class="px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold font-outfit transition-all duration-150 cursor-pointer"
+        >
+          Yes (+20 Damage)
+        </button>
+        <button
+          type="button"
+          (click)="selectChargeDashOption(false)"
+          class="px-6 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold font-outfit border border-white/10 transition-all duration-150 cursor-pointer"
+        >
+          No (Normal Damage)
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
+  <!-- Magma Mantle Optional Boost Modal -->
+  <app-modal
+    [isOpen]="isMagmaMantlePromptOpen()"
+    title="DISCARD TOP CARD FOR MAGMA MANTLE?"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeMagmaMantlePrompt()"
+  >
+    <div class="flex flex-col gap-4 text-center p-2">
+      <p class="text-sm text-slate-300 font-sans">
+        Would you like to discard the top card of your deck?<br/>
+        <span class="text-xs text-amber-400">(If it is a Fire Energy card, this attack does 50 more damage!)</span>
+      </p>
+      <div class="flex gap-3 justify-center mt-2">
+        <button
+          type="button"
+          (click)="selectMagmaMantleOption(true)"
+          class="px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold font-outfit transition-all duration-150 cursor-pointer"
+        >
+          Yes (Discard)
+        </button>
+        <button
+          type="button"
+          (click)="selectMagmaMantleOption(false)"
+          class="px-6 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold font-outfit border border-white/10 transition-all duration-150 cursor-pointer"
+        >
+          No (Normal Attack)
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
+  <!-- Multi-target Selection Modal -->
+  <app-modal
+    [isOpen]="isMultiTargetSelectionOpen()"
+    [title]="multiTargetTitle()"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="closeMultiTargetSelection()"
+  >
+    <div class="flex flex-col gap-3">
+      @if (multiTargetTitle().includes('SEAFARING')) {
+        <div class="flex items-center gap-2 p-3 bg-blue-500/10 border border-blue-500/30 rounded-xl mb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"></span>
+          <span class="text-xs font-outfit font-medium text-blue-300">
+            Water Energies in Discard Pile: {{ getWaterEnergiesInDiscard() }}
+          </span>
+        </div>
+      }
+
+      <p class="text-xs text-slate-400 font-sans mb-2">
+        {{ multiTargetDescription() }} (Selected: {{ selectedMultiTargetUuids().length }}/{{ multiTargetMaxCount() }})
+      </p>
+
+      <div class="flex flex-col gap-3 max-h-[350px] overflow-y-auto pr-1">
+        @for (benchPk of multiTargetOptions(); track benchPk.uuid) {
+          <button
+            type="button"
+            (click)="toggleMultiTargetSelection(benchPk.uuid)"
+            class="w-full p-4 rounded-xl border transition-all duration-200 cursor-pointer focus:outline-none flex items-center justify-between group"
+            [ngClass]="selectedMultiTargetUuids().includes(benchPk.uuid)
+              ? 'border-amber-500 bg-amber-500/5'
+              : 'border-white/8 bg-white/3'"
+          >
+            <div class="flex items-center gap-3">
+              <img
+                [src]="benchPk.card?.imageUrlSmall || ''"
+                [alt]="benchPk.card?.name || ''"
+                class="w-10 h-14 object-contain rounded-md"
+              />
+              <div class="text-left">
+                <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
+                  {{ benchPk.card?.name || '' }}
+                </span>
+                <span class="block text-[10px] font-mono text-slate-400 mt-0.5">
+                  HP: {{ benchPk.card?.hp ?? 'N/A' }} | Damage: {{ (benchPk.damageCounters ?? 0) * 10 }}
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center">
+              @if (selectedMultiTargetUuids().includes(benchPk.uuid)) {
+                <span class="text-amber-500 font-bold font-mono text-xs">✓ SELECTED</span>
+              } @else {
+                <span class="text-slate-500 text-xs">SELECT</span>
+              }
+            </div>
+          </button>
+        }
+      </div>
+
+      <div class="flex justify-end gap-3 mt-4">
+        <button
+          type="button"
+          (click)="closeMultiTargetSelection()"
+          class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-white/10 transition-all cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          (click)="confirmMultiTargetSelection()"
+          [disabled]="selectedMultiTargetUuids().length === 0"
+          class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900 font-bold text-sm transition-all cursor-pointer"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
+  <!-- Ability Target Selection Modal -->
+  <app-modal 
+    [isOpen]="isAbilityTargetSelectionOpen()" 
+    [title]="abilityTargetTitle()" 
+    [closeOnBackdropClick]="true" 
+    [closeOnEscape]="true" 
+    (close)="closeAbilityTargetSelection()"
+  >
+    <div class="flex flex-col gap-3">
+      <p class="text-xs text-slate-400 font-sans mb-2">
+        {{ abilityTargetDescription() }}
+      </p>
+
+      @for (option of abilityTargetOptions(); track option.uuid) {
+        <button 
+          type="button"
+          (click)="selectAbilityTarget(option.uuid)"
+          class="w-full p-4 rounded-xl border border-white/8 hover:border-teal-500/30 bg-white/3 hover:bg-teal-500/5 text-left flex items-center justify-between group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500"
+        >
+          <div class="flex items-center gap-3">
+            <img 
+              [src]="option.imageUrlSmall" 
+              [alt]="option.name" 
+              class="w-10 h-14 object-contain rounded-md"
+            />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="block font-outfit text-sm font-bold text-slate-100 group-hover:text-teal-300 transition-colors">
+                  {{ option.name }}
+                </span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/8 text-slate-400 font-mono uppercase">
+                  {{ option.type }}
+                </span>
+              </div>
+              <span class="block text-[10px] font-mono text-slate-400 mt-0.5">
+                HP: {{ option.hp ?? 'N/A' }} | Damage: {{ (option.damageCounters ?? 0) * 10 }}
+              </span>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-500 group-hover:text-teal-400 transform group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      }
+    </div>
+  </app-modal>
+
+  <!-- Coin flip overlay for attacks (floating side-by-side coin flip results) -->
+  @if (showCoinOverlay() && activeCoins()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-none transition-all duration-300" [class.opacity-0]="!showCoinOverlay()" [class.opacity-100]="showCoinOverlay()">
+      <div class="bg-slate-900/90 backdrop-blur-md border border-white/10 p-6 rounded-2xl shadow-indigo-glow flex flex-col items-center gap-4 animate-scale-up pointer-events-auto max-w-sm">
+        <h4 class="font-outfit font-bold text-xs text-cyber-indigo uppercase tracking-widest animate-pulse">Lanzamiento de Moneda</h4>
+        <div class="flex gap-4 justify-center items-center">
+          @for (coin of activeCoins(); track $index) {
+            <div class="coin-wrapper-small">
+              <div class="coin-small" [class]="coin.animClass">
+                <div class="side-small heads-small flex items-center justify-center rounded-full bg-void shadow-indigo-glow border border-indigo-500/30">
+                  <img src="/CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" />
+                </div>
+                <div class="side-small tails-small flex items-center justify-center rounded-full bg-void shadow-purple-glow border border-purple-500/30">
+                  <img src="/CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" />
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
   <!-- Full-screen transparent canvas for dynamic particle animations -->
   <canvas #particlesCanvas class="absolute inset-0 w-full h-full pointer-events-none z-[100]"></canvas>
 
   <!-- Match result modal (victory/defeat/sudden death) -->
   <app-match-result-modal></app-match-result-modal>
+
+  <!-- Ability Selection Modal (for Pokémon with 2+ abilities) -->
+  <app-modal
+    [isOpen]="isAbilitySelectionOpen()"
+    title="Use Ability"
+    [closeOnBackdropClick]="true"
+    [closeOnEscape]="true"
+    (close)="isAbilitySelectionOpen.set(false)"
+  >
+    <div class="flex flex-col gap-3">
+      <p class="text-xs text-slate-400 font-sans mb-2">
+        Select which ability to use:
+      </p>
+
+      @for (ability of activeAbilities(); track ability.index) {
+        <button
+          type="button"
+          [disabled]="!ability.canUse"
+          (click)="useAbility(ability.index)"
+          class="w-full p-4 rounded-xl border border-electric-purple/20 hover:border-electric-purple/50 bg-electric-purple/5 hover:bg-electric-purple/10 text-left flex flex-col gap-1.5 group transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-electric-purple disabled:opacity-30 disabled:pointer-events-none"
+        >
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-electric-purple shrink-0">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+            </svg>
+            <span class="font-outfit text-sm font-bold text-slate-100 group-hover:text-electric-purple transition-colors">
+              {{ ability.name }}
+            </span>
+            @if (!ability.canUse) {
+              <span class="ml-auto text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/8 text-slate-500 font-mono uppercase">Not available</span>
+            }
+          </div>
+          @if (ability.text) {
+            <p class="text-[10px] font-sans text-slate-400 leading-snug pl-6">{{ ability.text }}</p>
+          }
+        </button>
+      }
+    </div>
+  </app-modal>
+
 </div>
