@@ -106,7 +106,7 @@ class AuthControllerTest {
 
     @Test
     void register_withInvalidPayload_shouldReturnBadRequest() throws Exception {
-        CreateUserRequest request = new CreateUserRequest("", "not-an-email", "short");
+        CreateUserRequest request = new CreateUserRequest("", "not-an-email", "1234");
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
