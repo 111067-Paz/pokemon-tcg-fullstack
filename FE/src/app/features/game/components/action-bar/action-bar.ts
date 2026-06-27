@@ -6,13 +6,12 @@ import { ActionService } from '../../../../core/services/action.service';
 import { WebsocketService } from '../../../../core/services/websocket.service';
 import { AlertService } from '../../../../core/services/alert.service';
 import { NgClass } from '@angular/common';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-action-bar',
   standalone: true,
-  imports: [NgClass, TranslatePipe],
+  imports: [NgClass],
   templateUrl: './action-bar.html',
   styleUrl: './action-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush
