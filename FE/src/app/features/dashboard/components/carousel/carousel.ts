@@ -65,6 +65,17 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
       activeIconColorClass: 'text-neon-pink',
       activeButtonClass: 'bg-gradient-to-r from-neon-pink to-cyber-indigo text-white shadow-pink-glow hover:scale-105 hover:-translate-y-0.5 active:translate-y-0 active:scale-98',
       activeTitleClass: 'text-neon-pink'
+    },
+    {
+      id: 'stats',
+      title: 'Stats & Ranking',
+      subtitle: 'Check the leaderboard and your match history',
+      route: '/stats',
+      activeBorderClass: 'border-vibrant-amber/40 shadow-[0_0_20px_rgba(245,158,11,0.15)] hover:border-vibrant-amber/60 hover:shadow-[0_0_35px_rgba(245,158,11,0.3)] hover:-translate-y-2 hover:scale-[1.04]',
+      activeIconContainerClass: 'border-vibrant-amber/40 bg-vibrant-amber/10 shadow-[0_0_12px_rgba(245,158,11,0.2)]',
+      activeIconColorClass: 'text-vibrant-amber',
+      activeButtonClass: 'bg-gradient-to-r from-vibrant-amber to-orange-600 text-white shadow-[0_4px_15px_rgba(245,158,11,0.4)] hover:scale-105 hover:-translate-y-0.5 active:translate-y-0 active:scale-98',
+      activeTitleClass: 'text-vibrant-amber'
     }
   ]);
 

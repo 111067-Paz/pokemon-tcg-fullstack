@@ -73,6 +73,11 @@ export class NavbarComponent {
       label: 'Lobby',
       route: '/lobby',
       ariaLabel: 'Go to Match Lobby'
+    },
+    {
+      label: 'Stats',
+      route: '/stats',
+      ariaLabel: 'Go to Statistics and Leaderboard'
     }
   ];
 

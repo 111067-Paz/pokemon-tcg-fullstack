@@ -28,6 +28,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'stats',
+    loadComponent: () => import('./features/stats/pages/stats-page/stats-page').then(m => m.StatsPage),
+    canActivate: [authGuard]
+  },
+  {
     path: 'decks',
     component: DeckListComponent,
     canActivate: [authGuard]

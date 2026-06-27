@@ -111,10 +111,10 @@ export class BoardPage implements OnInit {
   readonly shouldPromptPromotion = computed(() => {
     const state = this.gameState();
     if (!state) return false;
-    return state.status === 'ACTIVE' && 
-           state.player && 
+    return state.status === 'ACTIVE' &&
+           state.player &&
            state.phase !== 'DRAW' &&
-           state.player.active === null && 
+           state.player.active === null &&
            state.player.bench.some(p => p !== null);
   });
 
@@ -611,7 +611,6 @@ export class BoardPage implements OnInit {
   // panels are each ~w-64/w-72 wide; having both open at once on a ~768-1024px
   // viewport overlaps the battle board underneath. Keep them mutually
   // exclusive on those viewports instead of stacking side by side.
-
 
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
