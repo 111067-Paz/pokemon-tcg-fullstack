@@ -43,9 +43,11 @@ public class AstonishAttackEffect implements AttackEffectStrategy {
                 Collections.shuffle(deckList);
                 opponent.setDeck(new ArrayDeque<>(deckList));
 
-                String cardName = card.getCardDefinition() != null ? card.getCardDefinition().getName() : "Unknown card";
-                context.getEvents().add(new GameEvent("DECLARE_ATTACK", 
-                        "Astonish chose a random card from opponent's hand: " + cardName + ", which was shuffled back into opponent's deck.", 
+                // RNF-05: never reveal hand contents in the public event — every GameEvent is
+                // broadcast to BOTH players (see WebSocketEventPublisher), so naming the card
+                // here would leak the opponent's hand to the attacker.
+                context.getEvents().add(new GameEvent("DECLARE_ATTACK",
+                        "Astonish shuffled a random card from opponent's hand back into their deck.",
                         context.getAttackerPlayer().getUserId()));
             }
         }

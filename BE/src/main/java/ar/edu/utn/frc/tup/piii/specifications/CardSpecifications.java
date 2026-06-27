@@ -85,6 +85,12 @@ public final class CardSpecifications {
     /**
      * Filter pokemon cards by stage, including EX/MEGA specific criteria.
      *
+     * <p>BASIC/STAGE_1/STAGE_2 match the real evolutionary stage regardless of the
+     * isEx/isMega flags: per XY1 rules, a Basic Pokemon-EX is still a Basic Pokemon
+     * in play, so it must appear under both the Basic filter and the EX filter
+     * (non-exclusive filters, by design). Same logic for Mega: a Mega-EX (e.g.
+     * "M Venusaur-EX") must appear under both the Mega filter and the EX filter.</p>
+     *
      * @param stage the pokemon evolution stage to match
      * @return Specification for the query
      */
@@ -99,10 +105,7 @@ public final class CardSpecifications {
                         isPokemon,
                         criteriaBuilder.or(
                                 matchesStage,
-                                criteriaBuilder.and(
-                                        criteriaBuilder.equal(pokemonPath.get("isEx"), true),
-                                        criteriaBuilder.equal(pokemonPath.get("isMega"), false)
-                                )
+                                criteriaBuilder.equal(pokemonPath.get("isEx"), true)
                         )
                 );
             } else if (stage == PokemonStage.MEGA) {
@@ -114,12 +117,7 @@ public final class CardSpecifications {
                         )
                 );
             } else {
-                return criteriaBuilder.and(
-                        isPokemon,
-                        matchesStage,
-                        criteriaBuilder.equal(pokemonPath.get("isEx"), false),
-                        criteriaBuilder.equal(pokemonPath.get("isMega"), false)
-                );
+                return criteriaBuilder.and(isPokemon, matchesStage);
             }
         };
     }

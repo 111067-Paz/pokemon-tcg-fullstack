@@ -97,8 +97,10 @@
                 }
                 <!-- Knockout Overlay -->
                 @if (knockedOutSlots().get('opponent-bench-' + $index); as imgUrl) {
-                  <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-                    <img [src]="imgUrl" class="w-full h-full object-contain" />
+                  <div class="knockout-frame rounded">
+                    <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+                      <img [src]="imgUrl" class="w-full h-full object-contain" />
+                    </div>
                   </div>
                 }
               </li>
@@ -213,8 +215,10 @@
           }
           <!-- Knockout Overlay -->
           @if (knockedOutSlots().get('opponent-active'); as imgUrl) {
-            <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-              <img [src]="imgUrl" class="w-full h-full object-contain" />
+            <div class="knockout-frame rounded-lg">
+              <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+                <img [src]="imgUrl" class="w-full h-full object-contain" />
+              </div>
             </div>
           }
           </div>
@@ -471,8 +475,10 @@
           }
           <!-- Knockout Overlay -->
           @if (knockedOutSlots().get('player-active'); as imgUrl) {
-            <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-              <img [src]="imgUrl" class="w-full h-full object-contain" />
+            <div class="knockout-frame rounded-lg">
+              <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+                <img [src]="imgUrl" class="w-full h-full object-contain" />
+              </div>
             </div>
           }
           </div>
@@ -534,8 +540,10 @@
                 }
                 <!-- Knockout Overlay -->
                 @if (knockedOutSlots().get('player-bench-' + $index); as imgUrl) {
-                  <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
-                    <img [src]="imgUrl" class="w-full h-full object-contain" />
+                  <div class="knockout-frame rounded">
+                    <div class="absolute inset-0 z-50 pointer-events-none knockout-active">
+                      <img [src]="imgUrl" class="w-full h-full object-contain" />
+                    </div>
                   </div>
                 }
               </li>

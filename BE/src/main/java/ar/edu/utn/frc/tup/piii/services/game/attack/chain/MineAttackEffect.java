@@ -31,8 +31,11 @@ public class MineAttackEffect implements AttackEffectStrategy {
 
         CardInstance topCard = opponent.getDeck().peek();
         if (topCard != null) {
+            // RNF-05: never reveal deck order in the public event — every GameEvent is
+            // broadcast to BOTH players (see WebSocketEventPublisher), so naming the card
+            // here would leak hidden information to the opponent too.
             context.getEvents().add(new GameEvent("ATTACK_EFFECT",
-                    "Mined top card of opponent's deck: " + topCard.getCardDefinition().getName(),
+                    "Player looked at the top card of opponent's deck.",
                     context.getAttackerPlayer().getUserId()));
 
             List<CardInstance> list = new ArrayList<>(opponent.getDeck());

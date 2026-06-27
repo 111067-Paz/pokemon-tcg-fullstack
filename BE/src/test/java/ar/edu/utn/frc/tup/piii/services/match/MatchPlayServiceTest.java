@@ -443,4 +443,109 @@ public class MatchPlayServiceTest {
         );
         verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(mockUpdatedState), any());
     }
+
+    @Test
+    public void executePlayerAction_DeserializationFails_ThrowsRuntimeException() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenThrow(new RuntimeException("JSON error"));
+        
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> 
+            matchPlayService.executePlayerAction(matchId, playerId, mock(DrawCardRequest.class)));
+        assertEquals("Failed to deserialize game state snapshot", exception.getMessage());
+    }
+
+    @Test
+    public void executePlayerAction_UpdatedSerializationFails_ThrowsRuntimeException() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(new GameState());
+        
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        when(mockRequest.toAction()).thenReturn(mock(DrawCard.class));
+        when(gameEngine.processAction(any(), any(), any())).thenReturn(new GameResult(new GameState(), List.of()));
+        
+        when(objectMapper.writeValueAsString(any(GameState.class))).thenThrow(new RuntimeException("JSON error"));
+        
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> 
+            matchPlayService.executePlayerAction(matchId, playerId, mockRequest));
+        assertEquals("Failed to serialize updated game state snapshot", exception.getMessage());
+    }
+
+    @Test
+    public void executePlayerAction_PayloadSerializationFails_UsesEmptyJson() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(new GameState());
+        
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        when(mockRequest.toAction()).thenReturn(mock(DrawCard.class));
+        
+        GameEvent mockEvent = new GameEvent("DRAW_CARD", "Test", playerId);
+        when(gameEngine.processAction(any(), any(), any())).thenReturn(new GameResult(new GameState(), List.of(mockEvent)));
+        when(objectMapper.writeValueAsString(any(GameState.class))).thenReturn(mockJson);
+        
+        when(objectMapper.writeValueAsString(mockRequest)).thenThrow(new RuntimeException("Serialization failed"));
+        
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+        
+        verify(gameLogService).logAction(eq(matchId), eq(0), eq(GameActionType.DRAW_CARD), eq(playerId), eq("{}"), eq("Test"));
+    }
+
+    @Test
+    public void executePlayerAction_LogActionFails_ContinuesWithoutBreaking() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(new GameState());
+        
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        when(mockRequest.toAction()).thenReturn(mock(DrawCard.class));
+        
+        GameEvent mockEvent = new GameEvent("DRAW_CARD", "Test", playerId);
+        when(gameEngine.processAction(any(), any(), any())).thenReturn(new GameResult(new GameState(), List.of(mockEvent)));
+        when(objectMapper.writeValueAsString(any(GameState.class))).thenReturn(mockJson);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+        
+        doThrow(new RuntimeException("DB Error")).when(gameLogService).logAction(any(), anyInt(), any(), any(), any(), any());
+        
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+        
+        verify(webSocketEventPublisher).publishGameResult(any(), any(), any());
+    }
+
+    @Test
+    public void reconnectPlayer_DeserializationFails_ThrowsRuntimeException() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn("{}");
+        when(objectMapper.readValue("{}", GameState.class)).thenThrow(new RuntimeException("Deserialization failed"));
+        
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> 
+            matchPlayService.reconnectPlayer(matchId, playerId));
+        assertEquals("Failed to deserialize game state snapshot for reconnection", exception.getMessage());
+    }
 }

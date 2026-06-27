@@ -607,6 +607,12 @@ export class BoardPage implements OnInit {
     };
   }
 
+  // Below the `lg` breakpoint (tablet portrait/landscape), the Log and Chat
+  // panels are each ~w-64/w-72 wide; having both open at once on a ~768-1024px
+  // viewport overlaps the battle board underneath. Keep them mutually
+  // exclusive on those viewports instead of stacking side by side.
+  private static readonly TABLET_BREAKPOINT_PX = 1024;
+
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
     if (this.isLogOpen()) {

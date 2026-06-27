@@ -1,3 +1,176 @@
 :host {
   display: block;
 }
+
+.result-card {
+  background: linear-gradient(160deg, var(--color-glass-navy) 0%, #12122a 60%, #0f0f22 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  animation: result-card-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.result-card--victory {
+  animation:
+    result-card-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    result-glow-border-victory 2.5s ease-in-out infinite 0.5s;
+}
+.result-card--defeat {
+  animation:
+    result-card-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    result-glow-border-defeat 2.5s ease-in-out infinite 0.5s;
+}
+.result-card--draw {
+  animation:
+    result-card-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    result-glow-border-draw 2.5s ease-in-out infinite 0.5s;
+}
+
+/* Ambient glow behind the card */
+.result-glow {
+  position: absolute;
+  inset: -40px;
+  pointer-events: none;
+  z-index: -1;
+}
+.result-glow--victory {
+  background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+}
+.result-glow--defeat {
+  background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0.1) 0%, transparent 70%);
+}
+
+/* Spinning corner sparkles, victory only */
+.result-spark {
+  position: absolute;
+  top: 16px;
+  font-size: 12px;
+  color: var(--color-vibrant-amber);
+  opacity: 0.5;
+  animation: result-spin 6s linear infinite;
+}
+.result-spark--left {
+  left: 20px;
+}
+.result-spark--right {
+  right: 20px;
+  animation-direction: reverse;
+}
+
+.result-icon {
+  animation: result-icon-float 3s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+}
+
+.result-title--victory {
+  color: var(--color-vibrant-amber);
+  animation: result-pulse-victory 2.5s ease-in-out infinite;
+}
+.result-title--defeat {
+  color: var(--color-crimson-laser);
+  animation: result-pulse-defeat 2.5s ease-in-out infinite;
+}
+.result-title--draw {
+  color: var(--color-vibrant-amber);
+}
+
+.result-divider {
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+}
+.result-divider--victory {
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.6), transparent);
+}
+.result-divider--defeat {
+  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.6), transparent);
+}
+
+.result-tagline {
+  color: rgba(255, 255, 255, 0.3);
+}
+.result-tagline--victory {
+  color: rgba(245, 158, 11, 0.45);
+}
+.result-tagline--defeat {
+  color: rgba(239, 68, 68, 0.4);
+}
+
+@keyframes result-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes result-glow-border-victory {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.4), 0 0 40px rgba(245, 158, 11, 0.15), 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.8), 0 0 60px rgba(245, 158, 11, 0.3), 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+}
+@keyframes result-glow-border-defeat {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.4), 0 0 40px rgba(239, 68, 68, 0.15), 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.8), 0 0 60px rgba(239, 68, 68, 0.3), 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+}
+@keyframes result-glow-border-draw {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3), 0 0 30px rgba(245, 158, 11, 0.1), 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.6), 0 0 45px rgba(245, 158, 11, 0.2), 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+}
+@keyframes result-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes result-icon-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes result-pulse-victory {
+  0%, 100% {
+    text-shadow: 0 0 20px #f59e0b, 0 0 40px #d97706, 0 0 80px #b45309;
+  }
+  50% {
+    text-shadow: 0 0 30px #fbbf24, 0 0 60px #f59e0b, 0 0 100px #d97706;
+  }
+}
+@keyframes result-pulse-defeat {
+  0%, 100% {
+    text-shadow: 0 0 20px #ef4444, 0 0 40px #dc2626, 0 0 80px #b91c1c;
+  }
+  50% {
+    text-shadow: 0 0 30px #fca5a5, 0 0 60px #ef4444, 0 0 100px #dc2626;
+  }
+}
+
+/* WCAG 2.3.3 / vestibular safety: respect the OS-level motion preference.
+   Nothing here conveys information through animation, so freezing it is safe. */
+@media (prefers-reduced-motion: reduce) {
+  .result-card,
+  .result-card--victory,
+  .result-card--defeat,
+  .result-card--draw,
+  .result-spark,
+  .result-icon,
+  .result-title--victory,
+  .result-title--defeat {
+    animation: none !important;
+  }
+}

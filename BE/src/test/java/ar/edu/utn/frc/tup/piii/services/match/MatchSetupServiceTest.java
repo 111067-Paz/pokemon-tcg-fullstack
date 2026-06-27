@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.dtos.card.CardDTO;
 import ar.edu.utn.frc.tup.piii.entities.*;
 import ar.edu.utn.frc.tup.piii.enums.GameStatus;
 import ar.edu.utn.frc.tup.piii.enums.MatchStatus;
+import ar.edu.utn.frc.tup.piii.exceptions.GameNotFoundException;
 import ar.edu.utn.frc.tup.piii.exceptions.MatchNotFoundException;
 import ar.edu.utn.frc.tup.piii.mappers.CardDtoMapper;
 import ar.edu.utn.frc.tup.piii.repositories.MatchRepository;
@@ -171,5 +172,34 @@ class MatchSetupServiceTest {
         verify(gamePersistenceService, times(1)).saveSnapshot(1L, "{\"status\":\"MULLIGAN_PENDING\"}");
         verify(webSocketEventPublisher, times(1)).publishGameResult(eq(1L), eq(gameStateMock), any());
         verify(matchRepository, times(1)).save(match);
+    }
+
+    @Test
+    void setPlayerReady_shouldThrowGameNotFoundException_whenDeckIsNull() {
+        match.setPlayer1Ready(true);
+        match.setDeck1(null);
+        match.setDeck2(null);
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+
+        GameNotFoundException exception = assertThrows(GameNotFoundException.class, () -> matchSetupService.setPlayerReady(1L, 20L));
+        assertEquals("Deck is null — cannot expand for game setup", exception.getMessage());
+    }
+
+    @Test
+    void setPlayerReady_shouldThrowRuntimeException_whenSerializationFails() throws Exception {
+        match.setPlayer1Ready(true);
+        Deck deck1 = mock(Deck.class);
+        match.setDeck1(deck1);
+        match.setDeck2(deck1);
+        
+        when(deck1.getCards()).thenReturn(List.of());
+        GameState gameStateMock = new GameState();
+        gameStateMock.setStatus(GameStatus.MULLIGAN_PENDING);
+        when(gameSetupService.initializeDecksAndDraw(any(), any(), any(), any(), any())).thenReturn(gameStateMock);
+        when(objectMapper.writeValueAsString(any())).thenThrow(new com.fasterxml.jackson.core.JsonProcessingException("Test serialization error") {});
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> matchSetupService.setPlayerReady(1L, 20L));
+        assertEquals("Failed to serialize initial game state", exception.getMessage());
     }
 }
