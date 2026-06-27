@@ -63,7 +63,7 @@ class GameEngineIntegrationTest {
         EnergyValidationHandler evh = new EnergyValidationHandler();
         ConfusionCheckHandler cch = new ConfusionCheckHandler(realStatusEffectManager);
         SelectionHandler sh = new SelectionHandler(new ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipService());
-        PreAttackHandler pah = new PreAttackHandler();
+        PreAttackHandler pah = new PreAttackHandler(coinFlipper);
         List<AttackEffectStrategy> preStrategies = List.of(
                 new ChargeDashPreDamageModifier()
         );

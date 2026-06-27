@@ -21,33 +21,33 @@
   <div class="mt-8 min-h-[48px] flex flex-col items-center justify-center gap-4" role="status" aria-live="polite">
     @if (isFlipping()) {
       <p class="font-outfit text-slate-300 font-bold text-sm tracking-wide animate-pulse">
-        Flipping the coin in the air...
+        {{ 'COIN_FLIP.FLIPPING' | translate }}
       </p>
     } @else {
       @switch (currentFace()) {
         @case ('HEADS') {
           <p class="font-outfit text-neon-emerald font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(16,185,129,0.3)]">
-            IT'S HEADS!
+            {{ 'COIN_FLIP.ITS_HEADS' | translate }}
           </p>
           @if (startsFirst()) {
-            <p class="text-xs text-slate-400 font-sans mt-1">You start playing the first turn of the match.</p>
+            <p class="text-xs text-slate-400 font-sans mt-1">{{ 'COIN_FLIP.YOU_START' | translate }}</p>
           } @else {
-            <p class="text-xs text-slate-400 font-sans mt-1">The opponent will play the first turn.</p>
+            <p class="text-xs text-slate-400 font-sans mt-1">{{ 'COIN_FLIP.OPPONENT_START' | translate }}</p>
           }
         }
         @case ('TAILS') {
           <p class="font-outfit text-vibrant-amber font-black text-base tracking-wide drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]">
-            IT'S TAILS!
+            {{ 'COIN_FLIP.ITS_TAILS' | translate }}
           </p>
           @if (startsFirst()) {
-            <p class="text-xs text-slate-400 font-sans mt-1">You start playing the first turn of the match.</p>
+            <p class="text-xs text-slate-400 font-sans mt-1">{{ 'COIN_FLIP.YOU_START' | translate }}</p>
           } @else {
-            <p class="text-xs text-slate-400 font-sans mt-1">The opponent will play the first turn.</p>
+            <p class="text-xs text-slate-400 font-sans mt-1">{{ 'COIN_FLIP.OPPONENT_START' | translate }}</p>
           }
         }
         @default {
           <p class="font-outfit text-slate-400 text-xs tracking-wide">
-            Preparing coin flip...
+            {{ 'COIN_FLIP.PREPARING' | translate }}
           </p>
         }
       }
@@ -58,7 +58,7 @@
           (click)="continue.emit()"
           class="mt-4 h-10 px-6 font-outfit font-bold text-xs text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 transition-all duration-200 cursor-pointer animate-fade-in"
         >
-          Continue
+          {{ 'COIN_FLIP.BTN_CONTINUE' | translate }}
         </button>
       }
     }

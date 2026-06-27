@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, computed, inject, input, output } from '@angular/core';
 import { GameStateService } from '../../services/game-state.service';
 import { ActionService } from '../../../../core/services/action.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { TranslationService } from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-mulligan-modal',
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './mulligan-modal.html',
   styleUrl: './mulligan-modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +25,7 @@ export class MulliganModalComponent {
 
   readonly gameStateService = inject(GameStateService);
   private readonly actionService = inject(ActionService);
+  private readonly translationService = inject(TranslationService);
   readonly gameState = this.gameStateService.gameState;
 
   // Determine if I have an active mulligan (my hand contains no basic Pokémon)
@@ -35,6 +38,14 @@ export class MulliganModalComponent {
   // Determine if the opponent has a mulligan from which I can draw compensation cards
   readonly opponentHasMulligan = computed(() => {
     return this.gameState().mulligansCount.opponent > 0 && this.gameState().mulliganExtraDraws > 0;
+  });
+
+  // Resolved compensation description with the {count} placeholder already substituted
+  readonly compensationDesc = computed(() => {
+    this.translationService.currentLang(); // establish reactivity
+    const count = this.gameState().mulliganExtraDraws;
+    return this.translationService.translate('MULLIGAN.COMPENSATION_DESC')
+      .replace('{count}', String(count));
   });
 
   drawExtraCard(): void {

@@ -106,7 +106,8 @@ describe('BattleArenaComponent', () => {
           canEvolvePokemon: true
         }
       }),
-      isMyTurn: signal(true)
+      isMyTurn: signal(true),
+      currentPhase: signal('MAIN')
     };
 
     mockActionService = {

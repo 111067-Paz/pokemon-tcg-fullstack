@@ -40,7 +40,7 @@ class AttackChainBuilderTest {
         energyValidationHandler = new EnergyValidationHandler();
         confusionCheckHandler = new ConfusionCheckHandler(null);
         selectionHandler = new SelectionHandler(null);
-        preAttackHandler = new PreAttackHandler();
+        preAttackHandler = new PreAttackHandler(new ar.edu.utn.frc.tup.piii.services.game.engine.util.CoinFlipService());
         modifierHandler = new ModifierHandler(new java.util.ArrayList<>());
         damageCalculationHandler = new DamageCalculationHandler(null);
         postDamageHandler = new PostDamageHandler(statusEffectManager, Collections.emptyList(), Collections.emptyList());

@@ -33,7 +33,8 @@ public class MatchMapper {
                 entity.isPlayer1Ready(),
                 entity.isPlayer2Ready(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                entity.getName()
         );
     }
 
@@ -49,7 +50,8 @@ public class MatchMapper {
                 entity.getStatus(),
                 entity.getPlayer1() != null ? entity.getPlayer1().getId() : null,
                 entity.getPlayer1() != null ? entity.getPlayer1().getUsername() : null,
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getName()
         );
     }
 }

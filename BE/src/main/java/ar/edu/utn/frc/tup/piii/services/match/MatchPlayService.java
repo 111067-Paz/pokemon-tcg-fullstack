@@ -71,6 +71,25 @@ public class MatchPlayService {
         // a. Load game state from the latest snapshot
         String snapshotJson = gamePersistenceService.getLatestSnapshot(matchId);
         if (snapshotJson == null) {
+            if (request instanceof ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest) {
+                match.setStatus(MatchStatus.FINISHED);
+                if (match.getPlayer1().getId().equals(playerId)) {
+                    match.setWinner(match.getPlayer2());
+                } else if (match.getPlayer2() != null) {
+                    match.setWinner(match.getPlayer1());
+                }
+                matchRepository.save(match);
+                log.info("[MatchPlay] Surrendered match {} at DB level because no snapshot existed.", matchId);
+                
+                try {
+                    webSocketEventPublisher.publishGameResult(matchId, null, java.util.List.of(
+                        new GameEvent("GAME_END", "Player surrendered. Winner ID: " + (match.getWinner() != null ? match.getWinner().getId() : "none") + " via SURRENDER", match.getWinner() != null ? match.getWinner().getId() : null)
+                    ));
+                } catch (Exception e) {
+                    log.error("Failed to publish WebSocket update for lobby surrender of match {}: {}", matchId, e.getMessage(), e);
+                }
+                return;
+            }
             throw new GameNotFoundException("No game snapshot found for match: " + matchId);
         }
 
@@ -107,6 +126,17 @@ public class MatchPlayService {
             };
             if (match.getStatus() != newMatchStatus) {
                 match.setStatus(newMatchStatus);
+                if (newMatchStatus == MatchStatus.FINISHED) {
+                    Long winnerId = result.getUpdatedState().getWinnerId();
+                    if (winnerId != null) {
+                        if (winnerId.equals(match.getPlayer1().getId())) {
+                            match.setWinner(match.getPlayer1());
+                        } else if (match.getPlayer2() != null && winnerId.equals(match.getPlayer2().getId())) {
+                            match.setWinner(match.getPlayer2());
+                        }
+                    }
+                    match.setVictoryType(result.getUpdatedState().getVictoryType());
+                }
                 matchRepository.save(match);
                 log.info("[MatchPlay] Syncing match {} status to {}", matchId, newMatchStatus);
             }

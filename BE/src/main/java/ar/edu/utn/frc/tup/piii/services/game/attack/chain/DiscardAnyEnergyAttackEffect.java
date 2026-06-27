@@ -7,7 +7,7 @@ import ar.edu.utn.frc.tup.piii.services.game.engine.context.AttackContext;
 import ar.edu.utn.frc.tup.piii.services.game.event.GameEvent;
 import org.springframework.stereotype.Component;
 
-// @Component
+@Component
 public class DiscardAnyEnergyAttackEffect implements AttackEffectStrategy {
 
     @Override

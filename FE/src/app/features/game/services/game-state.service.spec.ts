@@ -47,13 +47,13 @@ describe('GameStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should start in SETUP status', () => {
-    expect(service.matchStatus()).toBe('SETUP');
+  it('should start in WAITING status', () => {
+    expect(service.matchStatus()).toBe('WAITING');
   });
 
-  it('should compute setupStep as READY when status is SETUP', () => {
+  it('should compute setupStep as ACTIVE_SETUP when status is SETUP', () => {
     service.gameState.update(state => ({ ...state, status: 'SETUP' }));
-    expect(service.setupStep()).toBe('READY');
+    expect(service.setupStep()).toBe('ACTIVE_SETUP');
   });
 
 
