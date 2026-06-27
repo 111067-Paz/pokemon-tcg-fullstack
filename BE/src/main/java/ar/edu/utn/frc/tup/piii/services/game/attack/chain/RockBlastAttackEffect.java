@@ -24,7 +24,7 @@ public class RockBlastAttackEffect implements AttackEffectStrategy {
 
     @Override
     public boolean supports(String attackName) {
-        return "Rock Blast".equalsIgnoreCase(attackName);
+        return "Rock Blast".equalsIgnoreCase(attackName) || "Rock Black".equalsIgnoreCase(attackName);
     }
 
     @Override

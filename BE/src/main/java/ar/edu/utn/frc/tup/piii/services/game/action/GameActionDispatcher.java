@@ -117,6 +117,13 @@ public class GameActionDispatcher {
 
                     target.setBaseCard(evolutionCard);
                     target.getConditions().clear();
+                    target.setHardenActive(false);
+                    target.setImmuneToAttacks(false);
+                    target.setMentalPanicActive(false);
+                    target.setAttackBlocked(false);
+                    target.setRetreatBlocked(false);
+                    target.setMoonblastEffectActive(false);
+                    target.setDisabledAttackIndex(null);
 
                     int maxHp = evolutionCard.getCardDefinition().getHp();
                     target.setCurrentHp(Math.max(0, maxHp - (target.getDamageCounters() * 10)));
@@ -174,8 +181,15 @@ public class GameActionDispatcher {
                             player.getDiscardPile().addAll(discarded);
                         }
 
-                        // Remove conditions on retreat
+                        // Remove conditions and temporary status on retreat
                         active.getConditions().clear();
+                        active.setHardenActive(false);
+                        active.setImmuneToAttacks(false);
+                        active.setMentalPanicActive(false);
+                        active.setAttackBlocked(false);
+                        active.setRetreatBlocked(false);
+                        active.setMoonblastEffectActive(false);
+                        active.setDisabledAttackIndex(null);
 
                         // Switch active and bench positions
                         active.setActive(false);
@@ -294,6 +308,9 @@ public class GameActionDispatcher {
                         ctx.setTargetPokemonIds(declare.targetPokemonIds());
 
                         // Process the CoR Chain
+                        if (state.getTurnFlags() != null) {
+                            state.getTurnFlags().setHasAttacked(true);
+                        }
                         attackChainBuilder.buildChain().process(ctx);
                         events.addAll(ctx.getEvents());
 
