@@ -140,4 +140,89 @@ class GameStateServiceTest {
         assertEquals(10L, dto.opponentView().userId());
         assertEquals(1, dto.opponentView().handSize()); // Secret hand!
     }
+
+    @Test
+    void testMapToDTO_NullOpponent() {
+        GameState state = new GameState();
+        state.setMatchId(100L);
+        PlayerState p1 = new PlayerState();
+        p1.setUserId(10L);
+        state.setPlayer1State(p1);
+        // Player 2 is null
+
+        GameStateDTO dto = gameStateService.mapToDTO(state, 10L);
+        assertNotNull(dto);
+        assertNull(dto.opponentView());
+    }
+
+    @Test
+    void testMapToOpponentView_HideDetails() {
+        GameState state = new GameState();
+        state.setStatus(GameStatus.SETUP);
+        PlayerState p1 = new PlayerState();
+        p1.setUserId(10L);
+        
+        PlayerState p2 = new PlayerState();
+        p2.setUserId(20L);
+        PokemonInPlay p2Active = new PokemonInPlay();
+        p2Active.setInPlayId(UUID.randomUUID());
+        p2Active.setCurrentHp(60);
+        p2Active.setBaseCard(new CardInstance(UUID.randomUUID(), CardDummyFactory.createBasicPokemon("Squirtle")));
+        p2.setActivePokemon(p2Active);
+        
+        PokemonInPlay p2Bench = new PokemonInPlay();
+        p2Bench.setInPlayId(UUID.randomUUID());
+        p2.getBench().add(p2Bench);
+
+        state.setPlayer1State(p1);
+        state.setPlayer2State(p2);
+
+        GameStateDTO dto = gameStateService.mapToDTO(state, 10L);
+        assertNotNull(dto.opponentView().activePokemon());
+        assertNull(dto.opponentView().activePokemon().baseCard()); // Face down!
+        assertNotNull(dto.opponentView().bench().get(0));
+        assertNull(dto.opponentView().bench().get(0).baseCard());
+    }
+
+    @Test
+    void testMapToOpponentView_ShowDetails() {
+        GameState state = new GameState();
+        state.setStatus(GameStatus.ACTIVE);
+        PlayerState p1 = new PlayerState();
+        p1.setUserId(10L);
+        
+        PlayerState p2 = new PlayerState();
+        p2.setUserId(20L);
+        PokemonInPlay p2Active = new PokemonInPlay();
+        p2Active.setInPlayId(UUID.randomUUID());
+        p2Active.setCurrentHp(60);
+        p2Active.setBaseCard(new CardInstance(UUID.randomUUID(), CardDummyFactory.createBasicPokemon("Squirtle")));
+        p2.setActivePokemon(p2Active);
+
+        state.setPlayer1State(p1);
+        state.setPlayer2State(p2);
+
+        GameStateDTO dto = gameStateService.mapToDTO(state, 10L);
+        assertNotNull(dto.opponentView().activePokemon());
+        assertNotNull(dto.opponentView().activePokemon().baseCard()); // Face up!
+        assertEquals("Squirtle", dto.opponentView().activePokemon().baseCard().getName());
+    }
+
+    @Test
+    void testMapCard_NullCard() {
+        GameState state = new GameState();
+        PlayerState p1 = new PlayerState();
+        p1.setUserId(10L);
+        p1.getHand().add(null);
+        p1.getDiscardPile().add(null);
+        state.setPlayer1State(p1);
+        
+        PlayerState p2 = new PlayerState();
+        p2.setUserId(20L);
+        state.setPlayer2State(p2);
+        
+        GameStateDTO dto = gameStateService.mapToDTO(state, 10L);
+        assertTrue(dto.myView().hand().contains(null));
+        assertTrue(dto.myView().discardPile().contains(null));
+    }
 }

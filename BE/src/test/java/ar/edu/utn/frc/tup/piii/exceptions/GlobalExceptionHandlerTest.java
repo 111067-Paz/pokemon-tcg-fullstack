@@ -5,12 +5,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -297,5 +303,43 @@ class GlobalExceptionHandlerTest {
     assertTrue(response.getBody().getMessage().contains("100"));
     assertTrue(response.getBody().getMessage().contains("200"));
     assertNotNull(response.getBody().getTimestamp());
+  }
+
+  @Test
+  @DisplayName("handleValidationExceptions returns 400 with field errors")
+  void handleValidationExceptions_shouldReturn400() {
+    // GIVEN
+    BindingResult bindingResult = Mockito.mock(BindingResult.class);
+    List<FieldError> fieldErrors = List.of(
+        new FieldError("objectName", "field1", "defaultMessage1"),
+        new FieldError("objectName", "field2", "defaultMessage2")
+    );
+    // Overriding the mocked getFieldErrors to return our list but wait! FieldError constructor without codes doesn't allow setting the code easily unless we use the full constructor.
+    FieldError error1 = new FieldError("object", "name", null, false, new String[]{"NotBlank"}, null, "must not be blank");
+    FieldError error2 = new FieldError("object", "age", null, false, new String[]{"Positive"}, null, "must be positive");
+    FieldError error3 = new FieldError("object", "email", null, false, new String[]{"Email"}, null, "must be a valid email");
+    FieldError error4 = new FieldError("object", "size", null, false, new String[]{"Size"}, null, "wrong size");
+    FieldError error5 = new FieldError("object", "unknown", null, false, null, null, "unknown");
+
+    Mockito.when(bindingResult.getFieldErrors()).thenReturn(List.of(error1, error2, error3, error4, error5));
+    MethodParameter methodParameter = Mockito.mock(MethodParameter.class);
+    MethodArgumentNotValidException ex = new MethodArgumentNotValidException(methodParameter, bindingResult);
+
+    // WHEN
+    ResponseEntity<ErrorApi> response = handler.handleValidationExceptions(ex);
+
+    // THEN
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    assertNotNull(response.getBody());
+    assertEquals("Validation failed for request payload", response.getBody().getMessage());
+    List<Map<String, String>> errors = (List<Map<String, String>>) response.getBody().getErrors();
+    assertEquals(5, errors.size());
+    
+    // Check resolveValidationCode mappings
+    assertEquals("NOT_BLANK", errors.get(0).get("code"));
+    assertEquals("POSITIVE", errors.get(1).get("code"));
+    assertEquals("INVALID_EMAIL", errors.get(2).get("code"));
+    assertEquals("INVALID_SIZE", errors.get(3).get("code"));
+    assertEquals("VALIDATION_ERROR", errors.get(4).get("code"));
   }
 }

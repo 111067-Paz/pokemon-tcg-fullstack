@@ -197,4 +197,13 @@ class DeckControllerTest {
                 .andExpect(jsonPath("$.valid").value(true))
                 .andExpect(jsonPath("$.errors").isEmpty());
     }
+
+    @Test
+    void resolveAuthenticatedUserId_shouldThrowExceptionWhenNull() {
+        IllegalArgumentException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> deckController.getAllByOwner(null)
+        );
+        org.junit.jupiter.api.Assertions.assertEquals("Authenticated user is required to manage decks.", exception.getMessage());
+    }
 }
