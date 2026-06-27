@@ -605,9 +605,18 @@ export class BoardPage implements OnInit {
     };
   }
 
+  // Below the `lg` breakpoint (tablet portrait/landscape), the Log and Chat
+  // panels are each ~w-64/w-72 wide; having both open at once on a ~768-1024px
+  // viewport overlaps the battle board underneath. Keep them mutually
+  // exclusive on those viewports instead of stacking side by side.
+  private static readonly TABLET_BREAKPOINT_PX = 1024;
+
   toggleLog(): void {
     this.isLogOpen.update(v => !v);
     if (this.isLogOpen()) {
+      if (window.innerWidth < BoardPage.TABLET_BREAKPOINT_PX) {
+        this.isChatOpen.set(false);
+      }
       this.scrollToBottomLogs();
     }
   }
@@ -615,6 +624,9 @@ export class BoardPage implements OnInit {
   toggleChat(): void {
     this.isChatOpen.update(v => !v);
     if (this.isChatOpen()) {
+      if (window.innerWidth < BoardPage.TABLET_BREAKPOINT_PX) {
+        this.isLogOpen.set(false);
+      }
       this.scrollToBottom();
     }
   }

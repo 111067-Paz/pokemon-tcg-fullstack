@@ -4,41 +4,81 @@
 
     <!-- Semantic Modal Container -->
     <section
+      #modalContainer
       role="dialog"
       aria-modal="true"
       [attr.aria-labelledby]="titleId"
+      [attr.aria-describedby]="descriptionId"
       tabindex="-1"
-      class="w-full max-w-md bg-glass-navy/95 border border-white/8 rounded-2xl shadow-purple-glow flex flex-col overflow-hidden text-center"
+      class="result-card relative w-full max-w-md rounded-2xl p-9 flex flex-col items-center text-center overflow-hidden focus:outline-none"
+      [class.result-card--victory]="amIWinner() === true"
+      [class.result-card--defeat]="amIWinner() === false"
+      [class.result-card--draw]="amIWinner() === null"
     >
-      <div class="p-8 flex flex-col items-center gap-4">
+      <!-- Ambient glow behind the card -->
+      <div
+        aria-hidden="true"
+        class="result-glow"
+        [class.result-glow--victory]="amIWinner() === true"
+        [class.result-glow--defeat]="amIWinner() === false"
+      ></div>
+
+      <!-- Spinning corner sparkles (victory only) -->
+      @if (amIWinner() === true) {
+        <span aria-hidden="true" class="result-spark result-spark--left">✦</span>
+        <span aria-hidden="true" class="result-spark result-spark--right">✦</span>
+      }
+
+      <div class="flex flex-col items-center w-full">
         @if (amIWinner() === true) {
-          <div class="text-6xl" aria-hidden="true">🏆</div>
-          <h2 [id]="titleId" class="font-outfit text-3xl font-black text-neon-emerald uppercase tracking-tight">
+          <div class="text-6xl mb-5 result-icon" aria-hidden="true">🏆</div>
+          <h2 [id]="titleId" class="result-title result-title--victory font-outfit text-4xl font-black uppercase tracking-widest mb-6">
             Victory!
           </h2>
         } @else if (amIWinner() === false) {
-          <div class="text-6xl" aria-hidden="true">💀</div>
-          <h2 [id]="titleId" class="font-outfit text-3xl font-black text-crimson-laser uppercase tracking-tight">
+          <div class="text-6xl mb-5 result-icon" aria-hidden="true">💀</div>
+          <h2 [id]="titleId" class="result-title result-title--defeat font-outfit text-4xl font-black uppercase tracking-widest mb-6">
             Defeat
           </h2>
         } @else {
-          <div class="text-6xl" aria-hidden="true">🤝</div>
-          <h2 [id]="titleId" class="font-outfit text-3xl font-black text-vibrant-amber uppercase tracking-tight">
+          <div class="text-6xl mb-5 result-icon" aria-hidden="true">🤝</div>
+          <h2 [id]="titleId" class="result-title result-title--draw font-outfit text-4xl font-black uppercase tracking-widest mb-6">
             Sudden Death Draw
           </h2>
         }
 
-        <p class="text-sm text-slate-400 font-mono">
-          {{ resultDescription() }}
+        <div
+          aria-hidden="true"
+          class="result-divider mb-6"
+          [class.result-divider--victory]="amIWinner() === true"
+          [class.result-divider--defeat]="amIWinner() === false"
+        ></div>
+
+        <p [id]="descriptionId" class="text-sm font-sans mb-9">
+          <span class="font-outfit font-bold text-slate-100 block">{{ matchupSummary() }}</span>
+          <span class="text-slate-300 font-mono text-xs mt-2 block leading-relaxed">{{ resultDescription() }}</span>
         </p>
 
         <button
+          #primaryActionBtn
           type="button"
           (click)="goToLobby()"
-          class="mt-4 h-11 px-6 font-outfit font-semibold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all duration-200 cursor-pointer"
+          [attr.aria-label]="amIWinner() === true ? 'Return to Lobby from Victory screen' : amIWinner() === false ? 'Return to Lobby from Defeat screen' : 'Return to Lobby'"
+          class="result-action-btn w-full h-12 font-outfit font-bold text-sm text-white uppercase tracking-wide bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg shadow-indigo-glow hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           Return to Lobby
         </button>
+
+        @if (amIWinner() !== null) {
+          <p
+            aria-hidden="true"
+            class="result-tagline mt-4 text-[11px] font-semibold uppercase tracking-wide"
+            [class.result-tagline--victory]="amIWinner() === true"
+            [class.result-tagline--defeat]="amIWinner() === false"
+          >
+            {{ amIWinner() ? 'You won this battle' : 'You lost this battle' }}
+          </p>
+        }
       </div>
     </section>
   </div>
