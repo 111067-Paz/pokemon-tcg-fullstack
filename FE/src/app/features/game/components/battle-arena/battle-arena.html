@@ -188,7 +188,9 @@
                     class="w-full aspect-[2.5/3.5] relative flex flex-col justify-center items-center overflow-hidden transition-transform duration-200"
                     [class.bg-glass-navy]="!gameStateService.cardlessActive()"
                     [class.border-2]="!gameStateService.cardlessActive()"
-                    [class.border-white/10]="!gameStateService.cardlessActive()"
+                    [style.border-color]="
+                      !gameStateService.cardlessActive() ? 'rgba(255, 255, 255, 0.1)' : null
+                    "
                     [class.rounded-lg]="!gameStateService.cardlessActive()"
                     [class.shadow-lg]="!gameStateService.cardlessActive()"
                     [class.cursor-zoom-in]="active.card"
