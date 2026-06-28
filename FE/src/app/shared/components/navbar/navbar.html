@@ -289,14 +289,14 @@
     <!-- Section 2: Visual Preferences -->
     <div class="flex flex-col gap-3">
       <h3 class="text-xs font-outfit font-bold uppercase tracking-wider text-slate-400">
-        Visual Preferences
+        {{ 'SETTINGS.VISUAL_PREFS' | translate }}
       </h3>
 
       <!-- Option A: Show 3D Sprites -->
       <div class="flex items-center justify-between p-3 rounded-lg bg-white/3 border border-white/5">
         <div class="flex flex-col gap-0.5">
-          <span class="text-sm font-semibold text-slate-200">Show 3D Sprites</span>
-          <span class="text-[11px] text-slate-400">Displays levitating transparent Pokémon artwork next to active cards.</span>
+          <span class="text-sm font-semibold text-slate-200">{{ 'SETTINGS.SHOW_SPRITES' | translate }}</span>
+          <span class="text-[11px] text-slate-400">{{ 'SETTINGS.SHOW_SPRITES_DESC' | translate }}</span>
         </div>
         <label class="relative inline-flex items-center cursor-pointer">
           <input
@@ -310,8 +310,8 @@
       <!-- Option B: Cardless Active Mode -->
       <div class="flex items-center justify-between p-3 rounded-lg bg-white/3 border border-white/5">
         <div class="flex flex-col gap-0.5">
-          <span class="text-sm font-semibold text-slate-200">Cardless Active Mode</span>
-          <span class="text-[11px] text-slate-400">Replaces the active card board entirely with the transparent Pokémon.</span>
+          <span class="text-sm font-semibold text-slate-200">{{ 'SETTINGS.CARDLESS_MODE' | translate }}</span>
+          <span class="text-[11px] text-slate-400">{{ 'SETTINGS.CARDLESS_MODE_DESC' | translate }}</span>
         </div>
         <label class="relative inline-flex items-center cursor-pointer">
           <input
@@ -331,7 +331,7 @@
       class="h-11 px-6 font-outfit font-semibold text-sm text-white bg-cyber-indigo rounded-lg shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 cursor-pointer"
       (click)="isSettingsModalOpen.set(false)"
     >
-      Done
+      {{ 'SETTINGS.DONE' | translate }}
     </button>
   </div>
 </app-modal>

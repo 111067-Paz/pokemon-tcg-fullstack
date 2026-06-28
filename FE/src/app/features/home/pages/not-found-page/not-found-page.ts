@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-not-found-page',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './not-found-page.html',
   styleUrl: './not-found-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

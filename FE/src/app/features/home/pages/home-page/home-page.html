@@ -59,7 +59,7 @@
   @if (!showIntro()) {
     <button (click)="toggleMute()" 
             class="mute-toggle-btn absolute top-6 right-6 z-40 flex items-center justify-center p-3 rounded-2xl border border-white/10 backdrop-blur-md bg-white/5 text-white/50 hover:text-white hover:border-white/20 transition-all shadow-indigo-glow"
-            [attr.aria-label]="isMuted() ? 'Unmute BGM' : 'Mute BGM'">
+            [attr.aria-label]="(isMuted() ? 'HOME.UNMUTE_BGM' : 'HOME.MUTE_BGM') | translate">
       @if (isMuted()) {
         <svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
@@ -311,14 +311,14 @@
 </main>
 
 <!-- Log In Modal -->
-<app-modal [isOpen]="isLoginOpen()" title="ACCEDER A LA LIGA" [closeOnBackdropClick]="false" [closeOnEscape]="false" (close)="closeLoginModal()">
+<app-modal [isOpen]="isLoginOpen()" title="{{ 'HOME.LOGIN_TITLE' | translate }}" [closeOnBackdropClick]="false" [closeOnEscape]="false" (close)="closeLoginModal()">
   @if (isLoginOpen()) {
     <app-login [embedded]="true" [isLoginMode]="true"></app-login>
   }
 </app-modal>
 
 <!-- Register Modal -->
-<app-modal [isOpen]="isRegisterOpen()" title="REGISTRAR ENTRENADOR" [closeOnBackdropClick]="false" [closeOnEscape]="false" (close)="closeRegisterModal()">
+<app-modal [isOpen]="isRegisterOpen()" title="{{ 'HOME.REGISTER_TITLE' | translate }}" [closeOnBackdropClick]="false" [closeOnEscape]="false" (close)="closeRegisterModal()">
   @if (isRegisterOpen()) {
     <app-login [embedded]="true" [isLoginMode]="false"></app-login>
   }
