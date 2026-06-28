@@ -11,9 +11,7 @@ This backend is the single source of truth for Pokemon TCG matches based on XY r
 - Spring Boot 3.x
 - Maven
 - PostgreSQL
-- Docker Compose
 - Spring Data JPA
-- Flyway
 - Spring Validation
 - Spring WebSocket with STOMP
 - Springdoc OpenAPI / Swagger
@@ -21,19 +19,6 @@ This backend is the single source of truth for Pokemon TCG matches based on XY r
 - Mockito
 - JaCoCo
 
-## Run Locally
-1. Start PostgreSQL:
-```bash
-docker compose up -d
-```
-2. Run tests:
-```bash
-mvn clean test
-```
-3. Start application:
-```bash
-mvn spring-boot:run
-```
 
 ## Required Environment Variables
 - `DB_HOST` (default `localhost`)
@@ -43,17 +28,6 @@ mvn spring-boot:run
 - `DB_PASSWORD` (default `pokemon_password`)
 - `POKEMON_TCG_API_KEY` (optional)
 - `POKEMON_TCG_API_BASE_URL` (default `https://api.pokemontcg.io/v2`)
-
-## Docker PostgreSQL
-The local PostgreSQL service is defined in `docker-compose.yml` using:
-- Database: `pokemon_tcg`
-- User: `pokemon_user`
-- Password: `pokemon_password`
-- Port: `5432:5432`
-
-## Flyway Migrations
-Flyway runs automatically at startup from:
-- `src/main/resources/db/migration`
 
 ## Useful URLs
 - Health check: http://localhost:8080/api/health
