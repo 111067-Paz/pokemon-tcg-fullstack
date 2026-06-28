@@ -144,4 +144,92 @@ class GameDomainModelsTest {
         assertNull(state.getStadiumCard());
         assertNotNull(state.toString());
     }
+
+    @Test
+    void testPlayerStateTakePrizeCards() {
+        PlayerState state = new PlayerState();
+        state.setHand(new ArrayList<>());
+        state.setPrizeCards(new ArrayList<>());
+        
+        // Empty prize cards -> takes nothing
+        state.takePrizeCards(2);
+        assertTrue(state.getHand().isEmpty());
+        
+        // Non-empty prize cards -> takes some
+        CardInstance c1 = new CardInstance();
+        CardInstance c2 = new CardInstance();
+        state.getPrizeCards().add(c1);
+        state.getPrizeCards().add(c2);
+        
+        state.takePrizeCards(1);
+        assertEquals(1, state.getHand().size());
+        assertEquals(c1, state.getHand().get(0));
+        assertEquals(1, state.getPrizeCards().size());
+        assertEquals(c2, state.getPrizeCards().get(0));
+    }
+
+    @Test
+    void testPokemonInPlayAllMethods() {
+        PokemonInPlay pip = new PokemonInPlay();
+        
+        // 1. isAbilitiesDisabled
+        assertFalse(pip.isAbilitiesDisabled());
+        pip.setAbilitiesDisabledTurnCount(1);
+        assertTrue(pip.isAbilitiesDisabled());
+        
+        // 2. takeDamage / isKnockedOut
+        pip.setCurrentHp(100);
+        pip.setDamageCounters(0);
+        pip.takeDamage(4);
+        assertEquals(4, pip.getDamageCounters());
+        assertEquals(60, pip.getCurrentHp());
+        assertFalse(pip.isKnockedOut());
+        pip.takeDamage(6);
+        assertEquals(10, pip.getDamageCounters());
+        assertEquals(0, pip.getCurrentHp());
+        assertTrue(pip.isKnockedOut());
+
+        // 3. heal
+        pip.setBaseCard(new CardInstance(UUID.randomUUID(), CardDTO.builder().hp(100).build()));
+        pip.setCurrentHp(20);
+        pip.setDamageCounters(8);
+        pip.heal(30);
+        assertEquals(5, pip.getDamageCounters());
+        assertEquals(50, pip.getCurrentHp());
+        
+        // 4. isEx
+        assertFalse(pip.isEx());
+        pip.getBaseCard().getCardDefinition().setIsEx(true);
+        assertTrue(pip.isEx());
+
+        // 5. applyCondition
+        assertTrue(pip.getConditions().isEmpty());
+        pip.applyCondition(ar.edu.utn.frc.tup.piii.enums.SpecialCondition.POISONED);
+        assertTrue(pip.getConditions().contains(ar.edu.utn.frc.tup.piii.enums.SpecialCondition.POISONED));
+
+        // 6. weakness
+        assertNull(new PokemonInPlay().getWeakness());
+        pip.setWeakness("Grass");
+        assertEquals("Grass", pip.getWeakness());
+        
+        // 7. weaknessMult
+        assertNull(new PokemonInPlay().getWeaknessMult());
+        pip.setWeaknessMult(2);
+        assertEquals(2, pip.getWeaknessMult());
+
+        // 8. resistance
+        assertNull(new PokemonInPlay().getResistance());
+        pip.setResistance("Fighting");
+        assertEquals("Fighting", pip.getResistance());
+
+        // 9. resistanceValue
+        assertNull(new PokemonInPlay().getResistanceValue());
+        pip.setResistanceValue(-20);
+        assertEquals(-20, pip.getResistanceValue());
+
+        // 10. getType
+        assertNull(new PokemonInPlay().getType());
+        pip.getBaseCard().getCardDefinition().setPokemonType(ar.edu.utn.frc.tup.piii.enums.EnergyType.FIRE);
+        assertEquals("FIRE", pip.getType());
+    }
 }
