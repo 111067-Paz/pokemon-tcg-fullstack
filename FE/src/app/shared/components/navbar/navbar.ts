@@ -58,9 +58,24 @@ export class NavbarComponent {
 
   // Active language signals and methods
   readonly currentLang = this.translationService.currentLang;
-  
+
   setLanguage(lang: Language): void {
     this.translationService.setLanguage(lang);
+  }
+  togglePokemonSprites(): void {
+    this.gameStateService.showPokemonSprites.set(!this.gameStateService.showPokemonSprites());
+  }
+
+  showPokemonSprites(): boolean {
+    return this.gameStateService.showPokemonSprites();
+  }
+
+  toggleCardlessActive(): void {
+    this.gameStateService.cardlessActive.set(!this.gameStateService.cardlessActive());
+  }
+
+  cardlessActive(): boolean {
+    return this.gameStateService.cardlessActive();
   }
 
   // Normal navigation items

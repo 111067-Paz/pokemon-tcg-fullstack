@@ -30,6 +30,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -289,6 +291,19 @@ class MatchControllerTest {
         assertEquals(MatchStatus.ACTIVE, response.getBody().get(0).status());
         
         verify(matchService).getCurrentMatches(10L);
+    }
+
+    @Test
+    void surrenderMatch_shouldCallServiceAndReturnOk() {
+        Long matchId = 1L;
+        UserDetails userDetails = mock(UserDetails.class);
+        when(userDetails.getUsername()).thenReturn("player@example.com");
+        when(userService.findByEmail("player@example.com")).thenReturn(new UserDTO(10L, "player", "player@example.com", true, LocalDateTime.now()));
+
+        ResponseEntity<Void> response = matchController.surrenderMatch(matchId, userDetails);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(matchPlayService).executePlayerAction(eq(matchId), eq(10L), any(ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest.class));
     }
 }
 

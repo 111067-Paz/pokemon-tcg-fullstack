@@ -29,7 +29,13 @@
   "SETTINGS": {
     "TITLE": "Settings",
     "SELECT_LANG": "Choose Language",
-    "LANGUAGE": "Language"
+    "LANGUAGE": "Language",
+    "VISUAL_PREFS": "Visual Preferences",
+    "SHOW_SPRITES": "Show 3D Sprites",
+    "SHOW_SPRITES_DESC": "Displays levitating transparent Pokémon artwork next to active cards.",
+    "CARDLESS_MODE": "Cardless Active Mode",
+    "CARDLESS_MODE_DESC": "Replaces the active card board entirely with the transparent Pokémon.",
+    "DONE": "Done"
   },
   "MODAL": {
     "CANCEL": "Cancel",
@@ -46,7 +52,8 @@
     "FINAL_WARNING_TITLE": "Final Confirmation",
     "FINAL_WARNING_DESC_1": "⚠️ Warning: You are about to be signed out!",
     "FINAL_WARNING_DESC_2": "Are you absolutely sure? You will need to type in your credentials again to log back in.",
-    "YES_LOGOUT": "Yes, Log Out"
+    "YES_LOGOUT": "Yes, Log Out",
+    "CLOSE": "Close modal"
   },
   "HOME": {
     "WELCOME": "Welcome to the Pokémon League",
@@ -54,7 +61,11 @@
     "ENTER": "Enter Game",
     "SKIP_INTRO": "Skip Intro",
     "ACCESS_ACCOUNT": "Access your account",
-    "START_JOURNEY": "Start your journey"
+    "START_JOURNEY": "Start your journey",
+    "UNMUTE_BGM": "Unmute background music",
+    "MUTE_BGM": "Mute background music",
+    "LOGIN_TITLE": "Access the League",
+    "REGISTER_TITLE": "Register Trainer"
   },
   "AUTH": {
     "SIGN_IN": "Sign In",
@@ -88,7 +99,8 @@
     "POKEDEX_SUBTITLE": "Explore the 146 cards from the XY1 set",
     "STATS_TITLE": "Stats & Ranking",
     "STATS_SUBTITLE": "Check the leaderboard and your match history",
-    "ENTER": "Enter"
+    "ENTER": "Enter",
+    "MENU_TITLE": "Main Game Menu"
   },
   "LOBBY": {
     "TITLE": "Game Lobby",
@@ -464,5 +476,18 @@
     "DESC_DECK_OUT": "{loser} couldn't draw a card because their deck ran out, so {winner} wins.",
     "DESC_SUDDEN_DEATH": "Both players met a win condition on the same turn — the match ends in Sudden Death.",
     "DESC_SURRENDER": "{loser} surrendered the match, so {winner} wins."
+  },
+  "ALERT": {
+    "DISMISS": "Dismiss notification"
+  },
+  "NOT_FOUND": {
+    "SYSTEM_DIAGNOSTICS": "SYSTEM DIAGNOSTICS",
+    "LOST_ZONE": "LOST ZONE",
+    "DESC": "The card or route you are looking for does not belong to this deck or has been banished to the server's Lost Zone!",
+    "GO_BACK": "GO BACK",
+    "GO_BACK_ARIA": "Go back to the previous page",
+    "REDIRECT_PREFIX": "Automatic redirection in ",
+    "REDIRECT_SUFFIX": " seconds...",
+    "DIAGNOSTICS_MODULE": "V1.0 - DIAGNOSTICS MODULE"
   }
 }

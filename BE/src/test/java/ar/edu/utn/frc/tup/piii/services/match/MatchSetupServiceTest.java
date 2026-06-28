@@ -202,4 +202,83 @@ class MatchSetupServiceTest {
         RuntimeException exception = assertThrows(RuntimeException.class, () -> matchSetupService.setPlayerReady(1L, 20L));
         assertEquals("Failed to serialize initial game state", exception.getMessage());
     }
+
+    @Test
+    void setPlayerReady_shouldStartGame_ActiveStatus() throws Exception {
+        match.setPlayer1Ready(true);
+        Deck deck1 = mock(Deck.class);
+        match.setDeck1(deck1);
+        match.setDeck2(deck1);
+        when(deck1.getCards()).thenReturn(List.of());
+        GameState gameStateMock = new GameState();
+        gameStateMock.setStatus(GameStatus.ACTIVE);
+        when(gameSetupService.initializeDecksAndDraw(any(), any(), any(), any(), any())).thenReturn(gameStateMock);
+        when(objectMapper.writeValueAsString(any())).thenReturn("{}");
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+
+        matchSetupService.setPlayerReady(1L, 20L);
+        assertEquals(MatchStatus.ACTIVE, match.getStatus());
+    }
+
+    @Test
+    void setPlayerReady_shouldStartGame_WaitingStatus() throws Exception {
+        match.setPlayer1Ready(true);
+        Deck deck1 = mock(Deck.class);
+        match.setDeck1(deck1);
+        match.setDeck2(deck1);
+        when(deck1.getCards()).thenReturn(List.of());
+        GameState gameStateMock = new GameState();
+        gameStateMock.setStatus(GameStatus.WAITING);
+        when(gameSetupService.initializeDecksAndDraw(any(), any(), any(), any(), any())).thenReturn(gameStateMock);
+        when(objectMapper.writeValueAsString(any())).thenReturn("{}");
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+
+        matchSetupService.setPlayerReady(1L, 20L);
+        assertEquals(MatchStatus.WAITING, match.getStatus());
+    }
+
+    @Test
+    void setPlayerReady_shouldStartGame_FinishedStatus() throws Exception {
+        match.setPlayer1Ready(true);
+        Deck deck1 = mock(Deck.class);
+        match.setDeck1(deck1);
+        match.setDeck2(deck1);
+        when(deck1.getCards()).thenReturn(List.of());
+        GameState gameStateMock = new GameState();
+        gameStateMock.setStatus(GameStatus.FINISHED);
+        when(gameSetupService.initializeDecksAndDraw(any(), any(), any(), any(), any())).thenReturn(gameStateMock);
+        when(objectMapper.writeValueAsString(any())).thenReturn("{}");
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+
+        matchSetupService.setPlayerReady(1L, 20L);
+        assertEquals(MatchStatus.FINISHED, match.getStatus());
+    }
+
+    @Test
+    void setPlayerReady_shouldSkipCard_whenCardIsNull() throws Exception {
+        match.setPlayer1Ready(true);
+        Deck deck1 = mock(Deck.class);
+        match.setDeck1(deck1);
+        match.setDeck2(deck1);
+        DeckCard dc = mock(DeckCard.class);
+        when(dc.getCard()).thenReturn(null);
+        when(deck1.getCards()).thenReturn(List.of(dc));
+        GameState gameStateMock = new GameState();
+        gameStateMock.setStatus(GameStatus.ACTIVE);
+        when(gameSetupService.initializeDecksAndDraw(any(), any(), any(), any(), any())).thenReturn(gameStateMock);
+        when(objectMapper.writeValueAsString(any())).thenReturn("{}");
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+
+        matchSetupService.setPlayerReady(1L, 20L);
+        assertEquals(MatchStatus.ACTIVE, match.getStatus());
+    }
+
+    @Test
+    void setPlayerReady_nullParticipantUserIds() {
+        match.setPlayer1(null);
+        match.setPlayer2(null);
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+
+        assertThrows(IllegalArgumentException.class, () -> matchSetupService.setPlayerReady(1L, 10L));
+    }
 }

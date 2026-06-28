@@ -21,7 +21,7 @@
 
   <!-- Header -->
   <header class="w-full flex justify-center items-center z-10 pointer-events-none" role="banner">
-    <span class="text-[10px] font-mono tracking-widest text-[#a855f7]/60 uppercase">SYSTEM DIAGNOSTICS</span>
+    <span class="text-[10px] font-mono tracking-widest text-[#a855f7]/60 uppercase">{{ 'NOT_FOUND.SYSTEM_DIAGNOSTICS' | translate }}</span>
   </header>
 
   <!-- Central Panel (Glitch and Rotom-Dex) -->
@@ -60,11 +60,11 @@
     </div>
 
     <!-- Error Texts -->
-    <h1 id="error-heading" class="font-outfit text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-wider mb-3 uppercase glitch-text" data-text="LOST ZONE">
-      LOST ZONE
+    <h1 id="error-heading" class="font-outfit text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-wider mb-3 uppercase glitch-text" [attr.data-text]="'NOT_FOUND.LOST_ZONE' | translate">
+      {{ 'NOT_FOUND.LOST_ZONE' | translate }}
     </h1>
     <p class="text-sm font-sans text-slate-400 mb-8 max-w-sm mx-auto leading-relaxed">
-      The card or route you are looking for does not belong to this deck or has been banished to the server's Lost Zone!
+      {{ 'NOT_FOUND.DESC' | translate }}
     </p>
 
     <!-- Immediate return button -->
@@ -72,8 +72,8 @@
       type="button" 
       (click)="goBack()" 
       class="h-12 px-8 font-outfit font-bold text-sm text-white bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-xl shadow-indigo-glow hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 active:translate-y-0 transition-all duration-200 cursor-pointer"
-      aria-label="Go back to the previous page">
-      GO BACK
+      [attr.aria-label]="'NOT_FOUND.GO_BACK_ARIA' | translate">
+      {{ 'NOT_FOUND.GO_BACK' | translate }}
     </button>
   </section>
 
@@ -86,10 +86,10 @@
         <polyline points="12 6 12 12 16 14" />
       </svg>
       <span class="text-xs font-mono text-slate-500 tracking-wide">
-        Automatic redirection in <strong class="text-electric-purple font-black">{{ countdown() }}</strong> seconds...
+        {{ 'NOT_FOUND.REDIRECT_PREFIX' | translate }}<strong class="text-electric-purple font-black">{{ countdown() }}</strong>{{ 'NOT_FOUND.REDIRECT_SUFFIX' | translate }}
       </span>
     </div>
-    <span class="text-[9px] font-mono tracking-widest text-slate-600 mt-2">V1.0 - DIAGNOSTICS MODULE</span>
+    <span class="text-[9px] font-mono tracking-widest text-slate-600 mt-2">{{ 'NOT_FOUND.DIAGNOSTICS_MODULE' | translate }}</span>
   </footer>
 
 </main>

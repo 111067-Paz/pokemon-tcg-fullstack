@@ -342,4 +342,44 @@ class GlobalExceptionHandlerTest {
     assertEquals("INVALID_SIZE", errors.get(3).get("code"));
     assertEquals("VALIDATION_ERROR", errors.get(4).get("code"));
   }
+
+  @Test
+  void handleValidationExceptions_moreCodes() {
+    BindingResult bindingResult = Mockito.mock(BindingResult.class);
+    FieldError error1 = new FieldError("object", "id", null, false, new String[]{"NotNull"}, null, "must not be null");
+    FieldError error2 = new FieldError("object", "count", null, false, new String[]{"PositiveOrZero"}, null, "must be positive or zero");
+
+    Mockito.when(bindingResult.getFieldErrors()).thenReturn(List.of(error1, error2));
+    MethodParameter methodParameter = Mockito.mock(MethodParameter.class);
+    MethodArgumentNotValidException ex = new MethodArgumentNotValidException(methodParameter, bindingResult);
+
+    ResponseEntity<ErrorApi> response = handler.handleValidationExceptions(ex);
+    List<Map<String, String>> errors = (List<Map<String, String>>) response.getBody().getErrors();
+    assertEquals(2, errors.size());
+    assertEquals("NOT_NULL", errors.get(0).get("code"));
+    assertEquals("POSITIVE_OR_ZERO", errors.get(1).get("code"));
+  }
+
+  @Test
+  void handleValidationExceptions_withNullCode() {
+    BindingResult bindingResult = Mockito.mock(BindingResult.class);
+    FieldError error = new FieldError("object", "field", null, false, null, null, "message");
+    Mockito.when(bindingResult.getFieldErrors()).thenReturn(List.of(error));
+    MethodParameter methodParameter = Mockito.mock(MethodParameter.class);
+    MethodArgumentNotValidException ex = new MethodArgumentNotValidException(methodParameter, bindingResult);
+
+    ResponseEntity<ErrorApi> response = handler.handleValidationExceptions(ex);
+    List<Map<String, String>> errors = (List<Map<String, String>>) response.getBody().getErrors();
+    assertEquals("VALIDATION_ERROR", errors.get(0).get("code"));
+  }
+
+  @Test
+  void handleObjectOptimisticLock_shouldReturn409() {
+    org.springframework.orm.ObjectOptimisticLockingFailureException ex =
+        new org.springframework.orm.ObjectOptimisticLockingFailureException("MatchEntity", 1L);
+    ResponseEntity<ErrorApi> response = handler.handleOptimisticLock(ex);
+
+    assertEquals(409, response.getStatusCode().value());
+    assertEquals("Concurrent action detected. Please retry.", response.getBody().getMessage());
+  }
 }

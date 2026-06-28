@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AlertService, Toast } from '../../../core/services/alert.service';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-alert-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './alert-modal.html',
   styleUrl: './alert-modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush
