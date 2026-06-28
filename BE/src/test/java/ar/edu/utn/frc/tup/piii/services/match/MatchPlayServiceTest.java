@@ -548,4 +548,230 @@ public class MatchPlayServiceTest {
             matchPlayService.reconnectPlayer(matchId, playerId));
         assertEquals("Failed to deserialize game state snapshot for reconnection", exception.getMessage());
     }
+
+    @Test
+    public void testExecutePlayerAction_SurrenderRequestNoSnapshotP1() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        ar.edu.utn.frc.tup.piii.entities.User player1 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player1.getId()).thenReturn(10L);
+        ar.edu.utn.frc.tup.piii.entities.User player2 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player2.getId()).thenReturn(20L);
+        matchEntity.setPlayer1(player1);
+        matchEntity.setPlayer2(player2);
+
+        ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest request = new ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest();
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(null);
+
+        matchPlayService.executePlayerAction(matchId, playerId, request);
+
+        assertEquals(MatchStatus.FINISHED, matchEntity.getStatus());
+        assertEquals(player2, matchEntity.getWinner());
+        verify(matchRepository).save(matchEntity);
+        verify(webSocketEventPublisher).publishGameResult(eq(matchId), eq(null), any());
+    }
+
+    @Test
+    public void testExecutePlayerAction_SurrenderRequestNoSnapshotP2() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 20L;
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        ar.edu.utn.frc.tup.piii.entities.User player1 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player1.getId()).thenReturn(10L);
+        ar.edu.utn.frc.tup.piii.entities.User player2 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player2.getId()).thenReturn(20L);
+        matchEntity.setPlayer1(player1);
+        matchEntity.setPlayer2(player2);
+
+        ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest request = new ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest();
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(null);
+
+        matchPlayService.executePlayerAction(matchId, playerId, request);
+
+        assertEquals(MatchStatus.FINISHED, matchEntity.getStatus());
+        assertEquals(player1, matchEntity.getWinner());
+        verify(matchRepository).save(matchEntity);
+    }
+
+    @Test
+    public void testExecutePlayerAction_SurrenderRequestNoSnapshotWebSocketFails() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        ar.edu.utn.frc.tup.piii.entities.User player1 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player1.getId()).thenReturn(10L);
+        matchEntity.setPlayer1(player1);
+
+        ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest request = new ar.edu.utn.frc.tup.piii.dtos.game.action.SurrenderRequest();
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(null);
+        doThrow(new RuntimeException("WS Error")).when(webSocketEventPublisher).publishGameResult(any(), any(), any());
+
+        // Should not throw, transaction should commit
+        matchPlayService.executePlayerAction(matchId, playerId, request);
+        assertEquals(MatchStatus.FINISHED, matchEntity.getStatus());
+    }
+
+    @Test
+    public void testExecutePlayerAction_GameFinishedWinnerP1() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        ar.edu.utn.frc.tup.piii.entities.User player1 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player1.getId()).thenReturn(10L);
+        ar.edu.utn.frc.tup.piii.entities.User player2 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player2.getId()).thenReturn(20L);
+        matchEntity.setPlayer1(player1);
+        matchEntity.setPlayer2(player2);
+        matchEntity.setStatus(MatchStatus.ACTIVE);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        mockUpdatedState.setStatus(GameStatus.FINISHED);
+        mockUpdatedState.setWinnerId(10L);
+        mockUpdatedState.setVictoryType(ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of());
+
+        when(gameEngine.processAction(any(), any(), any())).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        assertEquals(MatchStatus.FINISHED, matchEntity.getStatus());
+        assertEquals(player1, matchEntity.getWinner());
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES, matchEntity.getVictoryType());
+        verify(matchRepository).save(matchEntity);
+    }
+
+    @Test
+    public void testExecutePlayerAction_GameFinishedWinnerP2() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        ar.edu.utn.frc.tup.piii.entities.User player1 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player1.getId()).thenReturn(10L);
+        ar.edu.utn.frc.tup.piii.entities.User player2 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player2.getId()).thenReturn(20L);
+        matchEntity.setPlayer1(player1);
+        matchEntity.setPlayer2(player2);
+        matchEntity.setStatus(MatchStatus.ACTIVE);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        mockUpdatedState.setStatus(GameStatus.FINISHED);
+        mockUpdatedState.setWinnerId(20L);
+        mockUpdatedState.setVictoryType(ar.edu.utn.frc.tup.piii.enums.VictoryType.DECK_OUT);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of());
+
+        when(gameEngine.processAction(any(), any(), any())).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        assertEquals(MatchStatus.FINISHED, matchEntity.getStatus());
+        assertEquals(player2, matchEntity.getWinner());
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.VictoryType.DECK_OUT, matchEntity.getVictoryType());
+        verify(matchRepository).save(matchEntity);
+    }
+
+    @Test
+    public void testExecutePlayerAction_GameFinishedWinnerNull() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        ar.edu.utn.frc.tup.piii.entities.User player1 = mock(ar.edu.utn.frc.tup.piii.entities.User.class);
+        when(player1.getId()).thenReturn(10L);
+        matchEntity.setPlayer1(player1);
+        matchEntity.setStatus(MatchStatus.ACTIVE);
+
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        GameAction mockAction = mock(DrawCard.class);
+        when(mockRequest.toAction()).thenReturn(mockAction);
+
+        GameState mockState = new GameState();
+        mockState.setMatchId(matchId);
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(mockState);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+
+        GameState mockUpdatedState = new GameState();
+        mockUpdatedState.setMatchId(matchId);
+        mockUpdatedState.setStatus(GameStatus.FINISHED);
+        mockUpdatedState.setWinnerId(null);
+        GameResult mockResult = new GameResult(mockUpdatedState, List.of());
+
+        when(gameEngine.processAction(any(), any(), any())).thenReturn(mockResult);
+        when(objectMapper.writeValueAsString(mockUpdatedState)).thenReturn(mockJson);
+
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+
+        assertEquals(MatchStatus.FINISHED, matchEntity.getStatus());
+        verify(matchRepository).save(matchEntity);
+    }
+
+    @Test
+    public void testExecutePlayerAction_InvalidPlayerIdLteZero() throws Exception {
+        Long matchId = 1L;
+        Long playerId = 10L;
+        String mockJson = "{\"matchId\":1}";
+        MatchEntity matchEntity = new MatchEntity();
+        matchEntity.setId(matchId);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(gamePersistenceService.getLatestSnapshot(matchId)).thenReturn(mockJson);
+        when(objectMapper.readValue(mockJson, GameState.class)).thenReturn(new GameState());
+        
+        GameActionRequest mockRequest = mock(DrawCardRequest.class);
+        when(mockRequest.toAction()).thenReturn(mock(DrawCard.class));
+        
+        GameEvent mockEvent = new GameEvent("DRAW_CARD", "Test", 0L); 
+        when(gameEngine.processAction(any(), any(), any())).thenReturn(new GameResult(new GameState(), List.of(mockEvent)));
+        when(objectMapper.writeValueAsString(any(GameState.class))).thenReturn(mockJson);
+        when(objectMapper.writeValueAsString(mockRequest)).thenReturn("{}");
+        
+        matchPlayService.executePlayerAction(matchId, playerId, mockRequest);
+        
+        verify(gameLogService, never()).logAction(any(), anyInt(), any(), any(), any(), any());
+    }
 }

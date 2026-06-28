@@ -24,6 +24,8 @@ export class GameStateService {
 
   // Señal para controlar la carta en zoom detallado
   readonly zoomedCard = signal<CardDTO | null>(null);
+  readonly showPokemonSprites = signal<boolean>(true);
+  readonly cardlessActive = signal<boolean>(false);
 
   zoomCard(card: CardDTO | null): void {
     this.zoomedCard.set(card);

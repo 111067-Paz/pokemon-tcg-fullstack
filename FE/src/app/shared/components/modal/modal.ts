@@ -11,10 +11,12 @@ import {
   input,
   output
 } from '@angular/core';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-modal',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './modal.html',
   styleUrl: './modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

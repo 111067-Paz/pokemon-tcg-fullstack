@@ -50,7 +50,7 @@
       <!-- Accessible manual close button -->
       <button 
         type="button" 
-        aria-label="Dismiss notification" 
+        [attr.aria-label]="'ALERT.DISMISS' | translate" 
         class="absolute top-3 right-3 text-slate-300 hover:text-white transition-colors p-1 rounded-md hover:bg-white/5 cursor-pointer leading-none flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-pink-500/50"
         (click)="dismissToast(toast.id)"
       >

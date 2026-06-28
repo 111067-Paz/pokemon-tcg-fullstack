@@ -465,4 +465,29 @@ export class BattleArenaComponent {
       playerId: this.player().id
     });
   }
+
+  getPokemonArtworkUrl(card: any): string | null {
+    if (!card || !card.supertype) {
+      return null;
+    }
+    const superLower = card.supertype.toLowerCase();
+    if (!superLower.includes('pokemon') && !superLower.includes('pokémon')) {
+      return null;
+    }
+    const cleanName = card.name.toLowerCase()
+      .replace(/-ex$/i, '')
+      .replace(/\sex$/i, '')
+      .replace(/-mega$/i, '')
+      .replace(/\smega$/i, '')
+      .replace(/[^a-z0-9]/g, '')
+      .trim();
+    return `https://play.pokemonshowdown.com/sprites/dex/${cleanName}.png`;
+  }
+
+  onImageError(event: Event): void {
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.style.display = 'none';
+    }
+  }
 }

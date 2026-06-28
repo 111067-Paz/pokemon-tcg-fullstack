@@ -29,7 +29,13 @@
   "SETTINGS": {
     "TITLE": "Configuración",
     "SELECT_LANG": "Seleccionar Idioma",
-    "LANGUAGE": "Idioma"
+    "LANGUAGE": "Idioma",
+    "VISUAL_PREFS": "Preferencias Visuales",
+    "SHOW_SPRITES": "Mostrar Sprites 3D",
+    "SHOW_SPRITES_DESC": "Muestra ilustraciones transparentes de Pokémon flotando junto a las cartas activas.",
+    "CARDLESS_MODE": "Modo Activo sin Carta",
+    "CARDLESS_MODE_DESC": "Reemplaza el tablero de cartas activas por completo con el Pokémon transparente.",
+    "DONE": "Listo"
   },
   "MODAL": {
     "CANCEL": "Cancelar",
@@ -46,7 +52,8 @@
     "FINAL_WARNING_TITLE": "Confirmación Final",
     "FINAL_WARNING_DESC_1": "⚠️ Advertencia: ¡Estás por cerrar sesión!",
     "FINAL_WARNING_DESC_2": "¿Estás absolutamente seguro? Vas a tener que ingresar tus credenciales de nuevo para iniciar sesión.",
-    "YES_LOGOUT": "Sí, Cerrar Sesión"
+    "YES_LOGOUT": "Sí, Cerrar Sesión",
+    "CLOSE": "Cerrar modal"
   },
   "HOME": {
     "WELCOME": "Bienvenido a la liga Pokémon",
@@ -54,7 +61,11 @@
     "ENTER": "Entrar al Juego",
     "SKIP_INTRO": "Omitir Intro",
     "ACCESS_ACCOUNT": "Accedé a tu cuenta",
-    "START_JOURNEY": "Comenzá tu viaje"
+    "START_JOURNEY": "Comenzá tu viaje",
+    "UNMUTE_BGM": "Activar música de fondo",
+    "MUTE_BGM": "Desactivar música de fondo",
+    "LOGIN_TITLE": "Acceder a la Liga",
+    "REGISTER_TITLE": "Registrar Entrenador"
   },
   "AUTH": {
     "SIGN_IN": "Iniciar Sesión",
@@ -88,7 +99,8 @@
     "POKEDEX_SUBTITLE": "Explorá las 146 cartas de la expansión XY1",
     "STATS_TITLE": "Estadísticas",
     "STATS_SUBTITLE": "Revisá la tabla de clasificación e historial",
-    "ENTER": "Ingresar"
+    "ENTER": "Ingresar",
+    "MENU_TITLE": "Menú Principal de Juego"
   },
   "LOBBY": {
     "TITLE": "Lobby de Juego",
@@ -464,5 +476,18 @@
     "DESC_DECK_OUT": "{loser} no pudo robar una carta porque se quedó sin mazo, por lo que gana {winner}.",
     "DESC_SUDDEN_DEATH": "Ambos jugadores cumplieron la condición de victoria en el mismo turno — la partida termina en Muerte Súbita.",
     "DESC_SURRENDER": "{loser} se rindió, por lo que gana {winner}."
+  },
+  "ALERT": {
+    "DISMISS": "Descartar notificación"
+  },
+  "NOT_FOUND": {
+    "SYSTEM_DIAGNOSTICS": "DIAGNÓSTICOS DEL SISTEMA",
+    "LOST_ZONE": "ZONA PERDIDA",
+    "DESC": "¡La carta o ruta que estás buscando no pertenece a este mazo o fue desterrada a la Zona Perdida del servidor!",
+    "GO_BACK": "VOLVER",
+    "GO_BACK_ARIA": "Volver a la página anterior",
+    "REDIRECT_PREFIX": "Redirección automática en ",
+    "REDIRECT_SUFFIX": " segundos...",
+    "DIAGNOSTICS_MODULE": "V1.0 - MÓDULO DE DIAGNÓSTICO"
   }
 }
