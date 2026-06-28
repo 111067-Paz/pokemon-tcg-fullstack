@@ -129,17 +129,79 @@ public class WebSocketEventPublisherTest {
         // Verify secure views are NOT sent immediately
         verify(messagingTemplate, never()).convertAndSend(eq("/queue/matches/" + matchId + "/players/" + player1Id), any(Object.class));
 
-        // Verify scheduler is invoked to run after 3000 milliseconds
-        verify(mockScheduler).schedule(any(Runnable.class), eq(3000L), eq(java.util.concurrent.TimeUnit.MILLISECONDS));
+        // Verify scheduler is invoked to run after 3000 milliseconds and capture runnable
+        org.mockito.ArgumentCaptor<Runnable> runnableCaptor = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(mockScheduler).schedule(runnableCaptor.capture(), eq(3000L), eq(java.util.concurrent.TimeUnit.MILLISECONDS));
+
+        // Act - Run the scheduled task
+        Runnable capturedRunnable = runnableCaptor.getValue();
+        capturedRunnable.run();
+
+        // Assert - verify delayed messages are sent
+        verify(messagingTemplate).convertAndSend("/topic/matches/" + matchId, damageEvent);
+        verify(messagingTemplate).convertAndSend("/queue/matches/" + matchId + "/players/" + player1Id, p1View);
     }
 
     @Test
-    public void testShutdown() {
+    public void testPublishGameResult_DelayedRunnableThrowsException() {
+        Long matchId = 100L;
+        Long player1Id = 1L;
+
+        GameState state = new GameState();
+        PlayerState p1State = new PlayerState();
+        p1State.setUserId(player1Id);
+        state.setPlayer1State(p1State);
+
+        GameEvent coinFlipEvent = new GameEvent("COIN_FLIP", "Flipped coin: HEADS", player1Id);
+        List<GameEvent> events = List.of(coinFlipEvent);
+
         ScheduledExecutorService mockScheduler = mock(ScheduledExecutorService.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(webSocketEventPublisher, "scheduler", mockScheduler);
+
+        webSocketEventPublisher.publishGameResult(matchId, state, events);
+
+        org.mockito.ArgumentCaptor<Runnable> runnableCaptor = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(mockScheduler).schedule(runnableCaptor.capture(), eq(3000L), eq(java.util.concurrent.TimeUnit.MILLISECONDS));
+
+        // Force exception when sending secure views
+        when(gameStateService.mapToDTO(any(), anyLong())).thenThrow(new RuntimeException("Map failed"));
+
+        // Running it should not throw and crash the thread, it logs and returns
+        runnableCaptor.getValue().run();
+    }
+
+    @Test
+    public void testShutdown() throws Exception {
+        ScheduledExecutorService mockScheduler = mock(ScheduledExecutorService.class);
+        when(mockScheduler.awaitTermination(anyLong(), any())).thenReturn(true);
         org.springframework.test.util.ReflectionTestUtils.setField(webSocketEventPublisher, "scheduler", mockScheduler);
 
         webSocketEventPublisher.shutdown();
 
         verify(mockScheduler).shutdown();
+    }
+
+    @Test
+    public void testShutdown_AwaitTerminationReturnsFalse() throws Exception {
+        ScheduledExecutorService mockScheduler = mock(ScheduledExecutorService.class);
+        when(mockScheduler.awaitTermination(anyLong(), any())).thenReturn(false);
+        org.springframework.test.util.ReflectionTestUtils.setField(webSocketEventPublisher, "scheduler", mockScheduler);
+
+        webSocketEventPublisher.shutdown();
+
+        verify(mockScheduler).shutdown();
+        verify(mockScheduler).shutdownNow();
+    }
+
+    @Test
+    public void testShutdown_AwaitTerminationInterrupted() throws Exception {
+        ScheduledExecutorService mockScheduler = mock(ScheduledExecutorService.class);
+        when(mockScheduler.awaitTermination(anyLong(), any())).thenThrow(new InterruptedException("Interrupted"));
+        org.springframework.test.util.ReflectionTestUtils.setField(webSocketEventPublisher, "scheduler", mockScheduler);
+
+        webSocketEventPublisher.shutdown();
+
+        verify(mockScheduler).shutdown();
+        verify(mockScheduler).shutdownNow();
     }
 }

@@ -170,6 +170,11 @@ class CardMapperTest {
     assertEquals(PokemonStage.STAGE_2, method.invoke(mapper, List.of("Stage 2"), "Charmeleon"));
     assertEquals(PokemonStage.BASIC, method.invoke(mapper, Collections.emptyList(), null));
     assertEquals(PokemonStage.BASIC, method.invoke(mapper, (List<String>) null, null));
+    assertEquals(PokemonStage.MEGA, method.invoke(mapper, List.of("Mega"), null));
+    assertEquals(PokemonStage.MEGA, method.invoke(mapper, List.of("EX"), "Charizard"));
+    assertEquals(PokemonStage.BASIC, method.invoke(mapper, List.of("EX"), null));
+    assertEquals(PokemonStage.BASIC, method.invoke(mapper, List.of("EX"), ""));
+    assertEquals(PokemonStage.STAGE_1, method.invoke(mapper, List.of("SomeOtherSubtype"), "Charmeleon"));
   }
 
   @Test

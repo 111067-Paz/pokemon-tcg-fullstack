@@ -128,6 +128,9 @@ class GameDomainModelsTest {
         state.setActivePlayerId(1L);
         state.setTurnPhase(TurnPhase.DRAW);
         state.setFirstTurnOfGame(true);
+        state.setCoinFlipResult("HEADS");
+        state.setWinnerId(1L);
+        state.setVictoryType(ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES);
 
         assertEquals(10L, state.getMatchId());
         assertEquals(GameStatus.SETUP, state.getStatus());
@@ -135,6 +138,9 @@ class GameDomainModelsTest {
         assertEquals(1L, state.getActivePlayerId());
         assertEquals(TurnPhase.DRAW, state.getTurnPhase());
         assertTrue(state.isFirstTurnOfGame());
+        assertEquals("HEADS", state.getCoinFlipResult());
+        assertEquals(1L, state.getWinnerId());
+        assertEquals(ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES, state.getVictoryType());
 
         // GameState contains PlayerState which contains ArrayDeque — no deep equals possible
         // Verify individual fields and that defaults are properly initialized
@@ -143,6 +149,36 @@ class GameDomainModelsTest {
         assertNull(state.getPlayer2State());
         assertNull(state.getStadiumCard());
         assertNotNull(state.toString());
+
+        // Test getActivePokemonsInPlay() under various combinations
+        assertTrue(state.getActivePokemonsInPlay().isEmpty());
+
+        PlayerState p1 = new PlayerState();
+        state.setPlayer1State(p1);
+        assertTrue(state.getActivePokemonsInPlay().isEmpty());
+
+        PokemonInPlay pip1 = new PokemonInPlay();
+        p1.setActivePokemon(pip1);
+        assertEquals(1, state.getActivePokemonsInPlay().size());
+        assertEquals(pip1, state.getActivePokemonsInPlay().get(0));
+
+        PlayerState p2 = new PlayerState();
+        state.setPlayer2State(p2);
+        assertEquals(1, state.getActivePokemonsInPlay().size());
+
+        PokemonInPlay pip2 = new PokemonInPlay();
+        p2.setActivePokemon(pip2);
+        assertEquals(2, state.getActivePokemonsInPlay().size());
+        assertEquals(pip1, state.getActivePokemonsInPlay().get(0));
+        assertEquals(pip2, state.getActivePokemonsInPlay().get(1));
+
+        state.setPlayer1State(null);
+        assertEquals(1, state.getActivePokemonsInPlay().size());
+        assertEquals(pip2, state.getActivePokemonsInPlay().get(0));
+        
+        // Test AllArgsConstructor
+        GameState stateAll = new GameState(1L, GameStatus.ACTIVE, 1, 1L, TurnPhase.DRAW, p1, p2, null, new TurnFlags(), false, "TAILS", 1L, ar.edu.utn.frc.tup.piii.enums.VictoryType.PRIZES);
+        assertEquals("TAILS", stateAll.getCoinFlipResult());
     }
 
     @Test
