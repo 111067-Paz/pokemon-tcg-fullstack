@@ -483,4 +483,11 @@ export class BattleArenaComponent {
       .trim();
     return `https://play.pokemonshowdown.com/sprites/dex/${cleanName}.png`;
   }
+
+  onImageError(event: Event): void {
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.style.display = 'none';
+    }
+  }
 }
