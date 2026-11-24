@@ -11,6 +11,7 @@ import ar.edu.utn.frc.tup.piii.services.UserService;
 import ar.edu.utn.frc.tup.piii.validators.DeckValidationResult;
 import ar.edu.utn.frc.tup.piii.validators.DeckValidatorService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -86,7 +87,7 @@ public class DeckController {
     // ── POST /api/decks?ownerId=1 ────────────────────────────────────
     @PostMapping
     public ResponseEntity<DeckResponse> create(@AuthenticationPrincipal UserDetails userDetails,
-                                               @RequestBody DeckRequest request) {
+                                               @Valid @RequestBody DeckRequest request) {
         Long ownerId = resolveAuthenticatedUserId(userDetails);
         return ResponseEntity.status(HttpStatus.CREATED).body(deckService.create(ownerId, request));
     }
@@ -95,7 +96,7 @@ public class DeckController {
     @PutMapping("/{id}")
     public ResponseEntity<DeckResponse> update(@PathVariable Long id,
                                                @AuthenticationPrincipal UserDetails userDetails,
-                                               @RequestBody DeckRequest request) {
+                                               @Valid @RequestBody DeckRequest request) {
         Long ownerId = resolveAuthenticatedUserId(userDetails);
         return ResponseEntity.ok(deckService.update(id, ownerId, request));
     }
@@ -104,7 +105,7 @@ public class DeckController {
     @PostMapping("/{id}/cards")
     public ResponseEntity<DeckResponse> addCard(@PathVariable Long id,
                                                 @AuthenticationPrincipal UserDetails userDetails,
-                                                @RequestBody AddCardRequest request) {
+                                                @Valid @RequestBody AddCardRequest request) {
         Long ownerId = resolveAuthenticatedUserId(userDetails);
         return ResponseEntity.ok(deckService.addCard(id, ownerId, request));
     }

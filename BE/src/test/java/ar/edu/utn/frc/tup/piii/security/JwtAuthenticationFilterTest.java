@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.Collections;
 
@@ -98,6 +99,19 @@ class JwtAuthenticationFilterTest {
         when(jwtService.extractEmail("valid-jwt")).thenReturn("test@example.com");
         when(userDetailsService.loadUserByUsername("test@example.com")).thenReturn(userDetails);
         when(jwtService.isTokenValid("valid-jwt", "test@example.com")).thenReturn(false);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        verify(filterChain).doFilter(request, response);
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+    }
+
+    @Test
+    void doFilterInternal_shouldContinueUnauthenticatedWhenUserNotFound() throws Exception {
+        when(request.getHeader("Authorization")).thenReturn("Bearer orphan-jwt");
+        when(jwtService.extractEmail("orphan-jwt")).thenReturn("deleted@example.com");
+        when(userDetailsService.loadUserByUsername("deleted@example.com"))
+                .thenThrow(new UsernameNotFoundException("User not found"));
 
         filter.doFilterInternal(request, response, filterChain);
 

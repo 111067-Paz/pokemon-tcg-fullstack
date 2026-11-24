@@ -5,6 +5,7 @@ import ar.edu.utn.frc.tup.piii.dtos.request.CreateUserRequest;
 import ar.edu.utn.frc.tup.piii.dtos.request.UpdateUserRequest;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
 import ar.edu.utn.frc.tup.piii.services.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -55,14 +56,14 @@ public class UserController {
     // Este ES el endpoint de registro. La password se hashea con BCrypt
     // en UserServiceImpl antes de persistirse — ver configs/PasswordConfig.java.
     @PostMapping
-    public ResponseEntity<UserDTO> create(@RequestBody CreateUserRequest request) {
+    public ResponseEntity<UserDTO> create(@Valid @RequestBody CreateUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(request));
     }
 
     // ── PUT /api/players/{id} ────────────────────────────────────────
     @PutMapping("/{id}")
     public ResponseEntity<UserDTO> update(@PathVariable Long id,
-                                          @RequestBody UpdateUserRequest request) {
+                                          @Valid @RequestBody UpdateUserRequest request) {
         return ResponseEntity.ok(userService.update(id, request));
     }
 

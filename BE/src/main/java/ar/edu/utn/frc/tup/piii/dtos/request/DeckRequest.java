@@ -1,12 +1,18 @@
 package ar.edu.utn.frc.tup.piii.dtos.request;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import java.util.List;
 
-// ── DeckRequest ────────────────────────────────────────────────────
-// Usado para crear O actualizar un mazo completo.
-// Las validaciones (60 cartas, max 4 copias, etc.) las hace Member 3.
+/**
+ * Request DTO used to create or update a deck.
+ */
 public record DeckRequest(
+        @NotBlank(message = "Deck name cannot be blank")
+        @Size(max = 100, message = "Deck name must be at most 100 characters")
         String name,
-        String description,          // opcional
-        List<DeckCardRequest> cards  // puede llegar vacía al crear el mazo
+        @Size(max = 500, message = "Deck description must be at most 500 characters")
+        String description,
+        List<DeckCardRequest> cards
 ) {}
