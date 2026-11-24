@@ -41,3 +41,10 @@ docs\api_doc\
 
 BE/docs/devDocs
 BE/docs/task_plan_ptm4.md
+
+### Environment & Local Secrets ###
+.env
+.env.*
+!.env.example
+application-local.properties
+BE/application-local.properties

@@ -61,16 +61,27 @@ En este proyecto lideré la **integración técnica del equipo**, el diseño del
 
 ## Ejecución Local
 
-### 1. Backend (`BE/`)
-Copia `BE/application-local.properties.example` a `BE/application-local.properties` (o configura las variables de entorno `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` y `JWT_SECRET` en Base64 de ≥ 256 bits):
+### 1. Configuración de variables de entorno (`.env`)
+Copia `.env.example` a `.env` en la raíz del repositorio (o dentro de `BE/`) y completa tus credenciales locales. Spring Boot importa `.env` automáticamente y `.gitignore` impide commitearlo:
 
+```bash
+cp .env.example .env
+```
+
+Variables requeridas:
+- `SPRING_DATASOURCE_URL` — JDBC URL de PostgreSQL (Neon o local)
+- `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` — credenciales de BD
+- `JWT_SECRET` — clave en Base64 de al menos 256 bits
+- `CORS_ALLOWED_ORIGINS` — orígenes permitidos para REST y WebSockets (por defecto `http://localhost:4200`)
+
+### 2. Backend (`BE/`)
 ```bash
 cd BE
 mvn clean test         # Ejecuta la suite JUnit 5 + Mockito (H2 en memoria)
 mvn spring-boot:run    # Levanta la API en http://localhost:8080 (Swagger en /swagger-ui.html)
 ```
 
-### 2. Frontend (`FE/`)
+### 3. Frontend (`FE/`)
 ```bash
 cd FE
 npm install

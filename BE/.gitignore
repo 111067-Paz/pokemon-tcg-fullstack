@@ -33,3 +33,10 @@ build/
 ### VS Code ###
 .vscode/
 docs/api_doc/swagger.json
+
+### Environment & Local Secrets ###
+.env
+.env.*
+!.env.example
+application-local.properties
+

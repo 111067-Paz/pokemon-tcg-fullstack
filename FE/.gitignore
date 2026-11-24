@@ -48,6 +48,11 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+
 BE/docs/devDocs
 BE/docs/task_plan_ptm4.md
 /src/app/features/game/pages/effects-demo/effects-demo.ts
