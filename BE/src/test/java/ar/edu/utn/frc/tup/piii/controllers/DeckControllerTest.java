@@ -11,6 +11,8 @@ import ar.edu.utn.frc.tup.piii.dtos.response.DeckSummaryDTO;
 import ar.edu.utn.frc.tup.piii.services.DeckService;
 import ar.edu.utn.frc.tup.piii.services.UserService;
 import ar.edu.utn.frc.tup.piii.dtos.response.UserDTO;
+import ar.edu.utn.frc.tup.piii.exceptions.DeckAccessDeniedException;
+import ar.edu.utn.frc.tup.piii.exceptions.GlobalExceptionHandler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,6 +73,7 @@ class DeckControllerTest {
                  .thenReturn(new UserDTO(1L, "testuser", "testuser@test.com", true, LocalDateTime.now()));
 
         mockMvc = MockMvcBuilders.standaloneSetup(deckController)
+                .setControllerAdvice(new GlobalExceptionHandler())
                 .setCustomArgumentResolvers(new HandlerMethodArgumentResolver() {
                     @Override
                     public boolean supportsParameter(MethodParameter parameter) {
@@ -190,12 +193,26 @@ class DeckControllerTest {
     }
     @Test
     void validate_shouldReturnValidationResult() throws Exception {
+        when(deckService.findByIdForOwner(1L, 1L)).thenReturn(mockResponse);
         when(deckValidatorService.validate(1L)).thenReturn(new DeckValidationResult(true, List.of()));
 
         mockMvc.perform(get("/api/decks/1/validate"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.valid").value(true))
                 .andExpect(jsonPath("$.errors").isEmpty());
+
+        verify(deckService).findByIdForOwner(1L, 1L);
+        verify(deckValidatorService).validate(1L);
+    }
+
+    @Test
+    void validate_otherUsersDeck_shouldReturnForbidden() throws Exception {
+        when(deckService.findByIdForOwner(20L, 1L)).thenThrow(new DeckAccessDeniedException(20L));
+
+        mockMvc.perform(get("/api/decks/20/validate"))
+                .andExpect(status().isForbidden());
+
+        verify(deckValidatorService, never()).validate(any());
     }
 
     @Test

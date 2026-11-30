@@ -3,9 +3,9 @@ package ar.edu.utn.frc.tup.piii.dtos.request;
 import lombok.Data;
 import lombok.Getter;
 
-// Representa una carta dentro de un DeckRequest
+/** Represents a card entry inside a deck request. */
 public record DeckCardRequest(
-        String cardApiId,   // ID de pokemontcg.io, ej: "xy1-1"
-        String cardName,    // nombre legible para mostrar en respuestas sin join
-        int quantity        // 1–4 (sin límite para Energía Básica) — Member 3 valida
+        String cardApiId,   // External pokemontcg.io card ID, e.g. "xy1-1"
+        String cardName,    // Human-readable card name for display without joining
+        int quantity        // 1-4 copies (unlimited for Basic Energy), validated by DeckValidatorService
 ) {}

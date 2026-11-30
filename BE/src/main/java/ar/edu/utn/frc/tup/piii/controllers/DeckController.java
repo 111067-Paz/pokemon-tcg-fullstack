@@ -22,23 +22,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * CRUD de mazos — Member 2 (lucho).
+ * REST controller for deck management and validation endpoints.
  * Base path: /api/decks
- *
- * ┌─────────────────────────────────────────────────────────────────┐
- * │  NOTA PARA MEMBER 3 (clari — Deck Validator):                  │
- * │  Agregá tu endpoint en este controller:                        │
- * │    @GetMapping("/{deckId}/validate")                           │
- * │    public ResponseEntity<DeckValidationResult> validate(...)   │
- * │  Inyectá DeckValidatorService por constructor acá.             │
- * └─────────────────────────────────────────────────────────────────┘
- *
- * ┌─────────────────────────────────────────────────────────────────┐
- * │  NOTA PARA MEMBER 6 (charli — JWT):                            │
- * │  Reemplazá @RequestParam Long ownerId por                      │
- * │  @AuthenticationPrincipal UserDetails en cada método.          │
- * │  DeckServiceImpl NO necesita cambios.                          │
- * └─────────────────────────────────────────────────────────────────┘
  */
 @RestController
 @RequestMapping("/api/decks")
@@ -51,7 +36,7 @@ public class DeckController {
 
 
 
-    // ── GET /api/decks?ownerId=1 ─────────────────────────────────────
+    // GET /api/decks
     @GetMapping
     public ResponseEntity<List<DeckSummaryDTO>> getAllByOwner(@AuthenticationPrincipal UserDetails userDetails) {
         Long ownerId = resolveAuthenticatedUserId(userDetails);
@@ -65,18 +50,21 @@ public class DeckController {
      */
     @Operation(summary = "Validate deck")
     @GetMapping("/{deckId}/validate")
-    public DeckValidationResult validate(@PathVariable Long deckId) {
+    public DeckValidationResult validate(@PathVariable Long deckId,
+                                         @AuthenticationPrincipal UserDetails userDetails) {
+        Long ownerId = resolveAuthenticatedUserId(userDetails);
+        deckService.findByIdForOwner(deckId, ownerId);
         return deckValidatorService.validate(deckId);
     }
 
-    // ── GET /api/decks/valid?ownerId=1 ───────────────────────────────
+    // GET /api/decks/valid
     @GetMapping("/valid")
     public ResponseEntity<List<DeckSummaryDTO>> getValidByOwner(@AuthenticationPrincipal UserDetails userDetails) {
         Long ownerId = resolveAuthenticatedUserId(userDetails);
         return ResponseEntity.ok(deckService.findValidDecksByOwner(ownerId));
     }
 
-    // ── GET /api/decks/{id}?ownerId=1 ────────────────────────────────
+    // GET /api/decks/{id}
     @GetMapping("/{id}")
     public ResponseEntity<DeckResponse> getById(@PathVariable Long id,
                                                 @AuthenticationPrincipal UserDetails userDetails) {
@@ -84,7 +72,7 @@ public class DeckController {
         return ResponseEntity.ok(deckService.findByIdForOwner(id, ownerId));
     }
 
-    // ── POST /api/decks?ownerId=1 ────────────────────────────────────
+    // POST /api/decks
     @PostMapping
     public ResponseEntity<DeckResponse> create(@AuthenticationPrincipal UserDetails userDetails,
                                                @Valid @RequestBody DeckRequest request) {
@@ -92,7 +80,7 @@ public class DeckController {
         return ResponseEntity.status(HttpStatus.CREATED).body(deckService.create(ownerId, request));
     }
 
-    // ── PUT /api/decks/{id}?ownerId=1 ────────────────────────────────
+    // PUT /api/decks/{id}
     @PutMapping("/{id}")
     public ResponseEntity<DeckResponse> update(@PathVariable Long id,
                                                @AuthenticationPrincipal UserDetails userDetails,
@@ -101,7 +89,7 @@ public class DeckController {
         return ResponseEntity.ok(deckService.update(id, ownerId, request));
     }
 
-    // ── POST /api/decks/{id}/cards?ownerId=1 ─────────────────────────
+    // POST /api/decks/{id}/cards
     @PostMapping("/{id}/cards")
     public ResponseEntity<DeckResponse> addCard(@PathVariable Long id,
                                                 @AuthenticationPrincipal UserDetails userDetails,
@@ -110,7 +98,7 @@ public class DeckController {
         return ResponseEntity.ok(deckService.addCard(id, ownerId, request));
     }
 
-    // ── DELETE /api/decks/{id}/cards/{cardApiId}?ownerId=1 ───────────
+    // DELETE /api/decks/{id}/cards/{cardApiId}
     @DeleteMapping("/{id}/cards/{cardApiId}")
     public ResponseEntity<DeckResponse> removeCard(@PathVariable Long id,
                                                    @PathVariable String cardApiId,
@@ -119,7 +107,7 @@ public class DeckController {
         return ResponseEntity.ok(deckService.removeCard(id, ownerId, cardApiId));
     }
 
-    // ── DELETE /api/decks/{id}?ownerId=1 ─────────────────────────────
+    // DELETE /api/decks/{id}
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id,
                                        @AuthenticationPrincipal UserDetails userDetails) {
@@ -135,7 +123,4 @@ public class DeckController {
         UserDTO user = userService.findByEmail(userDetails.getUsername());
         return user.id();
     }
-
-    // ── GET /api/decks/{deckId}/validate — MEMBER 3 agrega aquí ─────
-    // Ver nota en el Javadoc de esta clase.
 }

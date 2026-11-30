@@ -104,6 +104,11 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
+    @ExceptionHandler(UserAccessDeniedException.class)
+    public ResponseEntity<ErrorApi> handleUserAccessDenied(UserAccessDeniedException ex) {
+        return error(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     @ExceptionHandler(CardNotFoundException.class)
     public ResponseEntity<ErrorApi> handleCardNotFound(CardNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());
