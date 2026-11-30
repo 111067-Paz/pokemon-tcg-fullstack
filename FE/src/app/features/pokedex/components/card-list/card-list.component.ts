@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CardItemComponent } from '../card-item/card-item.component';
 import { Card } from '../../domain/card.model';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-card-list',
   standalone: true,
-  imports: [CardItemComponent],
+  imports: [CardItemComponent, TranslatePipe],
   templateUrl: './card-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

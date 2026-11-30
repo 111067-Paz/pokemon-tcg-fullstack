@@ -16,7 +16,7 @@
     [class.rounded-2xl]="!embedded"
     [class.shadow-2xl]="!embedded"
     role="region"
-    aria-label="Inicio de Sesión"
+    [attr.aria-label]="'AUTH.LOGIN_REGION_ARIA' | translate"
   >
     <!-- Background glow decoration -->
     @if (!embedded) {
@@ -50,7 +50,7 @@
             id="username"
             type="text"
             formControlName="username"
-            placeholder="Ej: AshKetchum"
+            [placeholder]="'AUTH.USERNAME_PLACEHOLDER' | translate"
             class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
             [class.border-crimson-laser]="authForm.get('username')?.touched && authForm.get('username')?.invalid && authForm.get('username')?.value"
             aria-required="true"
@@ -72,7 +72,7 @@
           id="email"
           type="email"
           formControlName="email"
-          placeholder="Ej: entrenador@mail.com"
+          [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
           class="h-11 px-4 bg-void/50 border rounded-lg text-slate-100 placeholder:text-slate-600 focus:outline-none transition-all duration-200 font-sans border-white/8 focus:border-cyber-indigo focus:shadow-indigo-glow"
           [class.border-crimson-laser]="authForm.get('email')?.touched && authForm.get('email')?.invalid && authForm.get('email')?.value"
           aria-required="true"
