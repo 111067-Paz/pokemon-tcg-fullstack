@@ -67,6 +67,16 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
+  void handleUserAccessDenied_shouldReturn403() {
+    UserAccessDeniedException ex = new UserAccessDeniedException(42L);
+    ResponseEntity<ErrorApi> response = handler.handleUserAccessDenied(ex);
+
+    assertEquals(403, response.getStatusCode().value());
+    assertNotNull(response.getBody());
+    assertTrue(response.getBody().getMessage().contains("42"));
+  }
+
+  @Test
   void handleCardNotFound_shouldReturn404() {
     CardNotFoundException ex = new CardNotFoundException("xy1-999");
     ResponseEntity<ErrorApi> response = handler.handleCardNotFound(ex);
