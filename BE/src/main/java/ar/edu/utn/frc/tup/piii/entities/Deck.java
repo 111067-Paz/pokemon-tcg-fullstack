@@ -28,23 +28,17 @@ public class Deck {
     @Column(nullable = false, length = 100)
     private String name;
 
-    // Descripción opcional del mazo
+    // Optional deck description
     @Column(length = 500)
     private String description;
 
-    // Dueño del mazo — FK a users
+    // Deck owner (FK to users)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false,
             foreignKey = @ForeignKey(name = "fk_decks_owner"))
     private User owner;
 
-    // ┌─────────────────────────────────────────────────────────────┐
-    // │ List<DeckCard> es correcto para persistencia en BD.         │
-    // │ El Deque para el mazo en juego vive en Member 5 (tomi)      │
-    // │ — PlayerState usa ArrayDeque expandiendo esta lista.        │
-    // └─────────────────────────────────────────────────────────────┘
-    // Cartas del mazo
-
+    // Persisted deck cards; during a match, PlayerState expands this list into an ArrayDeque.
     @OneToMany(mappedBy = "deck", cascade = CascadeType.ALL,
             orphanRemoval = true, fetch = FetchType.LAZY)
     private List<DeckCard> cards = new ArrayList<>();
@@ -56,7 +50,7 @@ public class Deck {
         this.owner = owner;
     }
 
-    // Member 3 (clari — DeckValidatorService) actualiza este flag
+    // Updated by DeckValidatorService after deck validation
     @Column(name = "is_valid", nullable = false)
     private boolean isValid = false;
 

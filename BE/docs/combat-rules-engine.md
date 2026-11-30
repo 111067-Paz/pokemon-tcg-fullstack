@@ -292,7 +292,6 @@ Get-ChildItem -Recurse -Filter *.java | Select-String -Pattern "weakness|resista
 ## Resources
 
 - **Primary spec**: `BE\docs\combat-rules-engine-sdd.md`
-- **Original HTML source**: `C:\Users\DamianB\Documents\New project\combat-rules-engine-sdd.html`
 
 ## Key Learnings
 

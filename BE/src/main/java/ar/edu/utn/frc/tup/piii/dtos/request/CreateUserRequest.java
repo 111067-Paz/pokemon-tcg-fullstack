@@ -5,9 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * DTO de registro de jugador — Member 2 (lucho).
- * Usado en POST /api/players para crear un jugador nuevo.
- * La password llega en texto plano y se hashea con BCrypt en UserService.
+ * Request DTO for player registration.
+ * Used in POST /api/players to create a new player; the raw password is hashed with BCrypt in UserService.
  */
 public record CreateUserRequest(
         @NotBlank(message = "Username cannot be blank")

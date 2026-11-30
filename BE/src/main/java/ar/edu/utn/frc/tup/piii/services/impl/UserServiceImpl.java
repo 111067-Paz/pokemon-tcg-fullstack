@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * Implementación de UserService — Member 2 (lucho).
+ * Default implementation of {@link UserService}.
  */
 @Service
 @Transactional(readOnly = true)
@@ -37,7 +37,7 @@ public class UserServiceImpl implements UserService {
         this.deckService     = deckService;
     }
 
-    // ── CREATE / REGISTRO ────────────────────────────────────────────
+    // ── CREATE / REGISTRATION ────────────────────────────────────────
 
     @Override
     @Transactional
@@ -49,7 +49,7 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("El usuario '" + request.username() + "' ya está registrado.");
         }
 
-        // Password hasheada con BCrypt antes de persistir — NUNCA en texto plano
+        // Password is hashed with BCrypt before persistence; never store plaintext passwords
         User user = new User(
                 request.username(),
                 request.email(),
@@ -135,7 +135,7 @@ public class UserServiceImpl implements UserService {
         userRepository.deleteById(id);
     }
 
-    // ── HELPERS PARA OTROS MEMBERS ───────────────────────────────────
+    // ── INTERNAL SERVICE HELPERS ─────────────────────────────────────
 
     @Override
     public boolean existsByEmail(String email) {

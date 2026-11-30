@@ -37,7 +37,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Implementación de DeckService — Member 2 (lucho).
+ * Default implementation of {@link DeckService}.
  */
 @Service
 @Transactional(readOnly = true)
@@ -199,7 +199,7 @@ public class DeckServiceImpl implements DeckService {
                 deck.addCard(card, entry.getValue());
             }
 
-            // Al cambiar cartas requiere re-validación — Member 3 la ejecuta
+            // Modifying cards invalidates the deck until DeckValidatorService re-validates it
             deck.setValid(false);
         }
         return deckMapper.toResponse(deckRepository.save(deck));
@@ -254,7 +254,7 @@ public class DeckServiceImpl implements DeckService {
         deckRepository.delete(deck);
     }
 
-    // ── HELPERS PARA OTROS MEMBERS ───────────────────────────────────
+    // ── INTERNAL SERVICE HELPERS ─────────────────────────────────────
 
     @Override
     @Transactional
@@ -386,7 +386,7 @@ public class DeckServiceImpl implements DeckService {
     }
 
     private void verifyOwnership(Deck deck, Long ownerId) {
-        // Objects.equals maneja null de forma segura
+        // Objects.equals handles null values safely
         if (!Objects.equals(deck.getOwner().getId(), ownerId)) {
             throw new DeckAccessDeniedException(deck.getId());
         }
