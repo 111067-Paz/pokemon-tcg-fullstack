@@ -107,9 +107,21 @@ export class NavbarComponent {
     }
   ];
 
+  async onBackToLobbyClick(): Promise<void> {
+    const matchId = this.extractCurrentMatchId();
+    if (matchId) {
+      try {
+        await this.lobbyService.leaveRoom(matchId);
+      } catch (err) {
+        console.error('Error returning to lobby:', err);
+      }
+    }
+    this.router.navigate(['/lobby']);
+  }
+
   onExitClick(): void {
     if (this.isInGame()) {
-      this.isConfirmModal1Open.set(true); // FIX: properly set signal to true
+      this.isConfirmModal1Open.set(true);
     } else {
       this.router.navigate(['/lobby']);
     }
@@ -129,12 +141,7 @@ export class NavbarComponent {
   async confirmExit2(): Promise<void> {
     this.isConfirmModal2Open.set(false);
 
-    // Extract matchId/roomId from current URL to leave room properly
-    const url = this.currentUrl();
-    const parts = url.split('/');
-    const gameIdx = parts.indexOf('game');
-    const matchId = gameIdx !== -1 && gameIdx + 1 < parts.length ? parts[gameIdx + 1] : null;
-
+    const matchId = this.extractCurrentMatchId();
     if (matchId) {
       // If the match has already started, notify the backend so the opponent
       // is declared the winner instead of being left waiting indefinitely.
@@ -155,6 +162,13 @@ export class NavbarComponent {
     }
 
     this.router.navigate(['/lobby']);
+  }
+
+  private extractCurrentMatchId(): string | null {
+    const url = this.currentUrl();
+    const parts = url.split('/');
+    const gameIdx = parts.indexOf('game');
+    return gameIdx !== -1 && gameIdx + 1 < parts.length ? parts[gameIdx + 1] : null;
   }
 
   onLogoutClick(): void {
