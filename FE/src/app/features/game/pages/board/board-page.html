@@ -19,7 +19,7 @@
   <main class="flex-1 min-h-0 w-full max-w-full mx-auto px-2 py-2 sm:px-4 sm:py-3 relative overflow-hidden flex">
 
     <!-- Left Play Zone (Now occupies 100% of the screen) -->
-    <section aria-label="Zona de Juego" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+    <section [attr.aria-label]="'GAME.PLAY_ZONE_ARIA' | translate" class="flex-1 flex flex-col min-h-0 overflow-hidden">
       @if (showStartAnimation() && gameState().coinFlipResult && matchStatus() === 'ACTIVE' && battleStarted()) {
         <!-- Initial coin animation at start -->
         <div class="flex-1 flex flex-col items-center justify-center bg-void/50 backdrop-blur-md p-6 z-20">
@@ -99,7 +99,7 @@
           </h2>
           <span class="inline-flex items-center gap-1 text-[9px] font-mono text-neon-emerald">
             <span class="h-1.5 w-1.5 rounded-full bg-neon-emerald animate-pulse"></span>
-            LIVE
+            {{ 'GAME.CHAT_LIVE' | translate }}
           </span>
         </header>
 
@@ -180,7 +180,7 @@
                 (click)="playBasicPokemonToBench(cardDto)"
                 class="px-4 py-2 bg-gradient-to-r from-cyber-indigo to-electric-purple rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer text-center"
               >
-                Play to Bench
+                {{ 'GAME.PLAY_TO_BENCH' | translate }}
               </button>
             }
             <!-- If Energy: Attach to Active -->
@@ -191,7 +191,7 @@
                 (click)="attachEnergyToActive(cardDto)"
                 class="px-4 py-2 bg-neon-emerald text-white rounded-lg font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
               >
-                Attach to Active
+                {{ 'GAME.ATTACH_TO_ACTIVE' | translate }}
               </button>
             }
             <!-- If Trainer: Play Trainer -->
@@ -202,7 +202,7 @@
                 (click)="playTrainerCard(cardDto)"
                 class="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
               >
-                Play Trainer
+                {{ 'GAME.PLAY_TRAINER' | translate }}
               </button>
             }
           }
@@ -213,7 +213,7 @@
               (click)="retreatToBenchPokemon(cardDto)"
               class="px-4 py-2 bg-gradient-to-r from-amber-600 to-yellow-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
             >
-              Promote to Active / Retreat
+              {{ 'GAME.PROMOTE_OR_RETREAT' | translate }}
             </button>
           }
  
@@ -226,7 +226,7 @@
                   (click)="useAbilityFromCard(cardDto.id, idx, ab.name)"
                   class="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 rounded-lg text-white font-outfit font-bold text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-center"
                 >
-                  Use Ability: {{ ab.name }}
+                  {{ 'GAME.USE_ABILITY' | translate }}: {{ ab.name }}
                 </button>
               }
             }
@@ -407,7 +407,7 @@
               <span>{{ 'GAME.DAMAGE' | translate }}: <strong class="text-slate-200">{{ option.damage }}</strong></span>
               @if (option.cost && option.cost.length > 0) {
                 <span class="text-slate-500">|</span>
-                <span class="text-slate-500">Cost:</span>
+                <span class="text-slate-500">{{ 'GAME.COST' | translate }}:</span>
                 <div class="flex gap-1">
                   @for (energy of option.cost; track $index) {
                     <span 
@@ -718,10 +718,10 @@
             <div class="coin-wrapper-small">
               <div class="coin-small" [class]="coin.animClass">
                 <div class="side-small heads-small flex items-center justify-center rounded-full bg-void shadow-indigo-glow border border-indigo-500/30">
-                  <img ngSrc="/CoinHeads.png" class="w-16 h-16 rounded-full" alt="Heads" width="64" height="64" />
+                  <img ngSrc="/CoinHeads.png" class="w-16 h-16 rounded-full" [alt]="'COIN_FLIP.HEADS_ALT' | translate" width="64" height="64" />
                 </div>
                 <div class="side-small tails-small flex items-center justify-center rounded-full bg-void shadow-purple-glow border border-purple-500/30">
-                  <img ngSrc="/CoinTails.png" class="w-16 h-16 rounded-full" alt="Tails" width="64" height="64" />
+                  <img ngSrc="/CoinTails.png" class="w-16 h-16 rounded-full" [alt]="'COIN_FLIP.TAILS_ALT' | translate" width="64" height="64" />
                 </div>
               </div>
             </div>

@@ -47,19 +47,32 @@ export class TranslationService {
   }
 
   /**
-   * Translates a nested key (e.g. 'MODAL.ABANDON_TITLE') synchronously.
+   * Translates a nested key (e.g. 'MODAL.ABANDON_TITLE') synchronously
+   * and optionally interpolates `{placeholder}` tokens from `params`.
    */
-  translate(key: string): string {
+  translate(key: string, params?: Record<string, string | number>): string {
     const keys = key.split('.');
     let value: any = this.dictionary();
-    
+
     for (const k of keys) {
       if (value && value[k] !== undefined) {
         value = value[k];
       } else {
-        return key; // Return original key if translation is missing
+        return key;
       }
     }
-    return value;
+
+    if (typeof value !== 'string') {
+      return key;
+    }
+
+    if (!params) {
+      return value;
+    }
+
+    return Object.entries(params).reduce(
+      (result, [paramKey, paramValue]) => result.replaceAll(`{${paramKey}}`, String(paramValue)),
+      value
+    );
   }
 }

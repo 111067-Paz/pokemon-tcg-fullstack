@@ -2,7 +2,7 @@
 
 
   <!-- Main Content Layout -->
-  <section class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-label="Battle Decks">
+  <section class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8" [attr.aria-label]="'DECKS.LIST_ARIA' | translate">
 
     <!-- Top Action bar -->
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
@@ -96,7 +96,7 @@
                 </div>
 
                 <footer class="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
-                  <div class="flex items-center gap-1 text-[11px] font-mono text-slate-400 font-semibold" aria-label="Cantidad de cartas">
+                  <div class="flex items-center gap-1 text-[11px] font-mono text-slate-400 font-semibold" [attr.aria-label]="'DECKS.CARD_COUNT_ARIA' | translate">
                     🎴 <span>{{ deck.totalCards }} / 60</span> {{ 'LOBBY.CARDS' | translate }}
                   </div>
 
@@ -203,7 +203,7 @@
         <div class="bg-crimson-laser/5 border border-crimson-laser/30 p-3 rounded-xl text-xs text-crimson-laser flex items-start gap-2 shadow-crimson-glow">
           <span class="text-base leading-none">⚠️</span>
           <div>
-            <strong class="font-outfit text-[12px] block">Error</strong>
+            <strong class="font-outfit text-[12px] block">{{ 'DECKS.ERROR_TITLE' | translate }}</strong>
             <span class="text-[11px] text-slate-300 mt-0.5 block leading-relaxed">
               {{ deleteError() }}
             </span>

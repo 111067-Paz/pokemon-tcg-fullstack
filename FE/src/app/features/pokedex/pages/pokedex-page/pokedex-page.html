@@ -13,7 +13,7 @@
     </div>
 
     <!-- Main Content Body (Sets stacking context under z-10 to not interfere with dropdown z-40) -->
-    <section aria-label="Catalog results" class="relative z-10 flex-1 min-h-0">
+    <section [attr.aria-label]="'POKEDEX.CATALOG_RESULTS_ARIA' | translate" class="relative z-10 flex-1 min-h-0">
 
     @if (cardsResource.isLoading()) {
       <!-- Skeleton Grid (Skeleton Shimmer Loader) of High Quality and Premium UI/UX -->
