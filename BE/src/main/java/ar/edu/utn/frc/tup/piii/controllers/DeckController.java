@@ -65,7 +65,10 @@ public class DeckController {
      */
     @Operation(summary = "Validate deck")
     @GetMapping("/{deckId}/validate")
-    public DeckValidationResult validate(@PathVariable Long deckId) {
+    public DeckValidationResult validate(@PathVariable Long deckId,
+                                         @AuthenticationPrincipal UserDetails userDetails) {
+        Long ownerId = resolveAuthenticatedUserId(userDetails);
+        deckService.findByIdForOwner(deckId, ownerId);
         return deckValidatorService.validate(deckId);
     }
 
