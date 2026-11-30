@@ -13,24 +13,8 @@ import java.util.Date;
 import java.util.function.Function;
 
 /**
- * Servicio JWT — Member 2 (lucho).
- * Genera y valida tokens JWT para autenticación stateless.
- *
- * ┌─────────────────────────────────────────────────────────────────┐
- * │  INTEGRACIÓN OTROS MEMBERS                                      │
- * │                                                                 │
- * │  Member 6 (charli — WebSocket):                                │
- * │  Para validar el token en la conexión STOMP, inyectá           │
- * │  JwtService en tu WebSocketAuthInterceptor:                    │
- * │                                                                 │
- * │    String token = accessor.getFirstNativeHeader("Authorization")│
- * │    String email = jwtService.extractEmail(token.substring(7)); │
- * │    boolean valid = jwtService.isTokenValid(token, email);       │
- * │                                                                 │
- * │  Member 4 (lucas — Match):                                     │
- * │  No necesitás usar JwtService directamente. SecurityConfig      │
- * │  ya protege tus endpoints /api/matches/** automáticamente.     │
- * └─────────────────────────────────────────────────────────────────┘
+ * Service responsible for generating, parsing, and validating JWT tokens
+ * for stateless authentication.
  */
 @Service
 public class JwtService {
@@ -39,9 +23,9 @@ public class JwtService {
     private String secretKey;
 
     @Value("${jwt.expiration:86400000}")
-    private long jwtExpiration; // 24 horas por defecto
+    private long jwtExpiration; // Default 24 hours
 
-    // ── GENERACIÓN ───────────────────────────────────────────────────
+    // Token generation
 
     public String generateToken(String email) {
         return Jwts.builder()
@@ -52,7 +36,7 @@ public class JwtService {
                 .compact();
     }
 
-    // ── VALIDACIÓN ───────────────────────────────────────────────────
+    // Token validation
 
     public boolean isTokenValid(String token, String email) {
         final String tokenEmail = extractEmail(token);
@@ -63,7 +47,7 @@ public class JwtService {
         return extractExpiration(token).before(new Date());
     }
 
-    // ── EXTRACCIÓN ───────────────────────────────────────────────────
+    // Claim extraction
 
     public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -78,7 +62,7 @@ public class JwtService {
         return claimsResolver.apply(claims);
     }
 
-    // ── PRIVATE ──────────────────────────────────────────────────────
+    // Private helpers
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()

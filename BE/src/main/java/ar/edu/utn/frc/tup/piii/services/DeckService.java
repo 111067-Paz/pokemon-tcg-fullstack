@@ -10,23 +10,7 @@ import ar.edu.utn.frc.tup.piii.entities.User;
 import java.util.List;
 
 /**
- * Contrato del servicio de mazos — Member 2 (lucho).
- *
- * ┌─────────────────────────────────────────────────────────────────┐
- * │  INTEGRACIÓN OTROS MEMBERS                                      │
- * │                                                                 │
- * │  Member 3 (clari — DeckValidator):                             │
- * │    - getEntityById(deckId) → mazo con cartas para validar.     │
- * │    - markAsValid(deckId, true/false) → marcar resultado.        │
- * │                                                                 │
- * │  Member 4 (lucas — Match):                                     │
- * │    - getEntityById(deckId) → mazo al crear la partida.         │
- * │    - findValidDecksByOwner(ownerId) → mazos disponibles.        │
- * │                                                                 │
- * │  Member 5 (tomi — GameSetup):                                  │
- * │    - getEntityById(deckId) → expande List<DeckCard> en          │
- * │      60 objetos individuales para el ArrayDeque en juego.      │
- * └─────────────────────────────────────────────────────────────────┘
+ * Service contract for managing player decks and their cards.
  */
 public interface DeckService {
 
@@ -48,12 +32,12 @@ public interface DeckService {
 
     void delete(Long deckId, Long ownerId);
 
-    /** Llamado por Member 3 (clari) al terminar la validación del mazo. */
+    /** Updates the deck validity flag after deck validation completes. */
     void markAsValid(Long deckId, boolean valid);
 
     /**
-     * Retorna entidad JPA con cartas cargadas (JOIN FETCH — sin N+1).
-     * Usado por Member 3, Member 4 y Member 5.
+     * Returns the JPA entity with its cards eagerly loaded via JOIN FETCH (avoiding N+1 queries).
+     * Intended for internal use by deck validation, match creation, and game setup services.
      */
     Deck getEntityById(Long deckId);
 

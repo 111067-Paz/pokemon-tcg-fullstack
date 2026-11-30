@@ -18,16 +18,16 @@ public interface DeckCardRepository extends JpaRepository<DeckCard, Long> {
 
     Optional<DeckCard> findByDeckAndCard_ApiId(Deck deck, String apiId);
 
-    // Elimina todas las cartas de un mazo — usado en update() para reemplazar
+    // Deletes all cards belonging to a deck; used when replacing deck contents on update
     @Modifying
     @Query("DELETE FROM DeckCard dc WHERE dc.deck = :deck")
     void deleteAllByDeck(@Param("deck") Deck deck);
 
-    // Total de cartas (suma de quantities) — usado por Member 3 (DeckValidatorService)
+    // Total number of cards (sum of quantities); used by DeckValidatorService
     @Query("SELECT COALESCE(SUM(dc.quantity), 0) FROM DeckCard dc WHERE dc.deck.id = :deckId")
     int sumQuantityByDeckId(@Param("deckId") Long deckId);
 
-    // Copias de una carta específica — usado por Member 3 para validar máx 4 copias
+    // Number of copies of a specific card in a deck; used by DeckValidatorService to enforce the 4-copy limit
     @Query("SELECT COALESCE(SUM(dc.quantity), 0) FROM DeckCard dc " +
             "WHERE dc.deck.id = :deckId AND dc.card.apiId = :apiId")
     int countCopiesByDeckIdAndCardApiId(@Param("deckId") Long deckId,

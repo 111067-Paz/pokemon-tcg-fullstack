@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * Carga el User desde BD para Spring Security — Member 2 (lucho).
- * Spring Security llama a loadUserByUsername() con el email del token JWT.
+ * Loads user credentials from the database for Spring Security authentication.
+ * Spring Security invokes {@link #loadUserByUsername(String)} with the email extracted from the JWT token.
  */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
