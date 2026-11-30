@@ -108,6 +108,43 @@ describe('NavbarComponent', () => {
 
     await component.confirmExit2();
     expect(component.isConfirmModal2Open()).toBeFalse();
+    expect(mockActionService.dispatch).toHaveBeenCalledWith('123', {
+      type: 'SURRENDER',
+      playerId: 'player-1'
+    });
+    expect(mockLobbyService.leaveRoom).toHaveBeenCalledWith('123');
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/lobby']);
+  });
+
+  it('should return to lobby without surrendering on back-to-lobby click in game', async () => {
+    const fixture = TestBed.createComponent(NavbarComponent);
+    const component = fixture.componentInstance;
+
+    Object.defineProperty(component, 'currentUrl', {
+      value: signal('/game/123')
+    });
+
+    await component.onBackToLobbyClick();
+
+    expect(component.isConfirmModal1Open()).toBeFalse();
+    expect(component.isConfirmModal2Open()).toBeFalse();
+    expect(mockActionService.dispatch).not.toHaveBeenCalled();
+    expect(mockLobbyService.leaveRoom).toHaveBeenCalledWith('123');
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/lobby']);
+  });
+
+  it('should still navigate to lobby if leaveRoom rejects on back-to-lobby click', async () => {
+    const fixture = TestBed.createComponent(NavbarComponent);
+    const component = fixture.componentInstance;
+    mockLobbyService.leaveRoom.and.returnValue(Promise.reject(new Error('network error')));
+
+    Object.defineProperty(component, 'currentUrl', {
+      value: signal('/game/123')
+    });
+
+    await component.onBackToLobbyClick();
+
+    expect(mockActionService.dispatch).not.toHaveBeenCalled();
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/lobby']);
   });
 
