@@ -70,9 +70,8 @@ export class TranslationService {
       return value;
     }
 
-    return Object.entries(params).reduce(
-      (result, [paramKey, paramValue]) => result.replaceAll(`{${paramKey}}`, String(paramValue)),
-      value
+    return value.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, paramKey) =>
+      Object.prototype.hasOwnProperty.call(params, paramKey) ? String(params[paramKey]) : match
     );
   }
 }
