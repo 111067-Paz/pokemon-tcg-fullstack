@@ -61,7 +61,7 @@
                 @if (opponent().prizesCount >= p) {
                   <img
                     ngSrc="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg"
-                    alt="Card Back"
+                    [alt]="'GAME.CARD_BACK_ALT' | translate"
                     class="w-full h-full object-cover"
                     width="32"
                     height="45"
@@ -521,7 +521,7 @@
               >
                 <img
                   ngSrc="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg"
-                  alt="Card Back"
+                  [alt]="'GAME.CARD_BACK_ALT' | translate"
                   class="w-full h-full object-cover"
                   width="32"
                   height="45"

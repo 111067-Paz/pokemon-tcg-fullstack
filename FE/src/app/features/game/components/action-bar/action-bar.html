@@ -10,7 +10,7 @@
         {{ setupLabel() }}: {{ setupStep() }}
       </div>
     } @else if (gameState().status === 'ACTIVE') {
-      <nav aria-label="Turn phases" class="flex items-center bg-dark-panel/60 p-0.5 border border-white/5 rounded-lg text-[10px]">
+      <nav [attr.aria-label]="'GAME.TURN_PHASES_ARIA' | translate" class="flex items-center bg-dark-panel/60 p-0.5 border border-white/5 rounded-lg text-[10px]">
         <!-- DRAW Phase -->
         <span
           class="px-2 py-0.5 rounded-md font-outfit font-bold uppercase transition-all duration-200"
@@ -64,10 +64,10 @@
     </div>
     <div>
       <h1 class="font-outfit font-black text-sm sm:text-base text-slate-100 tracking-tight leading-none">
-        Battle Arena
+        {{ 'GAME.BATTLE_ARENA' | translate }}
       </h1>
       <span class="text-[9px] font-mono text-slate-500 block mt-0.5">
-        MATCH: {{ gameState().matchId }}
+        {{ 'GAME.MATCH_LABEL' | translate }}: {{ gameState().matchId }}
       </span>
     </div>
   </div>
@@ -100,7 +100,7 @@
           'border-crimson-laser/30 text-crimson-laser': gameState().timeRemaining < 30,
           'border-white/5 text-slate-300': gameState().timeRemaining >= 30
         }"
-        aria-label="Time remaining"
+        [attr.aria-label]="'GAME.TIME_REMAINING_ARIA' | translate"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5" [class.animate-pulse]="gameState().timeRemaining < 30">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -124,7 +124,7 @@
         [class.bg-cyan-950/20]="isLogOpen()"
         [class.shadow-cyan-glow]="isLogOpen()"
         class="h-8 w-8 rounded-lg bg-white/3 border border-white/8 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/30 hover:bg-cyan-950/10 transition-all duration-200 cursor-pointer"
-        title="Show/Hide Match Logs"
+        [title]="'GAME.TOGGLE_LOGS_TITLE' | translate"
         [aria-expanded]="isLogOpen()"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -141,14 +141,14 @@
         [class.bg-electric-purple/20]="isChatOpen()"
         [class.shadow-purple-glow]="isChatOpen()"
         class="relative h-8 w-8 rounded-lg bg-white/3 border border-white/8 flex items-center justify-center text-slate-300 hover:text-electric-purple hover:border-electric-purple/30 hover:bg-electric-purple/10 transition-all duration-200 cursor-pointer"
-        title="Show/Hide Match Chat"
+        [title]="'GAME.TOGGLE_CHAT_TITLE' | translate"
         [aria-expanded]="isChatOpen()"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-1.923 2.024 10.395 10.395 0 0 0 4.1-1.395c.607.257 1.285.396 1.964.396Z" />
         </svg>
         @if (hasUnreadMessages() && !isChatOpen()) {
-          <span class="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-crimson-laser border border-dark-panel flex items-center justify-center animate-pulse" aria-label="New unread messages">
+          <span class="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-crimson-laser border border-dark-panel flex items-center justify-center animate-pulse" [attr.aria-label]="'GAME.UNREAD_MESSAGES_ARIA' | translate">
             <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
           </span>
         }

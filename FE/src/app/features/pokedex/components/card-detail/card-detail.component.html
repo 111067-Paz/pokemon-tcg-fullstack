@@ -4,7 +4,7 @@
   <figure class="w-full md:w-1/2 flex flex-col items-center justify-center bg-void/30 p-4 rounded-xl border border-white/5 max-w-[260px] mx-auto md:mx-0 gap-2">
     <img 
       [ngSrc]="card().imageUrlLarge" 
-      [alt]="'Detailed illustration of ' + card().name"
+      [alt]="'POKEDEX.CARD_DETAIL.IMAGE_ALT' | translate: { name: card().name }"
       class="w-full h-auto object-contain rounded-lg shadow-xl"
       width="260"
       height="364"
@@ -18,7 +18,7 @@
   </figure>
 
   <!-- 2. Statistics and Semantic Details -->
-  <section class="flex-1 w-full flex flex-col gap-6" aria-label="Card stats">
+  <section class="flex-1 w-full flex flex-col gap-6" [attr.aria-label]="'POKEDEX.CARD_DETAIL.STATS_ARIA' | translate">
     
     <!-- Details Header -->
     <header class="flex justify-between items-baseline border-b border-white/8 pb-4">
@@ -37,18 +37,18 @@
           }
         </h3>
         <span class="text-xs text-slate-400 font-sans tracking-wide uppercase font-semibold">
-          {{ card().supertype === 'POKEMON' ? 'Pokémon' : card().supertype === 'TRAINER' ? 'Trainer' : 'Energy' }} 
+          {{ (card().supertype === 'POKEMON' ? 'POKEDEX.FILTER_POKEMON' : card().supertype === 'TRAINER' ? 'POKEDEX.FILTER_TRAINER' : 'POKEDEX.FILTER_ENERGY') | translate }}
           @if (card().subtypes && card().subtypes.length > 0) {
             - {{ card().subtypes.join(', ') }}
           }
           @if (card().stage) {
-            - Stage: {{ card().stage }}
+            - {{ 'POKEDEX.CARD_DETAIL.STAGE' | translate }}: {{ card().stage }}
           }
         </span>
       </div>
       
       @if (card().hp) {
-        <span class="font-mono text-xl font-bold text-neon-emerald" [attr.aria-label]="card().hp + ' hit points'">
+        <span class="font-mono text-xl font-bold text-neon-emerald" [attr.aria-label]="'POKEDEX.CARD_DETAIL.HP_ARIA' | translate: { hp: card().hp ?? '' }">
           {{ card().hp }} HP
         </span>
       }
@@ -59,7 +59,7 @@
       <!-- Elemental Type (Pokémon and Energy) -->
       @if (card().pokemonType || card().energyType) {
         <div class="flex items-center gap-3">
-          <dt class="font-outfit text-sm text-slate-400 font-semibold">Elemental Type:</dt>
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">{{ 'POKEDEX.CARD_DETAIL.ELEMENTAL_TYPE' | translate }}:</dt>
           <dd class="m-0 px-3 py-1 bg-void/50 border border-white/8 rounded-md text-xs font-sans text-slate-100 font-semibold uppercase tracking-wider flex items-center gap-1.5">
             <!-- Decorative colored circle -->
             <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full" [class]="
@@ -82,7 +82,7 @@
       <!-- Trainer Subtype (Item, Supporter, Stadium) — DATA GAP FIX -->
       @if (card().supertype === 'TRAINER' && card().trainerSubtype) {
         <div class="flex items-center gap-3">
-          <dt class="font-outfit text-sm text-slate-400 font-semibold">Trainer Type:</dt>
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">{{ 'POKEDEX.CARD_DETAIL.TRAINER_TYPE' | translate }}:</dt>
           <dd class="m-0 px-3 py-1 bg-violet-500/10 border border-violet-500/20 rounded-md text-xs font-sans text-violet-300 font-semibold uppercase tracking-wider">
             {{ card().trainerSubtype }}
           </dd>
@@ -92,7 +92,7 @@
       <!-- Evolution origin -->
       @if (card().evolvesFrom) {
         <div class="flex items-center gap-3">
-          <dt class="font-outfit text-sm text-slate-400 font-semibold">Evolves from:</dt>
+          <dt class="font-outfit text-sm text-slate-400 font-semibold">{{ 'POKEDEX.CARD_DETAIL.EVOLVES_FROM' | translate }}:</dt>
           <dd class="m-0 px-2 py-0.5 bg-void/40 border border-white/5 rounded text-xs text-slate-200 font-sans font-semibold italic">
             {{ card().evolvesFrom }}
           </dd>
@@ -113,7 +113,7 @@
                 <header class="flex justify-between items-center gap-4">
                   <div class="flex items-center gap-2.5">
                     <span class="px-2 py-0.5 bg-emerald-500/20 text-neon-emerald border border-emerald-500/30 rounded text-[9px] font-sans font-black tracking-widest uppercase">
-                      {{ ability.abilityType || 'Ability' }}
+                      {{ ability.abilityType || ('POKEDEX.CARD_DETAIL.ABILITY_DEFAULT' | translate) }}
                     </span>
                     <strong class="font-outfit text-sm text-slate-100 font-semibold">{{ ability.name }}</strong>
                   </div>
@@ -135,7 +135,7 @@
                 <header class="flex justify-between items-center gap-4">
                   <div class="flex items-center gap-3">
                     <!-- Attack energy cost -->
-                    <div class="flex gap-1" aria-label="Energy cost">
+                    <div class="flex gap-1" [attr.aria-label]="'POKEDEX.CARD_DETAIL.ENERGY_COST_ARIA' | translate">
                       @for (costEnergy of attack.energyCost; track $index) {
                         <span 
                           class="w-5 h-5 bg-void border border-white/10 rounded-full text-[10px] font-mono font-black flex items-center justify-center text-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.4)]" 
@@ -162,7 +162,7 @@
                   </div>
                   
                   @if (attack.baseDamage) {
-                    <span class="font-mono text-sm font-black text-slate-100" [attr.aria-label]="'Damage: ' + attack.baseDamage">
+                    <span class="font-mono text-sm font-black text-slate-100" [attr.aria-label]="'POKEDEX.CARD_DETAIL.DAMAGE_ARIA' | translate: { damage: attack.baseDamage }">
                       {{ attack.baseDamage }}
                     </span>
                   }
@@ -183,7 +183,7 @@
     <!-- Rules / Card description (If Trainer or Special Energy) -->
     @if (card().supertype !== 'POKEMON' && displayEffectText()) {
       <div class="flex flex-col gap-3">
-        <h4 class="font-outfit text-sm text-slate-100 font-bold uppercase tracking-wider">Card Effect</h4>
+        <h4 class="font-outfit text-sm text-slate-100 font-bold uppercase tracking-wider">{{ 'POKEDEX.CARD_DETAIL.CARD_EFFECT' | translate }}</h4>
         <div class="p-4 bg-void/30 border border-white/5 rounded-xl">
           <p class="text-xs text-slate-400 font-sans leading-relaxed">{{ displayEffectText() }}</p>
         </div>
@@ -192,12 +192,12 @@
 
     <!-- Weakness, Resistance & Retreat Cost in Accessible Table -->
     @if (card().supertype === 'POKEMON') {
-      <table class="w-full text-left text-xs border-collapse font-sans mt-2" aria-label="Weaknesses, resistances and retreat cost">
+      <table class="w-full text-left text-xs border-collapse font-sans mt-2" [attr.aria-label]="'POKEDEX.CARD_DETAIL.WEAKNESS_TABLE_ARIA' | translate">
         <thead>
           <tr class="border-b border-white/8 text-slate-400 font-semibold">
-            <th class="py-2" scope="col">Weakness</th>
-            <th class="py-2" scope="col">Resistance</th>
-            <th class="py-2" scope="col">Retreat</th>
+            <th class="py-2" scope="col">{{ 'POKEDEX.CARD_DETAIL.WEAKNESS' | translate }}</th>
+            <th class="py-2" scope="col">{{ 'POKEDEX.CARD_DETAIL.RESISTANCE' | translate }}</th>
+            <th class="py-2" scope="col">{{ 'POKEDEX.CARD_DETAIL.RETREAT' | translate }}</th>
           </tr>
         </thead>
         <tbody class="text-slate-100 font-medium">
@@ -220,7 +220,7 @@
                   }
                 </span>
               } @else {
-                <span class="text-slate-500">None</span>
+                <span class="text-slate-500">{{ 'POKEDEX.CARD_DETAIL.NONE' | translate }}</span>
               }
             </td>
             
@@ -240,14 +240,14 @@
                   }
                 </span>
               } @else {
-                <span class="text-slate-500">None</span>
+                <span class="text-slate-500">{{ 'POKEDEX.CARD_DETAIL.NONE' | translate }}</span>
               }
             </td>
 
             <!-- Retreat Cost (Dynamic loop based on value) -->
             <td class="py-3">
               @if (card().retreatCost && card().retreatCost! > 0) {
-                <div class="flex gap-1" [attr.aria-label]="card().retreatCost + ' Colorless retreat energy'">
+                <div class="flex gap-1" [attr.aria-label]="'POKEDEX.CARD_DETAIL.RETREAT_ENERGY_ARIA' | translate: { count: card().retreatCost ?? 0 }">
                   <!-- Smart loop using array constructor based on retreat cost -->
                   @for (i of [].constructor(card().retreatCost); track $index) {
                     <span class="w-4 h-4 bg-void border border-white/10 rounded-full text-[9px] font-mono font-bold flex items-center justify-center text-slate-400 shadow-[0_1px_1px_rgba(0,0,0,0.2)]" aria-hidden="true">
