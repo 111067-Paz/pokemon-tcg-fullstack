@@ -7,13 +7,16 @@
     "STATS": "Estadísticas",
     "SETTINGS": "Configuración",
     "LOGOUT": "Cerrar Sesión",
-    "EXIT": "Salir de Partida",
+    "BACK_TO_LOBBY": "Volver al Lobby",
+    "EXIT": "Abandonar Partida",
     "DECK_BUILDER": "Creador de Mazos",
     "TRAINER_STATION": "Estación del Entrenador",
     "BEGINNER_TRAINER": "Entrenador Principiante",
     "ELITE_TRAINER": "Entrenador de Elite",
     "MASTER_TRAINER": "Entrenador Maestro",
-    "GYM_CHALLENGER": "Retador de Gimnasio"
+    "GYM_CHALLENGER": "Retador de Gimnasio",
+    "MAIN_MENU_ARIA": "Menú de navegación principal",
+    "POKEBALL_LOGO_ALT": "Logo de Pokéball"
   },
   "HEADER": {
     "CHANGE_AVATAR_ARIA": "Cambiar avatar del entrenador",
@@ -88,7 +91,10 @@
     "NEW_TRAINER": "¿Sos nuevo?",
     "REGISTER_HERE": "Registrate acá",
     "ALREADY_HAVE_ACCOUNT_SHORT": "¿Ya tenés cuenta?",
-    "LOGIN_HERE": "Iniciá sesión acá"
+    "LOGIN_HERE": "Iniciá sesión acá",
+    "LOGIN_REGION_ARIA": "Inicio de Sesión",
+    "USERNAME_PLACEHOLDER": "Ej: AshKetchum",
+    "EMAIL_PLACEHOLDER": "Ej: entrenador@mail.com"
   },
   "DASHBOARD": {
     "PLAY_TITLE": "Jugar Partida",
@@ -100,7 +106,11 @@
     "STATS_TITLE": "Estadísticas",
     "STATS_SUBTITLE": "Revisá la tabla de clasificación e historial",
     "ENTER": "Ingresar",
-    "MENU_TITLE": "Menú Principal de Juego"
+    "MENU_TITLE": "Menú Principal de Juego",
+    "CAROUSEL_NAV_ARIA": "Navegación principal del juego",
+    "PREV_OPTION_ARIA": "Opción anterior",
+    "NEXT_OPTION_ARIA": "Siguiente opción",
+    "GO_TO_ARIA": "Ir a {title}"
   },
   "LOBBY": {
     "TITLE": "Lobby de Juego",
@@ -201,8 +211,26 @@
       "RULES": "Reglas",
       "ATTACKS_AND_ABILITIES": "Ataques y Habilidades",
       "ATTACK_LABEL": "Ataque",
-      "VIEW_DETAILS": "Ver Detalles"
-    }
+      "VIEW_DETAILS": "Ver Detalles",
+      "IMAGE_ALT": "Ilustración detallada de {name}",
+      "STATS_ARIA": "Estadísticas de la carta",
+      "STAGE": "Fase",
+      "HP_ARIA": "{hp} puntos de salud",
+      "ELEMENTAL_TYPE": "Tipo Elemental",
+      "TRAINER_TYPE": "Tipo de Entrenador",
+      "EVOLVES_FROM": "Evoluciona de",
+      "ABILITY_DEFAULT": "Habilidad",
+      "ENERGY_COST_ARIA": "Coste de energía",
+      "DAMAGE_ARIA": "Daño: {damage}",
+      "CARD_EFFECT": "Efecto de la Carta",
+      "WEAKNESS_TABLE_ARIA": "Debilidades, resistencias y coste de retirada",
+      "RETREAT": "Retirada",
+      "RETREAT_ENERGY_ARIA": "{count} energía(s) Incolora(s) de retirada",
+      "NONE": "Ninguna"
+    },
+    "FILTERS_TITLE": "Filtros de Pokédex",
+    "CATALOG_RESULTS_ARIA": "Resultados del catálogo",
+    "CARD_LIST_ARIA": "Lista de cartas Pokémon"
   },
   "DECKS": {
     "TITLE": "Mis Mazos",
@@ -256,7 +284,14 @@
       "AT_LEAST_1_BASIC": "Se requiere al menos 1 Pokémon Básico",
       "MAX_4_COPIES": "Máximo 4 copias de cualquier carta permitidas (excepto Energía Básica)",
       "MAX_1_ACE": "Máximo 1 carta Ace Spec permitida"
-    }
+    },
+    "LIST_ARIA": "Mazos de Batalla",
+    "CARD_COUNT_ARIA": "Cantidad de cartas",
+    "COUNTER_ARIA": "Contador de cartas del mazo",
+    "REMOVE_COPY_ARIA": "Quitar copia",
+    "ADD_COPY_ARIA": "Agregar copia",
+    "ADD_CARD_ARIA": "Agregar {name}",
+    "ERROR_TITLE": "Error"
   },
   "GAME": {
     "WAITING_OPPONENT": "Esperando al oponente...",
@@ -361,7 +396,19 @@
     "CONFIRM": "Confirmar",
     "COIN_FLIP": "Lanzamiento de Moneda",
     "SELECT_ABILITY_DESC": "Selecciona qué habilidad usar:",
-    "NOT_AVAILABLE": "No disponible"
+    "NOT_AVAILABLE": "No disponible",
+    "SPECIAL_CONDITIONS": "Condiciones Especiales",
+    "BATTLE_ARENA": "Arena de Batalla",
+    "MATCH_LABEL": "PARTIDA",
+    "TURN_PHASES_ARIA": "Fases del turno",
+    "TIME_REMAINING_ARIA": "Tiempo restante",
+    "TOGGLE_LOGS_TITLE": "Mostrar/Ocultar Registro de Partida",
+    "TOGGLE_CHAT_TITLE": "Mostrar/Ocultar Chat de Partida",
+    "UNREAD_MESSAGES_ARIA": "Nuevos mensajes sin leer",
+    "PLAY_ZONE_ARIA": "Zona de Juego",
+    "COST": "Coste",
+    "CARD_BACK_ALT": "Reverso de carta",
+    "CHAT_LIVE": "EN VIVO"
   },
   "STATS": {
     "TITLE": "Estadísticas",
@@ -379,9 +426,11 @@
     "RESULT": "Resultado",
     "DATE": "Fecha",
     "RANKING_STATUS_EMPTY": "Ranking actualizado: todavía no hay entrenadores con suficientes partidas.",
-    "RANKING_STATUS_COUNT": "Ranking actualizado: {count} entrenador{count === 1 ? '' : 'es'} en la liga.",
+    "RANKING_STATUS_ONE": "Ranking actualizado: 1 entrenador en la liga.",
+    "RANKING_STATUS_COUNT": "Ranking actualizado: {count} entrenadores en la liga.",
     "HISTORY_STATUS_EMPTY": "Historial actualizado: todavía no jugaste ninguna partida.",
-    "HISTORY_STATUS_COUNT": "Historial actualizado: {count} partida{count === 1 ? '' : 's'} encontrada{count === 1 ? '' : 's'}.",
+    "HISTORY_STATUS_ONE": "Historial actualizado: 1 partida encontrada.",
+    "HISTORY_STATUS_COUNT": "Historial actualizado: {count} partidas encontradas.",
     "LOADING_LEADERBOARD": "Cargando tabla de clasificación global...",
     "LOADING_HISTORY": "Cargando tu historial de partidas...",
     "NO_LEADERBOARD_DATA": "No hay datos de clasificación disponibles.",
@@ -429,7 +478,8 @@
     "BTN_CONFIRM": "Confirmar Pokémon y Repartir Premios",
     "COMPLETED_TITLE": "¡Preparación Completada!",
     "COMPLETED_DESC": "Lanzamiento de moneda resuelto, mulligans finalizados, Pokémon básicos posicionados y cartas de premio repartidas.",
-    "BTN_START": "¡Comenzar Batalla Pokémon!"
+    "BTN_START": "¡Comenzar Batalla Pokémon!",
+    "PIKACHU_RUNNING_ALT": "Pikachu corriendo"
   },
   "MULLIGAN": {
     "TITLE": "Fase de Mulligan - Preparación del Tablero",
@@ -457,7 +507,9 @@
     "YOU_START": "Comenzás jugando el primer turno de la partida.",
     "OPPONENT_START": "El oponente jugará el primer turno.",
     "PREPARING": "Preparando el lanzamiento de moneda...",
-    "BTN_CONTINUE": "Continuar"
+    "BTN_CONTINUE": "Continuar",
+    "HEADS_ALT": "Cara",
+    "TAILS_ALT": "Cruz"
   },
   "RESULT_MODAL": {
     "VICTORY": "¡Victoria!",

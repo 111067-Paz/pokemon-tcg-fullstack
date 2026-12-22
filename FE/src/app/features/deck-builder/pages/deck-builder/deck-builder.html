@@ -61,7 +61,7 @@
                   <button type="button" (click)="addCard(card)"
                           [disabled]="!canAddCard(card)"
                           class="group w-8 h-8 text-xs font-bold text-white bg-cyber-indigo/80 border border-cyber-indigo/20 rounded-lg hover:bg-cyber-indigo transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-sm disabled:opacity-30 disabled:pointer-events-none"
-                          [attr.aria-label]="'Add ' + card.name">
+                          [attr.aria-label]="'DECKS.ADD_CARD_ARIA' | translate: { name: card.name }">
                     @if (getSelectedQuantity(card) > 0) {
                       <span class="group-hover:hidden">{{ getSelectedQuantity(card) }}</span>
                       <span class="hidden group-hover:inline">+</span>
@@ -98,7 +98,7 @@
             [class]="totalCardsCount() === 60 
               ? 'text-neon-emerald border-neon-emerald/30 bg-neon-emerald/5 shadow-emerald-glow' 
               : 'text-vibrant-amber border-vibrant-amber/20 bg-vibrant-amber/5'"
-            aria-label="Deck card counter"
+            [attr.aria-label]="'DECKS.COUNTER_ARIA' | translate"
           >
             🎴 {{ totalCardsCount() }} / 60
           </div>
@@ -168,7 +168,7 @@
                     <button
                       type="button"
                       (click)="removeCard(card.cardApiId)"
-                      aria-label="Remove copy"
+                      [attr.aria-label]="'DECKS.REMOVE_COPY_ARIA' | translate"
                       class="h-7 w-7 text-xs text-slate-400 border border-white/5 rounded bg-glass-navy hover:text-slate-100 hover:border-white/20 transition-all flex items-center justify-center cursor-pointer"
                     >
                       ➖
@@ -182,7 +182,7 @@
                       type="button"
                       (click)="addCopiedCard(card)"
                       [disabled]="!canAddCard(card)"
-                      aria-label="Add copy"
+                      [attr.aria-label]="'DECKS.ADD_COPY_ARIA' | translate"
                       class="h-7 w-7 text-xs text-slate-400 border border-white/5 rounded bg-glass-navy hover:text-slate-100 hover:border-white/20 transition-all flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
                     >
                       ➕
@@ -290,7 +290,7 @@
     [class.opacity-0]="!showScrollToTop()"
     [class.translate-y-10]="!showScrollToTop()"
     [class.pointer-events-none]="!showScrollToTop()"
-    aria-label="Scroll back to top"
+    [attr.aria-label]="'POKEDEX.SCROLL_TOP' | translate"
   >
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 animate-bounce">
       <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />

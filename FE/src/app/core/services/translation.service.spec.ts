@@ -101,4 +101,32 @@ describe('TranslationService', () => {
     expect(service.currentLang()).toBe('en');
     expect(service.translate('NAV.HOME')).toBe('NAV.HOME'); // fallback to key
   }));
+
+  it('should interpolate params placeholders when provided', fakeAsync(() => {
+    setupTestBed();
+    const req = httpMock.expectOne('/i18n/en.json');
+    req.flush({
+      RESULT_MODAL: {
+        DESC: '{winner} defeated {loser} ({winner} wins)'
+      }
+    });
+    tick();
+
+    expect(service.translate('RESULT_MODAL.DESC', { winner: 'Ash', loser: 'Gary' }))
+      .toBe('Ash defeated Gary (Ash wins)');
+  }));
+
+  it('should preserve literal dollar sequences and avoid re-interpolating param values', fakeAsync(() => {
+    setupTestBed();
+    const req = httpMock.expectOne('/i18n/en.json');
+    req.flush({
+      RESULT_MODAL: {
+        DESC: '{winner} vs {loser}'
+      }
+    });
+    tick();
+
+    expect(service.translate('RESULT_MODAL.DESC', { winner: '$& $1 {loser}', loser: 'Gary' }))
+      .toBe('$& $1 {loser} vs Gary');
+  }));
 });

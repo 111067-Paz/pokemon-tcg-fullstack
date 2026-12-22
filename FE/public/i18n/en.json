@@ -7,13 +7,16 @@
     "STATS": "Stats",
     "SETTINGS": "Settings",
     "LOGOUT": "Log Out",
-    "EXIT": "Exit Match",
+    "BACK_TO_LOBBY": "Back to Lobby",
+    "EXIT": "Abandon Match",
     "DECK_BUILDER": "Deck Builder",
     "TRAINER_STATION": "Trainer Station",
     "BEGINNER_TRAINER": "Beginner Trainer",
     "ELITE_TRAINER": "Elite Trainer",
     "MASTER_TRAINER": "Master Trainer",
-    "GYM_CHALLENGER": "Gym Challenger"
+    "GYM_CHALLENGER": "Gym Challenger",
+    "MAIN_MENU_ARIA": "Main Navigation Menu",
+    "POKEBALL_LOGO_ALT": "Pokéball Logo"
   },
   "HEADER": {
     "CHANGE_AVATAR_ARIA": "Change trainer avatar",
@@ -88,7 +91,10 @@
     "NEW_TRAINER": "New here?",
     "REGISTER_HERE": "Register here",
     "ALREADY_HAVE_ACCOUNT_SHORT": "Already have an account?",
-    "LOGIN_HERE": "Log in here"
+    "LOGIN_HERE": "Log in here",
+    "LOGIN_REGION_ARIA": "Sign In",
+    "USERNAME_PLACEHOLDER": "e.g., AshKetchum",
+    "EMAIL_PLACEHOLDER": "e.g., trainer@mail.com"
   },
   "DASHBOARD": {
     "PLAY_TITLE": "Play Match",
@@ -100,7 +106,11 @@
     "STATS_TITLE": "Stats & Ranking",
     "STATS_SUBTITLE": "Check the leaderboard and your match history",
     "ENTER": "Enter",
-    "MENU_TITLE": "Main Game Menu"
+    "MENU_TITLE": "Main Game Menu",
+    "CAROUSEL_NAV_ARIA": "Main game navigation",
+    "PREV_OPTION_ARIA": "Previous option",
+    "NEXT_OPTION_ARIA": "Next option",
+    "GO_TO_ARIA": "Go to {title}"
   },
   "LOBBY": {
     "TITLE": "Game Lobby",
@@ -201,8 +211,26 @@
       "RULES": "Rules",
       "ATTACKS_AND_ABILITIES": "Attacks & Abilities",
       "ATTACK_LABEL": "Attack",
-      "VIEW_DETAILS": "View Details"
-    }
+      "VIEW_DETAILS": "View Details",
+      "IMAGE_ALT": "Detailed illustration of {name}",
+      "STATS_ARIA": "Card stats",
+      "STAGE": "Stage",
+      "HP_ARIA": "{hp} hit points",
+      "ELEMENTAL_TYPE": "Elemental Type",
+      "TRAINER_TYPE": "Trainer Type",
+      "EVOLVES_FROM": "Evolves from",
+      "ABILITY_DEFAULT": "Ability",
+      "ENERGY_COST_ARIA": "Energy cost",
+      "DAMAGE_ARIA": "Damage: {damage}",
+      "CARD_EFFECT": "Card Effect",
+      "WEAKNESS_TABLE_ARIA": "Weaknesses, resistances and retreat cost",
+      "RETREAT": "Retreat",
+      "RETREAT_ENERGY_ARIA": "{count} Colorless retreat energy",
+      "NONE": "None"
+    },
+    "FILTERS_TITLE": "Pokédex Filters",
+    "CATALOG_RESULTS_ARIA": "Catalog results",
+    "CARD_LIST_ARIA": "Pokémon card list"
   },
   "DECKS": {
     "TITLE": "My Decks",
@@ -256,7 +284,14 @@
       "AT_LEAST_1_BASIC": "At least 1 Basic Pokémon required",
       "MAX_4_COPIES": "Maximum 4 copies of any card allowed (except Basic Energy)",
       "MAX_1_ACE": "Maximum 1 Ace Spec card allowed"
-    }
+    },
+    "LIST_ARIA": "Battle Decks",
+    "CARD_COUNT_ARIA": "Card count",
+    "COUNTER_ARIA": "Deck card counter",
+    "REMOVE_COPY_ARIA": "Remove copy",
+    "ADD_COPY_ARIA": "Add copy",
+    "ADD_CARD_ARIA": "Add {name}",
+    "ERROR_TITLE": "Error"
   },
   "GAME": {
     "WAITING_OPPONENT": "Waiting for opponent...",
@@ -361,7 +396,19 @@
     "CONFIRM": "Confirm",
     "COIN_FLIP": "Coin Flip",
     "SELECT_ABILITY_DESC": "Select which ability to use:",
-    "NOT_AVAILABLE": "Not available"
+    "NOT_AVAILABLE": "Not available",
+    "SPECIAL_CONDITIONS": "Special Conditions",
+    "BATTLE_ARENA": "Battle Arena",
+    "MATCH_LABEL": "MATCH",
+    "TURN_PHASES_ARIA": "Turn phases",
+    "TIME_REMAINING_ARIA": "Time remaining",
+    "TOGGLE_LOGS_TITLE": "Show/Hide Match Logs",
+    "TOGGLE_CHAT_TITLE": "Show/Hide Match Chat",
+    "UNREAD_MESSAGES_ARIA": "New unread messages",
+    "PLAY_ZONE_ARIA": "Play Zone",
+    "COST": "Cost",
+    "CARD_BACK_ALT": "Card Back",
+    "CHAT_LIVE": "LIVE"
   },
   "STATS": {
     "TITLE": "Statistics",
@@ -379,9 +426,11 @@
     "RESULT": "Result",
     "DATE": "Date",
     "RANKING_STATUS_EMPTY": "Ranking updated: no trainers with enough matches yet.",
-    "RANKING_STATUS_COUNT": "Ranking updated: {count} trainer(s) in the league.",
+    "RANKING_STATUS_ONE": "Ranking updated: 1 trainer in the league.",
+    "RANKING_STATUS_COUNT": "Ranking updated: {count} trainers in the league.",
     "HISTORY_STATUS_EMPTY": "History updated: you haven't played any matches yet.",
-    "HISTORY_STATUS_COUNT": "History updated: {count} match(es) found.",
+    "HISTORY_STATUS_ONE": "History updated: 1 match found.",
+    "HISTORY_STATUS_COUNT": "History updated: {count} matches found.",
     "LOADING_LEADERBOARD": "Loading global leaderboard...",
     "LOADING_HISTORY": "Loading your match history...",
     "NO_LEADERBOARD_DATA": "No leaderboard data available.",
@@ -429,7 +478,8 @@
     "BTN_CONFIRM": "Confirm Pokémon & Deal Prizes",
     "COMPLETED_TITLE": "Setup Completed!",
     "COMPLETED_DESC": "Coin flip resolved, mulligans settled, basic Pokémon positioned, and prize cards dealt.",
-    "BTN_START": "Start Pokémon Battle!"
+    "BTN_START": "Start Pokémon Battle!",
+    "PIKACHU_RUNNING_ALT": "Pikachu running"
   },
   "MULLIGAN": {
     "TITLE": "Mulligan Phase - Board Preparation",
@@ -457,7 +507,9 @@
     "YOU_START": "You start playing the first turn of the match.",
     "OPPONENT_START": "The opponent will play the first turn.",
     "PREPARING": "Preparing coin flip...",
-    "BTN_CONTINUE": "Continue"
+    "BTN_CONTINUE": "Continue",
+    "HEADS_ALT": "Heads",
+    "TAILS_ALT": "Tails"
   },
   "RESULT_MODAL": {
     "VICTORY": "Victory!",

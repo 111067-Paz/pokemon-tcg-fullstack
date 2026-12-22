@@ -36,7 +36,10 @@ export class StatsPage implements OnInit {
     if (count === 0) {
       return this.translationService.translate('STATS.RANKING_STATUS_EMPTY');
     }
-    return this.translationService.translate('STATS.RANKING_STATUS_COUNT').replace('{count}', count.toString());
+    if (count === 1) {
+      return this.translationService.translate('STATS.RANKING_STATUS_ONE');
+    }
+    return this.translationService.translate('STATS.RANKING_STATUS_COUNT', { count });
   });
 
   readonly historyStatusMessage = computed(() => {
@@ -47,7 +50,10 @@ export class StatsPage implements OnInit {
     if (count === 0) {
       return this.translationService.translate('STATS.HISTORY_STATUS_EMPTY');
     }
-    return this.translationService.translate('STATS.HISTORY_STATUS_COUNT').replace('{count}', count.toString());
+    if (count === 1) {
+      return this.translationService.translate('STATS.HISTORY_STATUS_ONE');
+    }
+    return this.translationService.translate('STATS.HISTORY_STATUS_COUNT', { count });
   });
 
   ngOnInit(): void {
