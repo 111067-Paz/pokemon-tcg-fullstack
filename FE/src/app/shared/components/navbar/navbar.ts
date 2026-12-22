@@ -165,10 +165,12 @@ export class NavbarComponent {
   }
 
   private extractCurrentMatchId(): string | null {
-    const url = this.currentUrl();
-    const parts = url.split('/');
+    const cleanUrl = this.currentUrl().split(/[?#]/)[0];
+    const parts = cleanUrl.split('/');
     const gameIdx = parts.indexOf('game');
-    return gameIdx !== -1 && gameIdx + 1 < parts.length ? parts[gameIdx + 1] : null;
+    return gameIdx !== -1 && gameIdx + 1 < parts.length && parts[gameIdx + 1]
+      ? parts[gameIdx + 1]
+      : null;
   }
 
   onLogoutClick(): void {

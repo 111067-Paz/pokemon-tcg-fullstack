@@ -133,6 +133,20 @@ describe('NavbarComponent', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/lobby']);
   });
 
+  it('should strip query parameters and hash fragments when extracting matchId on back-to-lobby click', async () => {
+    const fixture = TestBed.createComponent(NavbarComponent);
+    const component = fixture.componentInstance;
+
+    Object.defineProperty(component, 'currentUrl', {
+      value: signal('/game/123?reconnect=true#board')
+    });
+
+    await component.onBackToLobbyClick();
+
+    expect(mockLobbyService.leaveRoom).toHaveBeenCalledWith('123');
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/lobby']);
+  });
+
   it('should still navigate to lobby if leaveRoom rejects on back-to-lobby click', async () => {
     const fixture = TestBed.createComponent(NavbarComponent);
     const component = fixture.componentInstance;
